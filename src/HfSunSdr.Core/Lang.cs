@@ -16,17 +16,20 @@ namespace HfSunSdr
     public static class Lang
     {
         public static bool English { get; set; }
-        public static string Code => English ? "en" : "it";
+        /// <summary>Deutsch (Texte mit drittem Argument; fehlt es, gilt Englisch).</summary>
+        public static bool German { get; set; }
+        public static string Code => German ? "de" : English ? "en" : "it";
 
         /// <summary>Il testo nella lingua scelta.</summary>
-        public static string T(string it, string en) => English ? en : it;
+        public static string T(string it, string en, string? de = null) => German ? (de ?? en) : English ? en : it;
 
         /// <summary>Imposta la lingua: «it», «en» o vuoto (installer, poi sistema).</summary>
         public static void Init(string? setting)
         {
             string code = (setting ?? "").Trim().ToLowerInvariant();
-            if (code is not ("it" or "en")) code = FromInstaller() ?? FromSystem();
-            English = code == "en";
+            if (code is not ("it" or "en" or "de")) code = FromInstaller() ?? FromSystem();
+            German = code == "de";
+            English = code == "en" || German;
         }
 
         /// <summary>language.ini scritto dall'installer accanto all'eseguibile: una riga «it» o «en» (anche «language=en»).</summary>
@@ -41,7 +44,7 @@ namespace HfSunSdr
                     string l = raw.Trim().ToLowerInvariant();
                     int eq = l.IndexOf('=');
                     if (eq >= 0) l = l[(eq + 1)..].Trim();
-                    if (l is "it" or "en") return l;
+                    if (l is "it" or "en" or "de") return l;
                 }
             }
             catch { }
@@ -56,16 +59,16 @@ namespace HfSunSdr
         {
             try
             {
-                if (OperatingSystem.IsWindows()) return (GetUserDefaultUILanguage() & 0x3FF) == 0x10 ? "it" : "en";
+                if (OperatingSystem.IsWindows()) return (GetUserDefaultUILanguage() & 0x3FF) switch { 0x10 => "it", 0x07 => "de", _ => "en" };
                 string env = Environment.GetEnvironmentVariable("LC_ALL") ?? Environment.GetEnvironmentVariable("LC_MESSAGES") ?? Environment.GetEnvironmentVariable("LANG") ?? "";
                 if (env.Length >= 2 && !env.StartsWith("C", StringComparison.Ordinal) && !env.StartsWith("POSIX", StringComparison.Ordinal))
-                    return env.StartsWith("it", StringComparison.OrdinalIgnoreCase) ? "it" : "en";
+                    return env.StartsWith("it", StringComparison.OrdinalIgnoreCase) ? "it" : env.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
                 if (OperatingSystem.IsMacOS())
                 {
                     var p = Process.Start(new ProcessStartInfo("defaults", "read -g AppleLocale") { RedirectStandardOutput = true, UseShellExecute = false });
                     string o = p?.StandardOutput.ReadToEnd() ?? "";
                     p?.WaitForExit(2000);
-                    if (o.Trim().Length >= 2) return o.Trim().StartsWith("it", StringComparison.OrdinalIgnoreCase) ? "it" : "en";
+                    if (o.Trim().Length >= 2) return o.Trim().StartsWith("it", StringComparison.OrdinalIgnoreCase) ? "it" : o.Trim().StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
                 }
             }
             catch { }

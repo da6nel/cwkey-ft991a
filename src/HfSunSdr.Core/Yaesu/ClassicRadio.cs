@@ -74,7 +74,7 @@ namespace HfSunSdr.Yaesu
 
         // ================================================================ Zustand
 
-        public string Status { get; protected set; } = Lang.T("CAT non collegato", "CAT not connected");
+        public string Status { get; protected set; } = Lang.T("CAT non collegato", "CAT not connected", "CAT nicht verbunden");
         public bool Connected { get; protected set; }
         public bool Ready { get; protected set; }
         public string Device { get; protected set; } = "";
@@ -125,7 +125,7 @@ namespace HfSunSdr.Yaesu
             if (Keying == YaesuKeying.Memory && !_delayNoted)
             {
                 _delayNoted = true;
-                Write(Lang.T("FT-991A: il ritardo PTT → CW è quello del break-in della radio (menu 057)", "FT-991A: with the radio keyer the radio's break-in delay applies (menu 057), not the PTT delay set here"));
+                Write(Lang.T("FT-991A: il ritardo PTT → CW è quello del break-in della radio (menu 057)", "FT-991A: with the radio keyer the radio's break-in delay applies (menu 057), not the PTT delay set here", "FT-991A: beim Keyer des Geräts gilt dessen Break-In-Verzögerung (Menü 057), nicht der PTT-Wert hier"));
             }
             return Task.FromResult(true);
         }
@@ -140,11 +140,11 @@ namespace HfSunSdr.Yaesu
                 var a = new Audio.AudioInput(_audioDevice, 48000);
                 a.Samples += OnAudio;
                 _audio = a;
-                Write(Lang.T($"Audio da «{a.DeviceName}»", $"Audio from \"{a.DeviceName}\""));
+                Write(Lang.T($"Audio da «{a.DeviceName}»", $"Audio from \"{a.DeviceName}\"", $"Audio von „{a.DeviceName}“"));
             }
             catch (Exception ex)
             {
-                Write($"Audio: {ex.Message} " + Lang.T("(scegli l'ingresso in ⚙ › Radio)", "(choose the input in ⚙ › Radio; on the FT-991A \"USB Audio CODEC\")"));
+                Write($"Audio: {ex.Message} " + Lang.T("(scegli l'ingresso in ⚙ › Radio)", "(choose the input in ⚙ › Radio; on the FT-991A \"USB Audio CODEC\")", "(Eingang in ⚙ › Funkgerät wählen; beim FT-991A „USB Audio CODEC“)"));
             }
         }
 
@@ -188,7 +188,7 @@ namespace HfSunSdr.Yaesu
             if (!_iqNoted)
             {
                 _iqNoted = true;
-                Write(Lang.T("FT-991A: lo skimmer lavora sull'audio (larghezza del filtro, max 3 kHz)", "FT-991A: no IQ output – the skimmer works on the receive audio (as wide as the filter, max 3 kHz; tip: CW width 3000 Hz)"));
+                Write(Lang.T("FT-991A: lo skimmer lavora sull'audio (larghezza del filtro, max 3 kHz)", "FT-991A: no IQ output – the skimmer works on the receive audio (as wide as the filter, max 3 kHz; tip: CW width 3000 Hz)", "FT-991A: kein IQ-Ausgang – der Skimmer arbeitet auf dem Empfangsaudio (so breit wie das Filter, max. 3 kHz; Tipp: CW-Bandbreite 3000 Hz)"));
             }
             return Task.CompletedTask;
         }
@@ -215,7 +215,7 @@ namespace HfSunSdr.Yaesu
         public Task<bool> SendCwAsync(string text)
         {
             if (!Ready || (text ?? "").Trim().Length == 0) return Task.FromResult(false);
-            if (!IsCw && !_cwModeWarned) { _cwModeWarned = true; Write(Lang.T("La radio non è in CW", "The radio is not in CW mode")); }
+            if (!IsCw && !_cwModeWarned) { _cwModeWarned = true; Write(Lang.T("La radio non è in CW", "The radio is not in CW mode", "Das Funkgerät steht nicht auf CW")); }
             int wpm = CwMacrosSpeed > 0 ? CwMacrosSpeed : 20;
             _cwQueue.Enqueue((text!, wpm));
             _cwSignal.Release();
@@ -279,16 +279,16 @@ namespace HfSunSdr.Yaesu
         protected void OpenKeyPort()
         {
             if (Keying == YaesuKeying.Memory || _key != null) return;
-            if (_keyPort.Length == 0) { Write(Lang.T("CW: porta COM per DTR/RTS non impostata", "CW: no COM port set for DTR/RTS keying")); return; }
+            if (_keyPort.Length == 0) { Write(Lang.T("CW: porta COM per DTR/RTS non impostata", "CW: no COM port set for DTR/RTS keying", "CW: keine COM-Schnittstelle für DTR/RTS eingestellt")); return; }
             try
             {
                 var k = new SerialPort(_keyPort, 9600, Parity.None, 8, StopBits.One) { Handshake = Handshake.None, DtrEnable = false, RtsEnable = false };
                 k.Open();
                 k.DtrEnable = false; k.RtsEnable = false;
                 _key = k;
-                Write(Lang.T($"CW con {(Keying == YaesuKeying.Dtr ? "DTR" : "RTS")} su {_keyPort}", $"CW via {(Keying == YaesuKeying.Dtr ? "DTR" : "RTS")} on {_keyPort}"));
+                Write(Lang.T($"CW con {(Keying == YaesuKeying.Dtr ? "DTR" : "RTS")} su {_keyPort}", $"CW via {(Keying == YaesuKeying.Dtr ? "DTR" : "RTS")} on {_keyPort}", $"CW über {(Keying == YaesuKeying.Dtr ? "DTR" : "RTS")} an {_keyPort}"));
             }
-            catch (Exception ex) { Write(Lang.T($"CW: non apro {_keyPort} ({ex.Message})", $"CW: cannot open {_keyPort} ({ex.Message})")); }
+            catch (Exception ex) { Write(Lang.T($"CW: non apro {_keyPort} ({ex.Message})", $"CW: cannot open {_keyPort} ({ex.Message})", $"CW: {_keyPort} lässt sich nicht öffnen ({ex.Message})")); }
         }
 
         protected void CloseKeyPort()
@@ -327,7 +327,7 @@ namespace HfSunSdr.Yaesu
         /// </summary>
         private void SendKeyed(string text, int wpm, CancellationToken ct)
         {
-            if (_key == null) { Write(Lang.T("CW: nessuna porta DTR/RTS", "CW: no DTR/RTS port open")); return; }
+            if (_key == null) { Write(Lang.T("CW: nessuna porta DTR/RTS", "CW: no DTR/RTS port open", "CW: keine DTR/RTS-Schnittstelle offen")); return; }
             var ends = new List<(int index, string echo)>();
             var el = YaesuCat.Elements(text, ends);
             if (el.Count == 0) return;

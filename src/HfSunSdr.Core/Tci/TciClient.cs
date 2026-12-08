@@ -70,7 +70,7 @@ namespace HfSunSdr.Tci
 
         // ================================================================ stato
 
-        public string Status { get; private set; } = Lang.T("TCI non collegato", "TCI not connected");
+        public string Status { get; private set; } = Lang.T("TCI non collegato", "TCI not connected", "TCI nicht verbunden");
         public bool Connected { get; private set; }
         /// <summary>ExpertSDR3 ha mandato tutti i comandi di inizializzazione («ready»).</summary>
         public bool Ready { get; private set; }
@@ -121,7 +121,7 @@ namespace HfSunSdr.Tci
                 var ws = new ClientWebSocket();
                 try
                 {
-                    Status = Lang.T($"TCI {Endpoint}: collegamento in corso", $"TCI {Endpoint}: connecting");
+                    Status = Lang.T($"TCI {Endpoint}: collegamento in corso", $"TCI {Endpoint}: connecting", $"TCI {Endpoint}: verbinde");
                     Changed();
                     using (var t = CancellationTokenSource.CreateLinkedTokenSource(ct))
                     {
@@ -132,16 +132,16 @@ namespace HfSunSdr.Tci
                     Connected = true;
                     Ready = false;
                     _lastError = "";
-                    Status = Lang.T($"TCI {Endpoint} collegato, attendo lo stato della radio", $"TCI {Endpoint} connected, waiting for the radio state");
-                    Write(Lang.T($"TCI collegato a {Endpoint}", $"TCI connected to {Endpoint}"));
+                    Status = Lang.T($"TCI {Endpoint} collegato, attendo lo stato della radio", $"TCI {Endpoint} connected, waiting for the radio state", $"TCI {Endpoint} verbunden, warte auf den Gerätezustand");
+                    Write(Lang.T($"TCI collegato a {Endpoint}", $"TCI connected to {Endpoint}", $"TCI verbunden mit {Endpoint}"));
                     Changed();
                     await ReceiveLoopAsync(ws, ct);
-                    if (!ct.IsCancellationRequested) Write(Lang.T($"TCI {Endpoint}: ExpertSDR ha chiuso il collegamento", $"TCI {Endpoint}: ExpertSDR closed the connection"));
+                    if (!ct.IsCancellationRequested) Write(Lang.T($"TCI {Endpoint}: ExpertSDR ha chiuso il collegamento", $"TCI {Endpoint}: ExpertSDR closed the connection", $"TCI {Endpoint}: ExpertSDR hat die Verbindung geschlossen"));
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     string msg = ex.InnerException?.Message ?? ex.Message;
-                    Status = Lang.T($"TCI {Endpoint} non raggiungibile: {msg}", $"TCI {Endpoint} not reachable: {msg}");
+                    Status = Lang.T($"TCI {Endpoint} non raggiungibile: {msg}", $"TCI {Endpoint} not reachable: {msg}", $"TCI {Endpoint} nicht erreichbar: {msg}");
                     if (msg != _lastError) { _lastError = msg; Write(Status); }
                 }
                 catch { }
@@ -172,7 +172,7 @@ namespace HfSunSdr.Tci
                     if (r.MessageType == WebSocketMessageType.Text) OnText(Encoding.UTF8.GetString(data, 0, len));
                     else OnBinary(data, len);
                 }
-                catch (Exception ex) { Write(Lang.T("TCI messaggio non interpretato: ", "TCI message not understood: ") + ex.Message); }
+                catch (Exception ex) { Write(Lang.T("TCI messaggio non interpretato: ", "TCI message not understood: ", "TCI-Nachricht nicht verstanden: ") + ex.Message); }
                 msg.SetLength(0);
             }
         }
@@ -219,8 +219,8 @@ namespace HfSunSdr.Tci
                     if (!Ready)
                     {
                         Ready = true;
-                        Status = Lang.T($"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} pronta", $"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} ready");
-                        Write(Lang.T($"TCI pronto: {Device} {Protocol}", $"TCI ready: {Device} {Protocol}").Trim());
+                        Status = Lang.T($"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} pronta", $"TCI {Endpoint} · {(Device.Length > 0 ? Device : "radio")} ready", $"TCI {Endpoint} · {(Device.Length > 0 ? Device : "Funkgerät")} bereit");
+                        Write(Lang.T($"TCI pronto: {Device} {Protocol}", $"TCI ready: {Device} {Protocol}", $"TCI bereit: {Device} {Protocol}").Trim());
                         _ = OnReadyAsync();
                     }
                     return true;

@@ -52,7 +52,7 @@ namespace HfSunSdr.Yaesu
             {
                 try
                 {
-                    Status = Lang.T($"collego rigctld {Endpoint}…", $"connecting to rigctld {Endpoint}…");
+                    Status = Lang.T($"collego rigctld {Endpoint}…", $"connecting to rigctld {Endpoint}…", $"verbinde mit rigctld {Endpoint}…");
                     Changed();
                     var tcp = new TcpClient { NoDelay = true };
                     using (var cto = CancellationTokenSource.CreateLinkedTokenSource(ct))
@@ -66,7 +66,7 @@ namespace HfSunSdr.Yaesu
                     _wr = new StreamWriter(ns, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
                     Connected = true;
                     _lastError = "";
-                    Write(Lang.T($"rigctld collegato ({Endpoint})", $"rigctld connected ({Endpoint})"));
+                    Write(Lang.T($"rigctld collegato ({Endpoint})", $"rigctld connected ({Endpoint})", $"rigctld verbunden ({Endpoint})"));
                     var info = await CmdAsync("get_info");
                     string dev = info.ok ? First(info.lines) : "";
                     Device = dev.Length > 0 && !dev.All(char.IsDigit) ? dev : "FT-991A (rigctld)";
@@ -77,11 +77,11 @@ namespace HfSunSdr.Yaesu
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
                 catch (Exception ex)
                 {
-                    string msg = ex is OperationCanceledException ? Lang.T("nessuna risposta", "no answer") : ex.Message;
+                    string msg = ex is OperationCanceledException ? Lang.T("nessuna risposta", "no answer", "keine Antwort") : ex.Message;
                     if (msg != _lastError)
                     {
                         _lastError = msg;
-                        Write(Lang.T($"rigctld {Endpoint}: {msg}", $"rigctld {Endpoint}: {msg} – is rigctld running? (e.g. rigctld -m 1035 -r COM5 -s 38400)"));
+                        Write(Lang.T($"rigctld {Endpoint}: {msg}", $"rigctld {Endpoint}: {msg} – is rigctld running? (e.g. rigctld -m 1035 -r COM5 -s 38400)", $"rigctld {Endpoint}: {msg} – läuft rigctld? (z. B. rigctld -m 1035 -r COM5 -s 38400)"));
                     }
                     Status = $"rigctld {Endpoint}: {msg}";
                 }
@@ -121,7 +121,7 @@ namespace HfSunSdr.Yaesu
                 while (true)
                 {
                     string? l = await rd.ReadLineAsync(cto.Token);
-                    if (l == null) throw new IOException(Lang.T("rigctld ha chiuso", "rigctld closed the connection"));
+                    if (l == null) throw new IOException(Lang.T("rigctld ha chiuso", "rigctld closed the connection", "rigctld hat die Verbindung geschlossen"));
                     TraceLine("< " + l);
                     if (l.StartsWith("RPRT", StringComparison.Ordinal))
                     {
@@ -222,11 +222,11 @@ namespace HfSunSdr.Yaesu
                     var cp = await CmdAsync("get_level CWPITCH");
                     if (cp.ok && TryNum(First(cp.lines), out double ph) && (int)ph != CwPitchHz) { CwPitchHz = (int)ph; changed = true; }
                 }
-                if (!f.ok && !Ready) throw new IOException(Lang.T("rigctld non legge la frequenza", "rigctld returns no frequency – is the radio connected to rigctld?"));
+                if (!f.ok && !Ready) throw new IOException(Lang.T("rigctld non legge la frequenza", "rigctld returns no frequency – is the radio connected to rigctld?", "rigctld liefert keine Frequenz – hängt das Funkgerät an rigctld?"));
                 if (!Ready && FreqA > 0 && Modulation.Length > 0)
                 {
                     Ready = true; changed = true;
-                    Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
+                    Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} bereit: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
                     OnReady();
                 }
                 if (Ready) Status = $"{Device} · {FreqA / 1000.0:0.00} kHz {Modulation.ToUpperInvariant()}{(Trx ? " TX" : "")}";
@@ -303,7 +303,7 @@ namespace HfSunSdr.Yaesu
                 ct.ThrowIfCancellationRequested();
                 if (!await Ok("send_morse " + chunk.TrimEnd()))
                 {
-                    Write(Lang.T("rigctld: send_morse rifiutato", "rigctld: send_morse refused (menu 017 CW MEMORY 1 set to TEXT? Hamlib version?)"));
+                    Write(Lang.T("rigctld: send_morse rifiutato", "rigctld: send_morse refused (menu 017 CW MEMORY 1 set to TEXT? Hamlib version?)", "rigctld: send_morse abgelehnt (Menü 017 CW MEMORY 1 auf TEXT? Hamlib-Version?)"));
                     return false;
                 }
                 await EchoTimedAsync(chunk, wpm, 120, ct);

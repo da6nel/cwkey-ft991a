@@ -44,7 +44,7 @@ namespace HfSunSdr.App
                 return t;
             }
             var my = Box(s.MyCall, 90, "IZ0JNY");
-            var name = Box(s.Name, 80, Lang.T("nome", "name"));
+            var name = Box(s.Name, 80, Lang.T("nome", "name", "Name"));
             var rst = Box(s.Rst, 50, "599");
             _my = my; _name = name; _rst = rst;
             my.TextChanged += (_, _) => { s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant(); Changed?.Invoke(); };
@@ -71,9 +71,9 @@ namespace HfSunSdr.App
             var help = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap, FontSize = 10, Foreground = Brushes.Gray, Margin = new Thickness(0, 4, 0, 0),
-                Text = Lang.T("{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo · {NAME} il mio nome. ", "{MYCALL} my callsign · {CALL} the other station (box at the bottom) · {RST} report · {NR} serial number · {NAME} my name. ") +
-                       Lang.T("⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto (tenendo premuto Maiusc i tasti mostrano il secondo banco). ", "⇧F1–⇧F8: second bank, with Shift + F1…F8 or Shift + click on the key (holding Shift shows the second bank on the keys). ") +
-                       Lang.T("|SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM da quel punto (5NN >TU<), alla fine della macro si torna alla velocità di base.", "|SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM from that point (5NN >TU<); at the end of the macro the base speed comes back.")
+                Text = Lang.T("{MYCALL} il mio nominativo · {CALL} il corrispondente (casella in basso) · {RST} rapporto · {NR} numero progressivo · {NAME} il mio nome. ", "{MYCALL} my callsign · {CALL} the other station (box at the bottom) · {RST} report · {NR} serial number · {NAME} my name. ", "{MYCALL} mein Rufzeichen · {CALL} die Gegenstation (Feld unten) · {RST} Rapport · {NR} laufende Nummer · {NAME} mein Name. ") +
+                       Lang.T("⇧F1–⇧F8: secondo banco, con Maiusc + F1…F8 o Maiusc + clic sul tasto (tenendo premuto Maiusc i tasti mostrano il secondo banco). ", "⇧F1–⇧F8: second bank, with Shift + F1…F8 or Shift + click on the key (holding Shift shows the second bank on the keys). ", "⇧F1–⇧F8: zweite Ebene, mit Umschalt + F1…F8 oder Umschalt + Klick auf die Taste (bei gedrückter Umschalttaste zeigen die Tasten die zweite Ebene). ") +
+                       Lang.T("|SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM da quel punto (5NN >TU<), alla fine della macro si torna alla velocità di base.", "|SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM from that point (5NN >TU<); at the end of the macro the base speed comes back.", "|SK| |KN| |AR| |BT| zusammengezogene Betriebszeichen; > erhöht und < senkt das Tempo ab dieser Stelle um 2 WPM (5NN >TU<); am Ende des Makros gilt wieder das Grundtempo.")
             };
             var root = new StackPanel();
             root.Children.AddRange(new Control[] { head, g, help });
@@ -106,35 +106,35 @@ namespace HfSunSdr.App
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
             p.Children.Add(T($"{HfSunSdr.Brand.Name} {ver}", 18, FontWeight.Bold));
-            p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)")));
-            p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL."), 12, FontWeight.SemiBold));
-            p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR")));
-            p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components"), 13, FontWeight.Bold));
+            p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)", "CW-Decoder, Skimmer und Keyer für SunSDR (TCI), FlexRadio Serie 6000 und 8000 (SmartSDR-API) und Yaesu FT-991A (CAT / rigctld)")));
+            p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL.", "Entwickelt von IZ0JNY, mit IC8TEM (Costantino Cerrotta) als Mitentwickler: TCI-Anbindung, Decoder, Wasserfall und Makros stammen aus seinem IP-TRX-CTRL."), 12, FontWeight.SemiBold));
+            p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR", "Freie Software unter der GNU General Public License 3.0 oder neuer (GPL 3.0). Keine Gewährleistung.\nQuellcode: https://github.com/IZ0JNY/HF-Sun-SDR")));
+            p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components", "Komponenten Dritter"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
-                             Lang.T("• DeepCW, rete neurale per il CW — e04, licenza MIT: github.com/e04/web-deep-cw-decoder e github.com/e04/deepcw-engine (modello model_narrow.onnx)\n", "• DeepCW, neural network for CW — e04, MIT license: github.com/e04/web-deep-cw-decoder and github.com/e04/deepcw-engine (model model_narrow.onnx)\n") +
-                             Lang.T("• cty.dat (prefissi DXCC) — AD1C, country-files.com\n", "• cty.dat (DXCC prefixes) — AD1C, country-files.com\n") +
-                             Lang.T("• Specifica TCI — Expert Electronics, MIT\n", "• TCI specification — Expert Electronics, MIT\n") +
-                             Lang.T("• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — public domain"), 11, FontWeight.Normal, grey));
+                             Lang.T("• DeepCW, rete neurale per il CW — e04, licenza MIT: github.com/e04/web-deep-cw-decoder e github.com/e04/deepcw-engine (modello model_narrow.onnx)\n", "• DeepCW, neural network for CW — e04, MIT license: github.com/e04/web-deep-cw-decoder and github.com/e04/deepcw-engine (model model_narrow.onnx)\n", "• DeepCW, neuronales Netz für CW — e04, MIT-Lizenz: github.com/e04/web-deep-cw-decoder und github.com/e04/deepcw-engine (Modell model_narrow.onnx)\n") +
+                             Lang.T("• cty.dat (prefissi DXCC) — AD1C, country-files.com\n", "• cty.dat (DXCC prefixes) — AD1C, country-files.com\n", "• cty.dat (DXCC-Präfixe) — AD1C, country-files.com\n") +
+                             Lang.T("• Specifica TCI — Expert Electronics, MIT\n", "• TCI specification — Expert Electronics, MIT\n", "• TCI-Spezifikation — Expert Electronics, MIT\n") +
+                             Lang.T("• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — pubblico dominio", "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite — MIT; SQLite — public domain", "• Avalonia UI, .NET, ONNX Runtime, Microsoft.Data.Sqlite, PortAudio — MIT; SQLite — gemeinfrei"), 11, FontWeight.Normal, grey));
             var result = T("", 11, FontWeight.Normal, grey);
-            var check = new Button { Content = Lang.T("Controlla aggiornamenti", "Check for updates") };
-            var get = new Button { Content = Lang.T("Vai alla release", "Go to the release"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
-            var page = new Button { Content = Lang.T("Pagina del progetto", "Project page") };
+            var check = new Button { Content = Lang.T("Controlla aggiornamenti", "Check for updates", "Nach Updates suchen") };
+            var get = new Button { Content = Lang.T("Vai alla release", "Go to the release", "Zur Version"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
+            var page = new Button { Content = Lang.T("Pagina del progetto", "Project page", "Projektseite") };
             page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/HF-Sun-SDR");
             string? url = null;
             get.Click += (_, _) => { if (url != null) Open(this, url); };
             check.Click += async (_, _) =>
             {
-                result.Text = Lang.T("Controllo su GitHub…", "Checking GitHub…"); check.IsEnabled = false;
+                result.Text = Lang.T("Controllo su GitHub…", "Checking GitHub…", "Frage GitHub…"); check.IsEnabled = false;
                 try
                 {
                     var u = await HfSunSdr.Update.UpdateCheck.CheckAsync(AppVersion);
-                    if (u == null) result.Text = Lang.T($"Hai già l'ultima versione ({ver}).", $"You already have the latest version ({ver}).");
-                    else { url = u.PageUrl; get.IsVisible = true; result.Text = Lang.T($"È uscita la versione {u.Version.ToString(3)}", $"Version {u.Version.ToString(3)} is out"); }
+                    if (u == null) result.Text = Lang.T($"Hai già l'ultima versione ({ver}).", $"You already have the latest version ({ver}).", $"Du hast bereits die neueste Version ({ver}).");
+                    else { url = u.PageUrl; get.IsVisible = true; result.Text = Lang.T($"È uscita la versione {u.Version.ToString(3)}", $"Version {u.Version.ToString(3)} is out", $"Version {u.Version.ToString(3)} ist erschienen"); }
                 }
-                catch (Exception ex) { result.Text = Lang.T("GitHub non risponde: ", "GitHub is not answering: ") + ex.Message; }
+                catch (Exception ex) { result.Text = Lang.T("GitHub non risponde: ", "GitHub is not answering: ", "GitHub antwortet nicht: ") + ex.Message; }
                 check.IsEnabled = true;
             };
-            var ok = new Button { Content = Lang.T("Chiudi", "Close"), IsDefault = true, IsCancel = true };
+            var ok = new Button { Content = Lang.T("Chiudi", "Close", "Schließen"), IsDefault = true, IsCancel = true };
             ok.Click += (_, _) => Close();
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
             row.Children.AddRange(new Control[] { check, get, page, ok });
@@ -165,20 +165,20 @@ namespace HfSunSdr.App
                 row++;
                 return t;
             }
-            var call = Add(Lang.T("Nominativo", "Callsign"), q.Call);
-            var sent = Add(Lang.T("RST dato", "RST sent"), q.RstSent);
-            var rcvd = Add(Lang.T("RST ricevuto", "RST received"), q.RstRcvd);
-            var name = Add(Lang.T("Nome", "Name"), q.Name);
-            var comment = Add(Lang.T("Note", "Notes"), q.Comment);
+            var call = Add(Lang.T("Nominativo", "Callsign", "Rufzeichen"), q.Call);
+            var sent = Add(Lang.T("RST dato", "RST sent", "RST gesendet"), q.RstSent);
+            var rcvd = Add(Lang.T("RST ricevuto", "RST received", "RST empfangen"), q.RstRcvd);
+            var name = Add(Lang.T("Nome", "Name", "Name"), q.Name);
+            var comment = Add(Lang.T("Note", "Notes", "Notizen"), q.Comment);
             string qrg = (q.FrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
             string split = q.TxFrequencyHz > 0 && q.TxFrequencyHz != q.FrequencyHz ? $" (TX {(q.TxFrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture)})" : "";
             var info = new TextBlock
             {
-                Text = Lang.T($"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · inizio {q.StartUtc:HH:mm} UTC, fine {q.EndUtc:HH:mm} UTC", $"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · start {q.StartUtc:HH:mm} UTC, end {q.EndUtc:HH:mm} UTC"),
+                Text = Lang.T($"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · inizio {q.StartUtc:HH:mm} UTC, fine {q.EndUtc:HH:mm} UTC", $"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · start {q.StartUtc:HH:mm} UTC, end {q.EndUtc:HH:mm} UTC", $"{qrg} kHz{split} {HfSunSdr.Logging.Adif.Band(q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz)} {q.Mode} · Beginn {q.StartUtc:HH:mm} UTC, Ende {q.EndUtc:HH:mm} UTC"),
                 Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 0, 12, 8)
             };
             var ok = new Button { Content = "Log", IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
-            var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel", "Abbrechen"), IsCancel = true };
             ok.Click += (_, _) =>
             {
                 q.Call = (call.Text ?? "").Trim().ToUpperInvariant();
@@ -205,18 +205,18 @@ namespace HfSunSdr.App
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
         private static readonly (string name, uint argb)[] Palette =
         {
-            (Lang.T("Bianco", "White"), 0xFFFFFFFF), (Lang.T("Grigio chiaro", "Light grey"), 0xFFC8C8C8),
-            (Lang.T("Verde", "Green"), 0xFF22A447), (Lang.T("Verde chiaro", "Light green"), 0xFF7CFC00),
-            (Lang.T("Giallo", "Yellow"), 0xFFFFE135), (Lang.T("Oro", "Gold"), 0xFFFFD700),
-            (Lang.T("Arancione", "Orange"), 0xFFFFAA28), (Lang.T("Rosso", "Red"), 0xFFFF4040),
-            (Lang.T("Rosa", "Pink"), 0xFFFF77C8), (Lang.T("Viola", "Purple"), 0xFFB070FF),
-            (Lang.T("Blu", "Blue"), 0xFF3C8CFF), (Lang.T("Azzurro", "Light blue"), 0xFF87CEFA),
-            (Lang.T("Ciano", "Cyan"), 0xFF00E5FF), (Lang.T("Ambra", "Amber"), 0xFFFFBF00),
+            (Lang.T("Bianco", "White", "Weiß"), 0xFFFFFFFF), (Lang.T("Grigio chiaro", "Light grey", "Hellgrau"), 0xFFC8C8C8),
+            (Lang.T("Verde", "Green", "Grün"), 0xFF22A447), (Lang.T("Verde chiaro", "Light green", "Hellgrün"), 0xFF7CFC00),
+            (Lang.T("Giallo", "Yellow", "Gelb"), 0xFFFFE135), (Lang.T("Oro", "Gold", "Gold"), 0xFFFFD700),
+            (Lang.T("Arancione", "Orange", "Orange"), 0xFFFFAA28), (Lang.T("Rosso", "Red", "Rot"), 0xFFFF4040),
+            (Lang.T("Rosa", "Pink", "Rosa"), 0xFFFF77C8), (Lang.T("Viola", "Purple", "Violett"), 0xFFB070FF),
+            (Lang.T("Blu", "Blue", "Blau"), 0xFF3C8CFF), (Lang.T("Azzurro", "Light blue", "Hellblau"), 0xFF87CEFA),
+            (Lang.T("Ciano", "Cyan", "Cyan"), 0xFF00E5FF), (Lang.T("Ambra", "Amber", "Bernstein"), 0xFFFFBF00),
         };
 
         public SettingsWindow(AppSettings s)
         {
-            Title = Lang.T("Impostazioni", "Settings");
+            Title = Lang.T("Impostazioni", "Settings", "Einstellungen");
             Width = 420; SizeToContent = SizeToContent.Height;
             FontSize = 12;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -252,62 +252,62 @@ namespace HfSunSdr.App
             NumericUpDown Num(double v, double min, double max, double inc, string fmt = "0") =>
                 new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt };
 
-            Head("Lingua / Language");
-            var lang = Add("Lingua / Language", new ComboBox { ItemsSource = new[] { "Automatica / Automatic", "Italiano", "English" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, _ => 0 } });
-            ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}"));
+            Head("Lingua / Language / Sprache");
+            var lang = Add("Lingua / Language / Sprache", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automatisch", "Italiano", "English", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "de" => 3, _ => 0 } });
+            ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
-            Head(Lang.T("Radio", "Radio"));
-            var radio = Add(Lang.T("Tipo di radio", "Radio type"), new ComboBox { ItemsSource = new[] { Lang.T("SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)"), "FlexRadio (SmartSDR)", "Yaesu FT-991A (CAT / rigctld)" }, SelectedIndex = s.IsYaesu ? 2 : s.IsFlex ? 1 : 0 });
-            ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP e MB1 con ExpertSDR3 (collegamento TCI), oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP and MB1 with ExpertSDR3 (TCI link), or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)"));
+            Head(Lang.T("Radio", "Radio", "Funkgerät"));
+            var radio = Add(Lang.T("Tipo di radio", "Radio type", "Funkgerätetyp"), new ComboBox { ItemsSource = new[] { Lang.T("SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)"), "FlexRadio (SmartSDR)", "Yaesu FT-991A (CAT / rigctld)" }, SelectedIndex = s.IsYaesu ? 2 : s.IsFlex ? 1 : 0 });
+            ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP e MB1 con ExpertSDR3 (collegamento TCI), oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP and MB1 with ExpertSDR3 (TCI link), or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)", "SunSDR2 DX/PRO/QRP und MB1 mit ExpertSDR3 (TCI), FLEX-6400/6500/6600/6700, FLEX-8400/8600 und Aurora mit SmartSDR v3 oder v4 (Netzwerk-API) oder Yaesu FT-991A (CAT über USB oder rigctld)"));
 
-            var tciHead = Head(Lang.T("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)", "TCI connection (ExpertSDR3 › Options › TCI)"));
-            var host = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.TciHost });
-            var port = Add(Lang.T("Porta", "Port"), Num(s.TciPort, 1, 65535, 1));
-            var rx = Add(Lang.T("Ricevitore (TRX)", "Receiver (TRX)"), Num(s.Receiver, 0, 3, 1));
+            var tciHead = Head(Lang.T("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)", "TCI connection (ExpertSDR3 › Options › TCI)", "TCI-Verbindung (ExpertSDR3 › Optionen › TCI)"));
+            var host = Add(Lang.T("Indirizzo", "Address", "Adresse"), new TextBox { Text = s.TciHost });
+            var port = Add(Lang.T("Porta", "Port", "Port"), Num(s.TciPort, 1, 65535, 1));
+            var rx = Add(Lang.T("Ricevitore (TRX)", "Receiver (TRX)", "Empfänger (TRX)"), Num(s.Receiver, 0, 3, 1));
 
-            var flexHead = Head(Lang.T("Collegamento SmartSDR (FlexRadio)", "SmartSDR connection (FlexRadio)"));
-            var flexHost = Add(Lang.T("Indirizzo della radio", "Radio address"), new TextBox { Text = s.FlexHost, Watermark = Lang.T("vuoto = la trovo in rete", "empty = find it on the network") });
-            ToolTip.SetTip(flexHost, Lang.T($"Indirizzo IP del FlexRadio (lo vedi in SmartSDR nella finestra di scelta della radio). Vuoto: {HfSunSdr.Brand.Name} cerca la radio sulla rete locale", $"IP address of the FlexRadio (shown in SmartSDR's radio chooser). Empty: {HfSunSdr.Brand.Name} looks for the radio on the local network"));
-            var flexPort = Add(Lang.T("Porta", "Port"), Num(s.FlexPort, 1, 65535, 1));
-            var sliceNames = new[] { Lang.T("Automatica (slice TX)", "Automatic (TX slice)"), "A", "B", "C", "D", "E", "F", "G", "H" };
+            var flexHead = Head(Lang.T("Collegamento SmartSDR (FlexRadio)", "SmartSDR connection (FlexRadio)", "SmartSDR-Verbindung (FlexRadio)"));
+            var flexHost = Add(Lang.T("Indirizzo della radio", "Radio address", "Adresse des Funkgeräts"), new TextBox { Text = s.FlexHost, Watermark = Lang.T("vuoto = la trovo in rete", "empty = find it on the network", "leer = im Netzwerk suchen") });
+            ToolTip.SetTip(flexHost, Lang.T($"Indirizzo IP del FlexRadio (lo vedi in SmartSDR nella finestra di scelta della radio). Vuoto: {HfSunSdr.Brand.Name} cerca la radio sulla rete locale", $"IP address of the FlexRadio (shown in SmartSDR's radio chooser). Empty: {HfSunSdr.Brand.Name} looks for the radio on the local network", $"IP-Adresse des FlexRadio (steht in SmartSDR in der Geräteauswahl). Leer: {HfSunSdr.Brand.Name} sucht das Gerät im lokalen Netzwerk"));
+            var flexPort = Add(Lang.T("Porta", "Port", "Port"), Num(s.FlexPort, 1, 65535, 1));
+            var sliceNames = new[] { Lang.T("Automatica (slice TX)", "Automatic (TX slice)", "Automatisch (TX-Slice)"), "A", "B", "C", "D", "E", "F", "G", "H" };
             var slice = Add("Slice", new ComboBox { ItemsSource = sliceNames, SelectedIndex = Math.Clamp(s.FlexSlice, 0, 8) });
-            ToolTip.SetTip(slice, Lang.T($"La slice che {HfSunSdr.Brand.Name} ascolta e accorda. Automatica: quella con la trasmissione (TX) in SmartSDR", $"The slice {HfSunSdr.Brand.Name} listens to and tunes. Automatic: the one with transmit (TX) in SmartSDR"));
-            var dax = Add(Lang.T("Canale DAX", "DAX channel"), Num(Math.Clamp(s.DaxChannel, 1, 8), 1, 8, 1));
-            ToolTip.SetTip(dax, Lang.T("Canale DAX per l'audio del decodificatore, se la slice non ne ha già uno (l'audio arriva in rete, non serve il programma DAX). Lo skimmer usa il DAX IQ con lo stesso numero (1–4)", "DAX channel for the decoder audio, if the slice has none yet (the audio comes over the network, the DAX program is not needed). The skimmer uses DAX IQ with the same number (1–4)"));
+            ToolTip.SetTip(slice, Lang.T($"La slice che {HfSunSdr.Brand.Name} ascolta e accorda. Automatica: quella con la trasmissione (TX) in SmartSDR", $"The slice {HfSunSdr.Brand.Name} listens to and tunes. Automatic: the one with transmit (TX) in SmartSDR", $"Die Slice, die {HfSunSdr.Brand.Name} hört und abstimmt. Automatisch: die mit Senden (TX) in SmartSDR"));
+            var dax = Add(Lang.T("Canale DAX", "DAX channel", "DAX-Kanal"), Num(Math.Clamp(s.DaxChannel, 1, 8), 1, 8, 1));
+            ToolTip.SetTip(dax, Lang.T("Canale DAX per l'audio del decodificatore, se la slice non ne ha già uno (l'audio arriva in rete, non serve il programma DAX). Lo skimmer usa il DAX IQ con lo stesso numero (1–4)", "DAX channel for the decoder audio, if the slice has none yet (the audio comes over the network, the DAX program is not needed). The skimmer uses DAX IQ with the same number (1–4)", "DAX-Kanal für das Decoder-Audio, falls die Slice noch keinen hat (das Audio kommt übers Netzwerk, das DAX-Programm ist nicht nötig). Der Skimmer nutzt DAX IQ mit derselben Nummer (1–4)"));
 
             // ---- Yaesu FT-991A: CAT direkt (COM, z. B. COM5 mit 38400 Baud) oder über Hamlib rigctld
-            var ftHead = Head(Lang.T("Yaesu FT-991A (cavo USB)", "Yaesu FT-991A (USB cable)"));
-            var ftLink = Add(Lang.T("Collegamento", "Connection"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)"), "Hamlib rigctld (TCP)" }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 1) });
+            var ftHead = Head(Lang.T("Yaesu FT-991A (cavo USB)", "Yaesu FT-991A (USB cable)", "Yaesu FT-991A (USB-Kabel)"));
+            var ftLink = Add(Lang.T("Collegamento", "Connection", "Verbindung"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)", "CAT direkt (COM-Schnittstelle)"), "Hamlib rigctld (TCP)" }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 1) });
             ToolTip.SetTip(ftLink, Lang.T("Diretto: la porta COM è solo di questo programma. rigctld: la radio si condivide con WSJT-X, Log4OM ecc. (rigctld -m 1035 -r COM5 -s 38400)",
-                "Direct: the COM port belongs to this program alone. rigctld: the radio is shared with WSJT-X, Log4OM etc. (rigctld -m 1035 -r COM5 -s 38400)"));
+                "Direct: the COM port belongs to this program alone. rigctld: the radio is shared with WSJT-X, Log4OM etc. (rigctld -m 1035 -r COM5 -s 38400)", "Direkt: die COM-Schnittstelle gehört nur diesem Programm. rigctld: das Gerät wird mit WSJT-X, Log4OM usw. geteilt (rigctld -m 1035 -r COM5 -s 38400)"));
             var comPorts = new System.Collections.Generic.List<string>();
             try { foreach (var pn in System.IO.Ports.SerialPort.GetPortNames()) if (!comPorts.Contains(pn)) comPorts.Add(pn); } catch { }
             foreach (var pn in new[] { s.YaesuCatPort, s.YaesuKeyPort }) if (!string.IsNullOrWhiteSpace(pn) && !comPorts.Contains(pn)) comPorts.Add(pn);
             comPorts.Sort(StringComparer.OrdinalIgnoreCase);
-            var ftPort = Add(Lang.T("Porta COM del CAT", "CAT COM port"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuCatPort) ? s.YaesuCatPort : null });
-            ToolTip.SetTip(ftPort, Lang.T("La «Enhanced COM Port» del driver Silicon Labs CP210x (Gestione dispositivi)", "The \"Enhanced COM Port\" of the Silicon Labs CP210x driver (Device Manager)"));
+            var ftPort = Add(Lang.T("Porta COM del CAT", "CAT COM port", "CAT-Schnittstelle"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuCatPort) ? s.YaesuCatPort : null });
+            ToolTip.SetTip(ftPort, Lang.T("La «Enhanced COM Port» del driver Silicon Labs CP210x (Gestione dispositivi)", "The \"Enhanced COM Port\" of the Silicon Labs CP210x driver (Device Manager)", "Der „Enhanced COM Port“ des Silicon-Labs-CP210x-Treibers (Geräte-Manager)"));
             int[] ftBauds = { 4800, 9600, 19200, 38400 };
-            var ftBaud = Add(Lang.T("Velocità (baud)", "Speed (baud)"), new ComboBox { ItemsSource = ftBauds, SelectedIndex = Math.Max(0, Array.IndexOf(ftBauds, s.YaesuBaud)) });
+            var ftBaud = Add(Lang.T("Velocità (baud)", "Speed (baud)", "Geschwindigkeit (Baud)"), new ComboBox { ItemsSource = ftBauds, SelectedIndex = Math.Max(0, Array.IndexOf(ftBauds, s.YaesuBaud)) });
             if (Array.IndexOf(ftBauds, s.YaesuBaud) < 0) ftBaud.SelectedIndex = 3;
-            ToolTip.SetTip(ftBaud, Lang.T("Uguale al menu 031 CAT RATE della radio (8N2)", "Same as radio menu 031 CAT RATE (8N2)"));
-            var rigHost = Add(Lang.T("Indirizzo rigctld", "rigctld address"), new TextBox { Text = s.RigctldHost });
-            var rigPort = Add(Lang.T("Porta rigctld", "rigctld port"), Num(s.RigctldPort, 1, 65535, 1));
+            ToolTip.SetTip(ftBaud, Lang.T("Uguale al menu 031 CAT RATE della radio (8N2)", "Same as radio menu 031 CAT RATE (8N2)", "Wie Menü 031 CAT RATE am Gerät (8N2)"));
+            var rigHost = Add(Lang.T("Indirizzo rigctld", "rigctld address", "rigctld-Adresse"), new TextBox { Text = s.RigctldHost });
+            var rigPort = Add(Lang.T("Porta rigctld", "rigctld port", "rigctld-Port"), Num(s.RigctldPort, 1, 65535, 1));
             var audioNames = new System.Collections.Generic.List<string>();
             try { audioNames.AddRange(HfSunSdr.Audio.AudioInput.InputDevices()); } catch { }
             if (!string.IsNullOrWhiteSpace(s.YaesuAudio) && !audioNames.Exists(a => a.Contains(s.YaesuAudio, StringComparison.OrdinalIgnoreCase))) audioNames.Insert(0, s.YaesuAudio);
-            var ftAudio = Add(Lang.T("Ingresso audio", "Audio input"), new ComboBox { ItemsSource = audioNames.ToArray(), SelectedItem = audioNames.Find(a => a.Contains(s.YaesuAudio ?? "", StringComparison.OrdinalIgnoreCase)) ?? (audioNames.Count > 0 ? audioNames[0] : null) });
-            ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\""));
-            var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending"), new ComboBox
+            var ftAudio = Add(Lang.T("Ingresso audio", "Audio input", "Audio-Eingang"), new ComboBox { ItemsSource = audioNames.ToArray(), SelectedItem = audioNames.Find(a => a.Contains(s.YaesuAudio ?? "", StringComparison.OrdinalIgnoreCase)) ?? (audioNames.Count > 0 ? audioNames[0] : null) });
+            ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\"", "Das Empfangsaudio des Geräts: „USB Audio CODEC“"));
+            var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending", "CW senden"), new ComboBox
             {
-                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)") },
+                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)", "Keyer des Geräts (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)", "DTR (2. COM-Schnittstelle)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)", "RTS (2. COM-Schnittstelle)") },
                 SelectedIndex = Math.Clamp(s.YaesuKeying, 0, 2),
             });
             ToolTip.SetTip(ftKeying, Lang.T("Keyer della radio: il testo va in una memoria TEXT (KM) e parte con KY; con rigctld usa send_morse (memoria 1). DTR/RTS: menu 060 PC KEYING, porta «Standard COM Port»",
-                "Radio keyer: the text goes into a TEXT memory (KM) and is played with KY; with rigctld it uses send_morse (memory 1). DTR/RTS: menu 060 PC KEYING, \"Standard COM Port\""));
-            var ftKeyPort = Add(Lang.T("Porta COM DTR/RTS", "DTR/RTS COM port"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuKeyPort) ? s.YaesuKeyPort : null });
-            var ftMem = Add(Lang.T("Memoria TEXT usata", "TEXT memory used"), Num(Math.Clamp(s.YaesuMemory, 1, 5), 1, 5, 1));
-            ToolTip.SetTip(ftMem, Lang.T("Questa memoria (1–5) viene sovrascritta; nel menu 017–021 va impostata su TEXT", "This memory (1–5) gets overwritten; set it to TEXT in menu 017–021"));
-            var ftDirect = Add(Lang.T("Frequenza CW", "CW frequency"), new CheckBox { IsChecked = s.YaesuCwDirectFreq, Content = Lang.T("menu 059 = DIRECT FREQ", "menu 059 = DIRECT FREQ") });
+                "Radio keyer: the text goes into a TEXT memory (KM) and is played with KY; with rigctld it uses send_morse (memory 1). DTR/RTS: menu 060 PC KEYING, \"Standard COM Port\"", "Keyer des Geräts: der Text kommt in einen TEXT-Speicher (KM) und wird mit KY gesendet; bei rigctld über send_morse (Speicher 1). DTR/RTS: Menü 060 PC KEYING, „Standard COM Port“"));
+            var ftKeyPort = Add(Lang.T("Porta COM DTR/RTS", "DTR/RTS COM port", "COM-Schnittstelle DTR/RTS"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuKeyPort) ? s.YaesuKeyPort : null });
+            var ftMem = Add(Lang.T("Memoria TEXT usata", "TEXT memory used", "Benutzter TEXT-Speicher"), Num(Math.Clamp(s.YaesuMemory, 1, 5), 1, 5, 1));
+            ToolTip.SetTip(ftMem, Lang.T("Questa memoria (1–5) viene sovrascritta; nel menu 017–021 va impostata su TEXT", "This memory (1–5) gets overwritten; set it to TEXT in menu 017–021", "Dieser Speicher (1–5) wird überschrieben; im Menü 017–021 auf TEXT stellen"));
+            var ftDirect = Add(Lang.T("Frequenza CW", "CW frequency", "CW-Frequenz"), new CheckBox { IsChecked = s.YaesuCwDirectFreq, Content = Lang.T("menu 059 = DIRECT FREQ", "menu 059 = DIRECT FREQ", "Menü 059 = DIRECT FREQ") });
 
             var tciRows = new Control[] { tciHead, host, port, rx };
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
@@ -332,65 +332,65 @@ namespace HfSunSdr.App
             ShowRadio();
 
 #if MB1
-            Head(Lang.T("CAT Kenwood su porta COM (amplificatore)", "Kenwood CAT on COM port (amplifier)"));
-            var catOn = Add(Lang.T("Porta CAT", "CAT port"), new CheckBox { IsChecked = s.CatEnabled, Content = Lang.T("accesa (emula una radio Kenwood)", "on (emulates a Kenwood radio)") });
-            ToolTip.SetTip(catOn, Lang.T("Per amplificatori come SPE Expert 1K / 1.5K: sull'ampli scegli CAT KENWOOD e la stessa velocità. La frequenza arriva da ExpertSDR3 via TCI", "For amplifiers such as SPE Expert 1K / 1.5K: on the amp choose CAT KENWOOD and the same speed. The frequency comes from ExpertSDR3 via TCI"));
+            Head(Lang.T("CAT Kenwood su porta COM (amplificatore)", "Kenwood CAT on COM port (amplifier)", "Kenwood-CAT an COM-Schnittstelle (Endstufe)"));
+            var catOn = Add(Lang.T("Porta CAT", "CAT port", "CAT-Schnittstelle"), new CheckBox { IsChecked = s.CatEnabled, Content = Lang.T("accesa (emula una radio Kenwood)", "on (emulates a Kenwood radio)", "an (bildet ein Kenwood-Gerät nach)") });
+            ToolTip.SetTip(catOn, Lang.T("Per amplificatori come SPE Expert 1K / 1.5K: sull'ampli scegli CAT KENWOOD e la stessa velocità. La frequenza arriva da ExpertSDR3 via TCI", "For amplifiers such as SPE Expert 1K / 1.5K: on the amp choose CAT KENWOOD and the same speed. The frequency comes from ExpertSDR3 via TCI", "Für Endstufen wie SPE Expert 1K / 1.5K: an der Endstufe CAT KENWOOD und dieselbe Geschwindigkeit wählen. Die Frequenz kommt per TCI von ExpertSDR3"));
             var ports = new System.Collections.Generic.List<string> { "COM1", "COM2", "COM3", "COM4" };
             foreach (var pn in CatSerial.Ports()) if (!System.Linq.Enumerable.Contains(ports, pn, StringComparer.OrdinalIgnoreCase)) ports.Add(pn);
             if (!string.IsNullOrWhiteSpace(s.CatPort) && !System.Linq.Enumerable.Contains(ports, s.CatPort, StringComparer.OrdinalIgnoreCase)) ports.Add(s.CatPort);
-            var catPort = Add(Lang.T("Porta COM", "COM port"), new ComboBox { ItemsSource = ports, SelectedIndex = Math.Max(0, ports.FindIndex(x => string.Equals(x, s.CatPort, StringComparison.OrdinalIgnoreCase))) });
+            var catPort = Add(Lang.T("Porta COM", "COM port", "COM-Schnittstelle"), new ComboBox { ItemsSource = ports, SelectedIndex = Math.Max(0, ports.FindIndex(x => string.Equals(x, s.CatPort, StringComparison.OrdinalIgnoreCase))) });
             int[] bauds = { 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200 };
-            var catBaud = Add(Lang.T("Velocità (baud)", "Speed (baud)"), new ComboBox { ItemsSource = bauds, SelectedIndex = Math.Max(0, Array.IndexOf(bauds, s.CatBaud)) });
+            var catBaud = Add(Lang.T("Velocità (baud)", "Speed (baud)", "Geschwindigkeit (Baud)"), new ComboBox { ItemsSource = bauds, SelectedIndex = Math.Max(0, Array.IndexOf(bauds, s.CatBaud)) });
             if (catBaud.SelectedIndex == 0 && s.CatBaud != 1200) catBaud.SelectedIndex = 2;
-            ToolTip.SetTip(catBaud, Lang.T("8 bit, nessuna parità, 1 bit di stop, senza controllo di flusso", "8 bits, no parity, 1 stop bit, no flow control"));
+            ToolTip.SetTip(catBaud, Lang.T("8 bit, nessuna parità, 1 bit di stop, senza controllo di flusso", "8 bits, no parity, 1 stop bit, no flow control", "8 Bit, keine Parität, 1 Stoppbit, keine Flusskontrolle"));
             string[] ids = { "TS-2000 (ID019)", "TS-480 (ID020)", "TS-590S (ID021)", "TS-590SG (ID023)" };
             string[] idVals = { "019", "020", "021", "023" };
-            var catId = Add(Lang.T("Radio emulata", "Emulated radio"), new ComboBox { ItemsSource = ids, SelectedIndex = Math.Max(0, Array.IndexOf(idVals, s.CatId)) });
-            var catAuto = Add(Lang.T("Invio automatico", "Automatic send"), new CheckBox { IsChecked = s.CatAutoSend, Content = Lang.T("manda la frequenza a ogni cambio", "send the frequency on every change") });
-            ToolTip.SetTip(catAuto, Lang.T("Oltre a rispondere quando l'ampli chiede (FA; IF;), manda IF; da solo quando cambi frequenza, modo o banda: serve agli apparati che ascoltano senza chiedere", "Besides answering when the amp asks (FA; IF;), sends IF; by itself when you change frequency, mode or band: needed by devices that listen without asking"));
+            var catId = Add(Lang.T("Radio emulata", "Emulated radio", "Nachgebildetes Gerät"), new ComboBox { ItemsSource = ids, SelectedIndex = Math.Max(0, Array.IndexOf(idVals, s.CatId)) });
+            var catAuto = Add(Lang.T("Invio automatico", "Automatic send", "Automatisch senden"), new CheckBox { IsChecked = s.CatAutoSend, Content = Lang.T("manda la frequenza a ogni cambio", "send the frequency on every change", "Frequenz bei jeder Änderung senden") });
+            ToolTip.SetTip(catAuto, Lang.T("Oltre a rispondere quando l'ampli chiede (FA; IF;), manda IF; da solo quando cambi frequenza, modo o banda: serve agli apparati che ascoltano senza chiedere", "Besides answering when the amp asks (FA; IF;), sends IF; by itself when you change frequency, mode or band: needed by devices that listen without asking", "Antwortet nicht nur auf Anfragen der Endstufe (FA; IF;), sondern sendet IF; von selbst, wenn Frequenz, Betriebsart oder Band wechseln: nötig für Geräte, die nur mithören"));
 #endif
 
-            Head(Lang.T("Operatore", "Operator"));
-            var my = Add(Lang.T("Il mio nominativo", "My callsign"), new TextBox { Text = s.MyCall });
-            var name = Add(Lang.T("Il mio nome", "My name"), new TextBox { Text = s.Name });
-            var rst = Add(Lang.T("Rapporto {RST}", "Report {RST}"), new TextBox { Text = s.Rst });
-            var nr = Add(Lang.T("Numero {NR}", "Serial {NR}"), Num(s.Nr, 1, 99999, 1));
-            var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
+            Head(Lang.T("Operatore", "Operator", "Operator"));
+            var my = Add(Lang.T("Il mio nominativo", "My callsign", "Mein Rufzeichen"), new TextBox { Text = s.MyCall });
+            var name = Add(Lang.T("Il mio nome", "My name", "Mein Name"), new TextBox { Text = s.Name });
+            var rst = Add(Lang.T("Rapporto {RST}", "Report {RST}", "Rapport {RST}"), new TextBox { Text = s.Rst });
+            var nr = Add(Lang.T("Numero {NR}", "Serial {NR}", "Nummer {NR}"), Num(s.Nr, 1, 99999, 1));
+            var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)", "Verzögerung PTT → CW (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
 
             Head("Log QSO (Log4OM)");
-            var logUdp = Add(Lang.T("Invio UDP", "UDP send"), new CheckBox { IsChecked = s.LogUdpOn, Content = Lang.T("manda il QSO al programma di log", "send the QSO to the logging program") });
-            var logFmt = Add(Lang.T("Formato", "Format"), new ComboBox { ItemsSource = new[] { Lang.T("come WSJT-X/JTDX (Logged ADIF)", "like WSJT-X/JTDX (Logged ADIF)"), Lang.T("come WSJT-X (QSO Logged)", "like WSJT-X (QSO Logged)"), Lang.T("ADIF in testo", "plain ADIF text") }, SelectedIndex = s.LogFormat });
-            ToolTip.SetTip(logFmt, Lang.T("Come WSJT-X/JTDX: va bene la connessione UDP in ingresso di Log4OM che già usi per JTDX (tipo JT_MESSAGE, di solito porta 2237). ", "Like WSJT-X/JTDX: works with the Log4OM inbound UDP connection you already use for JTDX (type JT_MESSAGE, usually port 2237). ") +
-                Lang.T("ADIF in testo: serve una connessione di tipo ADIF_MESSAGE (per esempio sulla porta 2333)", "Plain ADIF text: needs a connection of type ADIF_MESSAGE (for example on port 2333)"));
-            var logHost = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.LogUdpHost });
-            var logPort = Add(Lang.T("Porta UDP", "UDP port"), Num(s.LogUdpPort, 1, 65535, 1));
-            var logFile = Add(Lang.T("File ADIF", "ADIF file"), new TextBox { Text = s.LogFile, Watermark = Lang.T($"Documenti › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}", $"Documents › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}") });
-            ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive"));
-            ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsYaesu ? "FT-991A: solo con DTR/RTS; col keyer della radio vale il menu 057" : s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsYaesu ? "FT-991A: only with DTR/RTS; with the radio keyer menu 057 applies" : s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
+            var logUdp = Add(Lang.T("Invio UDP", "UDP send", "UDP senden"), new CheckBox { IsChecked = s.LogUdpOn, Content = Lang.T("manda il QSO al programma di log", "send the QSO to the logging program", "QSO an das Logprogramm senden") });
+            var logFmt = Add(Lang.T("Formato", "Format", "Format"), new ComboBox { ItemsSource = new[] { Lang.T("come WSJT-X/JTDX (Logged ADIF)", "like WSJT-X/JTDX (Logged ADIF)", "wie WSJT-X/JTDX (Logged ADIF)"), Lang.T("come WSJT-X (QSO Logged)", "like WSJT-X (QSO Logged)", "wie WSJT-X (QSO Logged)"), Lang.T("ADIF in testo", "plain ADIF text", "ADIF als Text") }, SelectedIndex = s.LogFormat });
+            ToolTip.SetTip(logFmt, Lang.T("Come WSJT-X/JTDX: va bene la connessione UDP in ingresso di Log4OM che già usi per JTDX (tipo JT_MESSAGE, di solito porta 2237). ", "Like WSJT-X/JTDX: works with the Log4OM inbound UDP connection you already use for JTDX (type JT_MESSAGE, usually port 2237). ", "Wie WSJT-X/JTDX: passt zur eingehenden UDP-Verbindung von Log4OM, die du schon für JTDX nutzt (Typ JT_MESSAGE, meist Port 2237). ") +
+                Lang.T("ADIF in testo: serve una connessione di tipo ADIF_MESSAGE (per esempio sulla porta 2333)", "Plain ADIF text: needs a connection of type ADIF_MESSAGE (for example on port 2333)", "ADIF als Text: braucht eine Verbindung vom Typ ADIF_MESSAGE (z. B. auf Port 2333)"));
+            var logHost = Add(Lang.T("Indirizzo", "Address", "Adresse"), new TextBox { Text = s.LogUdpHost });
+            var logPort = Add(Lang.T("Porta UDP", "UDP port", "UDP-Port"), Num(s.LogUdpPort, 1, 65535, 1));
+            var logFile = Add(Lang.T("File ADIF", "ADIF file", "ADIF-Datei"), new TextBox { Text = s.LogFile, Watermark = Lang.T($"Documenti › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}", $"Documents › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}", $"Dokumente › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}") });
+            ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive", "Jedes QSO wird auch an diese Datei angehängt: jedes Logprogramm kann sie importieren, falls das UDP-Senden nicht ankam"));
+            ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsYaesu ? "FT-991A: solo con DTR/RTS; col keyer della radio vale il menu 057" : s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsYaesu ? "FT-991A: only with DTR/RTS; with the radio keyer menu 057 applies" : s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")", "Wartezeit zwischen dem Umschalten auf Senden und dem ersten CW-Element, damit die Relais von Endstufe und Antenne Zeit haben (" + (s.IsYaesu ? "FT-991A: nur bei DTR/RTS; beim Keyer des Geräts gilt Menü 057" : s.IsFlex ? "beim Flex in SmartSDR einstellen: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
 
-            Head(Lang.T("Decodificatore", "Decoder"));
-            var deep = Add(Lang.T("Motore", "Engine"), new CheckBox { IsChecked = s.UseDeep, Content = Lang.T("DeepCW, rete neurale (se no: classico)", "DeepCW neural network (otherwise: classic)") });
-            ToolTip.SetTip(deep, Lang.T("DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo", "DeepCW makes far fewer errors with noise, QSB and nearby stations; the text arrives about 2 seconds late"));
-            var autoPitch = Add(Lang.T("Pitch dalla radio", "Pitch from the radio"), new CheckBox { IsChecked = s.AutoPitch, Content = s.IsYaesu ? Lang.T("dal pitch CW della radio (KP)", "from the radio's CW pitch (KP)") : s.IsFlex ? Lang.T("dal pitch CW di SmartSDR", "from the SmartSDR CW pitch") : Lang.T("dal filtro di ricezione di ExpertSDR3", "from the ExpertSDR3 receive filter") });
+            Head(Lang.T("Decodificatore", "Decoder", "Decoder"));
+            var deep = Add(Lang.T("Motore", "Engine", "Verfahren"), new CheckBox { IsChecked = s.UseDeep, Content = Lang.T("DeepCW, rete neurale (se no: classico)", "DeepCW neural network (otherwise: classic)", "Neuronales Netz DeepCW (sonst: klassisch)") });
+            ToolTip.SetTip(deep, Lang.T("DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo", "DeepCW makes far fewer errors with noise, QSB and nearby stations; the text arrives about 2 seconds late", "DeepCW macht bei Rauschen, QSB und Nachbarstationen viel weniger Fehler; der Text kommt etwa 2 Sekunden später"));
+            var autoPitch = Add(Lang.T("Pitch dalla radio", "Pitch from the radio", "Pitch vom Funkgerät"), new CheckBox { IsChecked = s.AutoPitch, Content = s.IsYaesu ? Lang.T("dal pitch CW della radio (KP)", "from the radio's CW pitch (KP)", "vom CW-Pitch des Geräts (KP)") : s.IsFlex ? Lang.T("dal pitch CW di SmartSDR", "from the SmartSDR CW pitch", "vom CW-Pitch in SmartSDR") : Lang.T("dal filtro di ricezione di ExpertSDR3", "from the ExpertSDR3 receive filter", "vom Empfangsfilter in ExpertSDR3") });
             var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
-            var track = Add(Lang.T("Aggancio automatico", "Automatic lock"), new CheckBox { IsChecked = s.AutoTrack, Content = Lang.T("segue il segnale vicino al pitch", "follows the signal near the pitch") });
-            var thr = Add(Lang.T("Soglia (classico, 0,25–0,75)", "Threshold (classic, 0.25–0.75)"), Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
-            var afc = Add(Lang.T("Autocentratura (AFC)", "Auto-centering (AFC)"), new CheckBox { IsChecked = s.AutoCenter, Content = Lang.T("sposta il VFO per tenere il segnale sul pitch (spenta: il decodificatore insegue da solo)", "moves the VFO to keep the signal on the pitch (off: the decoder follows by itself)") });
-            var wpm = Add(Lang.T("Velocità RX fissa (classico)", "Fixed RX speed (classic)"), Num(s.FixedRxWpm, 0, 60, 1));
-            ToolTip.SetTip(wpm, Lang.T("Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo", "Classic decoder only; 0 = automatic. DeepCW finds the speed by itself"));
-            var inten = Add(Lang.T("Intensità cascata", "Waterfall intensity"), new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
-            ToolTip.SetTip(inten, Lang.T("Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità", "Also with Ctrl + wheel on the waterfall; the wheel alone changes the speed"));
-            var white = Add(Lang.T("Bianco dei segnali forti", "White of strong signals"), new Slider { Minimum = 0, Maximum = 100, Value = s.WaterfallWhite });
-            ToolTip.SetTip(white, Lang.T("A sinistra i segnali fortissimi restano verdi e non abbagliano; anche con Maiusc + rotella sulla cascata", "To the left very strong signals stay green and do not dazzle; also with Shift + wheel on the waterfall"));
-            var zoom = Add(Lang.T("Zoom interfaccia", "Interface zoom"), new ComboBox { ItemsSource = new[] { Lang.T("Automatico", "Automatic"), "100 %", "125 %", "150 %", "175 %", "200 %", "250 %" }, SelectedIndex = s.UiScale switch { <= 0 => 0, < 1.13 => 1, < 1.38 => 2, < 1.63 => 3, < 1.88 => 4, < 2.25 => 5, _ => 6 } });
-            ToolTip.SetTip(zoom, Lang.T("Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0", "For large high-resolution screens; also with Ctrl + \"+\", Ctrl + \"−\" and Ctrl + 0"));
+            var track = Add(Lang.T("Aggancio automatico", "Automatic lock", "Automatisch einrasten"), new CheckBox { IsChecked = s.AutoTrack, Content = Lang.T("segue il segnale vicino al pitch", "follows the signal near the pitch", "folgt dem Signal nahe dem Pitch") });
+            var thr = Add(Lang.T("Soglia (classico, 0,25–0,75)", "Threshold (classic, 0.25–0.75)", "Schwelle (klassisch, 0,25–0,75)"), Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
+            var afc = Add(Lang.T("Autocentratura (AFC)", "Auto-centering (AFC)", "Automatische Mitte (AFC)"), new CheckBox { IsChecked = s.AutoCenter, Content = Lang.T("sposta il VFO per tenere il segnale sul pitch (spenta: il decodificatore insegue da solo)", "moves the VFO to keep the signal on the pitch (off: the decoder follows by itself)", "verstellt den VFO, damit das Signal auf dem Pitch bleibt (aus: der Decoder folgt von selbst)") });
+            var wpm = Add(Lang.T("Velocità RX fissa (classico)", "Fixed RX speed (classic)", "Feste Empfangsgeschwindigkeit (klassisch)"), Num(s.FixedRxWpm, 0, 60, 1));
+            ToolTip.SetTip(wpm, Lang.T("Solo per il decodificatore classico; 0 = automatica. DeepCW trova la velocità da solo", "Classic decoder only; 0 = automatic. DeepCW finds the speed by itself", "Nur klassischer Decoder; 0 = automatisch. DeepCW findet das Tempo selbst"));
+            var inten = Add(Lang.T("Intensità cascata", "Waterfall intensity", "Helligkeit des Wasserfalls"), new Slider { Minimum = 0, Maximum = 100, Value = s.Intensity });
+            ToolTip.SetTip(inten, Lang.T("Anche con Ctrl + rotella sulla cascata; la rotella da sola cambia la velocità", "Also with Ctrl + wheel on the waterfall; the wheel alone changes the speed", "Auch mit Strg + Mausrad auf dem Wasserfall; das Mausrad allein ändert die Geschwindigkeit"));
+            var white = Add(Lang.T("Bianco dei segnali forti", "White of strong signals", "Weiß starker Signale"), new Slider { Minimum = 0, Maximum = 100, Value = s.WaterfallWhite });
+            ToolTip.SetTip(white, Lang.T("A sinistra i segnali fortissimi restano verdi e non abbagliano; anche con Maiusc + rotella sulla cascata", "To the left very strong signals stay green and do not dazzle; also with Shift + wheel on the waterfall", "Ganz links bleiben sehr starke Signale grün und blenden nicht; auch mit Umschalt + Mausrad auf dem Wasserfall"));
+            var zoom = Add(Lang.T("Zoom interfaccia", "Interface zoom", "Zoom der Oberfläche"), new ComboBox { ItemsSource = new[] { Lang.T("Automatico", "Automatic", "Automatisch"), "100 %", "125 %", "150 %", "175 %", "200 %", "250 %" }, SelectedIndex = s.UiScale switch { <= 0 => 0, < 1.13 => 1, < 1.38 => 2, < 1.63 => 3, < 1.88 => 4, < 2.25 => 5, _ => 6 } });
+            ToolTip.SetTip(zoom, Lang.T("Per gli schermi grandi ad alta risoluzione; anche con Ctrl + «+», Ctrl + «−» e Ctrl + 0", "For large high-resolution screens; also with Ctrl + \"+\", Ctrl + \"−\" and Ctrl + 0", "Für große, hochauflösende Bildschirme; auch mit Strg + „+“, Strg + „−“ und Strg + 0"));
 
             // colori a scelta: un quadratino del colore e il nome; un colore fuori elenco resta come «attuale»
             ComboBox ColorBox(uint current)
             {
                 var list = new List<(string name, uint argb)>(Palette);
                 int idx = list.FindIndex(x => (x.argb | 0xFF000000u) == (current | 0xFF000000u));
-                if (idx < 0) { list.Add((Lang.T("attuale", "current"), current)); idx = list.Count - 1; }
+                if (idx < 0) { list.Add((Lang.T("attuale", "current", "aktuell"), current)); idx = list.Count - 1; }
                 var items = new List<Control>();
                 foreach (var (name, argb) in list)
                 {
@@ -403,47 +403,47 @@ namespace HfSunSdr.App
             }
             static uint ColorOf(ComboBox c, uint fallback) => c.SelectedItem is Control { Tag: uint v } ? v : fallback;
 
-            Head(Lang.T("Aspetto del testo", "Text appearance"));
-            var fonts = new List<string> { Lang.T("Predefinito (monospazio)", "Default (monospace)") };
+            Head(Lang.T("Aspetto del testo", "Text appearance", "Textdarstellung"));
+            var fonts = new List<string> { Lang.T("Predefinito (monospazio)", "Default (monospace)", "Standard (nichtproportional)") };
             try { foreach (var ff in Avalonia.Media.FontManager.Current.SystemFonts) fonts.Add(ff.Name); } catch { }
             fonts = fonts.Take(1).Concat(fonts.Skip(1).Distinct().OrderBy(x => x, StringComparer.OrdinalIgnoreCase)).ToList();
             int fi = string.IsNullOrWhiteSpace(s.TextFont) ? 0 : fonts.FindIndex(x => string.Equals(x, s.TextFont, StringComparison.OrdinalIgnoreCase));
             if (fi < 0) { fonts.Add(s.TextFont); fi = fonts.Count - 1; }
-            var font = Add(Lang.T("Carattere", "Font"), new ComboBox { ItemsSource = fonts, SelectedIndex = fi, MaxDropDownHeight = 400 });
-            ToolTip.SetTip(font, Lang.T("Per il testo decodificato, l'elenco dello skimmer, i tasti delle macro e la casella di trasmissione. Un carattere monospazio tiene allineate le colonne", "For the decoded text, the skimmer list, the macro buttons and the transmit box. A monospaced font keeps the columns aligned"));
-            var decSize = Add(Lang.T("Dimensione decodifica", "Decode size"), Num(s.DecodeFontSize, 8, 48, 1));
-            var skimSize = Add(Lang.T("Dimensione skimmer", "Skimmer size"), Num(s.SkimFontSize, 8, 36, 1));
-            var macroSize = Add(Lang.T("Dimensione tasti macro", "Macro button size"), Num(s.MacroFontSize, 8, 28, 1));
-            var textColor = Add(Lang.T("Colore del testo", "Text colour"), ColorBox(s.TextColor));
-            ToolTip.SetTip(textColor, Lang.T("Testo decodificato e testo dell'elenco dello skimmer", "Decoded text and the text in the skimmer list"));
+            var font = Add(Lang.T("Carattere", "Font", "Schriftart"), new ComboBox { ItemsSource = fonts, SelectedIndex = fi, MaxDropDownHeight = 400 });
+            ToolTip.SetTip(font, Lang.T("Per il testo decodificato, l'elenco dello skimmer, i tasti delle macro e la casella di trasmissione. Un carattere monospazio tiene allineate le colonne", "For the decoded text, the skimmer list, the macro buttons and the transmit box. A monospaced font keeps the columns aligned", "Für den dekodierten Text, die Skimmer-Liste, die Makrotasten und das Sendefeld. Eine nichtproportionale Schrift hält die Spalten bündig"));
+            var decSize = Add(Lang.T("Dimensione decodifica", "Decode size", "Größe Dekodierung"), Num(s.DecodeFontSize, 8, 48, 1));
+            var skimSize = Add(Lang.T("Dimensione skimmer", "Skimmer size", "Größe Skimmer"), Num(s.SkimFontSize, 8, 36, 1));
+            var macroSize = Add(Lang.T("Dimensione tasti macro", "Macro button size", "Größe Makrotasten"), Num(s.MacroFontSize, 8, 28, 1));
+            var textColor = Add(Lang.T("Colore del testo", "Text colour", "Textfarbe"), ColorBox(s.TextColor));
+            ToolTip.SetTip(textColor, Lang.T("Testo decodificato e testo dell'elenco dello skimmer", "Decoded text and the text in the skimmer list", "Dekodierter Text und Text in der Skimmer-Liste"));
 
-            Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)"));
-            var iq = Add(Lang.T("Larghezza di banda", "Bandwidth"), new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
-            var det = Add(Lang.T("Soglia di rilevamento (dB)", "Detection threshold (dB)"), Num(s.SkimmerDetectDb, 4, 20, 1));
-            var deepN = Add(Lang.T("Segnali con DeepCW", "Signals with DeepCW"), Num(s.SkimmerDeepChannels, 0, 200, 4));
-            ToolTip.SetTip(deepN, Lang.T("I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)", "The strongest skimmer signals decoded with the neural network; each costs about 0.6 % of one core (the work is spread over the PC cores)"));
-            var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q") });
-            string[] where = { Lang.T($"solo su {HfSunSdr.Brand.Name}", $"on {HfSunSdr.Brand.Name} only"), Lang.T($"solo su {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.RadioApp} only"), Lang.T($"su {HfSunSdr.Brand.Name} ed {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.Name} and {HfSunSdr.Brand.RadioApp}") };
-            var spotsWhere = Add(Lang.T("Nominativi decodificati", "Decoded callsigns"), new ComboBox { ItemsSource = where, SelectedIndex = s.SpotsWhere });
-            ToolTip.SetTip(spotsWhere, Lang.T($"{HfSunSdr.Brand.Name}: in verde sulla cascata. {HfSunSdr.Brand.RadioApp}: spot verdi sul panorama della radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: in green on the waterfall. {HfSunSdr.Brand.RadioApp}: green spots on the radio panorama (via {HfSunSdr.Brand.Link})"));
-            var where599 = Add(Lang.T("Ultimo e penultimo 599", "Last and previous 599"), new ComboBox { ItemsSource = where, SelectedIndex = s.Where599 });
-            ToolTip.SetTip(where599, Lang.T($"{HfSunSdr.Brand.Name}: frecce rossa e arancione nello skimmer. {HfSunSdr.Brand.RadioApp}: spot «599-NOMINATIVO» rosso e arancione sul panorama", $"{HfSunSdr.Brand.Name}: red and orange arrows in the skimmer. {HfSunSdr.Brand.RadioApp}: red and orange \"599-CALL\" spots on the panorama"));
-            var spotColor = Add(Lang.T($"Colore spot su {HfSunSdr.Brand.RadioApp}", $"Spot colour on {HfSunSdr.Brand.RadioApp}"), ColorBox(s.SpotColor));
-            ToolTip.SetTip(spotColor, Lang.T($"Colore dei nominativi decodificati sul panorama di {HfSunSdr.Brand.RadioApp}. Carattere e dimensione li decide {HfSunSdr.Brand.RadioApp}", $"Colour of the decoded callsigns on the {HfSunSdr.Brand.RadioApp} panorama. Font and size are set by {HfSunSdr.Brand.RadioApp}"));
-            var last599Color = Add(Lang.T("Colore ultimo 599", "Last 599 colour"), ColorBox(s.Spot599LastColor));
-            var prev599Color = Add(Lang.T("Colore penultimo 599", "Previous 599 colour"), ColorBox(s.Spot599PrevColor));
-            var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost") });
-            var spotPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.SpotServerPort, 1, 65535, 1));
-            Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)"));
-            var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = Lang.T("mostra gli spot del cluster", "show the cluster spots") });
-            var clHost = Add(Lang.T("Indirizzo", "Address"), new TextBox { Text = s.ClusterHost, Watermark = Lang.T("127.0.0.1 = Log4OM su questo PC", "127.0.0.1 = Log4OM on this PC") });
-            var clPort = Add(Lang.T("Porta Telnet", "Telnet port"), Num(s.ClusterPort, 1, 65535, 1));
-            ToolTip.SetTip(clHost, Lang.T("In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo", "In Log4OM: Settings › Cluster › enable the internal \"Cluster server\" (it forwards the spots Log4OM receives) and enter its port here. Any DX cluster works too (telnet host and port): the login is your callsign"));
-            var qsyClear = Add(Lang.T("Cambio di frequenza", "Frequency change"), new CheckBox { IsChecked = s.ClearOnQsy, Content = Lang.T("pulisci lo schermo di decodifica", "clear the decode screen") });
-            ToolTip.SetTip(qsyClear, Lang.T("Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer", "When you turn the knob or change band (moves of 300 Hz or more, once the knob stops) the decoded text is cleared. Clicks on the waterfall and skimmer double-clicks do not count"));
-            var upd = Add(Lang.T("Aggiornamenti", "Updates"), new CheckBox { IsChecked = s.CheckUpdates, Content = Lang.T("controlla su GitHub all'avvio e ogni 2 ore", "check GitHub at startup and every 2 hours") });
-            var logBtn = new Button { Content = Lang.T("Apri la cartella del registro", "Open the log folder"), Padding = new Thickness(8, 2) };
-            ToolTip.SetTip(logBtn, Lang.T($"Se qualcosa non va, manda allo sviluppatore il file {System.IO.Path.GetFileName(Engine.LogPath)} che trovi in questa cartella ({Engine.LogFolder})", $"If something goes wrong, send the developer the file {System.IO.Path.GetFileName(Engine.LogPath)} found in this folder ({Engine.LogFolder})"));
+            Head(Lang.T("Skimmer (flusso IQ)", "Skimmer (IQ stream)", "Skimmer (IQ-Strom)"));
+            var iq = Add(Lang.T("Larghezza di banda", "Bandwidth", "Bandbreite"), new ComboBox { ItemsSource = new[] { "48 kHz", "96 kHz", "192 kHz" }, SelectedIndex = s.IqRate switch { 48000 => 0, 192000 => 2, _ => 1 } });
+            var det = Add(Lang.T("Soglia di rilevamento (dB)", "Detection threshold (dB)", "Erkennungsschwelle (dB)"), Num(s.SkimmerDetectDb, 4, 20, 1));
+            var deepN = Add(Lang.T("Segnali con DeepCW", "Signals with DeepCW", "Signale mit DeepCW"), Num(s.SkimmerDeepChannels, 0, 200, 4));
+            ToolTip.SetTip(deepN, Lang.T("I segnali più forti dello skimmer decodificati con la rete neurale; ognuno costa circa lo 0,6 % di un core (i calcoli si dividono sui core del PC)", "The strongest skimmer signals decoded with the neural network; each costs about 0.6 % of one core (the work is spread over the PC cores)", "Die stärksten Skimmer-Signale werden mit dem neuronalen Netz dekodiert; jedes kostet etwa 0,6 % eines Kerns (die Arbeit wird auf die Kerne verteilt)"));
+            var mir = Add(Lang.T("Spettro rovesciato", "Inverted spectrum", "Spektrum gespiegelt"), new CheckBox { IsChecked = s.SkimmerMirror, Content = Lang.T("scambia I e Q", "swap I and Q", "I und Q tauschen") });
+            string[] where = { Lang.T($"solo su {HfSunSdr.Brand.Name}", $"on {HfSunSdr.Brand.Name} only", $"nur in {HfSunSdr.Brand.Name}"), Lang.T($"solo su {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.RadioApp} only", $"nur in {HfSunSdr.Brand.RadioApp}"), Lang.T($"su {HfSunSdr.Brand.Name} ed {HfSunSdr.Brand.RadioApp}", $"on {HfSunSdr.Brand.Name} and {HfSunSdr.Brand.RadioApp}", $"in {HfSunSdr.Brand.Name} und {HfSunSdr.Brand.RadioApp}") };
+            var spotsWhere = Add(Lang.T("Nominativi decodificati", "Decoded callsigns", "Dekodierte Rufzeichen"), new ComboBox { ItemsSource = where, SelectedIndex = s.SpotsWhere });
+            ToolTip.SetTip(spotsWhere, Lang.T($"{HfSunSdr.Brand.Name}: in verde sulla cascata. {HfSunSdr.Brand.RadioApp}: spot verdi sul panorama della radio (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: in green on the waterfall. {HfSunSdr.Brand.RadioApp}: green spots on the radio panorama (via {HfSunSdr.Brand.Link})", $"{HfSunSdr.Brand.Name}: grün auf dem Wasserfall. {HfSunSdr.Brand.RadioApp}: grüne Spots auf dem Panorama des Geräts (über {HfSunSdr.Brand.Link})"));
+            var where599 = Add(Lang.T("Ultimo e penultimo 599", "Last and previous 599", "Letzter und vorletzter 599"), new ComboBox { ItemsSource = where, SelectedIndex = s.Where599 });
+            ToolTip.SetTip(where599, Lang.T($"{HfSunSdr.Brand.Name}: frecce rossa e arancione nello skimmer. {HfSunSdr.Brand.RadioApp}: spot «599-NOMINATIVO» rosso e arancione sul panorama", $"{HfSunSdr.Brand.Name}: red and orange arrows in the skimmer. {HfSunSdr.Brand.RadioApp}: red and orange \"599-CALL\" spots on the panorama", $"{HfSunSdr.Brand.Name}: rote und orange Pfeile im Skimmer. {HfSunSdr.Brand.RadioApp}: rote und orange „599-CALL“-Spots auf dem Panorama"));
+            var spotColor = Add(Lang.T($"Colore spot su {HfSunSdr.Brand.RadioApp}", $"Spot colour on {HfSunSdr.Brand.RadioApp}", $"Spot-Farbe in {HfSunSdr.Brand.RadioApp}"), ColorBox(s.SpotColor));
+            ToolTip.SetTip(spotColor, Lang.T($"Colore dei nominativi decodificati sul panorama di {HfSunSdr.Brand.RadioApp}. Carattere e dimensione li decide {HfSunSdr.Brand.RadioApp}", $"Colour of the decoded callsigns on the {HfSunSdr.Brand.RadioApp} panorama. Font and size are set by {HfSunSdr.Brand.RadioApp}", $"Farbe der dekodierten Rufzeichen auf dem Panorama von {HfSunSdr.Brand.RadioApp}. Schrift und Größe legt {HfSunSdr.Brand.RadioApp} fest"));
+            var last599Color = Add(Lang.T("Colore ultimo 599", "Last 599 colour", "Farbe letzter 599"), ColorBox(s.Spot599LastColor));
+            var prev599Color = Add(Lang.T("Colore penultimo 599", "Previous 599 colour", "Farbe vorletzter 599"), ColorBox(s.Spot599PrevColor));
+            var spotOn = Add(Lang.T("Spot ai programmi di log", "Spots to logging programs", "Spots an Logprogramme"), new CheckBox { IsChecked = s.SpotServerOn, Content = Lang.T("server Telnet su localhost", "Telnet server on localhost", "Telnet-Server auf localhost") });
+            var spotPort = Add(Lang.T("Porta Telnet", "Telnet port", "Telnet-Port"), Num(s.SpotServerPort, 1, 65535, 1));
+            Head(Lang.T("DX cluster (nominativi sulla cascata)", "DX cluster (callsigns on the waterfall)", "DX-Cluster (Rufzeichen auf dem Wasserfall)"));
+            var clOn = Add("Cluster", new CheckBox { IsChecked = s.ClusterOn, Content = Lang.T("mostra gli spot del cluster", "show the cluster spots", "Cluster-Spots anzeigen") });
+            var clHost = Add(Lang.T("Indirizzo", "Address", "Adresse"), new TextBox { Text = s.ClusterHost, Watermark = Lang.T("127.0.0.1 = Log4OM su questo PC", "127.0.0.1 = Log4OM on this PC", "127.0.0.1 = Log4OM auf diesem PC") });
+            var clPort = Add(Lang.T("Porta Telnet", "Telnet port", "Telnet-Port"), Num(s.ClusterPort, 1, 65535, 1));
+            ToolTip.SetTip(clHost, Lang.T("In Log4OM: Impostazioni › Cluster › attiva il «Cluster server» interno (rimanda gli spot che Log4OM riceve) e scrivi qui la sua porta. Va bene anche un DX cluster qualunque (host e porta telnet): il login è il tuo nominativo", "In Log4OM: Settings › Cluster › enable the internal \"Cluster server\" (it forwards the spots Log4OM receives) and enter its port here. Any DX cluster works too (telnet host and port): the login is your callsign", "In Log4OM: Settings › Cluster › den internen „Cluster server“ einschalten (er reicht die Spots weiter, die Log4OM empfängt) und dessen Port hier eintragen. Jeder DX-Cluster geht auch (Telnet-Adresse und Port): Login ist dein Rufzeichen"));
+            var qsyClear = Add(Lang.T("Cambio di frequenza", "Frequency change", "Frequenzwechsel"), new CheckBox { IsChecked = s.ClearOnQsy, Content = Lang.T("pulisci lo schermo di decodifica", "clear the decode screen", "Dekodierfenster leeren") });
+            ToolTip.SetTip(qsyClear, Lang.T("Quando giri la manopola o cambi banda (spostamenti da 300 Hz in su, a manopola ferma) il testo decodificato si cancella. Non vale per i clic sulla cascata e per il doppio clic nello skimmer", "When you turn the knob or change band (moves of 300 Hz or more, once the knob stops) the decoded text is cleared. Clicks on the waterfall and skimmer double-clicks do not count", "Wenn du am Knopf drehst oder das Band wechselst (ab 300 Hz, sobald der Knopf stillsteht), wird der dekodierte Text gelöscht. Klicks auf den Wasserfall und Doppelklicks im Skimmer zählen nicht"));
+            var upd = Add(Lang.T("Aggiornamenti", "Updates", "Updates"), new CheckBox { IsChecked = s.CheckUpdates, Content = Lang.T("controlla su GitHub all'avvio e ogni 2 ore", "check GitHub at startup and every 2 hours", "beim Start und alle 2 Stunden auf GitHub nachsehen") });
+            var logBtn = new Button { Content = Lang.T("Apri la cartella del registro", "Open the log folder", "Protokollordner öffnen"), Padding = new Thickness(8, 2) };
+            ToolTip.SetTip(logBtn, Lang.T($"Se qualcosa non va, manda allo sviluppatore il file {System.IO.Path.GetFileName(Engine.LogPath)} che trovi in questa cartella ({Engine.LogFolder})", $"If something goes wrong, send the developer the file {System.IO.Path.GetFileName(Engine.LogPath)} found in this folder ({Engine.LogFolder})", $"Wenn etwas nicht klappt, schicke dem Entwickler die Datei {System.IO.Path.GetFileName(Engine.LogPath)} aus diesem Ordner ({Engine.LogFolder})"));
             logBtn.Click += (_, _) =>
             {
                 try
@@ -453,12 +453,12 @@ namespace HfSunSdr.App
                 }
                 catch { }
             };
-            Add(Lang.T("Registro per lo sviluppatore", "Log for the developer"), logBtn);
-            var scp = Add(Lang.T("Database nominativi", "Callsign database"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)") });
-            ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones"));
+            Add(Lang.T("Registro per lo sviluppatore", "Log for the developer", "Protokoll für den Entwickler"), logBtn);
+            var scp = Add(Lang.T("Database nominativi", "Callsign database", "Rufzeichen-Datenbank"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)", "SCP.DB oder MASTER.SCP (leer: neben dem Programm)") });
+            ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones", "Pfad zur Datei SCP.DB (SQLite) oder MASTER.SCP: der Skimmer bevorzugt bekannte Rufzeichen und korrigiert fast richtige"));
 
-            var ok = new Button { Content = Lang.T("Salva", "Save"), IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
-            var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true };
+            var ok = new Button { Content = Lang.T("Salva", "Save", "Speichern"), IsDefault = true, Margin = new Thickness(0, 0, 6, 0) };
+            var cancel = new Button { Content = Lang.T("Annulla", "Cancel", "Abbrechen"), IsCancel = true };
             ok.Click += (_, _) =>
             {
                 s.Radio = radio.SelectedIndex switch { 1 => "flex", 2 => "ft991", _ => "sunsdr" };
@@ -518,7 +518,7 @@ namespace HfSunSdr.App
                 s.ClusterOn = clOn.IsChecked == true;
                 s.CheckUpdates = upd.IsChecked == true;
                 s.ClearOnQsy = qsyClear.IsChecked == true;
-                s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", _ => "" };
+                s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", 3 => "de", _ => "" };
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);
                 s.TextFont = font.SelectedIndex <= 0 ? "" : font.SelectedItem as string ?? "";

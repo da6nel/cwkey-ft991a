@@ -192,10 +192,10 @@ namespace HfSunSdr.Settings
         /// <summary>Nomi di partenza delle macro nella lingua scelta (quelli cambiati dall'utente restano com'erano).</summary>
         public void LocalizeMacroNames()
         {
-            var pairs = new[] { ("Risposta", "Answer"), ("Rapporto", "Report"), ("Scambio", "Exchange"), ("Nome/QTH", "Name/QTH") };
+            var names = new[] { ("Risposta", "Answer", "Antwort"), ("Rapporto", "Report", "Rapport"), ("Scambio", "Exchange", "Austausch"), ("Nome/QTH", "Name/QTH", "Name/QTH") };
             foreach (var m in Macros)
-                foreach (var (it, en) in pairs)
-                    if (m.Name == it || m.Name == en) m.Name = Lang.T(it, en);
+                foreach (var (it, en, de) in names)
+                    if (m.Name == it || m.Name == en || m.Name == de) m.Name = Lang.T(it, en, de);
         }
 
         /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>

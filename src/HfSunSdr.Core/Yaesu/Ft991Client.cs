@@ -74,8 +74,8 @@ namespace HfSunSdr.Yaesu
 
         private void Open()
         {
-            if (_catPort.Length == 0) throw new InvalidOperationException(Lang.T("porta COM del CAT non impostata (⚙ › Radio)", "CAT COM port not set (⚙ › Radio)"));
-            Status = Lang.T($"apro {_catPort}…", $"opening {_catPort}…");
+            if (_catPort.Length == 0) throw new InvalidOperationException(Lang.T("porta COM del CAT non impostata (⚙ › Radio)", "CAT COM port not set (⚙ › Radio)", "CAT-Schnittstelle nicht eingestellt (⚙ › Funkgerät)"));
+            Status = Lang.T($"apro {_catPort}…", $"opening {_catPort}…", $"öffne {_catPort}…");
             Changed();
             // 8 Datenbits, keine Parität, 2 Stoppbits (Hamlib); RTS an, weil Menü 033 CAT RTS = ENABLE die Antworten sonst zurückhält
             var sp = new SerialPort(_catPort, _baud, Parity.None, 8, StopBits.Two)
@@ -91,7 +91,7 @@ namespace HfSunSdr.Yaesu
             _sp = sp;
             Connected = true;
             _lastError = "";
-            Write(Lang.T($"CAT aperto su {_catPort} a {_baud} baud", $"CAT open on {_catPort} at {_baud} baud"));
+            Write(Lang.T($"CAT aperto su {_catPort} a {_baud} baud", $"CAT open on {_catPort} at {_baud} baud", $"CAT offen auf {_catPort} mit {_baud} Baud"));
             OpenKeyPort();
             StartAudio();
         }
@@ -152,13 +152,13 @@ namespace HfSunSdr.Yaesu
                     if (tick % 2 == 0) q += "SM0;";
                     if (tick % 5 == 0) q += "FB;FT;KS;KP;BI;XT;";
                     if (!Ready && tick % 10 == 0) q += "ID;";
-                    if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed"));
+                    if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen"));
                     if ((DateTime.UtcNow - _lastAnswer).TotalSeconds > 3)
                     {
                         if (Ready) { Ready = false; Changed(); }
-                        if (Status.Contains(Lang.T("nessuna risposta", "no answer")) == false)
-                            Write(Lang.T("CAT: la radio non risponde", $"CAT: no answer on {_catPort} – radio on? menu 031 CAT RATE = {_baud}? right port (Enhanced COM Port)?"));
-                        Status = Lang.T($"CAT {_catPort}: nessuna risposta", $"CAT {_catPort}: no answer");
+                        if (Status.Contains(Lang.T("nessuna risposta", "no answer", "keine Antwort")) == false)
+                            Write(Lang.T("CAT: la radio non risponde", $"CAT: no answer on {_catPort} – radio on? menu 031 CAT RATE = {_baud}? right port (Enhanced COM Port)?", $"CAT: keine Antwort auf {_catPort} – Gerät an? Menü 031 CAT RATE = {_baud}? Richtige Schnittstelle (Enhanced COM Port)?"));
+                        Status = Lang.T($"CAT {_catPort}: nessuna risposta", $"CAT {_catPort}: no answer", $"CAT {_catPort}: keine Antwort");
                         _lastAnswer = DateTime.UtcNow;
                     }
                 }
@@ -178,7 +178,7 @@ namespace HfSunSdr.Yaesu
                 case "ID":
                     {
                         string dev = YaesuCat.ModelName(arg.Trim());
-                        if (dev != Device) { Device = dev; changed = true; Write(Lang.T($"Radio: {dev}", $"Radio: {dev}")); }
+                        if (dev != Device) { Device = dev; changed = true; Write(Lang.T($"Radio: {dev}", $"Radio: {dev}", $"Funkgerät: {dev}")); }
                         break;
                     }
                 case "FA":
@@ -225,7 +225,7 @@ namespace HfSunSdr.Yaesu
                 Ready = true;
                 changed = true;
                 if (Device.Length == 0) Device = "Yaesu";
-                Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
+                Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} bereit: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
                 OnReady();
             }
             if (Ready) Status = $"{Device} {_catPort} · {FreqA / 1000.0:0.00} kHz {Modulation.ToUpperInvariant()}{(Trx ? " TX" : "")}";

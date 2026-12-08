@@ -241,7 +241,7 @@ namespace HfSunSdr.App
             _pending.RemoveAll(p => p.t <= lastFinal);
             Letters(_pending, grey);
             // velocità e intensità
-            var info = new FormattedText(Lang.T($"{Seconds:0} s  bianco {White:0}%", $"{Seconds:0} s  white {White:0}%"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, mut);
+            var info = new FormattedText(Lang.T($"{Seconds:0} s  bianco {White:0}%", $"{Seconds:0} s  white {White:0}%", $"{Seconds:0} s  Weiß {White:0}%"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, mut);
             ctx.DrawText(info, new Point(w - info.Width - 3, 2));
         }
 
