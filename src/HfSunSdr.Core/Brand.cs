@@ -33,9 +33,13 @@ namespace HfSunSdr
 
         /// <summary>La radio scelta nelle impostazioni è un FlexRadio (API SmartSDR) invece di un SunSDR (TCI).</summary>
         public static volatile bool Flex;
+        /// <summary>Die gewählte Radio ist ein Yaesu FT-991A (CAT direkt oder über rigctld).</summary>
+        public static volatile bool Yaesu;
+        /// <summary>Bei Yaesu: Verbindung über rigctld statt direkt über die COM-Schnittstelle.</summary>
+        public static volatile bool Rigctld;
         /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3 o SmartSDR.</summary>
-        public static string RadioApp => Flex ? "SmartSDR" : "ExpertSDR3";
+        public static string RadioApp => Yaesu ? (Rigctld ? "rigctld" : "FT-991A") : Flex ? "SmartSDR" : "ExpertSDR3";
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
-        public static string Link => Flex ? "SmartSDR" : "TCI";
+        public static string Link => Yaesu ? (Rigctld ? "rigctld" : "CAT") : Flex ? "SmartSDR" : "TCI";
     }
 }

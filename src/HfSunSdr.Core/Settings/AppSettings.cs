@@ -22,6 +22,29 @@ namespace HfSunSdr.Settings
         /// <summary>Radio: «sunsdr» (ExpertSDR3 via TCI) o «flex» (FlexRadio serie 6000/8000 via API SmartSDR).</summary>
         public string Radio { get; set; } = "sunsdr";
         public bool IsFlex => string.Equals(Radio, "flex", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Yaesu FT-991A (CAT direkt über COM oder über rigctld, Audio vom USB Audio CODEC).</summary>
+        public bool IsYaesu => string.Equals(Radio, "ft991", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>FT-991A: 0 = CAT direkt über die COM-Schnittstelle, 1 = über Hamlib rigctld.</summary>
+        public int YaesuLink { get; set; }
+        /// <summary>FT-991A: COM-Schnittstelle für CAT («Enhanced COM Port») und Baudrate (Menü 031 CAT RATE).</summary>
+        public string YaesuCatPort { get; set; } = "COM5";
+        public int YaesuBaud { get; set; } = 38400;
+        /// <summary>rigctld: Adresse und Port (Standard 127.0.0.1:4532).</summary>
+        public string RigctldHost { get; set; } = "127.0.0.1";
+        public int RigctldPort { get; set; } = 4532;
+        /// <summary>CW: 0 = Keyer des Geräts per CAT (Textspeicher / send_morse), 1 = DTR, 2 = RTS auf <see cref="YaesuKeyPort"/>.</summary>
+        public int YaesuKeying { get; set; }
+        /// <summary>Zweite COM-Schnittstelle («Standard COM Port») für DTR/RTS-Tastung.</summary>
+        public string YaesuKeyPort { get; set; } = "";
+        /// <summary>Textspeicher 1…5, den das Programm bei CAT direkt überschreibt.</summary>
+        public int YaesuMemory { get; set; } = 5;
+        /// <summary>Aufnahmegerät (Teil des Namens), beim FT-991A «USB Audio CODEC».</summary>
+        public string YaesuAudio { get; set; } = "USB Audio CODEC";
+        /// <summary>Menü 059 CW FREQ DISPLAY = DIRECT FREQ (Anzeige ohne Pitch-Versatz).</summary>
+        public bool YaesuCwDirectFreq { get; set; }
+        /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
+        public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq);
 
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;

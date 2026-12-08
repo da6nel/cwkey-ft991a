@@ -1,0 +1,320 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// Anpassung für Yaesu FT-991A (CAT direkt über die USB-COM-Schnittstelle), 2026
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO.Ports;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace HfSunSdr.Yaesu
+{
+    /// <summary>
+    /// Yaesu FT-991A (und FT-991) direkt am USB-Kabel: CAT auf der „Enhanced COM Port“-Schnittstelle (z. B. COM5, Menü 031
+    /// CAT RATE, hier Standard 38400 Baud, 8N2 wie in Hamlib), Abfrage alle 200 ms. CW über den Textspeicher (KM/KY) oder DTR/RTS.
+    /// Die COM-Schnittstelle gehört dann dem Programm allein; zum Teilen mit anderen Programmen <see cref="RigctldClient"/> nehmen.
+    /// </summary>
+    public sealed class Ft991Client : ClassicRadio
+    {
+        private readonly string _catPort;
+        private readonly int _baud;
+        private readonly int _memorySlot;
+        private readonly object _writeLock = new();
+        private SerialPort? _sp;
+        private Task? _loop;
+        private DateTime _lastAnswer = DateTime.MinValue;
+        private string _lastError = "";
+        private char _modeCode = '3';
+        private bool _breakIn;
+
+        /// <param name="catPort">COM-Schnittstelle für CAT (beim FT-991A die „Enhanced COM Port“), z. B. COM5.</param>
+        /// <param name="baud">Menü 031 CAT RATE (4800, 9600, 19200 oder 38400).</param>
+        /// <param name="memorySlot">Textspeicher 1…5, den das Programm überschreibt (Menü 017…021 auf TEXT).</param>
+        public Ft991Client(string catPort, int baud = 38400, YaesuKeying keying = YaesuKeying.Memory, string keyPort = "",
+            string audioDevice = "USB Audio CODEC", int memorySlot = 5, bool cwDirectFreq = false)
+            : base(keying, keyPort, audioDevice, cwDirectFreq)
+        {
+            _catPort = (catPort ?? "").Trim();
+            _baud = baud <= 0 ? 38400 : baud;
+            _memorySlot = Math.Clamp(memorySlot, 1, 5);
+        }
+
+        public override string LinkName => "CAT";
+        public override string Endpoint => $"{_catPort} {_baud}";
+
+        public override void Start() => _loop ??= Task.Run(LoopAsync);
+
+        private async Task LoopAsync()
+        {
+            var ct = Cts.Token;
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    Open();
+                    await PollAsync(ct);
+                }
+                catch (OperationCanceledException) { break; }
+                catch (Exception ex)
+                {
+                    if (ex.Message != _lastError) { _lastError = ex.Message; Write($"CAT: {ex.Message}"); }
+                    Status = $"CAT {_catPort}: {ex.Message}";
+                }
+                Close();
+                bool was = Ready || Connected;
+                Ready = Connected = false;
+                if (was) Changed();
+                try { await Task.Delay(3000, ct); } catch { break; }
+            }
+        }
+
+        private void Open()
+        {
+            if (_catPort.Length == 0) throw new InvalidOperationException(Lang.T("porta COM del CAT non impostata (⚙ › Radio)", "CAT COM port not set (⚙ › Radio)"));
+            Status = Lang.T($"apro {_catPort}…", $"opening {_catPort}…");
+            Changed();
+            // 8 Datenbits, keine Parität, 2 Stoppbits (Hamlib); RTS an, weil Menü 033 CAT RTS = ENABLE die Antworten sonst zurückhält
+            var sp = new SerialPort(_catPort, _baud, Parity.None, 8, StopBits.Two)
+            {
+                Handshake = Handshake.None,
+                RtsEnable = true,
+                DtrEnable = false,
+                ReadTimeout = 200,
+                WriteTimeout = 1000,
+                Encoding = Encoding.ASCII,
+            };
+            sp.Open();
+            _sp = sp;
+            Connected = true;
+            _lastError = "";
+            Write(Lang.T($"CAT aperto su {_catPort} a {_baud} baud", $"CAT open on {_catPort} at {_baud} baud"));
+            OpenKeyPort();
+            StartAudio();
+        }
+
+        private void Close()
+        {
+            StopAudio();
+            CloseKeyPort();
+            try { _sp?.Close(); } catch { }
+            _sp = null;
+        }
+
+        /// <summary>Befehl(e) schicken, z. B. «FA;MD0;». false, wenn die Schnittstelle zu ist.</summary>
+        public bool Send(string cmd)
+        {
+            var sp = _sp;
+            if (sp == null || !sp.IsOpen) return false;
+            try
+            {
+                lock (_writeLock) sp.Write(cmd);
+                TraceLine("> " + cmd);
+                return true;
+            }
+            catch (Exception ex) { TraceLine("! " + ex.Message); return false; }
+        }
+
+        private readonly StringBuilder _rx = new();
+
+        private async Task PollAsync(CancellationToken ct)
+        {
+            var sp = _sp!;
+            _lastAnswer = DateTime.UtcNow;
+            Send("ID;");
+            int tick = 0;
+            var buf = new byte[256];
+            var sw = Stopwatch.StartNew();
+            long nextPoll = 0;
+            while (!ct.IsCancellationRequested)
+            {
+                int n = 0;
+                if (sp.BytesToRead > 0)
+                {
+                    try { n = sp.Read(buf, 0, Math.Min(buf.Length, sp.BytesToRead)); }
+                    catch (TimeoutException) { }
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    char c = (char)buf[i];
+                    if (c == ';') { string a = _rx.ToString(); _rx.Clear(); if (a.Length > 0) OnAnswer(a); }
+                    else if (c >= ' ' && _rx.Length < 200) _rx.Append(c);
+                }
+                if (sw.ElapsedMilliseconds >= nextPoll)
+                {
+                    nextPoll = sw.ElapsedMilliseconds + 200;
+                    tick++;
+                    // schnell: Frequenz, Betriebsart, Senden; langsamer: der Rest
+                    string q = "FA;MD0;TX;";
+                    if (tick % 2 == 0) q += "SM0;";
+                    if (tick % 5 == 0) q += "FB;FT;KS;KP;BI;XT;";
+                    if (!Ready && tick % 10 == 0) q += "ID;";
+                    if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed"));
+                    if ((DateTime.UtcNow - _lastAnswer).TotalSeconds > 3)
+                    {
+                        if (Ready) { Ready = false; Changed(); }
+                        if (Status.Contains(Lang.T("nessuna risposta", "no answer")) == false)
+                            Write(Lang.T("CAT: la radio non risponde", $"CAT: no answer on {_catPort} – radio on? menu 031 CAT RATE = {_baud}? right port (Enhanced COM Port)?"));
+                        Status = Lang.T($"CAT {_catPort}: nessuna risposta", $"CAT {_catPort}: no answer");
+                        _lastAnswer = DateTime.UtcNow;
+                    }
+                }
+                if (n == 0) await Task.Delay(15, ct);
+            }
+        }
+
+        /// <summary>Eine Antwort ohne «;» auswerten (öffentlich für die Tests).</summary>
+        public void OnAnswer(string a)
+        {
+            TraceLine("< " + a);
+            if (a.StartsWith("?", StringComparison.Ordinal) || !YaesuCat.Split(a, out string cmd, out string arg)) return;
+            _lastAnswer = DateTime.UtcNow;
+            bool changed = false;
+            switch (cmd)
+            {
+                case "ID":
+                    {
+                        string dev = YaesuCat.ModelName(arg.Trim());
+                        if (dev != Device) { Device = dev; changed = true; Write(Lang.T($"Radio: {dev}", $"Radio: {dev}")); }
+                        break;
+                    }
+                case "FA":
+                    if (YaesuCat.TryLong(arg, out long fa) && fa != FreqA) { FreqA = fa; changed = true; }
+                    break;
+                case "FB":
+                    if (YaesuCat.TryLong(arg, out long fb) && fb != FreqB) { FreqB = fb; changed = true; }
+                    break;
+                case "MD":
+                    if (arg.Length >= 2)
+                    {
+                        char code = char.ToUpperInvariant(arg[1]);
+                        string m = YaesuCat.ModeName(code);
+                        if (code != _modeCode || m != Modulation)
+                        {
+                            _modeCode = code; Modulation = m; LowerSideband = YaesuCat.IsLowerSideband(code); changed = true;
+                        }
+                    }
+                    break;
+                case "TX":
+                    if (arg.Length >= 1) { bool tx = arg[0] != '0'; if (tx != Trx) { Trx = tx; changed = true; } }
+                    break;
+                case "FT":
+                    if (arg.Length >= 1) { bool sp = arg[0] is '1' or '3'; if (sp != Split) { Split = sp; changed = true; } }
+                    break;
+                case "KS":
+                    if (YaesuCat.TryInt(arg, out int ks) && ks != CwMacrosSpeed) { CwMacrosSpeed = ks; changed = true; }
+                    break;
+                case "KP":
+                    if (YaesuCat.TryInt(arg, out int kp)) { int p = YaesuCat.PitchFromKp(kp); if (p != CwPitchHz) { CwPitchHz = p; changed = true; } }
+                    break;
+                case "BI":
+                    if (arg.Length >= 1) _breakIn = arg[0] == '1';
+                    break;
+                case "XT":
+                    if (arg.Length >= 1) { bool x = arg[0] == '1'; if (x != Xit) { Xit = x; changed = true; } }
+                    break;
+                case "SM":
+                    if (arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1), out int sm)) RxDbm = YaesuCat.SMeterDbm(sm);
+                    break;
+            }
+            if (!Ready && FreqA > 0 && Modulation.Length > 0)
+            {
+                Ready = true;
+                changed = true;
+                if (Device.Length == 0) Device = "Yaesu";
+                Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
+                OnReady();
+            }
+            if (Ready) Status = $"{Device} {_catPort} · {FreqA / 1000.0:0.00} kHz {Modulation.ToUpperInvariant()}{(Trx ? " TX" : "")}";
+            if (changed) Changed();
+        }
+
+        // ================================================================ Befehle
+
+        private Task<bool> Do(string cmd) => Task.FromResult(Send(cmd));
+
+        public override Task<bool> SetFreqAAsync(long hz)
+        {
+            if (hz < YaesuCat.MinHz || hz > YaesuCat.MaxHz) return Task.FromResult(false);
+            FreqA = hz;
+            Changed();
+            return Do(YaesuCat.SetFreq('A', hz));
+        }
+
+        public override Task<bool> SetFreqBAsync(long hz)
+        {
+            if (hz < YaesuCat.MinHz || hz > YaesuCat.MaxHz) return Task.FromResult(false);
+            FreqB = hz;
+            return Do(YaesuCat.SetFreq('B', hz));
+        }
+
+        /// <summary>Split: Senden auf VFO-B (FT3) oder VFO-A (FT2).</summary>
+        public override Task<bool> SetSplitAsync(bool on)
+        {
+            Split = on;
+            return Do(on ? "FT3;" : "FT2;");
+        }
+
+        /// <summary>XIT = TX-Clarifier: Ablage setzen (RC, RU/RD) und XT ein/aus. Der RX-Clarifier bleibt aus.</summary>
+        public override Task<bool> SetXitAsync(bool on, int hz)
+        {
+            Xit = on;
+            if (!on) return Do("XT0;");
+            hz = Math.Clamp(hz, -9999, 9999);
+            string off = hz >= 0 ? "RU" + hz.ToString("D4", CultureInfo.InvariantCulture) : "RD" + (-hz).ToString("D4", CultureInfo.InvariantCulture);
+            return Do("RC;" + off + ";RT0;XT1;");
+        }
+
+        public override Task<bool> SetModulationAsync(string mode)
+        {
+            char? c = YaesuCat.ModeCode(mode, IsCwLower);
+            return c == null ? Task.FromResult(false) : Do("MD0" + c.Value + ";");
+        }
+
+        public override Task<bool> SetTrxAsync(bool tx) => Do(tx ? "TX1;" : "TX0;");
+        protected override void Ptt(bool on) => Send(on ? "TX1;" : "TX0;");
+
+        public override Task<bool> SetCwMacrosSpeedAsync(int wpm)
+        {
+            wpm = Math.Clamp(wpm, 4, 60);
+            CwMacrosSpeed = wpm;
+            return Do("KS" + wpm.ToString("D3", CultureInfo.InvariantCulture) + ";");
+        }
+
+        /// <summary>Text in Stücken zu höchstens 49 Zeichen in den Textspeicher schreiben, abspielen und das Echo mitlaufen lassen.</summary>
+        protected override async Task<bool> RadioSendCwAsync(string text, int wpm, CancellationToken ct)
+        {
+            string t = YaesuCat.MemoryText(text);
+            if (t.Length == 0) return false;
+            if (!_breakIn) { Send("BI1;"); _breakIn = true; }
+            foreach (string chunk in YaesuCat.Chunks(t))
+            {
+                ct.ThrowIfCancellationRequested();
+                Send(YaesuCat.KeyerMemory(_memorySlot, chunk) + YaesuCat.PlayMemory(_memorySlot));
+                await EchoTimedAsync(chunk, wpm, 80, ct);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Ein laufender Textspeicher lässt sich per CAT nicht sauber abbrechen: Break-In kurz aus, damit der Sender abfällt.
+        /// </summary>
+        protected override void RadioStopCw()
+        {
+            bool bi = _breakIn;
+            Send("BI0;");
+            if (bi) _ = Task.Run(async () => { await Task.Delay(150); Send("BI1;"); });
+        }
+
+        public override void Dispose()
+        {
+            try { Cts.Cancel(); } catch { }
+            try { _loop?.Wait(1500); } catch { }
+            base.Dispose();
+            Close();
+        }
+    }
+}

@@ -99,6 +99,13 @@ namespace HfSunSdr.App
             }
         }
 
+        private static void SetBrand(AppSettings s)
+        {
+            HfSunSdr.Brand.Flex = s.IsFlex;
+            HfSunSdr.Brand.Yaesu = s.IsYaesu;
+            HfSunSdr.Brand.Rigctld = s.IsYaesu && s.YaesuLink == 1;
+        }
+
         public string? ModelError { get; }
         /// <summary>Il testo viene da DeepCW (modello caricato e acceso).</summary>
         public bool DeepActive => Receiver.Deep != null && Receiver.UseDeep;
@@ -140,7 +147,7 @@ namespace HfSunSdr.App
         public Engine(AppSettings s)
         {
             Settings = s;
-            HfSunSdr.Brand.Flex = s.IsFlex;
+            SetBrand(s);
             try { Model = DeepCwModel.TryLoad(); if (Model == null) ModelError = Lang.T("modello DeepCW non trovato", "DeepCW model not found"); }
             catch (Exception ex) { ModelError = ex.Message; }
             Receiver = new CwReceiver(s.PitchHz, s.FilterHz, Model) { AutoTrack = s.AutoTrack, UseDeep = s.UseDeep };
@@ -194,10 +201,22 @@ namespace HfSunSdr.App
         public void Connect()
         {
             Tci?.Dispose();
-            HfSunSdr.Brand.Flex = Settings.IsFlex;
-            IRadio t = Settings.IsFlex
-                ? new HfSunSdr.Flex.FlexClient(Settings.FlexHost, Settings.FlexPort, Settings.FlexSlice, Settings.DaxChannel) { IqWanted = SkimmerOn ? Settings.IqRate : 0 }
-                : new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };
+            SetBrand(Settings);
+            IRadio t;
+            if (Settings.IsYaesu)
+            {
+                var keying = (HfSunSdr.Yaesu.YaesuKeying)Math.Clamp(Settings.YaesuKeying, 0, 2);
+                HfSunSdr.Yaesu.ClassicRadio y = Settings.YaesuLink == 1
+                    ? new HfSunSdr.Yaesu.RigctldClient(Settings.RigctldHost, Settings.RigctldPort, keying, Settings.YaesuKeyPort, Settings.YaesuAudio, Settings.YaesuCwDirectFreq)
+                    : new HfSunSdr.Yaesu.Ft991Client(Settings.YaesuCatPort, Settings.YaesuBaud, keying, Settings.YaesuKeyPort, Settings.YaesuAudio, Settings.YaesuMemory, Settings.YaesuCwDirectFreq);
+                y.IqWanted = SkimmerOn ? Settings.IqRate : 0;
+                y.Trace += LogToFile;
+                t = y;
+            }
+            else if (Settings.IsFlex)
+                t = new HfSunSdr.Flex.FlexClient(Settings.FlexHost, Settings.FlexPort, Settings.FlexSlice, Settings.DaxChannel) { IqWanted = SkimmerOn ? Settings.IqRate : 0 };
+            else
+                t = new TciClient(Settings.TciHost, Settings.TciPort, Settings.Receiver) { AudioWanted = true, IqWanted = SkimmerOn ? Settings.IqRate : 0 };
             t.Log += l => { LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}"); LogToFile(l); };
             if (t is HfSunSdr.Flex.FlexClient fc) fc.Trace += LogToFile;
             t.RxAudio += (x, n, r) => Receiver.Process(x, n, r);

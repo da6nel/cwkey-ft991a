@@ -1,0 +1,324 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// Anpassung für Yaesu FT-991A über Hamlib rigctld, 2026
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace HfSunSdr.Yaesu
+{
+    /// <summary>
+    /// Steuerung über Hamlib <c>rigctld</c> (TCP, Standard 127.0.0.1:4532), z. B. gestartet mit
+    /// <c>rigctld -m 1035 -r COM5 -s 38400</c> (1035 = FT-991/FT-991A). So können WSJT-X, Log4OM usw. das Gerät gleichzeitig
+    /// nutzen. Befehle im „erweiterten“ Format (<c>+\get_freq</c>), Antwort endet mit «RPRT n». CW über <c>send_morse</c>
+    /// (Hamlib schreibt dafür Textspeicher 1 mit KM1 und spielt ihn mit KY6) oder DTR/RTS.
+    /// </summary>
+    public sealed class RigctldClient : ClassicRadio
+    {
+        private readonly string _host;
+        private readonly int _port;
+        private readonly SemaphoreSlim _lock = new(1, 1);
+        private TcpClient? _tcp;
+        private StreamReader? _rd;
+        private StreamWriter? _wr;
+        private Task? _loop;
+        private string _lastError = "";
+        private bool _passbandZero;
+
+        public RigctldClient(string host, int port = 4532, YaesuKeying keying = YaesuKeying.Memory, string keyPort = "",
+            string audioDevice = "USB Audio CODEC", bool cwDirectFreq = false)
+            : base(keying, keyPort, audioDevice, cwDirectFreq)
+        {
+            _host = string.IsNullOrWhiteSpace(host) ? "127.0.0.1" : host.Trim();
+            _port = port <= 0 ? 4532 : port;
+        }
+
+        public override string LinkName => "rigctld";
+        public override string Endpoint => $"{_host}:{_port}";
+        public override void Start() => _loop ??= Task.Run(LoopAsync);
+
+        private async Task LoopAsync()
+        {
+            var ct = Cts.Token;
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    Status = Lang.T($"collego rigctld {Endpoint}…", $"connecting to rigctld {Endpoint}…");
+                    Changed();
+                    var tcp = new TcpClient { NoDelay = true };
+                    using (var cto = CancellationTokenSource.CreateLinkedTokenSource(ct))
+                    {
+                        cto.CancelAfter(4000);
+                        await tcp.ConnectAsync(_host, _port, cto.Token);
+                    }
+                    _tcp = tcp;
+                    var ns = tcp.GetStream();
+                    _rd = new StreamReader(ns, Encoding.ASCII);
+                    _wr = new StreamWriter(ns, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
+                    Connected = true;
+                    _lastError = "";
+                    Write(Lang.T($"rigctld collegato ({Endpoint})", $"rigctld connected ({Endpoint})"));
+                    var info = await CmdAsync("get_info");
+                    string dev = info.ok ? First(info.lines) : "";
+                    Device = dev.Length > 0 && !dev.All(char.IsDigit) ? dev : "FT-991A (rigctld)";
+                    OpenKeyPort();
+                    StartAudio();
+                    await PollAsync(ct);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
+                catch (Exception ex)
+                {
+                    string msg = ex is OperationCanceledException ? Lang.T("nessuna risposta", "no answer") : ex.Message;
+                    if (msg != _lastError)
+                    {
+                        _lastError = msg;
+                        Write(Lang.T($"rigctld {Endpoint}: {msg}", $"rigctld {Endpoint}: {msg} – is rigctld running? (e.g. rigctld -m 1035 -r COM5 -s 38400)"));
+                    }
+                    Status = $"rigctld {Endpoint}: {msg}";
+                }
+                Close();
+                bool was = Ready || Connected;
+                Ready = Connected = false;
+                if (was) Changed();
+                try { await Task.Delay(3000, ct); } catch { break; }
+            }
+        }
+
+        private void Close()
+        {
+            StopAudio();
+            CloseKeyPort();
+            try { _tcp?.Close(); } catch { }
+            _tcp = null; _rd = null; _wr = null;
+        }
+
+        /// <summary>
+        /// Ein Befehl im erweiterten Format; zurück die Wertzeilen (ohne Echo und «RPRT») und ob «RPRT 0» kam.
+        /// Zeitüberschreitung (2 s) wirft, damit die Verbindung neu aufgebaut wird.
+        /// </summary>
+        public async Task<(bool ok, List<string> lines)> CmdAsync(string cmd)
+        {
+            var wr = _wr; var rd = _rd;
+            var lines = new List<string>();
+            if (wr == null || rd == null) return (false, lines);
+            await _lock.WaitAsync();
+            try
+            {
+                await wr.WriteLineAsync("+\\" + cmd);
+                TraceLine("> " + cmd);
+                using var cto = new CancellationTokenSource(2000);
+                bool first = true;
+                string name = cmd.Split(' ')[0];
+                while (true)
+                {
+                    string? l = await rd.ReadLineAsync(cto.Token);
+                    if (l == null) throw new IOException(Lang.T("rigctld ha chiuso", "rigctld closed the connection"));
+                    TraceLine("< " + l);
+                    if (l.StartsWith("RPRT", StringComparison.Ordinal))
+                    {
+                        bool ok = YaesuCat.TryInt(l.Substring(4).Trim(), out int code) && code == 0;
+                        return (ok, lines);
+                    }
+                    // erste Zeile ist das Echo des Befehls («get_freq:», «get_level: STRENGTH»)
+                    if (first && l.StartsWith(name + ":", StringComparison.Ordinal)) { first = false; continue; }
+                    first = false;
+                    if (l.Length > 0) lines.Add(l);
+                }
+            }
+            finally { _lock.Release(); }
+        }
+
+        /// <summary>Wert einer Zeile «Name: Wert» (oder die ganze Zeile).</summary>
+        public static string Value(string line)
+        {
+            int i = line.IndexOf(':');
+            return (i >= 0 ? line.Substring(i + 1) : line).Trim();
+        }
+
+        private static string First(List<string> lines) => lines.Count > 0 ? Value(lines[0]) : "";
+        private static string Field(List<string> lines, string name)
+        {
+            foreach (var l in lines) if (l.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase)) return Value(l);
+            return First(lines);
+        }
+
+        private static bool TryNum(string s, out double v) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+
+        /// <summary>Hamlib-Betriebsart in die Namen des Programms; <paramref name="lower"/> = unteres Seitenband.</summary>
+        public static string ModeName(string hamlib, out bool lower)
+        {
+            string m = (hamlib ?? "").Trim().ToUpperInvariant();
+            lower = m is "LSB" or "CWR" or "PKTLSB" or "RTTY";
+            return m switch
+            {
+                "CW" or "CWR" => "cw",
+                "USB" => "usb",
+                "LSB" => "lsb",
+                "AM" or "AMN" or "SAM" => "am",
+                "FM" or "C4FM" or "PKTFM" => "fm",
+                "FMN" => "nfm",
+                "PKTUSB" or "RTTYR" => "digu",
+                "PKTLSB" or "RTTY" => "digl",
+                _ => m.ToLowerInvariant(),
+            };
+        }
+
+        public static string? HamlibMode(string mode, bool cwLower) => (mode ?? "").Trim().ToLowerInvariant() switch
+        {
+            "cw" or "cwu" => cwLower ? "CWR" : "CW",
+            "cwl" or "cwr" => "CWR",
+            "usb" => "USB",
+            "lsb" => "LSB",
+            "am" or "sam" or "dsb" => "AM",
+            "fm" or "wfm" => "FM",
+            "nfm" => "FMN",
+            "digu" or "data" => "PKTUSB",
+            "digl" => "PKTLSB",
+            _ => null,
+        };
+
+        private async Task PollAsync(CancellationToken ct)
+        {
+            int tick = 0;
+            while (!ct.IsCancellationRequested)
+            {
+                tick++;
+                bool changed = false;
+                var f = await CmdAsync("get_freq");
+                if (f.ok && TryNum(Field(f.lines, "Frequency"), out double hz) && (long)hz != FreqA) { FreqA = (long)hz; changed = true; }
+                var m = await CmdAsync("get_mode");
+                if (m.ok)
+                {
+                    string name = ModeName(Field(m.lines, "Mode"), out bool lower);
+                    if (name != Modulation || lower != LowerSideband) { Modulation = name; LowerSideband = lower; changed = true; }
+                }
+                var p = await CmdAsync("get_ptt");
+                if (p.ok) { bool tx = Field(p.lines, "PTT") is not ("0" or ""); if (tx != Trx) { Trx = tx; changed = true; } }
+                if (tick % 2 == 0)
+                {
+                    var s = await CmdAsync("get_level STRENGTH");
+                    if (s.ok && TryNum(First(s.lines), out double db)) RxDbm = (float)(-73 + db);
+                }
+                if (tick % 5 == 1)
+                {
+                    var sp = await CmdAsync("get_split_vfo");
+                    if (sp.ok) { bool on = Field(sp.lines, "Split") == "1"; if (on != Split) { Split = on; changed = true; } }
+                    if (Split)
+                    {
+                        var sf = await CmdAsync("get_split_freq");
+                        if (sf.ok && TryNum(Field(sf.lines, "TX Frequency"), out double tf)) FreqB = (long)tf;
+                    }
+                    var ks = await CmdAsync("get_level KEYSPD");
+                    if (ks.ok && TryNum(First(ks.lines), out double w) && (int)w != CwMacrosSpeed) { CwMacrosSpeed = (int)w; changed = true; }
+                    var cp = await CmdAsync("get_level CWPITCH");
+                    if (cp.ok && TryNum(First(cp.lines), out double ph) && (int)ph != CwPitchHz) { CwPitchHz = (int)ph; changed = true; }
+                }
+                if (!f.ok && !Ready) throw new IOException(Lang.T("rigctld non legge la frequenza", "rigctld returns no frequency – is the radio connected to rigctld?"));
+                if (!Ready && FreqA > 0 && Modulation.Length > 0)
+                {
+                    Ready = true; changed = true;
+                    Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
+                    OnReady();
+                }
+                if (Ready) Status = $"{Device} · {FreqA / 1000.0:0.00} kHz {Modulation.ToUpperInvariant()}{(Trx ? " TX" : "")}";
+                if (changed) Changed();
+                await Task.Delay(250, ct);
+            }
+        }
+
+        // ================================================================ Befehle
+
+        private async Task<bool> Ok(string cmd)
+        {
+            try { return (await CmdAsync(cmd)).ok; }
+            catch (Exception ex) { TraceLine("! " + ex.Message); return false; }
+        }
+
+        private static string I(long v) => v.ToString(CultureInfo.InvariantCulture);
+
+        public override Task<bool> SetFreqAAsync(long hz)
+        {
+            if (hz < YaesuCat.MinHz || hz > YaesuCat.MaxHz) return Task.FromResult(false);
+            FreqA = hz; Changed();
+            return Ok("set_freq " + I(hz));
+        }
+
+        public override Task<bool> SetFreqBAsync(long hz)
+        {
+            if (hz < YaesuCat.MinHz || hz > YaesuCat.MaxHz) return Task.FromResult(false);
+            FreqB = hz;
+            return Ok("set_split_freq " + I(hz));
+        }
+
+        public override Task<bool> SetSplitAsync(bool on)
+        {
+            Split = on;
+            return Ok(on ? "set_split_vfo 1 VFOB" : "set_split_vfo 0 VFOA");
+        }
+
+        public override async Task<bool> SetXitAsync(bool on, int hz)
+        {
+            Xit = on;
+            if (!on) return await Ok("set_func XIT 0");
+            await Ok("set_xit " + I(Math.Clamp(hz, -9999, 9999)));
+            return await Ok("set_func XIT 1");
+        }
+
+        public override async Task<bool> SetModulationAsync(string mode)
+        {
+            string? m = HamlibMode(mode, IsCwLower);
+            if (m == null) return false;
+            // -1 = Filter nicht ändern (Hamlib 4); ältere Versionen kennen nur 0 = Standardfilter
+            if (!_passbandZero && await Ok($"set_mode {m} -1")) return true;
+            _passbandZero = true;
+            return await Ok($"set_mode {m} 0");
+        }
+
+        public override Task<bool> SetTrxAsync(bool tx) => Ok(tx ? "set_ptt 1" : "set_ptt 0");
+        protected override void Ptt(bool on) => _ = Ok(on ? "set_ptt 1" : "set_ptt 0");
+
+        public override Task<bool> SetCwMacrosSpeedAsync(int wpm)
+        {
+            wpm = Math.Clamp(wpm, 4, 60);
+            CwMacrosSpeed = wpm;
+            return Ok("set_level KEYSPD " + I(wpm));
+        }
+
+        /// <summary>send_morse in Stücken zu höchstens 49 Zeichen; das Echo läuft nach dem Tempo mit.</summary>
+        protected override async Task<bool> RadioSendCwAsync(string text, int wpm, CancellationToken ct)
+        {
+            string t = YaesuCat.MemoryText(text);
+            if (t.Length == 0) return false;
+            foreach (string chunk in YaesuCat.Chunks(t))
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!await Ok("send_morse " + chunk.TrimEnd()))
+                {
+                    Write(Lang.T("rigctld: send_morse rifiutato", "rigctld: send_morse refused (menu 017 CW MEMORY 1 set to TEXT? Hamlib version?)"));
+                    return false;
+                }
+                await EchoTimedAsync(chunk, wpm, 120, ct);
+            }
+            return true;
+        }
+
+        protected override void RadioStopCw() => _ = Ok("stop_morse");
+
+        public override void Dispose()
+        {
+            try { Cts.Cancel(); } catch { }
+            try { _loop?.Wait(1500); } catch { }
+            base.Dispose();
+            Close();
+        }
+    }
+}

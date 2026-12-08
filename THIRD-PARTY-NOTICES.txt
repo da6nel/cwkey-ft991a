@@ -31,3 +31,12 @@ SunKey (HF-Sun-SDR) — componenti e codice di terzi
 8. cty.dat (prefissi DXCC) — Jim Reisert AD1C, https://www.country-files.com
    Lo stesso file usato da N1MM+, Log4OM, WSJT-X e JTDX; una copia è dentro il programma (data/cty.dat) per
    controllare i nominativi. Un cty.dat più recente accanto al programma o in Documenti › SunKey ha la precedenza.
+
+9. PortAudio — http://www.portaudio.com — Copyright (c) 1999-2011 Ross Bencina, Phil Burk — licenza MIT.
+   PortAudioSharp2 — https://github.com/csukuangfj/PortAudioSharp2 — Benjamin N. Summerton, licenza Apache-2.0.
+   Servono per l'audio di ricezione dello Yaesu FT-991A (USB Audio CODEC).
+
+10. System.IO.Ports — Microsoft, licenza MIT (CAT e DTR/RTS sulle porte COM del FT-991A).
+
+11. Hamlib (rigctld) non è incluso: il programma ne usa solo il protocollo di rete. Il comando send_morse
+    e i parametri della seriale del FT-991 (8N2) seguono Hamlib (rigs/yaesu/ft991.c, newcat.c), licenza LGPL.

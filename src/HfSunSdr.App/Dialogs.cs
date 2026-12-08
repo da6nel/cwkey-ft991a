@@ -257,7 +257,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}"));
 
             Head(Lang.T("Radio", "Radio"));
-            var radio = Add(Lang.T("Tipo di radio", "Radio type"), new ComboBox { ItemsSource = new[] { Lang.T("SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)"), "FlexRadio (SmartSDR)" }, SelectedIndex = s.IsFlex ? 1 : 0 });
+            var radio = Add(Lang.T("Tipo di radio", "Radio type"), new ComboBox { ItemsSource = new[] { Lang.T("SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)"), "FlexRadio (SmartSDR)", "Yaesu FT-991A (CAT / rigctld)" }, SelectedIndex = s.IsYaesu ? 2 : s.IsFlex ? 1 : 0 });
             ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP e MB1 con ExpertSDR3 (collegamento TCI), oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP and MB1 with ExpertSDR3 (TCI link), or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)"));
 
             var tciHead = Head(Lang.T("Collegamento TCI (ExpertSDR3 › Opzioni › TCI)", "TCI connection (ExpertSDR3 › Options › TCI)"));
@@ -275,15 +275,60 @@ namespace HfSunSdr.App
             var dax = Add(Lang.T("Canale DAX", "DAX channel"), Num(Math.Clamp(s.DaxChannel, 1, 8), 1, 8, 1));
             ToolTip.SetTip(dax, Lang.T("Canale DAX per l'audio del decodificatore, se la slice non ne ha già uno (l'audio arriva in rete, non serve il programma DAX). Lo skimmer usa il DAX IQ con lo stesso numero (1–4)", "DAX channel for the decoder audio, if the slice has none yet (the audio comes over the network, the DAX program is not needed). The skimmer uses DAX IQ with the same number (1–4)"));
 
+            // ---- Yaesu FT-991A: CAT direkt (COM, z. B. COM5 mit 38400 Baud) oder über Hamlib rigctld
+            var ftHead = Head(Lang.T("Yaesu FT-991A (cavo USB)", "Yaesu FT-991A (USB cable)"));
+            var ftLink = Add(Lang.T("Collegamento", "Connection"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)"), "Hamlib rigctld (TCP)" }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 1) });
+            ToolTip.SetTip(ftLink, Lang.T("Diretto: la porta COM è solo di questo programma. rigctld: la radio si condivide con WSJT-X, Log4OM ecc. (rigctld -m 1035 -r COM5 -s 38400)",
+                "Direct: the COM port belongs to this program alone. rigctld: the radio is shared with WSJT-X, Log4OM etc. (rigctld -m 1035 -r COM5 -s 38400)"));
+            var comPorts = new System.Collections.Generic.List<string>();
+            try { foreach (var pn in System.IO.Ports.SerialPort.GetPortNames()) if (!comPorts.Contains(pn)) comPorts.Add(pn); } catch { }
+            foreach (var pn in new[] { s.YaesuCatPort, s.YaesuKeyPort }) if (!string.IsNullOrWhiteSpace(pn) && !comPorts.Contains(pn)) comPorts.Add(pn);
+            comPorts.Sort(StringComparer.OrdinalIgnoreCase);
+            var ftPort = Add(Lang.T("Porta COM del CAT", "CAT COM port"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuCatPort) ? s.YaesuCatPort : null });
+            ToolTip.SetTip(ftPort, Lang.T("La «Enhanced COM Port» del driver Silicon Labs CP210x (Gestione dispositivi)", "The \"Enhanced COM Port\" of the Silicon Labs CP210x driver (Device Manager)"));
+            int[] ftBauds = { 4800, 9600, 19200, 38400 };
+            var ftBaud = Add(Lang.T("Velocità (baud)", "Speed (baud)"), new ComboBox { ItemsSource = ftBauds, SelectedIndex = Math.Max(0, Array.IndexOf(ftBauds, s.YaesuBaud)) });
+            if (Array.IndexOf(ftBauds, s.YaesuBaud) < 0) ftBaud.SelectedIndex = 3;
+            ToolTip.SetTip(ftBaud, Lang.T("Uguale al menu 031 CAT RATE della radio (8N2)", "Same as radio menu 031 CAT RATE (8N2)"));
+            var rigHost = Add(Lang.T("Indirizzo rigctld", "rigctld address"), new TextBox { Text = s.RigctldHost });
+            var rigPort = Add(Lang.T("Porta rigctld", "rigctld port"), Num(s.RigctldPort, 1, 65535, 1));
+            var audioNames = new System.Collections.Generic.List<string>();
+            try { audioNames.AddRange(HfSunSdr.Audio.AudioInput.InputDevices()); } catch { }
+            if (!string.IsNullOrWhiteSpace(s.YaesuAudio) && !audioNames.Exists(a => a.Contains(s.YaesuAudio, StringComparison.OrdinalIgnoreCase))) audioNames.Insert(0, s.YaesuAudio);
+            var ftAudio = Add(Lang.T("Ingresso audio", "Audio input"), new ComboBox { ItemsSource = audioNames.ToArray(), SelectedItem = audioNames.Find(a => a.Contains(s.YaesuAudio ?? "", StringComparison.OrdinalIgnoreCase)) ?? (audioNames.Count > 0 ? audioNames[0] : null) });
+            ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\""));
+            var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending"), new ComboBox
+            {
+                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)") },
+                SelectedIndex = Math.Clamp(s.YaesuKeying, 0, 2),
+            });
+            ToolTip.SetTip(ftKeying, Lang.T("Keyer della radio: il testo va in una memoria TEXT (KM) e parte con KY; con rigctld usa send_morse (memoria 1). DTR/RTS: menu 060 PC KEYING, porta «Standard COM Port»",
+                "Radio keyer: the text goes into a TEXT memory (KM) and is played with KY; with rigctld it uses send_morse (memory 1). DTR/RTS: menu 060 PC KEYING, \"Standard COM Port\""));
+            var ftKeyPort = Add(Lang.T("Porta COM DTR/RTS", "DTR/RTS COM port"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuKeyPort) ? s.YaesuKeyPort : null });
+            var ftMem = Add(Lang.T("Memoria TEXT usata", "TEXT memory used"), Num(Math.Clamp(s.YaesuMemory, 1, 5), 1, 5, 1));
+            ToolTip.SetTip(ftMem, Lang.T("Questa memoria (1–5) viene sovrascritta; nel menu 017–021 va impostata su TEXT", "This memory (1–5) gets overwritten; set it to TEXT in menu 017–021"));
+            var ftDirect = Add(Lang.T("Frequenza CW", "CW frequency"), new CheckBox { IsChecked = s.YaesuCwDirectFreq, Content = Lang.T("menu 059 = DIRECT FREQ", "menu 059 = DIRECT FREQ") });
+
             var tciRows = new Control[] { tciHead, host, port, rx };
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
+            var ftRows = new Control[] { ftHead, ftLink, ftAudio, ftKeying, ftDirect };
             void ShowRadio()
             {
-                bool flex = radio.SelectedIndex == 1;
-                foreach (var c in tciRows) SetRowVisible(c, !flex);
-                foreach (var c in flexRows) SetRowVisible(c, flex);
+                int r = radio.SelectedIndex;
+                foreach (var c in tciRows) SetRowVisible(c, r == 0);
+                foreach (var c in flexRows) SetRowVisible(c, r == 1);
+                foreach (var c in ftRows) SetRowVisible(c, r == 2);
+                bool rig = ftLink.SelectedIndex == 1;
+                SetRowVisible(ftPort, r == 2 && !rig);
+                SetRowVisible(ftBaud, r == 2 && !rig);
+                SetRowVisible(ftMem, r == 2 && !rig && ftKeying.SelectedIndex == 0);
+                SetRowVisible(rigHost, r == 2 && rig);
+                SetRowVisible(rigPort, r == 2 && rig);
+                SetRowVisible(ftKeyPort, r == 2 && ftKeying.SelectedIndex > 0);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
+            ftLink.SelectionChanged += (_, _) => ShowRadio();
+            ftKeying.SelectionChanged += (_, _) => ShowRadio();
             ShowRadio();
 
 #if MB1
@@ -321,12 +366,12 @@ namespace HfSunSdr.App
             var logPort = Add(Lang.T("Porta UDP", "UDP port"), Num(s.LogUdpPort, 1, 65535, 1));
             var logFile = Add(Lang.T("File ADIF", "ADIF file"), new TextBox { Text = s.LogFile, Watermark = Lang.T($"Documenti › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}", $"Documents › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}") });
             ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive"));
-            ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
+            ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsYaesu ? "FT-991A: solo con DTR/RTS; col keyer della radio vale il menu 057" : s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsYaesu ? "FT-991A: only with DTR/RTS; with the radio keyer menu 057 applies" : s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
 
             Head(Lang.T("Decodificatore", "Decoder"));
             var deep = Add(Lang.T("Motore", "Engine"), new CheckBox { IsChecked = s.UseDeep, Content = Lang.T("DeepCW, rete neurale (se no: classico)", "DeepCW neural network (otherwise: classic)") });
             ToolTip.SetTip(deep, Lang.T("DeepCW sbaglia molto meno con rumore, QSB e stazioni vicine; il testo arriva con circa 2 secondi di ritardo", "DeepCW makes far fewer errors with noise, QSB and nearby stations; the text arrives about 2 seconds late"));
-            var autoPitch = Add(Lang.T("Pitch dalla radio", "Pitch from the radio"), new CheckBox { IsChecked = s.AutoPitch, Content = s.IsFlex ? Lang.T("dal pitch CW di SmartSDR", "from the SmartSDR CW pitch") : Lang.T("dal filtro di ricezione di ExpertSDR3", "from the ExpertSDR3 receive filter") });
+            var autoPitch = Add(Lang.T("Pitch dalla radio", "Pitch from the radio"), new CheckBox { IsChecked = s.AutoPitch, Content = s.IsYaesu ? Lang.T("dal pitch CW della radio (KP)", "from the radio's CW pitch (KP)") : s.IsFlex ? Lang.T("dal pitch CW di SmartSDR", "from the SmartSDR CW pitch") : Lang.T("dal filtro di ricezione di ExpertSDR3", "from the ExpertSDR3 receive filter") });
             var pitch = Add("Pitch CW (Hz)", Num(s.PitchHz, 200, 1500, 10));
             var track = Add(Lang.T("Aggancio automatico", "Automatic lock"), new CheckBox { IsChecked = s.AutoTrack, Content = Lang.T("segue il segnale vicino al pitch", "follows the signal near the pitch") });
             var thr = Add(Lang.T("Soglia (classico, 0,25–0,75)", "Threshold (classic, 0.25–0.75)"), Num(s.Threshold, 0.25, 0.75, 0.05, "0.00"));
@@ -416,7 +461,17 @@ namespace HfSunSdr.App
             var cancel = new Button { Content = Lang.T("Annulla", "Cancel"), IsCancel = true };
             ok.Click += (_, _) =>
             {
-                s.Radio = radio.SelectedIndex == 1 ? "flex" : "sunsdr";
+                s.Radio = radio.SelectedIndex switch { 1 => "flex", 2 => "ft991", _ => "sunsdr" };
+                s.YaesuLink = Math.Max(0, ftLink.SelectedIndex);
+                if (ftPort.SelectedItem is string fp) s.YaesuCatPort = fp;
+                s.YaesuBaud = ftBaud.SelectedItem is int fb ? fb : 38400;
+                s.RigctldHost = string.IsNullOrWhiteSpace(rigHost.Text) ? "127.0.0.1" : rigHost.Text.Trim();
+                s.RigctldPort = (int)(rigPort.Value ?? 4532);
+                if (ftAudio.SelectedItem is string fa) s.YaesuAudio = fa;
+                s.YaesuKeying = Math.Max(0, ftKeying.SelectedIndex);
+                s.YaesuKeyPort = ftKeyPort.SelectedItem as string ?? "";
+                s.YaesuMemory = (int)(ftMem.Value ?? 5);
+                s.YaesuCwDirectFreq = ftDirect.IsChecked == true;
                 s.TciHost = (host.Text ?? "127.0.0.1").Trim();
                 s.TciPort = (int)(port.Value ?? 40001);
                 s.Receiver = (int)(rx.Value ?? 0);

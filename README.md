@@ -8,6 +8,10 @@
 
 Decodificatore, skimmer e keyer CW per **SunSDR2 DX** (e le altre radio con **ExpertSDR3**), collegato alla radio con il **TCI**, e per i **FlexRadio serie 6000 e 8000** (FLEX-6400/6500/6600/6700, FLEX-8400/8600, Aurora) con l'**API di SmartSDR** v3/v4: niente cavi audio, niente schede virtuali. La radio si sceglie in ⚙ › Radio. Prima si chiamava **SunKey**. Scritto in C# con .NET 8 e Avalonia, per Windows, Linux e macOS.
 
+### Yaesu FT-991A (CAT / rigctld)
+
+CAT direkt über die COM-Schnittstelle (z. B. COM5, 38.400 Baud) oder über Hamlib `rigctld`, Audio vom USB Audio CODEC, CW über den Keyer des Geräts oder DTR/RTS. Anleitung (deutsch): [docs/FT-991A.md](docs/FT-991A.md).
+
 ### FlexRadio (API SmartSDR)
 
 - Indirizzo vuoto: la radio si trova in rete dal pacchetto di discovery (UDP 4992); comandi e stati su TCP 4992.
