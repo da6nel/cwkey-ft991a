@@ -108,8 +108,8 @@ namespace HfSunSdr.App
             p.Children.Add(T($"{HfSunSdr.Brand.Name} {ver} · {HfSunSdr.Brand.Edition}", 18, FontWeight.Bold));
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)", "CW-Decoder, Skimmer und Keyer für SunSDR (TCI), FlexRadio Serie 6000 und 8000 (SmartSDR-API) und Yaesu FT-991A (CAT / rigctld)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL.", "Entwickelt von IZ0JNY, mit IC8TEM (Costantino Cerrotta) als Mitentwickler: TCI-Anbindung, Decoder, Wasserfall und Makros stammen aus seinem IP-TRX-CTRL."), 12, FontWeight.SemiBold));
-            p.Children.Add(new TextBlock { Text = $"{HfSunSdr.Brand.Edition} – " + Lang.T("sviluppata da", "developed by", "weiterentwickelt von") + $" {HfSunSdr.Brand.Editor}, 2026", FontWeight = FontWeight.SemiBold, Foreground = Theme.B(Theme.AccentText), TextWrapping = TextWrapping.Wrap });
-            p.Children.Add(new TextBlock { Text = Lang.T("Yaesu FT-991A (CAT, rigctld, CW come tono), QRZ.com, Club Log, interfaccia tedesca, nuove impostazioni. Basata su CWKey di IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, tone CW), QRZ.com, Club Log, German interface, new settings. Based on CWKey by IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, Ton-CW), QRZ.com, Club Log, deutsche Oberfläche, neue Einstellungen. Basiert auf CWKey von IZ0JNY."), FontSize = 11, Foreground = Theme.B(Theme.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            p.Children.Add(new TextBlock { Text = $"{HfSunSdr.Brand.Edition} – " + Lang.T("sviluppata da", "developed by", "weiterentwickelt von") + $" {HfSunSdr.Brand.Editor}, 2026", FontWeight = FontWeight.SemiBold, Foreground = Ui.B(Ui.AccentText), TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = Lang.T("Yaesu FT-991A (CAT, rigctld, CW come tono), QRZ.com, Club Log, interfaccia tedesca, nuove impostazioni. Basata su CWKey di IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, tone CW), QRZ.com, Club Log, German interface, new settings. Based on CWKey by IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, Ton-CW), QRZ.com, Club Log, deutsche Oberfläche, neue Einstellungen. Basiert auf CWKey von IZ0JNY."), FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
             p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR", "Freie Software unter der GNU General Public License 3.0 oder neuer (GPL 3.0). Keine Gewährleistung.\nQuellcode: https://github.com/IZ0JNY/HF-Sun-SDR")));
             p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components", "Komponenten Dritter"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
@@ -211,13 +211,13 @@ namespace HfSunSdr.App
         public event Action<bool>? Done;
         /// <summary>Makros wurden geändert (gilt sofort, ohne Speichern).</summary>
         public event Action? MacrosChanged;
-        private static readonly IBrush PanelBg = Theme.B(Theme.Panel);
-        private static readonly IBrush NavBg = Theme.B(Theme.Nav);
-        private static readonly IBrush CardBg = Theme.B(Theme.Card);
-        private static readonly IBrush Line = Theme.B(Theme.Line);
-        private static readonly IBrush Muted = Theme.B(Theme.Muted);
-        private static readonly IBrush Accent = Theme.B(Theme.Accent);
-        private static readonly IBrush AccentText = Theme.B(Theme.AccentText);
+        private static readonly IBrush PanelBg = Ui.B(Ui.Panel);
+        private static readonly IBrush NavBg = Ui.B(Ui.Nav);
+        private static readonly IBrush CardBg = Ui.B(Ui.Card);
+        private static readonly IBrush Line = Ui.B(Ui.Line);
+        private static readonly IBrush Muted = Ui.B(Ui.Muted);
+        private static readonly IBrush Accent = Ui.B(Ui.Accent);
+        private static readonly IBrush AccentText = Ui.B(Ui.AccentText);
         private Action<string>? _show;
 
         /// <summary>Einen Bereich zeigen: radio, op, macro, log, dec, view, sk, sys.</summary>
@@ -274,7 +274,7 @@ namespace HfSunSdr.App
             {
                 pages[d.key] = new StackPanel { Margin = new Thickness(16, 12, 16, 16), Spacing = 4 };
                 var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-                content.Children.Add(Theme.Icon(d.icon, 16, Muted, out var ip));
+                content.Children.Add(Ui.Icon(d.icon, 16, Muted, out var ip));
                 navIcons[d.key] = ip;
                 content.Children.Add(new TextBlock { Text = d.title, VerticalAlignment = VerticalAlignment.Center });
                 var b = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(10, 7), CornerRadius = new CornerRadius(6), Foreground = Muted, FontSize = 13 };
@@ -591,7 +591,7 @@ namespace HfSunSdr.App
             {
                 var wrapP = new WrapPanel { Margin = new Thickness(0, 10, 0, 4) };
                 foreach (var ph in new[] { "{MYCALL}", "{CALL}", "{RST}", "{NR}", "{NAME}", "|SK|", "|KN|", ">", "<" })
-                    wrapP.Children.Add(new Border { Background = Theme.B(Theme.Field), BorderBrush = Theme.B(Theme.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 6, 6), Child = new TextBlock { Text = ph, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = AccentText, FontSize = 12 } });
+                    wrapP.Children.Add(new Border { Background = Ui.B(Ui.Field), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 6, 6), Child = new TextBlock { Text = ph, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = AccentText, FontSize = 12 } });
                 card!.Children.Add(wrapP);
                 card.Children.Add(new TextBlock
                 {
@@ -788,7 +788,7 @@ namespace HfSunSdr.App
             cancel.Click += (_, _) => Done?.Invoke(false);
 
             // ---- Aufbau: Navigation links, Kopf, Inhalt, Fuß
-            var close = new Button { Content = Theme.Icon("x", 16, Muted), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6), VerticalAlignment = VerticalAlignment.Top };
+            var close = new Button { Content = Ui.Icon("x", 16, Muted), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6), VerticalAlignment = VerticalAlignment.Top };
             ToolTip.SetTip(close, Lang.T("Chiudi senza salvare", "Close without saving", "Schließen ohne Speichern"));
             close.Click += (_, _) => Done?.Invoke(false);
             var headText = new StackPanel { Spacing = 1 };
@@ -811,7 +811,7 @@ namespace HfSunSdr.App
             right.Children.Add(footBox);
             right.Children.Add(scroll);
             var navHead = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(14, 14, 8, 10) };
-            navHead.Children.Add(Theme.Icon("settings", 17, Brushes.White));
+            navHead.Children.Add(Ui.Icon("settings", 17, Brushes.White));
             navHead.Children.Add(new TextBlock { Text = Lang.T("Impostazioni", "Settings", "Einstellungen"), FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
             var navCol = new DockPanel { Background = NavBg };
             DockPanel.SetDock(navHead, Dock.Top);

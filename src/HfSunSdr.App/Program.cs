@@ -30,8 +30,8 @@ namespace HfSunSdr.App
     {
         public override void Initialize()
         {
-            Styles.Add(Theme.CreateFluent());
-            Theme.AddResources(Resources);
+            Styles.Add(Ui.CreateFluent());
+            Ui.AddResources(Resources);
             RequestedThemeVariant = ThemeVariant.Dark;
         }
 

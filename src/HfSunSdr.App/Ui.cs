@@ -17,7 +17,7 @@ namespace HfSunSdr.App
     /// Einheitliches dunkles Design: Farben, Rundungen und Bedienelemente (über die Ressourcen des Fluent-Designs),
     /// dazu Liniensymbole von Tabler. Gilt für alle Fenster des Programms.
     /// </summary>
-    public static class Theme
+    public static class Ui
     {
         public static readonly Color Bg = Color.FromRgb(0x0B, 0x0D, 0x12);
         public static readonly Color Panel = Color.FromRgb(0x0E, 0x11, 0x17);

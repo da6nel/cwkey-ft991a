@@ -60,7 +60,7 @@ public static class Design
 
         // Infoleiste: alles gut, Fehler, nur Datei
         var bar = new LogInfoBar();
-        var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Theme.B(Theme.Bg), Padding = new Thickness(8), Child = bar } };
+        var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Ui.B(Ui.Bg), Padding = new Thickness(8), Child = bar } };
         bw.Show();
         bar.Start("OK2IT", "80 m · CW · 18:52 UTC");
         _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, "hochgeladen")));

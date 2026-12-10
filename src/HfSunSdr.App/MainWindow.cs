@@ -172,7 +172,7 @@ namespace HfSunSdr.App
             var badge = new Button
             {
                 Content = $"{HfSunSdr.Brand.Edition} · {HfSunSdr.Brand.Editor}", FontSize = 11, Padding = new Thickness(8, 1), Margin = new Thickness(0, 0, 6, 0),
-                Background = Brushes.Transparent, BorderBrush = Theme.B(Theme.Accent), BorderThickness = new Thickness(1), Foreground = Theme.B(Theme.AccentText), VerticalAlignment = VerticalAlignment.Center,
+                Background = Brushes.Transparent, BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center,
             };
             ToolTip.SetTip(badge, Lang.T($"Versione sviluppata da {HfSunSdr.Brand.Editor} sulla base di CWKey di IZ0JNY", $"Edition developed by {HfSunSdr.Brand.Editor}, based on CWKey by IZ0JNY", $"Weiterentwickelt von {HfSunSdr.Brand.Editor}, basiert auf CWKey von IZ0JNY"));
             badge.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
@@ -340,10 +340,10 @@ namespace HfSunSdr.App
                 _s.Call = c;
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
             };
-            var log = new Button { Content = "Log QSO", Padding = new Thickness(10, 2), Background = Theme.B(Theme.GoodFill), BorderBrush = Theme.B(Theme.GoodFill), Foreground = Brushes.White };
+            var log = new Button { Content = "Log QSO", Padding = new Thickness(10, 2), Background = Ui.B(Ui.GoodFill), BorderBrush = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
             ToolTip.SetTip(log, Lang.T("Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)", "Logs the QSO: sends it as ADIF to Log4OM (UDP) and appends it to the .adi file (Ctrl + Enter)", "Loggt das QSO: schickt es als ADIF an Log4OM (UDP) und hängt es an die .adi-Datei an (Strg + Enter)"));
             log.Click += (_, _) => LogQso();
-            var stop = new Button { Content = "Stop", Padding = new Thickness(10, 2), Background = Theme.B(Theme.BadFill), BorderBrush = Theme.B(Theme.BadFill), Foreground = Brushes.White };
+            var stop = new Button { Content = "Stop", Padding = new Thickness(10, 2), Background = Ui.B(Ui.BadFill), BorderBrush = Ui.B(Ui.BadFill), Foreground = Brushes.White };
             ToolTip.SetTip(stop, Lang.T("Ferma la trasmissione (Esc)", "Stops transmitting (Esc)", "Senden abbrechen (Esc)"));
             stop.Click += (_, _) => StopTx();
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
@@ -432,12 +432,12 @@ namespace HfSunSdr.App
             _opacityValue = Math.Clamp(v, 0.15, 1);
             ApplyOpacity();
         }
-        private readonly SolidColorBrush _rootBrush = new(Theme.Bg);
+        private readonly SolidColorBrush _rootBrush = new(Ui.Bg);
 
         private void ApplyOpacity()
         {
             _s.BackgroundOpacity = _opacityValue;
-            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), Theme.Bg.R, Theme.Bg.G, Theme.Bg.B);
+            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), Ui.Bg.R, Ui.Bg.G, Ui.Bg.B);
             _wf.BitmapOpacity = Math.Max(0.35, _opacityValue);
             ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)", $"Hintergrund {_opacityValue * 100:0} % deckend (Klick oder Mausrad für Transparenz)"));
         }
