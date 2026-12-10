@@ -133,12 +133,30 @@ namespace HfSunSdr.App
 
         private double Y(double hz, double h) => (MaxHz - hz) / (MaxHz - MinHz) * h;
 
+        private static readonly Pen GridPen = new(new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), 1);
+
+        /// <summary>Feines Raster: waagrecht alle 100 Hz, senkrecht in gleichen Abständen (Zeit).</summary>
+        private void DrawGrid(DrawingContext ctx, double w, double h)
+        {
+            for (double f = Math.Ceiling(MinHz / 100) * 100; f <= MaxHz; f += 100)
+            {
+                double y = Math.Round(Y(f, h)) + 0.5;
+                ctx.DrawLine(GridPen, new Point(0, y), new Point(w, y));
+            }
+            int n = Math.Max(4, (int)(w / 80));
+            for (int i = 1; i < n; i++)
+            {
+                double x = Math.Round(w * i / n) + 0.5;
+                ctx.DrawLine(GridPen, new Point(x, 0), new Point(x, h));
+            }
+        }
+
         public override void Render(DrawingContext ctx)
         {
             double w = Bounds.Width, h = Bounds.Height - LabelH;
             if (w < 20 || h < 10) return;
             ctx.FillRectangle(new SolidColorBrush(Color.FromArgb((byte)(200 * BitmapOpacity), 2, 6, 30)), new Rect(0, 0, w, h));
-            if (_count == 0) return;
+            if (_count == 0) { DrawGrid(ctx, w, h); return; }
             double now = _times[(_head - 1 + Cap) % Cap];
             double dt = _count > 1 ? Math.Max(0.005, (now - _times[(_head - _count + Cap) % Cap]) / (_count - 1)) : 0.0214;
             int cols = (int)Math.Min(_count, Math.Ceiling(Seconds / dt));
@@ -183,6 +201,7 @@ namespace HfSunSdr.App
             using (ctx.PushOpacity(BitmapOpacity))
             using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
                 ctx.DrawImage(_bmp, new Rect(0, 0, cols, Bins), new Rect(w - wImg, 0, wImg, h));
+            DrawGrid(ctx, w, h);
             // fascia del decodificatore (±18 Hz, quanto guarda DeepCW) e segno del pitch della radio
             double yd = Y(DecodeHz, h), band = Math.Max(3, 36 / (MaxHz - MinHz) * h);
             ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(60, 120, 170, 255)), new Rect(0, yd - band / 2, w, band));
@@ -190,7 +209,7 @@ namespace HfSunSdr.App
             double yp = Y(PitchHz, h);
             ctx.DrawLine(green, new Point(0, yp), new Point(7, yp));
             ctx.DrawLine(green, new Point(w - 7, yp), new Point(w, yp));
-            var tf = new Typeface("Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var tf = new Typeface(Ui.DaMono);
             var mut = new SolidColorBrush(Color.FromArgb(140, 255, 255, 255));
             foreach (int f in new[] { 400, 600, 800, 1000, 1200 })
             {

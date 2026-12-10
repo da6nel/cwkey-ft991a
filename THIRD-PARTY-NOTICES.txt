@@ -42,3 +42,4 @@ SunKey (HF-Sun-SDR) — componenti e codice di terzi
     e i parametri della seriale del FT-991 (8N2) seguono Hamlib (rigs/yaesu/ft991.c, newcat.c), licenza LGPL.
 
 12. Tabler Icons — https://tabler.io/icons — Copyright (c) 2020-2024 Paweł Kuna — licenza MIT (simboli dell'interfaccia).
+13. DA6NEL Mono — Copyright (c) 2026 Daniel Gappel (DA6NEL) — Schrift für Frequenzanzeige, Messwerte und dekodierten Text, mit Erlaubnis des Urhebers eingebettet.

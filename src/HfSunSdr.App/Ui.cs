@@ -42,6 +42,9 @@ namespace HfSunSdr.App
 
         public static IBrush B(Color c) => new SolidColorBrush(c);
 
+        /// <summary>Schrift DA6NEL Mono, im Programm eingebettet (Assets/Fonts).</summary>
+        public static readonly FontFamily DaMono = new($"avares://{typeof(Ui).Assembly.GetName().Name}/Assets/Fonts#DA6NEL Mono");
+
         /// <summary>Fluent-Design mit eigener Akzentfarbe und eigenem Hintergrund.</summary>
         public static FluentTheme CreateFluent()
         {

@@ -34,6 +34,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\packaging\icon.png" LogicalName="SunKey.icon.png" />
+    <!-- Schrift DA6NEL Mono (© 2026 Daniel Gappel) für Frequenz, Messwerte und dekodierten Text -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HfSunSdr.Core\HfSunSdr.Core.csproj" />
