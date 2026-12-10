@@ -1,0 +1,28 @@
+name: Release-Notizen aktualisieren
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag des Releases
+        default: v0.6.6-ft991a
+      delete_old:
+        description: Alte italienische Releases (v0.6.5, mb1-*) löschen
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit "${{ inputs.tag }}" --notes-file packaging/RELEASE_NOTES.md --title "CWKey 0.6.6 FT-991A" -R "$GITHUB_REPOSITORY"
+          if [ "${{ inputs.delete_old }}" = "true" ]; then
+            for t in v0.6.5 mb1-v0.6.5 mb1-v0.6.6; do gh release delete "$t" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true; done
+          fi
