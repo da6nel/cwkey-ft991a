@@ -179,6 +179,9 @@ namespace HfSunSdr.Settings
         public double MacroFontSize { get; set; } = 11;
         /// <summary>Colore del testo decodificato (ARGB).</summary>
         public uint TextColor { get; set; } = 0xFFFFFFFF;
+        /// <summary>Farbe und Größe der Zeile mit dem gesendeten Text („TX ›“) unten im Hauptfenster.</summary>
+        public uint TxColor { get; set; } = 0xFFFFAA28;
+        public double TxFontSize { get; set; } = 12;
         /// <summary>Colori degli spot mandati al programma della radio (ARGB): nominativi decodificati, ultimo e penultimo 599.</summary>
         public uint SpotColor { get; set; } = 0xFF22A447;
         public uint Spot599LastColor { get; set; } = 0xFFFF4040;

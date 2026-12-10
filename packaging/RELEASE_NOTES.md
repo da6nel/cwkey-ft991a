@@ -1,5 +1,8 @@
 **CWKey FT-991A Edition von DA6NEL** ist eine Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM): ein schlanker CW-Decoder, Skimmer und Keyer – hier mit Anbindung an das **Yaesu FT-991A** über das USB-Kabel und mit **deutscher Oberfläche**. SunSDR (ExpertSDR3, TCI) und FlexRadio (SmartSDR) funktionieren weiterhin wie im Original.
 
+### Neu in 0.6.10
+- **Gesendeter Text in eigener Farbe und Größe**: ⚙ › Anzeige › Text › „Farbe gesendeter Text“ und „Größe gesendeter Text“ für die Zeile „TX ›“ unten im Hauptfenster (Standard: Orange, 12 pt).
+
 ### Neu in 0.6.9
 - **Neues Erscheinungsbild** wie im Entwurf: einheitliches dunkles Design für das ganze Programm, flache Eingabefelder und Auswahllisten, blaue Schalter, Liniensymbole in Tastenleiste und Einstellungen.
 - **Einstellungen breiter und übersichtlicher**: Erklärung unter jeder Einstellung über die ganze Breite, Zahlenfelder ohne Pfeiltasten (Mausrad und Tastatur gehen weiter).

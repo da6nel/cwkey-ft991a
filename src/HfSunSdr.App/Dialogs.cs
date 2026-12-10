@@ -536,6 +536,8 @@ namespace HfSunSdr.App
             var skimSize = Add(Lang.T("Dimensione skimmer", "Skimmer size", "Größe Skimmer"), Num(s.SkimFontSize, 8, 36, 1));
             var macroSize = Add(Lang.T("Dimensione tasti macro", "Macro button size", "Größe Makrotasten"), Num(s.MacroFontSize, 8, 28, 1));
             var textColor = Add(Lang.T("Colore del testo", "Text colour", "Textfarbe"), ColorBox(s.TextColor));
+            var txColor = Add(Lang.T("Colore del testo inviato", "Sent text colour", "Farbe gesendeter Text"), ColorBox(s.TxColor));
+            var txSize = Add(Lang.T("Dimensione testo inviato", "Sent text size", "Größe gesendeter Text"), Num(s.TxFontSize, 8, 36, 1));
             ToolTip.SetTip(textColor, Lang.T("Testo decodificato e testo dell'elenco dello skimmer", "Decoded text and the text in the skimmer list", "Dekodierter Text und Text in der Skimmer-Liste"));
 
             Page("sk");
@@ -681,6 +683,8 @@ namespace HfSunSdr.App
             Desc(decSize, Lang.T("Grandezza del testo decodificato", "Size of the decoded text", "Größe des dekodierten Texts"));
             Desc(skimSize, Lang.T("Grandezza dell'elenco dello skimmer", "Size of the skimmer list", "Größe der Skimmer-Liste"));
             Desc(macroSize, Lang.T("Grandezza dei tasti F1–F8", "Size of the F1–F8 buttons", "Größe der Tasten F1–F8"));
+            Desc(txColor, Lang.T("Riga «TX ›» in basso con ciò che hai inviato", "The \"TX ›\" line at the bottom with what you sent", "Zeile „TX ›“ unten mit dem, was du gesendet hast"));
+            Desc(txSize, Lang.T("Grandezza della riga «TX ›»", "Size of the \"TX ›\" line", "Größe der Zeile „TX ›“"));
             Desc(textColor, Lang.T("Colore del testo decodificato", "Colour of the decoded text", "Farbe des dekodierten Texts"));
             Desc(iq, Lang.T("Larghezza vista dallo skimmer (FT-991A: filtro)", "Width the skimmer sees (FT-991A: filter)", "Breite, die der Skimmer sieht (FT-991A: Filter)"));
             Desc(det, Lang.T("Più alto = solo segnali forti", "Higher = strong signals only", "Höher = nur starke Signale"));
@@ -781,6 +785,8 @@ namespace HfSunSdr.App
                 s.SkimFontSize = (double)(skimSize.Value ?? 12);
                 s.MacroFontSize = (double)(macroSize.Value ?? 11);
                 s.TextColor = ColorOf(textColor, s.TextColor);
+                s.TxColor = ColorOf(txColor, s.TxColor);
+                s.TxFontSize = (double)(txSize.Value ?? 12);
                 s.SpotColor = ColorOf(spotColor, s.SpotColor);
                 s.Spot599LastColor = ColorOf(last599Color, s.Spot599LastColor);
                 s.Spot599PrevColor = ColorOf(prev599Color, s.Spot599PrevColor);

@@ -553,6 +553,9 @@ namespace HfSunSdr.App
             _skimList.FontFamily = f;
             _skimList.FontSize = Math.Clamp(_s.SkimFontSize, 8, 36);
             _tx.FontFamily = f;
+            _echo.FontFamily = f;
+            _echo.FontSize = Math.Clamp(_s.TxFontSize, 8, 36);
+            _echo.Foreground = new SolidColorBrush(Color.FromUInt32(_s.TxColor | 0xFF000000u));
             foreach (var b in _macroButtons)
             {
                 if (b == null) continue;
