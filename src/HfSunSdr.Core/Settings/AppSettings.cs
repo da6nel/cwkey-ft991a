@@ -54,6 +54,18 @@ namespace HfSunSdr.Settings
         public bool QrzOn { get; set; }
         /// <summary>API-Schlüssel des QRZ.com-Logbuchs (Logbook › Settings).</summary>
         public string QrzApiKey { get; set; } = "";
+
+        /// <summary>Club Log: jedes geloggte QSO in Echtzeit hochladen (realtime.php).</summary>
+        public bool ClubLogOn { get; set; }
+        public string ClubLogEmail { get; set; } = "";
+        /// <summary>Anwendungspasswort von Club Log (nicht das Login-Passwort).</summary>
+        public string ClubLogPassword { get; set; } = "";
+        /// <summary>Rufzeichen des Club-Log-Logs; leer = eigenes Rufzeichen.</summary>
+        public string ClubLogCall { get; set; } = "";
+        /// <summary>API-Schlüssel der Anwendung (vom Club-Log-Helpdesk).</summary>
+        public string ClubLogApiKey { get; set; } = "";
+        /// <summary>Nach dem Loggen eine Leiste mit dem Ergebnis der Uploads zeigen.</summary>
+        public bool LogInfoOn { get; set; } = true;
         /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
         public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw, YaesuAudioOut, YaesuToneLevel, YaesuEdgeMs);
 

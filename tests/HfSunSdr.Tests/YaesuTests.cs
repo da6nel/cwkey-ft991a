@@ -110,6 +110,21 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void UploadReasonsAreShortAndClubLogNeedsDetails()
+        {
+            Lang.German = true; Lang.English = true;
+            try
+            {
+                Assert.Equal("Duplikat", HfSunSdr.Logging.ClubLog.QrzReason("Unable to add QSO to database: duplicate"));
+                Assert.Equal("API-Schlüssel ungültig", HfSunSdr.Logging.ClubLog.QrzReason("invalid api key"));
+                var r = HfSunSdr.Logging.ClubLog.UploadAsync("", "", "DA6NEL", "", "<CALL:4>TEST <EOR>").GetAwaiter().GetResult();
+                Assert.False(r.ok);
+                Assert.False(r.authFailed);
+            }
+            finally { Lang.German = false; Lang.English = false; }
+        }
+
+        [Fact]
         public void QrzAnswerIsParsed()
         {
             var a = HfSunSdr.Logging.QrzLogbook.ParseAnswer("RESULT=FAIL&REASON=Unable+to+add+QSO%3A+duplicate&EXTENDED=");

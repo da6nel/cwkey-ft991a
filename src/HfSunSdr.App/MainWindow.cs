@@ -9,6 +9,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -145,35 +146,7 @@ namespace HfSunSdr.App
             _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.PageUrl); };
             var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Einstellungen"));
-            gear.Click += async (_, _) =>
-            {
-                var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.YaesuSignature());
-#if MB1
-                var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
-#endif
-                string oldScp = _s.ScpPath, oldLang = _s.Language;
-                int oldIq = _s.IqRate;
-                if (await new SettingsWindow(_s).ShowDialog<bool>(this))
-                {
-                    ApplySettings();
-                    _macroPanel.Reload();
-                    ApplySpotPlaces();
-                    if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.YaesuSignature())) { if (_engine.Tci != null) _engine.Connect(); }
-                    // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
-                    else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
-                    _engine.StartSpotServer();
-#if MB1
-            _engine.StartCat();
-#endif
-#if MB1
-                    if (oldCat != (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend)) _engine.StartCat();
-#endif
-                    _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
-                    if (oldScp != _s.ScpPath) _engine.LoadCalls();
-                    if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language", $"{HfSunSdr.Brand.Name} neu starten für die neue Sprache"), 8);
-                    _s.Save();
-                }
-            };
+            gear.Click += (_, _) => ToggleSettings();
             // piccolo split per i pileup: la trasmissione si sposta di pochi Hz (XIT della radio); clic accende e spegne,
             // rotella ±10 Hz (Maiusc + rotella ±1 Hz), clic destro inverte il segno
             _xit = new ToggleButton { IsChecked = s.XitOn, Padding = new Thickness(5, 1), FontSize = 11, FontFamily = Mono };
@@ -381,7 +354,7 @@ namespace HfSunSdr.App
                 if (!e.GetCurrentPoint(_echo).Properties.IsRightButtonPressed) return;
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
-            bottom.Children.AddRange(new Control[] { macros, txRow, _echo });
+            bottom.Children.AddRange(new Control[] { macros, _logBar, txRow, _echo });
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -398,7 +371,12 @@ namespace HfSunSdr.App
             root.Children.Add(bottom);
             root.Children.Add(center);
             // ingrandimento di tutta l'interfaccia (Ctrl + «+» / «−» / «0»), per gli schermi grandi ad alta risoluzione
-            _zoomHost = new LayoutTransformControl { Child = root };
+            // Einstellungen als Seitenleiste rechts: Wasserfall und Text rücken zusammen, nichts wird verdeckt
+            var outer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            Grid.SetColumn(_settingsHost, 1);
+            outer.Children.Add(root);
+            outer.Children.Add(_settingsHost);
+            _zoomHost = new LayoutTransformControl { Child = outer };
             Content = _zoomHost;
             Opened += (_, _) => ApplyZoom();
 
@@ -703,6 +681,51 @@ namespace HfSunSdr.App
         private System.Threading.CancellationTokenSource? _txSeq;
         private void StopTx() { _txSeq?.Cancel(); _ = _engine.Tci?.StopCwAsync(); }
 
+        private readonly LogInfoBar _logBar = new();
+
+        /// <summary>Ein Upload ohne Infoleiste: Fehler nur ins Protokoll.</summary>
+        private async Task<bool> RunQuietAsync(string name, Func<Task<(bool ok, string msg)>> job)
+        {
+            try { var r = await job(); if (!r.ok) Log($"{name}: {r.msg}"); return r.ok; }
+            catch (Exception ex) { Log($"{name}: {ex.Message}"); return false; }
+        }
+        private readonly Border _settingsHost = new() { IsVisible = false };
+
+        /// <summary>Einstellungen rechts ein- oder ausblenden (Ausblenden über ⚙ = ohne Speichern).</summary>
+        private void ToggleSettings()
+        {
+            if (_settingsHost.IsVisible) { _settingsHost.Child = null; _settingsHost.IsVisible = false; return; }
+            var old = (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.YaesuSignature());
+#if MB1
+            var oldCat = (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend);
+#endif
+            string oldScp = _s.ScpPath, oldLang = _s.Language;
+            int oldIq = _s.IqRate;
+            var panel = new SettingsPanel(_s);
+            panel.Done += saved =>
+            {
+                _settingsHost.Child = null;
+                _settingsHost.IsVisible = false;
+                if (!saved) return;
+                ApplySettings();
+                _macroPanel.Reload();
+                ApplySpotPlaces();
+                if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.YaesuSignature())) { if (_engine.Tci != null) _engine.Connect(); }
+                // nuova larghezza di banda dello skimmer: subito, senza spegnerlo e riaccenderlo
+                else if (oldIq != _s.IqRate && _engine.SkimmerOn) _engine.SetSkimmer(true);
+                _engine.StartSpotServer();
+#if MB1
+                if (oldCat != (_s.CatEnabled, _s.CatPort, _s.CatBaud, _s.CatId, _s.CatAutoSend)) _engine.StartCat();
+#endif
+                _engine.StartCluster(); _cluster.IsChecked = _s.ClusterOn;
+                if (oldScp != _s.ScpPath) _engine.LoadCalls();
+                if (oldLang != _s.Language) Flash(Lang.T($"Riavvia {HfSunSdr.Brand.Name} per la nuova lingua", $"Restart {HfSunSdr.Brand.Name} for the new language", $"{HfSunSdr.Brand.Name} neu starten für die neue Sprache"), 8);
+                _s.Save();
+            };
+            _settingsHost.Child = panel;
+            _settingsHost.IsVisible = true;
+        }
+
         /// <summary>Log QSO: finestra con i dati, poi ADIF a Log4OM via UDP e in coda al file .adi.</summary>
         private async void LogQso()
         {
@@ -720,29 +743,45 @@ namespace HfSunSdr.App
                 ? DefaultLogFile()
                 : _s.LogFile;
             var parts = new List<string>();
+            var bar = _s.LogInfoOn ? _logBar : null;
+            long txHz = q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz;
+            bar?.Start(q.Call, $"{HfSunSdr.Logging.Adif.Band(txHz)} · {q.Mode} · {q.EndUtc:HH:mm} UTC");
             try { HfSunSdr.Logging.Adif.AppendToFile(rec, file); parts.Add(Lang.T("file", "file", "Datei")); }
-            catch (Exception ex) { Log("File ADIF: " + ex.Message); }
+            catch (Exception ex) { Log("File ADIF: " + ex.Message); bar?.Report(Lang.T("File ADIF", "ADIF file", "ADIF-Datei"), false, ex.Message); }
+            var jobs = new List<(string name, Func<Task<(bool ok, string msg)>> job)>();
             if (_s.LogUdpOn)
-            {
-                try
+                jobs.Add(("Log4OM", async () =>
                 {
                     // come JTDX (protocollo WSJT-X, connessione JT_MESSAGE di Log4OM) oppure ADIF in testo (ADIF_MESSAGE)
                     if (_s.LogFormat == 2) await HfSunSdr.Logging.Adif.SendUdpAsync(rec, _s.LogUdpHost, _s.LogUdpPort);
                     else await HfSunSdr.Logging.WsjtxUdp.SendAsync(q, _s.LogUdpHost, _s.LogUdpPort, qsoLoggedMessage: _s.LogFormat == 1);
-                    parts.Add($"Log4OM (UDP {_s.LogUdpPort})");
-                }
-                catch (Exception ex) { Log(Lang.T("Invio UDP: ", "UDP send: ", "UDP senden: ") + ex.Message); }
-            }
+                    return (true, Lang.T("inviato", "sent", "gesendet") + $" (UDP {_s.LogUdpPort})");
+                }));
             if (_s.QrzOn)
-            {
-                try
+                jobs.Add(("QRZ.com", async () =>
                 {
                     var (ok, msg) = await HfSunSdr.Logging.QrzLogbook.InsertAsync(_s.QrzApiKey, rec);
-                    if (ok) parts.Add("QRZ.com");
                     Log("QRZ.com: " + (ok ? msg : Lang.T("rifiutato: ", "refused: ", "abgelehnt: ") + msg));
-                }
-                catch (Exception ex) { Log(Lang.T("QRZ.com non raggiungibile: ", "QRZ.com unreachable: ", "QRZ.com nicht erreichbar: ") + ex.Message); }
+                    return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") : HfSunSdr.Logging.ClubLog.QrzReason(msg));
+                }));
+            if (_s.ClubLogOn)
+                jobs.Add(("Club Log", async () =>
+                {
+                    string call = string.IsNullOrWhiteSpace(_s.ClubLogCall) ? _s.MyCall : _s.ClubLogCall;
+                    var (ok, msg, auth) = await HfSunSdr.Logging.ClubLog.UploadAsync(_s.ClubLogEmail, _s.ClubLogPassword, call, _s.ClubLogApiKey, rec);
+                    Log("Club Log: " + msg);
+                    if (auth) msg += Lang.T(" – controlla i dati in ⚙", " – check the details in ⚙", " – Zugangsdaten in ⚙ prüfen");
+                    return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") + (msg == "OK" ? "" : $" ({msg})") : msg);
+                }));
+            var tasks = new List<Task<bool>>();
+            foreach (var (name, job) in jobs)
+            {
+                if (bar != null) tasks.Add(bar.RunAsync(name, job));
+                else tasks.Add(RunQuietAsync(name, job));
             }
+            bar?.Finish();
+            var results = await Task.WhenAll(tasks);
+            for (int i = 0; i < jobs.Count; i++) if (results[i]) parts.Add(jobs[i].name);
             _flash = parts.Count > 0 ? Lang.T($"QSO con {q.Call} registrato: {string.Join(" e ", parts)}", $"QSO with {q.Call} logged: {string.Join(" and ", parts)}", $"QSO mit {q.Call} geloggt: {string.Join(" und ", parts)}") : Lang.T($"QSO con {q.Call} NON registrato", $"QSO with {q.Call} NOT logged", $"QSO mit {q.Call} NICHT geloggt");
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
             Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");

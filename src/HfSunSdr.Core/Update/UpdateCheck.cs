@@ -20,7 +20,8 @@ namespace HfSunSdr.Update
     /// </summary>
     public static class UpdateCheck
     {
-        public const string Repo = "IZ0JNY/HF-Sun-SDR";
+        // FT-991A-Fassung: Updates aus dem eigenen Repository (das Original hat keine FT-991A-Anbindung)
+        public const string Repo = "da6nel/cwkey-ft991a";
         public const string LatestApi = "https://api.github.com/repos/" + Repo + "/releases/latest";
         /// <summary>Elenco delle release: SunKeyMB1 cerca qui la sua più recente (tag «mb1-v…»), che non è la «latest» del repository.</summary>
         public const string ListApi = "https://api.github.com/repos/" + Repo + "/releases?per_page=40";
