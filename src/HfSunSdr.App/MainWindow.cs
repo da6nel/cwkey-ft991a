@@ -298,7 +298,7 @@ namespace HfSunSdr.App
             tools.Children.AddRange(new Control[] { whiteLabel, _white, _cluster, _afc, rec, clear });
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
-            var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)), MinHeight = 5 };
+            var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = Brushes.Transparent, MinHeight = 5, Cursor = new Cursor(StandardCursorType.SizeNorthSouth) };
             ToolTip.SetTip(split, Lang.T("Trascina per allargare o stringere la cascata", "Drag to enlarge or shrink the waterfall", "Ziehen, um den Wasserfall zu vergrößern oder zu verkleinern"));
             Grid.SetRow(_wf, 0); Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
             dp.Children.Add(_wf);
@@ -320,7 +320,7 @@ namespace HfSunSdr.App
             _rx.Padding = new Thickness(14, 8);
             rxGrid.Children.Add(headBox);
             rxGrid.Children.Add(_rxScroll);
-            var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 8, 0, 0), ClipToBounds = true };
+            var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0), ClipToBounds = true };
             Grid.SetRow(rxCard, 3);
             dp.Children.Add(rxCard);
             _decodePanel = dp;
@@ -512,7 +512,7 @@ namespace HfSunSdr.App
         }
 
         /// <summary>Frequenz in Hz mit Tausenderpunkten: 3558600 → 3.558.600</summary>
-        private static string BigQrg(long hz) => hz <= 0 ? "-.---.---" : hz.ToString("#,0", CultureInfo.GetCultureInfo("de-DE"));
+        private static string BigQrg(long hz) => hz <= 0 ? "-.---.---" : hz.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');
 
         private static readonly IBrush UnitBrush = Ui.B(Ui.Muted);
 
