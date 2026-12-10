@@ -132,19 +132,19 @@ namespace HfSunSdr.App
             _tabDecode.Click += (_, _) => ShowTab(0);
             _tabSkim.Click += (_, _) => ShowTab(1);
             _tabMacro.Click += (_, _) => ShowTab(2);
-            _pin = new ToggleButton { Content = "📌", IsChecked = s.Topmost, Padding = new Thickness(5, 1), FontSize = 11 };
+            _pin = new ToggleButton { Content = Ui.Icon("pin", 14), IsChecked = s.Topmost, Padding = new Thickness(7, 4), FontSize = 11 };
             ToolTip.SetTip(_pin, Lang.T("Sempre in primo piano", "Always on top", "Immer im Vordergrund"));
             _pin.Click += (_, _) => { Topmost = _s.Topmost = _pin.IsChecked == true; };
-            _opacity = new Button { Content = "◐", Padding = new Thickness(6, 1), FontSize = 12 };
+            _opacity = new Button { Content = Ui.Icon("contrast", 14), Padding = new Thickness(7, 4), FontSize = 12 };
             _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
             _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
-            var credits = new Button { Content = "©", Padding = new Thickness(6, 1), FontSize = 12 };
+            var credits = new Button { Content = Ui.Icon("info-circle", 14), Padding = new Thickness(7, 4), FontSize = 12 };
             ToolTip.SetTip(credits, Lang.T("Credits: autori, licenza e controllo degli aggiornamenti", "Credits: authors, license and update check", "Info: Autoren, Lizenz und Update-Prüfung"));
             credits.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
             // versione nuova su GitHub: tasto verde che porta al file da scaricare
             _update = new Button { IsVisible = false, Padding = new Thickness(6, 1), FontSize = 11, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
             _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.PageUrl); };
-            var gear = new Button { Content = "⚙", Padding = new Thickness(6, 1), FontSize = 12 };
+            var gear = new Button { Content = Ui.Icon("settings", 14), Padding = new Thickness(7, 4), FontSize = 12 };
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Einstellungen"));
             gear.Click += (_, _) => ToggleSettings();
             // piccolo split per i pileup: la trasmissione si sposta di pochi Hz (XIT della radio); clic accende e spegne,
@@ -171,7 +171,7 @@ namespace HfSunSdr.App
             // Kennzeichnung der Fassung: auf den ersten Blick sichtbar, Klick öffnet die Info
             var badge = new Button
             {
-                Content = $"{HfSunSdr.Brand.Edition} · {HfSunSdr.Brand.Editor}", FontSize = 11, Padding = new Thickness(8, 1), Margin = new Thickness(0, 0, 6, 0),
+                Content = $"{HfSunSdr.Brand.Edition} · {HfSunSdr.Brand.Editor}", FontSize = 11, Padding = new Thickness(9, 3), Margin = new Thickness(0, 0, 6, 0),
                 Background = Brushes.Transparent, BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center,
             };
             ToolTip.SetTip(badge, Lang.T($"Versione sviluppata da {HfSunSdr.Brand.Editor} sulla base di CWKey di IZ0JNY", $"Edition developed by {HfSunSdr.Brand.Editor}, based on CWKey by IZ0JNY", $"Weiterentwickelt von {HfSunSdr.Brand.Editor}, basiert auf CWKey von IZ0JNY"));
@@ -442,7 +442,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)", $"Hintergrund {_opacityValue * 100:0} % deckend (Klick oder Mausrad für Transparenz)"));
         }
 
-        private static ToggleButton Seg(string text, bool on) => new() { Content = text, IsChecked = on, Padding = new Thickness(7, 1), FontSize = 11 };
+        private static ToggleButton Seg(string text, bool on) => new() { Content = text, IsChecked = on, Padding = new Thickness(10, 3), FontSize = 12 };
 
         private static TextBlock Cell(string path, int col, IBrush brush)
         {

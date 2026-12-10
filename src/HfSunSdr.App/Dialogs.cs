@@ -329,8 +329,9 @@ namespace HfSunSdr.App
             {
                 if (rows.TryGetValue(c, out var r)) r.IsVisible = v; else c.IsVisible = v;
             }
+            // Zahlenfelder ohne Pfeiltasten, wie im Entwurf (Mausrad und Tastatur ändern den Wert weiterhin)
             NumericUpDown Num(double v, double min, double max, double inc, string fmt = "0") =>
-                new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt };
+                new() { Value = (decimal)v, Minimum = (decimal)min, Maximum = (decimal)max, Increment = (decimal)inc, FormatString = fmt, ShowButtonSpinner = false };
             ToggleSwitch Sw(bool v) => new() { IsChecked = v, OnContent = Lang.T("acceso", "on", "an"), OffContent = Lang.T("spento", "off", "aus") };
 
             Page("view");
@@ -339,7 +340,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
             Page("radio");
-            Head(Lang.T("Radio", "Radio", "Funkgerät"));
+            Head(Lang.T("Apparato", "Device", "Gerät"));
             var radio = Add(Lang.T("Tipo di radio", "Radio type", "Funkgerätetyp"), new ComboBox { ItemsSource = new[] { Lang.T("SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)", "SunSDR (ExpertSDR3, TCI)"), "FlexRadio (SmartSDR)", "Yaesu FT-991A (CAT / rigctld)" }, SelectedIndex = s.IsYaesu ? 2 : s.IsFlex ? 1 : 0 });
             ToolTip.SetTip(radio, Lang.T("SunSDR2 DX/PRO/QRP e MB1 con ExpertSDR3 (collegamento TCI), oppure FLEX-6400/6500/6600/6700, FLEX-8400/8600 e Aurora con SmartSDR v3 o v4 (API in rete)", "SunSDR2 DX/PRO/QRP and MB1 with ExpertSDR3 (TCI link), or FLEX-6400/6500/6600/6700, FLEX-8400/8600 and Aurora with SmartSDR v3 or v4 (network API)", "SunSDR2 DX/PRO/QRP und MB1 mit ExpertSDR3 (TCI), FLEX-6400/6500/6600/6700, FLEX-8400/8600 und Aurora mit SmartSDR v3 oder v4 (Netzwerk-API) oder Yaesu FT-991A (CAT über USB oder rigctld)"));
 
@@ -383,7 +384,7 @@ namespace HfSunSdr.App
             var ftCwHead = Head(Lang.T("Trasmissione CW", "CW sending", "CW senden"));
             var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending", "CW senden"), new ComboBox
             {
-                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)", "Keyer des Geräts (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)", "DTR (2. COM-Schnittstelle)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)", "RTS (2. COM-Schnittstelle)"), Lang.T("tono dalla scheda audio (DATA, come Fldigi)", "tone from the sound card (DATA, like Fldigi)", "Ton über die Soundkarte (DATA, wie Fldigi)") },
+                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)", "Keyer des Geräts (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)", "DTR (2. COM)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)", "RTS (2. COM)"), Lang.T("tono audio (DATA)", "audio tone (DATA)", "Ton über Soundkarte") },
                 SelectedIndex = Math.Clamp(s.YaesuKeying, 0, 3),
             });
             ToolTip.SetTip(ftKeying, Lang.T("Keyer della radio: il testo va in una memoria TEXT (KM) e parte con KY; con rigctld usa send_morse (memoria 1). DTR/RTS: menu 060 PC KEYING, porta «Standard COM Port»",
