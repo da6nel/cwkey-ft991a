@@ -99,8 +99,35 @@ namespace HfSunSdr.Yaesu
         public int IqWanted { get; set; }
         private volatile bool _iqOn;
 
-        /// <summary>Beim ersten «bereit»: IQ einschalten, wenn gewünscht.</summary>
-        protected void OnReady() { if (IqWanted > 0) _iqOn = true; }
+        /// <summary>Beim ersten «bereit»: IQ einschalten, wenn gewünscht, und auf CW stellen (<see cref="AutoCw"/>).</summary>
+        protected void OnReady()
+        {
+            if (IqWanted > 0) _iqOn = true;
+            if (AutoCw > 0) _ = Task.Run(EnsureCwAsync);
+        }
+
+        /// <summary>Beim Verbinden und vor dem Senden auf CW stellen: 0 = nein, 1 = CW-U, 2 = CW-L.</summary>
+        public int AutoCw { get; set; }
+
+        /// <summary>Stellt das Gerät auf die gewünschte CW-Lage, wenn es nicht schon dort ist.</summary>
+        protected async Task EnsureCwAsync()
+        {
+            if (AutoCw <= 0) return;
+            bool lower = AutoCw == 2;
+            if (IsCw && LowerSideband == lower) return;
+            try
+            {
+                if (await SetModulationAsync(lower ? "cwl" : "cwu"))
+                {
+                    Modulation = "cw";
+                    LowerSideband = lower;
+                    Write(Lang.T($"Radio in {(lower ? "CW-L" : "CW-U")}", $"Radio set to {(lower ? "CW-L" : "CW-U")}", $"Funkgerät auf {(lower ? "CW-L" : "CW-U")} gestellt"));
+                    Changed();
+                    await Task.Delay(300);
+                }
+            }
+            catch (Exception ex) { TraceLine("! CW: " + ex.Message); }
+        }
 
         // ================================================================ Befehle (abgeleitete Klassen)
 
@@ -215,7 +242,7 @@ namespace HfSunSdr.Yaesu
         public Task<bool> SendCwAsync(string text)
         {
             if (!Ready || (text ?? "").Trim().Length == 0) return Task.FromResult(false);
-            if (!IsCw && !_cwModeWarned) { _cwModeWarned = true; Write(Lang.T("La radio non è in CW", "The radio is not in CW mode", "Das Funkgerät steht nicht auf CW")); }
+            if (!IsCw && AutoCw == 0 && !_cwModeWarned) { _cwModeWarned = true; Write(Lang.T("La radio non è in CW", "The radio is not in CW mode", "Das Funkgerät steht nicht auf CW")); }
             int wpm = CwMacrosSpeed > 0 ? CwMacrosSpeed : 20;
             _cwQueue.Enqueue((text!, wpm));
             _cwSignal.Release();
@@ -244,6 +271,7 @@ namespace HfSunSdr.Yaesu
                 var cancel = _cwCancel.Token;
                 try
                 {
+                    await EnsureCwAsync();
                     if (Keying == YaesuKeying.Memory) await RadioSendCwAsync(item.text, item.wpm, cancel);
                     else SendKeyed(item.text, item.wpm, cancel);
                 }

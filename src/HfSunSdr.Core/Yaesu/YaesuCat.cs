@@ -67,7 +67,8 @@ namespace HfSunSdr.Yaesu
         {
             "lsb" => '1',
             "usb" => '2',
-            "cw" or "cwu" => cwLower ? '7' : '3',
+            "cw" => cwLower ? '7' : '3',
+            "cwu" => '3',
             "cwl" or "cwr" => '7',
             "fm" or "wfm" => '4',
             "nfm" => 'B',

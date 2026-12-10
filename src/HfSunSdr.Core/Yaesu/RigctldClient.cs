@@ -174,7 +174,8 @@ namespace HfSunSdr.Yaesu
 
         public static string? HamlibMode(string mode, bool cwLower) => (mode ?? "").Trim().ToLowerInvariant() switch
         {
-            "cw" or "cwu" => cwLower ? "CWR" : "CW",
+            "cw" => cwLower ? "CWR" : "CW",
+            "cwu" => "CW",
             "cwl" or "cwr" => "CWR",
             "usb" => "USB",
             "lsb" => "LSB",

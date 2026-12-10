@@ -1,0 +1,73 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// QRZ.com-Logbuch (Logbook-API), 2026
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace HfSunSdr.Logging
+{
+    /// <summary>
+    /// Lädt QSOs ins QRZ.com-Logbuch (https://logbook.qrz.com/api): HTTP-POST mit KEY, ACTION=INSERT und ADIF=…,
+    /// Antwort als «RESULT=OK&amp;LOGID=…» oder «RESULT=FAIL&amp;REASON=…». Der Schlüssel steht im QRZ-Logbuch unter
+    /// Settings; die API setzt beim Besitzer des Logbuchs ein QRZ-Abo ab Stufe „XML“ voraus.
+    /// </summary>
+    public static class QrzLogbook
+    {
+        public const string Endpoint = "https://logbook.qrz.com/api";
+        private static readonly HttpClient Http = CreateClient();
+
+        private static HttpClient CreateClient()
+        {
+            var h = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            // QRZ verlangt eine erkennbare Kennung des Programms
+            string ver = typeof(QrzLogbook).Assembly.GetName().Version?.ToString(3) ?? "0";
+            h.DefaultRequestHeaders.UserAgent.ParseAdd($"{Brand.Name}/{ver}");
+            return h;
+        }
+
+        /// <summary>Zerlegt «A=1&amp;B=2» (Werte URL-kodiert).</summary>
+        public static Dictionary<string, string> ParseAnswer(string body)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var part in (body ?? "").Trim().Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int i = part.IndexOf('=');
+                string k = i < 0 ? part : part.Substring(0, i);
+                string v = i < 0 ? "" : part.Substring(i + 1);
+                try { v = Uri.UnescapeDataString(v.Replace('+', ' ')); } catch { }
+                d[k.Trim()] = v.Trim();
+            }
+            return d;
+        }
+
+        /// <summary>
+        /// Ein QSO (ADIF-Record mit &lt;EOR&gt;) ins Logbuch. Zurück: ob es geklappt hat und eine kurze Meldung
+        /// (LOGID oder Grund). Ein Duplikat meldet QRZ als Fehler mit Grund „duplicate“.
+        /// </summary>
+        public static async Task<(bool ok, string message)> InsertAsync(string apiKey, string adifRecord, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt"));
+            using var content = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("KEY", apiKey.Trim()),
+                new KeyValuePair<string, string>("ACTION", "INSERT"),
+                new KeyValuePair<string, string>("ADIF", adifRecord.Trim()),
+            });
+            using var resp = await Http.PostAsync(Endpoint, content, ct);
+            string body = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode) return (false, $"HTTP {(int)resp.StatusCode}");
+            var a = ParseAnswer(body);
+            a.TryGetValue("RESULT", out string? result);
+            if (string.Equals(result, "OK", StringComparison.OrdinalIgnoreCase) || string.Equals(result, "REPLACE", StringComparison.OrdinalIgnoreCase))
+                return (true, a.TryGetValue("LOGID", out var id) ? "LOGID " + id : "OK");
+            string reason = a.TryGetValue("REASON", out var r) && r.Length > 0 ? r : body.Trim();
+            if (reason.Length > 160) reason = reason.Substring(0, 160);
+            return (false, reason);
+        }
+    }
+}

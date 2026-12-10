@@ -43,8 +43,15 @@ namespace HfSunSdr.Settings
         public string YaesuAudio { get; set; } = "USB Audio CODEC";
         /// <summary>Menü 059 CW FREQ DISPLAY = DIRECT FREQ (Anzeige ohne Pitch-Versatz).</summary>
         public bool YaesuCwDirectFreq { get; set; }
+        /// <summary>Beim Verbinden und vor dem Senden auf CW stellen: 0 = nein, 1 = CW-U, 2 = CW-L.</summary>
+        public int YaesuAutoCw { get; set; } = 2;
+
+        /// <summary>QRZ.com: jedes geloggte QSO ins Logbuch hochladen (Logbook-API, braucht ein XML-Abo).</summary>
+        public bool QrzOn { get; set; }
+        /// <summary>API-Schlüssel des QRZ.com-Logbuchs (Logbook › Settings).</summary>
+        public string QrzApiKey { get; set; } = "";
         /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
-        public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq);
+        public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw);
 
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;

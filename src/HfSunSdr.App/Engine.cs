@@ -210,6 +210,7 @@ namespace HfSunSdr.App
                     ? new HfSunSdr.Yaesu.RigctldClient(Settings.RigctldHost, Settings.RigctldPort, keying, Settings.YaesuKeyPort, Settings.YaesuAudio, Settings.YaesuCwDirectFreq)
                     : new HfSunSdr.Yaesu.Ft991Client(Settings.YaesuCatPort, Settings.YaesuBaud, keying, Settings.YaesuKeyPort, Settings.YaesuAudio, Settings.YaesuMemory, Settings.YaesuCwDirectFreq);
                 y.IqWanted = SkimmerOn ? Settings.IqRate : 0;
+                y.AutoCw = Math.Clamp(Settings.YaesuAutoCw, 0, 2);
                 y.Trace += LogToFile;
                 t = y;
             }

@@ -307,11 +307,17 @@ namespace HfSunSdr.App
             var ftKeyPort = Add(Lang.T("Porta COM DTR/RTS", "DTR/RTS COM port", "COM-Schnittstelle DTR/RTS"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuKeyPort) ? s.YaesuKeyPort : null });
             var ftMem = Add(Lang.T("Memoria TEXT usata", "TEXT memory used", "Benutzter TEXT-Speicher"), Num(Math.Clamp(s.YaesuMemory, 1, 5), 1, 5, 1));
             ToolTip.SetTip(ftMem, Lang.T("Questa memoria (1–5) viene sovrascritta; nel menu 017–021 va impostata su TEXT", "This memory (1–5) gets overwritten; set it to TEXT in menu 017–021", "Dieser Speicher (1–5) wird überschrieben; im Menü 017–021 auf TEXT stellen"));
+            var ftAutoCw = Add(Lang.T("Modo CW automatico", "Automatic CW mode", "Automatisch auf CW"), new ComboBox
+            {
+                ItemsSource = new[] { Lang.T("no", "no", "nein"), "CW-U", "CW-L" },
+                SelectedIndex = Math.Clamp(s.YaesuAutoCw, 0, 2),
+            });
+            ToolTip.SetTip(ftAutoCw, Lang.T("Alla connessione e prima di trasmettere la radio passa a questo modo", "On connecting and before sending, the radio is switched to this mode", "Beim Verbinden und vor dem Senden wird das Funkgerät auf diese Betriebsart gestellt"));
             var ftDirect = Add(Lang.T("Frequenza CW", "CW frequency", "CW-Frequenz"), new CheckBox { IsChecked = s.YaesuCwDirectFreq, Content = Lang.T("menu 059 = DIRECT FREQ", "menu 059 = DIRECT FREQ", "Menü 059 = DIRECT FREQ") });
 
             var tciRows = new Control[] { tciHead, host, port, rx };
             var flexRows = new Control[] { flexHead, flexHost, flexPort, slice, dax };
-            var ftRows = new Control[] { ftHead, ftLink, ftAudio, ftKeying, ftDirect };
+            var ftRows = new Control[] { ftHead, ftLink, ftAudio, ftKeying, ftAutoCw, ftDirect };
             void ShowRadio()
             {
                 int r = radio.SelectedIndex;
@@ -365,6 +371,10 @@ namespace HfSunSdr.App
             var logHost = Add(Lang.T("Indirizzo", "Address", "Adresse"), new TextBox { Text = s.LogUdpHost });
             var logPort = Add(Lang.T("Porta UDP", "UDP port", "UDP-Port"), Num(s.LogUdpPort, 1, 65535, 1));
             var logFile = Add(Lang.T("File ADIF", "ADIF file", "ADIF-Datei"), new TextBox { Text = s.LogFile, Watermark = Lang.T($"Documenti › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}", $"Documents › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}", $"Dokumente › {HfSunSdr.Brand.Name} › {HfSunSdr.Brand.AdiFile}") });
+            var qrzOn = Add("QRZ.com", new CheckBox { IsChecked = s.QrzOn, Content = Lang.T("carica il QSO nel logbook QRZ.com", "upload the QSO to the QRZ.com logbook", "QSO ins QRZ.com-Logbuch hochladen") });
+            ToolTip.SetTip(qrzOn, Lang.T("Con la Logbook API di QRZ.com (serve un abbonamento QRZ di livello XML o superiore)", "Via the QRZ.com Logbook API (needs a QRZ subscription at XML level or higher)", "Über die Logbook-API von QRZ.com (braucht ein QRZ-Abo ab Stufe XML)"));
+            var qrzKey = Add(Lang.T("Chiave API QRZ", "QRZ API key", "QRZ-API-Schlüssel"), new TextBox { Text = s.QrzApiKey, PasswordChar = '•', Watermark = "XXXX-XXXX-XXXX-XXXX" });
+            ToolTip.SetTip(qrzKey, Lang.T("QRZ.com › My Logbook › Settings › API Key", "QRZ.com › My Logbook › Settings › API Key", "QRZ.com › My Logbook › Settings › API Key"));
             ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive", "Jedes QSO wird auch an diese Datei angehängt: jedes Logprogramm kann sie importieren, falls das UDP-Senden nicht ankam"));
             ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsYaesu ? "FT-991A: solo con DTR/RTS; col keyer della radio vale il menu 057" : s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsYaesu ? "FT-991A: only with DTR/RTS; with the radio keyer menu 057 applies" : s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")", "Wartezeit zwischen dem Umschalten auf Senden und dem ersten CW-Element, damit die Relais von Endstufe und Antenne Zeit haben (" + (s.IsYaesu ? "FT-991A: nur bei DTR/RTS; beim Keyer des Geräts gilt Menü 057" : s.IsFlex ? "beim Flex in SmartSDR einstellen: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
 
@@ -472,6 +482,7 @@ namespace HfSunSdr.App
                 s.YaesuKeyPort = ftKeyPort.SelectedItem as string ?? "";
                 s.YaesuMemory = (int)(ftMem.Value ?? 5);
                 s.YaesuCwDirectFreq = ftDirect.IsChecked == true;
+                s.YaesuAutoCw = Math.Max(0, ftAutoCw.SelectedIndex);
                 s.TciHost = (host.Text ?? "127.0.0.1").Trim();
                 s.TciPort = (int)(port.Value ?? 40001);
                 s.Receiver = (int)(rx.Value ?? 0);
@@ -496,6 +507,8 @@ namespace HfSunSdr.App
                 s.LogUdpHost = string.IsNullOrWhiteSpace(logHost.Text) ? "127.0.0.1" : logHost.Text.Trim();
                 s.LogUdpPort = (int)(logPort.Value ?? 2237);
                 s.LogFile = (logFile.Text ?? "").Trim().Trim('"');
+                s.QrzOn = qrzOn.IsChecked == true;
+                s.QrzApiKey = (qrzKey.Text ?? "").Trim();
                 s.PitchHz = (double)(pitch.Value ?? 600);
                 s.UseDeep = deep.IsChecked == true;
                 s.AutoPitch = autoPitch.IsChecked == true;

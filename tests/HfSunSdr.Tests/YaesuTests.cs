@@ -86,6 +86,23 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void QrzAnswerIsParsed()
+        {
+            var a = HfSunSdr.Logging.QrzLogbook.ParseAnswer("RESULT=FAIL&REASON=Unable+to+add+QSO%3A+duplicate&EXTENDED=");
+            Assert.Equal("FAIL", a["RESULT"]);
+            Assert.Equal("Unable to add QSO: duplicate", a["REASON"]);
+            Assert.Equal("123", HfSunSdr.Logging.QrzLogbook.ParseAnswer("RESULT=OK&LOGID=123&COUNT=1")["LOGID"]);
+        }
+
+        [Fact]
+        public void ExplicitCwSideband()
+        {
+            Assert.Equal('3', YaesuCat.ModeCode("cwu", cwLower: true));
+            Assert.Equal('7', YaesuCat.ModeCode("cwl"));
+            Assert.Equal("CW", RigctldClient.HamlibMode("cwu", cwLower: true));
+        }
+
+        [Fact]
         public void HamlibModes()
         {
             Assert.Equal("cw", RigctldClient.ModeName("CWR", out bool lower));

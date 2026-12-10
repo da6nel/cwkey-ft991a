@@ -720,7 +720,7 @@ namespace HfSunSdr.App
                 ? DefaultLogFile()
                 : _s.LogFile;
             var parts = new List<string>();
-            try { HfSunSdr.Logging.Adif.AppendToFile(rec, file); parts.Add("file"); }
+            try { HfSunSdr.Logging.Adif.AppendToFile(rec, file); parts.Add(Lang.T("file", "file", "Datei")); }
             catch (Exception ex) { Log("File ADIF: " + ex.Message); }
             if (_s.LogUdpOn)
             {
@@ -732,6 +732,16 @@ namespace HfSunSdr.App
                     parts.Add($"Log4OM (UDP {_s.LogUdpPort})");
                 }
                 catch (Exception ex) { Log(Lang.T("Invio UDP: ", "UDP send: ", "UDP senden: ") + ex.Message); }
+            }
+            if (_s.QrzOn)
+            {
+                try
+                {
+                    var (ok, msg) = await HfSunSdr.Logging.QrzLogbook.InsertAsync(_s.QrzApiKey, rec);
+                    if (ok) parts.Add("QRZ.com");
+                    Log("QRZ.com: " + (ok ? msg : Lang.T("rifiutato: ", "refused: ", "abgelehnt: ") + msg));
+                }
+                catch (Exception ex) { Log(Lang.T("QRZ.com non raggiungibile: ", "QRZ.com unreachable: ", "QRZ.com nicht erreichbar: ") + ex.Message); }
             }
             _flash = parts.Count > 0 ? Lang.T($"QSO con {q.Call} registrato: {string.Join(" e ", parts)}", $"QSO with {q.Call} logged: {string.Join(" and ", parts)}", $"QSO mit {q.Call} geloggt: {string.Join(" und ", parts)}") : Lang.T($"QSO con {q.Call} NON registrato", $"QSO with {q.Call} NOT logged", $"QSO mit {q.Call} NICHT geloggt");
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;

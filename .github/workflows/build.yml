@@ -216,9 +216,9 @@ jobs:
         run: gh release delete-asset v0.6.3 CWKey-macOS.zip -y -R "$GITHUB_REPOSITORY" || true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.5
+          tag_name: v0.6.6-ft991a
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.6.5
+          name: CWKey 0.6.6 FT-991A
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
