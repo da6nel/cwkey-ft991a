@@ -131,28 +131,17 @@ public static class Manual
             look.Invoke(w, null);
         }
 
-        // impostazioni in tre parti (si scorre la finestra)
-        var set = new SettingsWindow(s) { Height = 760, SizeToContent = SizeToContent.Manual };
+        // Einstellungen: jeder Bereich der Seitenleiste
+        var panel = new SettingsPanel(s);
+        var set = new Window { Width = 600, Height = 900, Content = panel };
         set.Show();
-        Run(0.5);
-        var sv = (ScrollViewer)set.Content!;
-        double total = sv.Extent.Height, view = sv.Viewport.Height;
         int part = 1;
-        for (double y = 0; part <= 4; y += view - 30, part++)
+        foreach (var k in new[] { "radio", "op", "macro", "log", "dec", "view", "sk", "sys" })
         {
-            sv.Offset = new Vector(0, Math.Min(y, Math.Max(0, total - view)));
-            Save(set, dir, $"settings-{part}");
-            if (y + view >= total) break;
+            panel.SelectPage(k);
+            Save(set, dir, $"settings-{part++}");
         }
         set.Close();
-
-        // collegamento con un FlexRadio (API SmartSDR)
-        s.Radio = "flex";
-        var setFlex = new SettingsWindow(s) { Height = 520, SizeToContent = SizeToContent.Manual };
-        setFlex.Show();
-        Save(setFlex, dir, "settings-flex");
-        setFlex.Close();
-        s.Radio = "sunsdr";
 
         var cr = new CreditsWindow();
         cr.Show();
