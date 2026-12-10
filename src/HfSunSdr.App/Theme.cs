@@ -1,0 +1,186 @@
+// HF-Sun-SDR — decodificatore e keyer CW per SunSDR2 DX via TCI
+// Copyright (C) 2026 IZ0JNY
+// Gestaltung der FT-991A-Fassung (DA6NEL), 2026. Symbole: Tabler Icons (MIT), https://tabler.io/icons
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System.Collections.Generic;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
+
+namespace HfSunSdr.App
+{
+    /// <summary>
+    /// Einheitliches dunkles Design: Farben, Rundungen und Bedienelemente (über die Ressourcen des Fluent-Designs),
+    /// dazu Liniensymbole von Tabler. Gilt für alle Fenster des Programms.
+    /// </summary>
+    public static class Theme
+    {
+        public static readonly Color Bg = Color.FromRgb(0x0B, 0x0D, 0x12);
+        public static readonly Color Panel = Color.FromRgb(0x0E, 0x11, 0x17);
+        public static readonly Color Nav = Color.FromRgb(0x11, 0x15, 0x1C);
+        public static readonly Color Card = Color.FromRgb(0x14, 0x19, 0x22);
+        public static readonly Color Line = Color.FromRgb(0x26, 0x2C, 0x38);
+        public static readonly Color Field = Color.FromRgb(0x0F, 0x13, 0x1A);
+        public static readonly Color FieldLine = Color.FromRgb(0x2F, 0x36, 0x44);
+        public static readonly Color FieldLineHover = Color.FromRgb(0x3E, 0x47, 0x57);
+        public static readonly Color Text = Color.FromRgb(0xE6, 0xE8, 0xEC);
+        public static readonly Color Muted = Color.FromRgb(0x8A, 0x93, 0xA3);
+        public static readonly Color Accent = Color.FromRgb(0x15, 0x65, 0xC0);
+        public static readonly Color AccentHover = Color.FromRgb(0x1E, 0x74, 0xD0);
+        public static readonly Color AccentText = Color.FromRgb(0x8E, 0xC5, 0xFF);
+        public static readonly Color Btn = Color.FromRgb(0x1B, 0x20, 0x29);
+        public static readonly Color BtnHover = Color.FromRgb(0x24, 0x2B, 0x37);
+        public static readonly Color Good = Color.FromRgb(0x4C, 0xC7, 0x6A);
+        public static readonly Color GoodFill = Color.FromRgb(0x2E, 0x8B, 0x47);
+        public static readonly Color Bad = Color.FromRgb(0xFF, 0x6B, 0x6B);
+        public static readonly Color BadFill = Color.FromRgb(0xB3, 0x36, 0x3A);
+        public static readonly Color Call = Color.FromRgb(0xFF, 0xB7, 0x4D);
+
+        public static IBrush B(Color c) => new SolidColorBrush(c);
+
+        /// <summary>Fluent-Design mit eigener Akzentfarbe und eigenem Hintergrund.</summary>
+        public static FluentTheme CreateFluent()
+        {
+            var t = new FluentTheme();
+            t.Palettes[ThemeVariant.Dark] = new ColorPaletteResources
+            {
+                Accent = Accent,
+                RegionColor = Bg,
+                AltHigh = Bg,
+                BaseHigh = Text,
+                ChromeLow = Card,
+                ChromeMediumLow = Card,
+                ChromeMedium = Btn,
+                ChromeHigh = FieldLine,
+                ChromeAltLow = Text,
+                ListLow = BtnHover,
+                ListMedium = Line,
+            };
+            return t;
+        }
+
+        /// <summary>Ressourcen, die die Vorlagen des Fluent-Designs übersteuern (Rundungen, Felder, Knöpfe, Schalter).</summary>
+        public static void AddResources(IResourceDictionary r)
+        {
+            r["ControlCornerRadius"] = new CornerRadius(6);
+            r["OverlayCornerRadius"] = new CornerRadius(8);
+            // Knöpfe
+            r["ButtonBackground"] = B(Btn);
+            r["ButtonBackgroundPointerOver"] = B(BtnHover);
+            r["ButtonBackgroundPressed"] = B(Line);
+            r["ButtonBorderBrush"] = B(FieldLine);
+            r["ButtonBorderBrushPointerOver"] = B(FieldLineHover);
+            r["ButtonBorderBrushPressed"] = B(FieldLineHover);
+            r["ButtonForeground"] = B(Text);
+            r["ButtonForegroundPointerOver"] = B(Colors.White);
+            r["ButtonForegroundPressed"] = B(Colors.White);
+            r["ButtonBorderThemeThickness"] = new Thickness(1);
+            r["RepeatButtonBackground"] = B(Btn);
+            r["RepeatButtonBackgroundPointerOver"] = B(BtnHover);
+            r["RepeatButtonBorderBrush"] = B(FieldLine);
+            // Umschaltknöpfe (Reiter oben): gewählt = Akzentblau
+            r["ToggleButtonBackground"] = B(Btn);
+            r["ToggleButtonBackgroundPointerOver"] = B(BtnHover);
+            r["ToggleButtonBackgroundPressed"] = B(Line);
+            r["ToggleButtonBorderBrush"] = B(FieldLine);
+            r["ToggleButtonBorderBrushPointerOver"] = B(FieldLineHover);
+            r["ToggleButtonForeground"] = B(Text);
+            r["ToggleButtonBackgroundChecked"] = B(Accent);
+            r["ToggleButtonBackgroundCheckedPointerOver"] = B(AccentHover);
+            r["ToggleButtonBackgroundCheckedPressed"] = B(Accent);
+            r["ToggleButtonBorderBrushChecked"] = B(Accent);
+            r["ToggleButtonBorderBrushCheckedPointerOver"] = B(AccentHover);
+            r["ToggleButtonForegroundChecked"] = B(Colors.White);
+            r["ToggleButtonForegroundCheckedPointerOver"] = B(Colors.White);
+            // Eingabefelder
+            r["TextControlBackground"] = B(Field);
+            r["TextControlBackgroundPointerOver"] = B(Field);
+            r["TextControlBackgroundFocused"] = B(Field);
+            r["TextControlBorderBrush"] = B(FieldLine);
+            r["TextControlBorderBrushPointerOver"] = B(FieldLineHover);
+            r["TextControlBorderBrushFocused"] = B(Accent);
+            r["TextControlForeground"] = B(Text);
+            r["TextControlForegroundPointerOver"] = B(Text);
+            r["TextControlForegroundFocused"] = B(Colors.White);
+            r["TextControlPlaceholderForeground"] = B(Muted);
+            r["TextControlPlaceholderForegroundPointerOver"] = B(Muted);
+            r["TextControlPlaceholderForegroundFocused"] = B(Muted);
+            r["TextControlBorderThemeThickness"] = new Thickness(1);
+            r["TextControlBorderThemeThicknessFocused"] = new Thickness(1);
+            r["TextControlSelectionHighlightColor"] = B(Accent);
+            // Auswahllisten
+            r["ComboBoxBackground"] = B(Field);
+            r["ComboBoxBackgroundPointerOver"] = B(Field);
+            r["ComboBoxBackgroundPressed"] = B(Field);
+            r["ComboBoxBorderBrush"] = B(FieldLine);
+            r["ComboBoxBorderBrushPointerOver"] = B(FieldLineHover);
+            r["ComboBoxBorderBrushPressed"] = B(Accent);
+            r["ComboBoxForeground"] = B(Text);
+            r["ComboBoxDropDownBackground"] = B(Card);
+            r["ComboBoxDropDownBorderBrush"] = B(Line);
+            r["ComboBoxDropDownGlyphForeground"] = B(Muted);
+            r["ComboBoxItemBackgroundPointerOver"] = B(BtnHover);
+            r["ComboBoxItemBackgroundSelected"] = B(Accent);
+            r["ComboBoxItemBackgroundSelectedPointerOver"] = B(AccentHover);
+            r["ComboBoxItemForegroundSelected"] = B(Colors.White);
+            // Schalter
+            r["ToggleSwitchFillOn"] = B(Accent);
+            r["ToggleSwitchFillOnPointerOver"] = B(AccentHover);
+            r["ToggleSwitchFillOnPressed"] = B(Accent);
+            r["ToggleSwitchStrokeOn"] = B(Accent);
+            r["ToggleSwitchFillOff"] = B(FieldLine);
+            r["ToggleSwitchFillOffPointerOver"] = B(FieldLineHover);
+            r["ToggleSwitchStrokeOff"] = B(FieldLine);
+            r["ToggleSwitchStrokeOffPointerOver"] = B(FieldLineHover);
+            r["ToggleSwitchKnobFillOff"] = B(Text);
+            r["ToggleSwitchKnobFillOffPointerOver"] = B(Colors.White);
+            r["ToggleSwitchKnobFillOn"] = B(Colors.White);
+            r["ToggleSwitchKnobFillOnPointerOver"] = B(Colors.White);
+            r["ToggleSwitchContentForeground"] = B(Muted);
+            // Schieberegler, Fortschritt, Hinweise
+            r["SliderTrackValueFill"] = B(Accent);
+            r["SliderTrackValueFillPointerOver"] = B(AccentHover);
+            r["SliderThumbBackground"] = B(Colors.White);
+            r["SliderTrackFill"] = B(FieldLine);
+            r["ToolTipBackground"] = B(Card);
+            r["ToolTipBorderBrush"] = B(Line);
+            r["ToolTipForeground"] = B(Text);
+            r["CheckBoxCheckBackgroundFillChecked"] = B(Accent);
+            r["CheckBoxCheckBackgroundStrokeChecked"] = B(Accent);
+        }
+
+        // Liniensymbole (Tabler Icons, MIT), Pfade im 24×24-Raster
+        private static readonly Dictionary<string, string> Icons = new()
+        {
+            ["alert-circle"] = "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01",
+            ["circle-check"] = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M9 12l2 2l4 -4",
+            ["keyboard"] = "M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8 M6 10l0 .01 M10 10l0 .01 M14 10l0 .01 M18 10l0 .01 M6 14l0 .01 M18 14l0 .01 M10 14l4 .01",
+            ["notebook"] = "M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18 M13 8l2 0 M13 12l2 0",
+            ["palette"] = "M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25 M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+            ["radar-2"] = "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M15.51 15.56a5 5 0 1 0 -3.51 1.44 M18.832 17.86a9 9 0 1 0 -6.832 3.14 M12 12v9",
+            ["radio"] = "M14 3l-9.371 3.749a1 1 0 0 0 -.629 .928v11.323a1 1 0 0 0 1 1h14a1 1 0 0 0 1 -1v-11a1 1 0 0 0 -1 -1h-14.5 M4 12h16 M7 12v-2 M17 16v.01 M13 16v.01",
+            ["refresh"] = "M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4 M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4",
+            ["settings"] = "M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065 M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0",
+            ["tool"] = "M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5",
+            ["user"] = "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2",
+            ["wave-sine"] = "M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2",
+            ["x"] = "M18 6l-12 12 M6 6l12 12",
+        };
+
+        /// <summary>Ein Liniensymbol in der gewünschten Größe und Farbe.</summary>
+        public static Control Icon(string name, double size = 16, IBrush? brush = null) => Icon(name, size, brush, out _);
+
+        /// <summary>Wie <see cref="Icon(string, double, IBrush?)"/>; <paramref name="path"/> erlaubt, die Farbe später zu ändern.</summary>
+        public static Control Icon(string name, double size, IBrush? brush, out Path path)
+        {
+            var c = new Canvas { Width = 24, Height = 24 };
+            path = new Path { Data = Geometry.Parse(Icons.TryGetValue(name, out var d) ? d : "M0 0"), Stroke = brush ?? B(Text), StrokeThickness = 2, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
+            c.Children.Add(path);
+            return new Viewbox { Width = size, Height = size, Child = c, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        }
+    }
+}

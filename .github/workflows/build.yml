@@ -2,6 +2,8 @@ name: Bauen und testen
 
 on:
   push:
+    # Gestaltungszweig: nur Bildschirmfotos (screens.yml), kein Installer
+    branches-ignore: [design]
     # i flussi a parte per singole edizioni (mb1-*.yml) non rifanno tutto
     paths-ignore:
       - '.github/workflows/mb1-*.yml'

@@ -1,0 +1,24 @@
+name: Bildschirmfotos
+
+on:
+  push:
+    branches: [design]
+  workflow_dispatch:
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Schriften für die Bildschirmfotos
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core fonts-noto-color-emoji > /dev/null
+      - run: dotnet run -c Release --project tools/UiShot -- design shots
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots/*.png

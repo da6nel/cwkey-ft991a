@@ -100,7 +100,7 @@ namespace HfSunSdr.App
         {
             _s = s;
             _engine = new Engine(s);
-            Title = HfSunSdr.Brand.Name;
+            Title = $"{HfSunSdr.Brand.Name} {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)} · {HfSunSdr.Brand.Edition} " + Lang.T("di", "by", "von") + $" {HfSunSdr.Brand.Editor}";
             Width = s.WinW; Height = s.WinH;
             try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
             MinWidth = 400; MinHeight = 300;
@@ -168,7 +168,17 @@ namespace HfSunSdr.App
             };
             var top = new DockPanel { Margin = new Thickness(6, 4, 6, 2) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            right.Children.AddRange(new Control[] { _update, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
+            // Kennzeichnung der Fassung: auf den ersten Blick sichtbar, Klick öffnet die Info
+            var badge = new Button
+            {
+                Content = $"{HfSunSdr.Brand.Edition} · {HfSunSdr.Brand.Editor}", FontSize = 11, Padding = new Thickness(8, 1), Margin = new Thickness(0, 0, 6, 0),
+                Background = Brushes.Transparent, BorderBrush = Theme.B(Theme.Accent), BorderThickness = new Thickness(1), Foreground = Theme.B(Theme.AccentText), VerticalAlignment = VerticalAlignment.Center,
+            };
+            ToolTip.SetTip(badge, Lang.T($"Versione sviluppata da {HfSunSdr.Brand.Editor} sulla base di CWKey di IZ0JNY", $"Edition developed by {HfSunSdr.Brand.Editor}, based on CWKey by IZ0JNY", $"Weiterentwickelt von {HfSunSdr.Brand.Editor}, basiert auf CWKey von IZ0JNY"));
+            badge.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
+            // die Makros stehen jetzt in den Einstellungen (⚙ › Makros)
+            _tabMacro.IsVisible = false;
+            right.Children.AddRange(new Control[] { badge, _update, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
             DockPanel.SetDock(right, Dock.Right);
             top.Children.Add(right);
             var left = new DockPanel { ClipToBounds = true };
@@ -330,10 +340,10 @@ namespace HfSunSdr.App
                 _s.Call = c;
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
             };
-            var log = new Button { Content = "Log QSO", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(40, 100, 60)) };
+            var log = new Button { Content = "Log QSO", Padding = new Thickness(10, 2), Background = Theme.B(Theme.GoodFill), BorderBrush = Theme.B(Theme.GoodFill), Foreground = Brushes.White };
             ToolTip.SetTip(log, Lang.T("Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)", "Logs the QSO: sends it as ADIF to Log4OM (UDP) and appends it to the .adi file (Ctrl + Enter)", "Loggt das QSO: schickt es als ADIF an Log4OM (UDP) und hängt es an die .adi-Datei an (Strg + Enter)"));
             log.Click += (_, _) => LogQso();
-            var stop = new Button { Content = "Stop", Padding = new Thickness(8, 1), Background = new SolidColorBrush(Color.FromRgb(150, 40, 40)) };
+            var stop = new Button { Content = "Stop", Padding = new Thickness(10, 2), Background = Theme.B(Theme.BadFill), BorderBrush = Theme.B(Theme.BadFill), Foreground = Brushes.White };
             ToolTip.SetTip(stop, Lang.T("Ferma la trasmissione (Esc)", "Stops transmitting (Esc)", "Senden abbrechen (Esc)"));
             stop.Click += (_, _) => StopTx();
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
@@ -422,12 +432,12 @@ namespace HfSunSdr.App
             _opacityValue = Math.Clamp(v, 0.15, 1);
             ApplyOpacity();
         }
-        private readonly SolidColorBrush _rootBrush = new(Color.FromRgb(10, 14, 20));
+        private readonly SolidColorBrush _rootBrush = new(Theme.Bg);
 
         private void ApplyOpacity()
         {
             _s.BackgroundOpacity = _opacityValue;
-            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), 10, 14, 20);
+            _rootBrush.Color = Color.FromArgb((byte)Math.Round(255 * _opacityValue), Theme.Bg.R, Theme.Bg.G, Theme.Bg.B);
             _wf.BitmapOpacity = Math.Max(0.35, _opacityValue);
             ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)", $"Hintergrund {_opacityValue * 100:0} % deckend (Klick oder Mausrad für Transparenz)"));
         }
@@ -702,6 +712,7 @@ namespace HfSunSdr.App
             string oldScp = _s.ScpPath, oldLang = _s.Language;
             int oldIq = _s.IqRate;
             var panel = new SettingsPanel(_s);
+            panel.MacrosChanged += () => { RefreshMacros(); _dirty = true; };
             panel.Done += saved =>
             {
                 _settingsHost.Child = null;

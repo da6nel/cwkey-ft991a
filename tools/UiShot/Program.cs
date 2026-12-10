@@ -13,6 +13,7 @@ public static class Shot
     public static void Main(string[] args)
     {
         if (args.Length >= 3 && args[0] == "manual") { Manual.Make(args[1], args[2]); return; }
+        if (args.Length >= 2 && args[0] == "design") { Design.Make(args[1]); return; }
         string outDir = args.Length > 0 ? args[0] : ".";
         int port = 40777;
         double snr = args.Length > 1 ? double.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 14;

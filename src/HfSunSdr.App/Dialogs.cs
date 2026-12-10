@@ -105,9 +105,11 @@ namespace HfSunSdr.App
             TextBlock T(string s, double size = 12, FontWeight w = FontWeight.Normal, IBrush? fg = null) =>
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
-            p.Children.Add(T($"{HfSunSdr.Brand.Name} {ver}", 18, FontWeight.Bold));
+            p.Children.Add(T($"{HfSunSdr.Brand.Name} {ver} · {HfSunSdr.Brand.Edition}", 18, FontWeight.Bold));
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)", "CW-Decoder, Skimmer und Keyer für SunSDR (TCI), FlexRadio Serie 6000 und 8000 (SmartSDR-API) und Yaesu FT-991A (CAT / rigctld)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL.", "Entwickelt von IZ0JNY, mit IC8TEM (Costantino Cerrotta) als Mitentwickler: TCI-Anbindung, Decoder, Wasserfall und Makros stammen aus seinem IP-TRX-CTRL."), 12, FontWeight.SemiBold));
+            p.Children.Add(new TextBlock { Text = $"{HfSunSdr.Brand.Edition} – " + Lang.T("sviluppata da", "developed by", "weiterentwickelt von") + $" {HfSunSdr.Brand.Editor}, 2026", FontWeight = FontWeight.SemiBold, Foreground = Theme.B(Theme.AccentText), TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = Lang.T("Yaesu FT-991A (CAT, rigctld, CW come tono), QRZ.com, Club Log, interfaccia tedesca, nuove impostazioni. Basata su CWKey di IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, tone CW), QRZ.com, Club Log, German interface, new settings. Based on CWKey by IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, Ton-CW), QRZ.com, Club Log, deutsche Oberfläche, neue Einstellungen. Basiert auf CWKey von IZ0JNY."), FontSize = 11, Foreground = Theme.B(Theme.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
             p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR", "Freie Software unter der GNU General Public License 3.0 oder neuer (GPL 3.0). Keine Gewährleistung.\nQuellcode: https://github.com/IZ0JNY/HF-Sun-SDR")));
             p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components", "Komponenten Dritter"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
@@ -207,12 +209,19 @@ namespace HfSunSdr.App
     public sealed class SettingsPanel : UserControl
     {
         public event Action<bool>? Done;
-        private static readonly IBrush PanelBg = new SolidColorBrush(Color.FromRgb(0x0E, 0x11, 0x17));
-        private static readonly IBrush NavBg = new SolidColorBrush(Color.FromRgb(0x11, 0x15, 0x1C));
-        private static readonly IBrush CardBg = new SolidColorBrush(Color.FromRgb(0x14, 0x19, 0x22));
-        private static readonly IBrush Line = new SolidColorBrush(Color.FromRgb(0x26, 0x2C, 0x38));
-        private static readonly IBrush Muted = new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0xA3));
-        private static readonly IBrush Accent = new SolidColorBrush(Color.FromRgb(0x15, 0x65, 0xC0));
+        /// <summary>Makros wurden geändert (gilt sofort, ohne Speichern).</summary>
+        public event Action? MacrosChanged;
+        private static readonly IBrush PanelBg = Theme.B(Theme.Panel);
+        private static readonly IBrush NavBg = Theme.B(Theme.Nav);
+        private static readonly IBrush CardBg = Theme.B(Theme.Card);
+        private static readonly IBrush Line = Theme.B(Theme.Line);
+        private static readonly IBrush Muted = Theme.B(Theme.Muted);
+        private static readonly IBrush Accent = Theme.B(Theme.Accent);
+        private static readonly IBrush AccentText = Theme.B(Theme.AccentText);
+        private Action<string>? _show;
+
+        /// <summary>Einen Bereich zeigen: radio, op, macro, log, dec, view, sk, sys.</summary>
+        public void SelectPage(string key) => _show?.Invoke(key);
 
         /// <summary>Colori proposti in ⚙ (testo e spot).</summary>
         private static readonly (string name, uint argb)[] Palette =
@@ -232,18 +241,20 @@ namespace HfSunSdr.App
             // ---- Bereiche
             var defs = new (string key, string icon, string title, string sub)[]
             {
-                ("radio", "📻", Lang.T("Radio", "Radio", "Funkgerät"), Lang.T("Collegamento, audio e trasmissione CW", "Connection, audio and CW sending", "Verbindung, Audio und CW senden")),
-                ("op", "👤", Lang.T("Operatore", "Operator", "Operator"), Lang.T("Nominativo e dati per le macro", "Callsign and macro data", "Rufzeichen und Angaben für Makros")),
-                ("log", "📒", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log")),
-                ("dec", "〰", Lang.T("Decodificatore", "Decoder", "Decoder"), Lang.T("Riconoscimento e sintonia", "Recognition and tuning", "Erkennung und Abstimmung")),
-                ("view", "🎨", Lang.T("Aspetto", "Appearance", "Anzeige"), Lang.T("Lingua, testo e cascata", "Language, text and waterfall", "Sprache, Schrift und Wasserfall")),
-                ("sk", "📡", "Skimmer", Lang.T("Skimmer, spot e cluster", "Skimmer, spots and cluster", "Skimmer, Spots und Cluster")),
-                ("sys", "🛠", Lang.T("Sistema", "System", "System"), Lang.T("Aggiornamenti e registro", "Updates and log", "Updates und Protokoll")),
+                ("radio", "radio", Lang.T("Radio", "Radio", "Funkgerät"), Lang.T("Collegamento, audio e trasmissione CW", "Connection, audio and CW sending", "Verbindung, Audio und CW senden")),
+                ("op", "user", Lang.T("Operatore", "Operator", "Operator"), Lang.T("Nominativo e dati per le macro", "Callsign and macro data", "Rufzeichen und Angaben für Makros")),
+                ("macro", "keyboard", Lang.T("Macro", "Macros", "Makros"), Lang.T("Testi dei tasti F1–F8 e Maiusc + F1–F8", "Texts of the F1–F8 and Shift + F1–F8 keys", "Texte der Tasten F1–F8 und Umschalt + F1–F8")),
+                ("log", "notebook", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log")),
+                ("dec", "wave-sine", Lang.T("Decodificatore", "Decoder", "Decoder"), Lang.T("Riconoscimento e sintonia", "Recognition and tuning", "Erkennung und Abstimmung")),
+                ("view", "palette", Lang.T("Aspetto", "Appearance", "Anzeige"), Lang.T("Lingua, testo e cascata", "Language, text and waterfall", "Sprache, Schrift und Wasserfall")),
+                ("sk", "radar-2", "Skimmer", Lang.T("Skimmer, spot e cluster", "Skimmer, spots and cluster", "Skimmer, Spots und Cluster")),
+                ("sys", "tool", Lang.T("Sistema", "System", "System"), Lang.T("Aggiornamenti e registro", "Updates and log", "Updates und Protokoll")),
             };
             var pages = new Dictionary<string, StackPanel>();
             var navButtons = new Dictionary<string, Button>();
+            var navIcons = new Dictionary<string, Avalonia.Controls.Shapes.Path>();
             var nav = new StackPanel { Spacing = 2, Margin = new Thickness(6, 4, 6, 8) };
-            var title = new TextBlock { FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
+            var title = new TextBlock { FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
             var subtitle = new TextBlock { FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap };
             var scroll = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
             void ShowPage(string k)
@@ -251,15 +262,22 @@ namespace HfSunSdr.App
                 scroll.Content = pages[k];
                 scroll.Offset = default;
                 foreach (var d in defs) if (d.key == k) { title.Text = d.title; subtitle.Text = d.sub; }
-                foreach (var (key, b) in navButtons) { b.Background = key == k ? Accent : Brushes.Transparent; b.Foreground = key == k ? Brushes.White : Muted; }
+                foreach (var (key, b) in navButtons)
+                {
+                    b.Background = key == k ? Accent : Brushes.Transparent;
+                    b.Foreground = key == k ? Brushes.White : Muted;
+                    navIcons[key].Stroke = key == k ? Brushes.White : Muted;
+                }
             }
+            _show = ShowPage;
             foreach (var d in defs)
             {
-                pages[d.key] = new StackPanel { Margin = new Thickness(14, 10, 14, 14), Spacing = 4 };
+                pages[d.key] = new StackPanel { Margin = new Thickness(16, 12, 16, 16), Spacing = 4 };
                 var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-                content.Children.Add(new TextBlock { Text = d.icon, Width = 18, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+                content.Children.Add(Theme.Icon(d.icon, 16, Muted, out var ip));
+                navIcons[d.key] = ip;
                 content.Children.Add(new TextBlock { Text = d.title, VerticalAlignment = VerticalAlignment.Center });
-                var b = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(8, 6), CornerRadius = new CornerRadius(6), Foreground = Muted };
+                var b = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(10, 7), CornerRadius = new CornerRadius(6), Foreground = Muted, FontSize = 13 };
                 string key = d.key;
                 b.Click += (_, _) => ShowPage(key);
                 navButtons[key] = b;
@@ -272,10 +290,10 @@ namespace HfSunSdr.App
             void Page(string k) { cur = pages[k]; card = null; }
             Control Head(string text)
             {
-                var wrap = new StackPanel { Spacing = 4, Margin = new Thickness(0, cur.Children.Count == 0 ? 0 : 10, 0, 0) };
+                var wrap = new StackPanel { Spacing = 6, Margin = new Thickness(0, cur.Children.Count == 0 ? 0 : 12, 0, 0) };
                 wrap.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Muted, Margin = new Thickness(2, 0, 0, 0) });
                 var g2 = new StackPanel();
-                wrap.Children.Add(new Border { Background = CardBg, BorderBrush = Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 2), Child = g2 });
+                wrap.Children.Add(new Border { Background = CardBg, BorderBrush = Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 2), Child = g2 });
                 cur.Children.Add(wrap);
                 card = g2;
                 return wrap;
@@ -285,16 +303,16 @@ namespace HfSunSdr.App
             T Add<T>(string label, T c) where T : Control
             {
                 if (card == null) Head("");
-                var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,200"), Margin = new Thickness(0, 7) };
-                var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
-                left.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White });
-                var dsc = new TextBlock { FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 2, 0, 0) };
-                left.Children.Add(dsc);
+                // Bezeichnung links, Bedienelement rechts, Erklärung darunter über die ganze Breite
+                var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,220"), RowDefinitions = new RowDefinitions("Auto,Auto"), Margin = new Thickness(0, 9) };
+                var lab = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+                var dsc = new TextBlock { FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 4, 0, 0) };
+                Grid.SetRow(dsc, 1); Grid.SetColumnSpan(dsc, 2);
                 c.VerticalAlignment = VerticalAlignment.Center;
-                if (c is ToggleSwitch) c.HorizontalAlignment = HorizontalAlignment.Right;
+                if (c is ToggleSwitch) { c.HorizontalAlignment = HorizontalAlignment.Right; c.MinWidth = 0; }
                 else if (c is not CheckBox) c.HorizontalAlignment = HorizontalAlignment.Stretch;
                 Grid.SetColumn(c, 1);
-                line.Children.Add(left); line.Children.Add(c);
+                line.Children.Add(lab); line.Children.Add(c); line.Children.Add(dsc);
                 var holder = new Border { Child = line, BorderBrush = Line, BorderThickness = new Thickness(0, card!.Children.Count == 0 ? 0 : 1, 0, 0) };
                 card.Children.Add(holder);
                 rows[c] = holder; descs[c] = dsc;
@@ -567,6 +585,45 @@ namespace HfSunSdr.App
             var scp = Add(Lang.T("Database nominativi", "Callsign database", "Rufzeichen-Datenbank"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)", "SCP.DB oder MASTER.SCP (leer: neben dem Programm)") });
             ToolTip.SetTip(scp, Lang.T("Percorso del file SCP.DB (SQLite) o MASTER.SCP: lo skimmer preferisce i nominativi noti e corregge quelli quasi giusti", "Path of the SCP.DB (SQLite) or MASTER.SCP file: the skimmer prefers known callsigns and fixes nearly-right ones", "Pfad zur Datei SCP.DB (SQLite) oder MASTER.SCP: der Skimmer bevorzugt bekannte Rufzeichen und korrigiert fast richtige"));
 
+            // ---- Makros (gelten sofort, wie bisher im Reiter „Macro“)
+            Page("macro");
+            Head(Lang.T("Segnaposto", "Placeholders", "Platzhalter"));
+            {
+                var wrapP = new WrapPanel { Margin = new Thickness(0, 10, 0, 4) };
+                foreach (var ph in new[] { "{MYCALL}", "{CALL}", "{RST}", "{NR}", "{NAME}", "|SK|", "|KN|", ">", "<" })
+                    wrapP.Children.Add(new Border { Background = Theme.B(Theme.Field), BorderBrush = Theme.B(Theme.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 6, 6), Child = new TextBlock { Text = ph, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = AccentText, FontSize = 12 } });
+                card!.Children.Add(wrapP);
+                card.Children.Add(new TextBlock
+                {
+                    FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10),
+                    Text = Lang.T("Sostituiti all'invio: il mio nominativo, il corrispondente, rapporto, numero, il mio nome (in «Operatore»). |SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM.",
+                        "Replaced when sending: my callsign, the other station, report, serial, my name (under \"Operator\"). |SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM.",
+                        "Werden beim Senden ersetzt: eigenes Rufzeichen, Gegenstation, Rapport, Nummer, eigener Name (unter „Operator“). |SK| |KN| |AR| |BT| zusammengezogene Betriebszeichen; > und < ändern das Tempo um 2 WPM."),
+                });
+            }
+            var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            void MacroRows(int from, int to)
+            {
+                for (int i = from; i < to; i++)
+                {
+                    int idx = i;
+                    var mg = new Grid { ColumnDefinitions = new ColumnDefinitions("44,110,*"), Margin = new Thickness(0, 6) };
+                    var key = new TextBlock { Text = i < 8 ? $"F{i + 1}" : $"⇧F{i - 7}", FontFamily = mono, Foreground = AccentText, VerticalAlignment = VerticalAlignment.Center };
+                    var n = new TextBox { Text = s.Macros[i].Name, FontFamily = mono, Margin = new Thickness(0, 0, 8, 0) };
+                    var t = new TextBox { Text = s.Macros[i].Text, FontFamily = mono };
+                    n.TextChanged += (_, _) => { s.Macros[idx].Name = (n.Text ?? "").Trim(); MacrosChanged?.Invoke(); };
+                    t.TextChanged += (_, _) => { s.Macros[idx].Text = (t.Text ?? "").ToUpperInvariant(); MacrosChanged?.Invoke(); };
+                    Grid.SetColumn(n, 1); Grid.SetColumn(t, 2);
+                    mg.Children.Add(key); mg.Children.Add(n); mg.Children.Add(t);
+                    card!.Children.Add(new Border { Child = mg, BorderBrush = Line, BorderThickness = new Thickness(0, card.Children.Count == 0 ? 0 : 1, 0, 0) });
+                }
+            }
+            Head(Lang.T("Tasti F1–F8", "Keys F1–F8", "Tasten F1–F8"));
+            MacroRows(0, Math.Min(8, AppSettings.MacroCount));
+            Head(Lang.T("Maiusc + F1–F8 (secondo banco)", "Shift + F1–F8 (second bank)", "Umschalt + F1–F8 (zweite Ebene)"));
+            MacroRows(8, AppSettings.MacroCount);
+            cur.Children.Add(new TextBlock { Text = Lang.T("A sinistra il nome sul tasto, a destra il testo inviato. Le modifiche valgono subito.", "Left: the name on the key, right: the text sent. Changes apply at once.", "Links der Name auf der Taste, rechts der gesendete Text. Änderungen gelten sofort."), FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0) });
+
             Desc(lang, Lang.T("Lingua dell'interfaccia; vale dal prossimo avvio", "Interface language; applies from the next start", "Sprache der Oberfläche; gilt ab dem nächsten Start"));
             Desc(radio, Lang.T("Con quale radio lavora il programma", "Which radio the program works with", "Mit welchem Funkgerät das Programm arbeitet"));
             Desc(host, Lang.T("Indirizzo del PC con ExpertSDR3", "Address of the PC running ExpertSDR3", "Adresse des PCs mit ExpertSDR3"));
@@ -731,18 +788,18 @@ namespace HfSunSdr.App
             cancel.Click += (_, _) => Done?.Invoke(false);
 
             // ---- Aufbau: Navigation links, Kopf, Inhalt, Fuß
-            var close = new Button { Content = "✕", Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(8, 2), VerticalAlignment = VerticalAlignment.Top };
+            var close = new Button { Content = Theme.Icon("x", 16, Muted), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6), VerticalAlignment = VerticalAlignment.Top };
             ToolTip.SetTip(close, Lang.T("Chiudi senza salvare", "Close without saving", "Schließen ohne Speichern"));
             close.Click += (_, _) => Done?.Invoke(false);
             var headText = new StackPanel { Spacing = 1 };
             headText.Children.Add(title); headText.Children.Add(subtitle);
-            var head = new DockPanel { Margin = new Thickness(14, 10, 8, 8) };
+            var head = new DockPanel { Margin = new Thickness(16, 12, 10, 10) };
             DockPanel.SetDock(close, Dock.Right);
             head.Children.Add(close); head.Children.Add(headText);
             var hint = new TextBlock { Text = Lang.T("Le modifiche alla radio ricollegano", "Radio changes reconnect", "Änderungen am Funkgerät verbinden neu"), FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
             var btns = new StackPanel { Orientation = Orientation.Horizontal };
             btns.Children.Add(cancel); btns.Children.Add(ok);
-            var foot = new DockPanel { Margin = new Thickness(14, 8) };
+            var foot = new DockPanel { Margin = new Thickness(16, 10) };
             DockPanel.SetDock(btns, Dock.Right);
             foot.Children.Add(btns); foot.Children.Add(hint);
             var right = new DockPanel();
@@ -753,17 +810,26 @@ namespace HfSunSdr.App
             right.Children.Add(headBox);
             right.Children.Add(footBox);
             right.Children.Add(scroll);
-            var navHead = new TextBlock { Text = "⚙  " + Lang.T("Impostazioni", "Settings", "Einstellungen"), FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, Margin = new Thickness(12, 12, 8, 8) };
+            var navHead = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(14, 14, 8, 10) };
+            navHead.Children.Add(Theme.Icon("settings", 17, Brushes.White));
+            navHead.Children.Add(new TextBlock { Text = Lang.T("Impostazioni", "Settings", "Einstellungen"), FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
             var navCol = new DockPanel { Background = NavBg };
             DockPanel.SetDock(navHead, Dock.Top);
             navCol.Children.Add(navHead);
+            var edition = new StackPanel { Margin = new Thickness(14, 10, 10, 14), Spacing = 1 };
+            edition.Children.Add(new TextBlock { Text = "FT-991A Edition", FontSize = 11, Foreground = AccentText });
+            edition.Children.Add(new TextBlock { Text = HfSunSdr.Brand.Editor, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White });
+            edition.Children.Add(new TextBlock { Text = Lang.T("Originale: CWKey di IZ0JNY con IC8TEM", "Original: CWKey by IZ0JNY with IC8TEM", "Original: CWKey von IZ0JNY mit IC8TEM"), FontSize = 10, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+            var editionBox = new Border { Child = edition, BorderBrush = Line, BorderThickness = new Thickness(0, 1, 0, 0) };
+            DockPanel.SetDock(editionBox, Dock.Bottom);
+            navCol.Children.Add(editionBox);
             navCol.Children.Add(new ScrollViewer { Content = nav });
-            var root = new Grid { ColumnDefinitions = new ColumnDefinitions("140,*") };
+            var root = new Grid { ColumnDefinitions = new ColumnDefinitions("160,*") };
             Grid.SetColumn(right, 1);
             root.Children.Add(new Border { Child = navCol, BorderBrush = Line, BorderThickness = new Thickness(0, 0, 1, 0) });
             root.Children.Add(right);
             Content = new Border { Background = PanelBg, BorderBrush = Line, BorderThickness = new Thickness(1, 0, 0, 0), Child = root };
-            Width = 500;
+            Width = 600;
             ShowPage("radio");
         }
     }
