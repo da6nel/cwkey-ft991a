@@ -86,6 +86,30 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void ToneCwHasExactTimingAndSoftEdges()
+        {
+            var echoes = new System.Collections.Generic.List<(long sample, string echo)>();
+            // PARIS bei 20 WPM = 3 s; 100 ms Vorlauf, 40 ms Nachlauf
+            var pcm = YaesuCat.ToneCw("PARIS ", 20, 700, 0.5, 5, 48000, 100, 40, echoes);
+            Assert.Equal(48000 * 3 + 4800 + 1920, pcm.Length);
+            Assert.Equal("PARIS ", string.Concat(echoes.Select(e => e.echo)));
+            // Vorlauf still, Flanke weich (erster Wert des ersten Punkts ist 0), Spitze nicht über dem Pegel
+            Assert.True(pcm.Take(4800).All(v => v == 0));
+            Assert.Equal(0f, pcm[4800]);
+            Assert.True(pcm.Max() <= 0.5001f);
+        }
+
+        [Fact]
+        public void DataLsbCountsAsCwInToneMode()
+        {
+            var c = new Ft991Client("COM5", keying: YaesuKeying.Audio);
+            foreach (var a in new[] { "ID0670", "FA003558600", "MD08", "KP40" }) c.OnAnswer(a);
+            Assert.True(c.IsCw && c.IsCwLower && c.DataMode);
+            // DATA-LSB: NF a ↔ HF Anzeige − a, ohne Pitch-Versatz
+            Assert.Equal(3_558_600 - 1500, c.IqCenter(1500));
+        }
+
+        [Fact]
         public void QrzAnswerIsParsed()
         {
             var a = HfSunSdr.Logging.QrzLogbook.ParseAnswer("RESULT=FAIL&REASON=Unable+to+add+QSO%3A+duplicate&EXTENDED=");

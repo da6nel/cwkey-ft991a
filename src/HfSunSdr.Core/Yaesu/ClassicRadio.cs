@@ -26,6 +26,11 @@ namespace HfSunSdr.Yaesu
         Dtr = 1,
         /// <summary>Tasten über RTS der zweiten virtuellen COM-Schnittstelle, Menü 060 PC KEYING = RTS.</summary>
         Rts = 2,
+        /// <summary>
+        /// CW als Ton über die Soundkarte in DATA-LSB/USB (wie Fldigi): PTT per CAT, das Audio geht in den USB Audio CODEC.
+        /// Menü 070 DATA IN SELECT = REAR, 071 DATA PTT SELECT = DAKY, 072 DATA PORT SELECT = USB.
+        /// </summary>
+        Audio = 3,
     }
 
     /// <summary>
@@ -42,6 +47,7 @@ namespace HfSunSdr.Yaesu
         protected readonly CancellationTokenSource Cts = new();
         private SerialPort? _key;
         private Audio.AudioInput? _audio;
+        private Audio.AudioOutput? _out;
         private AudioToIq? _toIq;
 
         protected ClassicRadio(YaesuKeying keying, string keyPort, string audioDevice, bool cwDirectFreq)
@@ -81,6 +87,15 @@ namespace HfSunSdr.Yaesu
         public long FreqA { get; protected set; }
         public long FreqB { get; protected set; }
         public string Modulation { get; protected set; } = "";
+        /// <summary>
+        /// Das Gerät steht in DATA-LSB/USB und CW wird als Ton gesendet (<see cref="YaesuKeying.Audio"/>): nach außen gilt das als
+        /// CW (Decoder, Pitch), die Anzeige hat aber keinen Pitch-Versatz.
+        /// </summary>
+        public bool DataMode { get; protected set; }
+        /// <summary>Ton-CW: Wiedergabegerät (Teil des Namens), Pegel 0…1 und Flankenzeit in ms.</summary>
+        public string AudioOutDevice { get; set; } = "USB Audio CODEC";
+        public double ToneLevel { get; set; } = 0.5;
+        public double EdgeMs { get; set; } = 5;
         /// <summary>Untere Seitenband-Lage (LSB, CW-L, DATA-L): höhere NF = tiefere HF.</summary>
         public bool LowerSideband { get; protected set; }
         public bool Trx { get; protected set; }
@@ -114,14 +129,17 @@ namespace HfSunSdr.Yaesu
         {
             if (AutoCw <= 0) return;
             bool lower = AutoCw == 2;
-            if (IsCw && LowerSideband == lower) return;
+            bool tone = Keying == YaesuKeying.Audio;
+            if (IsCw && LowerSideband == lower && DataMode == tone) return;
+            string name = tone ? (lower ? "DATA-L" : "DATA-U") : (lower ? "CW-L" : "CW-U");
             try
             {
-                if (await SetModulationAsync(lower ? "cwl" : "cwu"))
+                if (await SetModulationAsync(tone ? (lower ? "digl" : "digu") : (lower ? "cwl" : "cwu")))
                 {
                     Modulation = "cw";
                     LowerSideband = lower;
-                    Write(Lang.T($"Radio in {(lower ? "CW-L" : "CW-U")}", $"Radio set to {(lower ? "CW-L" : "CW-U")}", $"Funkgerät auf {(lower ? "CW-L" : "CW-U")} gestellt"));
+                    DataMode = tone;
+                    Write(Lang.T($"Radio in {name}", $"Radio set to {name}", $"Funkgerät auf {name} gestellt"));
                     Changed();
                     await Task.Delay(300);
                 }
@@ -161,6 +179,7 @@ namespace HfSunSdr.Yaesu
 
         protected void StartAudio()
         {
+            StartAudioOut();
             if (_audio != null) return;
             try
             {
@@ -179,6 +198,22 @@ namespace HfSunSdr.Yaesu
         {
             try { _audio?.Dispose(); } catch { }
             _audio = null;
+            try { _out?.Dispose(); } catch { }
+            _out = null;
+        }
+
+        private void StartAudioOut()
+        {
+            if (Keying != YaesuKeying.Audio || _out != null) return;
+            try
+            {
+                _out = new Audio.AudioOutput(AudioOutDevice, 48000);
+                Write(Lang.T($"CW come tono su «{_out.DeviceName}»", $"CW as tone to \"{_out.DeviceName}\"", $"CW als Ton an „{_out.DeviceName}“"));
+            }
+            catch (Exception ex)
+            {
+                Write($"Audio: {ex.Message} " + Lang.T("(scegli l'uscita in ⚙ › Radio)", "(choose the output in ⚙ › Radio)", "(Ausgang in ⚙ › Funkgerät wählen; beim FT-991A „USB Audio CODEC“)"));
+            }
         }
 
         private void OnAudio(float[] x, int n, int rate)
@@ -198,7 +233,7 @@ namespace HfSunSdr.Yaesu
         public long IqCenter(double shift)
         {
             long basis = FreqA;
-            if (IsCw && !_cwDirectFreq)
+            if (IsCw && !DataMode && !_cwDirectFreq)
             {
                 int pitch = CwPitchHz > 0 ? CwPitchHz : 600;
                 basis += LowerSideband ? pitch : -pitch;
@@ -257,6 +292,7 @@ namespace HfSunSdr.Yaesu
             _cwCancel = new CancellationTokenSource();
             try { old.Cancel(); } catch { }
             if (Keying == YaesuKeying.Memory) RadioStopCw();
+            else if (Keying == YaesuKeying.Audio) { _out?.Clear(); Ptt(false); }
             else { KeyLine(false); Ptt(false); }
             return Task.FromResult(true);
         }
@@ -273,6 +309,7 @@ namespace HfSunSdr.Yaesu
                 {
                     await EnsureCwAsync();
                     if (Keying == YaesuKeying.Memory) await RadioSendCwAsync(item.text, item.wpm, cancel);
+                    else if (Keying == YaesuKeying.Audio) await SendToneAsync(item.text, item.wpm, cancel);
                     else SendKeyed(item.text, item.wpm, cancel);
                 }
                 catch (OperationCanceledException) { }
@@ -302,11 +339,49 @@ namespace HfSunSdr.Yaesu
             }
         }
 
+        // ================================================================ CW als Ton (DATA-Betrieb)
+
+        /// <summary>
+        /// Text als Tonsignal über die Soundkarte: PTT per CAT, dann Ton mit weichen Flanken; das Echo folgt der tatsächlich
+        /// gespielten Position. Tonhöhe = CW-Pitch, damit die Aussendung auf der Frequenz der Gegenstation liegt
+        /// (in DATA-LSB: HF = Anzeige − Ton).
+        /// </summary>
+        private async Task SendToneAsync(string text, int wpm, CancellationToken ct)
+        {
+            var o = _out;
+            if (o == null) { Write(Lang.T("CW: nessuna uscita audio", "CW: no audio output open", "CW: kein Audio-Ausgang offen")); return; }
+            double tone = CwPitchHz > 0 ? CwPitchHz : 700;
+            var echoes = new List<(long sample, string echo)>();
+            double lead = Math.Max(60, CwMacrosDelay);
+            var pcm = YaesuCat.ToneCw(text, wpm, tone, ToneLevel, EdgeMs, o.SampleRate, lead, 40, echoes);
+            if (pcm.Length == 0) return;
+            long start = o.Played;
+            Ptt(true);
+            o.Enqueue(pcm);
+            try
+            {
+                int k = 0;
+                while (true)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    long pos = o.Played - start;
+                    while (k < echoes.Count && echoes[k].sample <= pos) { Echo(echoes[k].echo); k++; }
+                    if (pos >= pcm.Length || (!o.Busy && pos > 0)) break;
+                    await Task.Delay(5, ct);
+                }
+                while (k < echoes.Count) { Echo(echoes[k].echo); k++; }
+            }
+            finally
+            {
+                if (_cwQueue.IsEmpty || ct.IsCancellationRequested) Ptt(false);
+            }
+        }
+
         // ================================================================ Tasten über DTR/RTS
 
         protected void OpenKeyPort()
         {
-            if (Keying == YaesuKeying.Memory || _key != null) return;
+            if (Keying is YaesuKeying.Memory or YaesuKeying.Audio || _key != null) return;
             if (_keyPort.Length == 0) { Write(Lang.T("CW: porta COM per DTR/RTS non impostata", "CW: no COM port set for DTR/RTS keying", "CW: keine COM-Schnittstelle für DTR/RTS eingestellt")); return; }
             try
             {

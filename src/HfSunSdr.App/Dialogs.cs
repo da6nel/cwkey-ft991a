@@ -299,17 +299,26 @@ namespace HfSunSdr.App
             ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\"", "Das Empfangsaudio des Geräts: „USB Audio CODEC“"));
             var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending", "CW senden"), new ComboBox
             {
-                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)", "Keyer des Geräts (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)", "DTR (2. COM-Schnittstelle)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)", "RTS (2. COM-Schnittstelle)") },
-                SelectedIndex = Math.Clamp(s.YaesuKeying, 0, 2),
+                ItemsSource = new[] { Lang.T("keyer della radio (CAT)", "radio keyer (CAT)", "Keyer des Geräts (CAT)"), Lang.T("DTR (2ª porta COM)", "DTR (2nd COM port)", "DTR (2. COM-Schnittstelle)"), Lang.T("RTS (2ª porta COM)", "RTS (2nd COM port)", "RTS (2. COM-Schnittstelle)"), Lang.T("tono dalla scheda audio (DATA, come Fldigi)", "tone from the sound card (DATA, like Fldigi)", "Ton über die Soundkarte (DATA, wie Fldigi)") },
+                SelectedIndex = Math.Clamp(s.YaesuKeying, 0, 3),
             });
             ToolTip.SetTip(ftKeying, Lang.T("Keyer della radio: il testo va in una memoria TEXT (KM) e parte con KY; con rigctld usa send_morse (memoria 1). DTR/RTS: menu 060 PC KEYING, porta «Standard COM Port»",
                 "Radio keyer: the text goes into a TEXT memory (KM) and is played with KY; with rigctld it uses send_morse (memory 1). DTR/RTS: menu 060 PC KEYING, \"Standard COM Port\"", "Keyer des Geräts: der Text kommt in einen TEXT-Speicher (KM) und wird mit KY gesendet; bei rigctld über send_morse (Speicher 1). DTR/RTS: Menü 060 PC KEYING, „Standard COM Port“"));
             var ftKeyPort = Add(Lang.T("Porta COM DTR/RTS", "DTR/RTS COM port", "COM-Schnittstelle DTR/RTS"), new ComboBox { ItemsSource = comPorts.ToArray(), SelectedItem = comPorts.Contains(s.YaesuKeyPort) ? s.YaesuKeyPort : null });
+            var outNames = new System.Collections.Generic.List<string>();
+            try { outNames.AddRange(HfSunSdr.Audio.AudioInput.OutputDevices()); } catch { }
+            if (!string.IsNullOrWhiteSpace(s.YaesuAudioOut) && !outNames.Exists(a => a.Contains(s.YaesuAudioOut, StringComparison.OrdinalIgnoreCase))) outNames.Insert(0, s.YaesuAudioOut);
+            var ftOut = Add(Lang.T("Uscita audio (tono CW)", "Audio output (CW tone)", "Audio-Ausgang (CW-Ton)"), new ComboBox { ItemsSource = outNames.ToArray(), SelectedItem = outNames.Find(a => a.Contains(s.YaesuAudioOut ?? "", StringComparison.OrdinalIgnoreCase)) ?? (outNames.Count > 0 ? outNames[0] : null) });
+            ToolTip.SetTip(ftOut, Lang.T("Dove va il tono CW: «USB Audio CODEC». Radio: menu 070 = REAR, 071 = DAKY, 072 = USB", "Where the CW tone goes: \"USB Audio CODEC\". Radio: menu 070 = REAR, 071 = DAKY, 072 = USB", "Wohin der CW-Ton geht: „USB Audio CODEC“. Am Gerät: Menü 070 = REAR, 071 = DAKY, 072 = USB"));
+            var ftLevel = Add(Lang.T("Livello del tono (%)", "Tone level (%)", "Tonpegel (%)"), Num(Math.Clamp(s.YaesuToneLevel, 1, 100), 1, 100, 5));
+            ToolTip.SetTip(ftLevel, Lang.T("Regolalo finché l'ALC della radio quasi non si muove: un tono troppo forte allarga il segnale", "Set it so the radio's ALC barely moves: too strong a tone widens the signal", "So einstellen, dass die ALC-Anzeige des Geräts kaum ausschlägt: zu viel Pegel macht das Signal breit"));
+            var ftEdge = Add(Lang.T("Fronti (ms)", "Edges (ms)", "Flanken (ms)"), Num(Math.Clamp(s.YaesuEdgeMs, 1, 20), 1, 20, 1));
+            ToolTip.SetTip(ftEdge, Lang.T("Salita e discesa di ogni segno: 4–6 ms suona morbido e senza click", "Rise and fall of each element: 4–6 ms sounds soft and click-free", "An- und Abstieg jedes Elements: 4–6 ms klingt weich und ohne Klicks"));
             var ftMem = Add(Lang.T("Memoria TEXT usata", "TEXT memory used", "Benutzter TEXT-Speicher"), Num(Math.Clamp(s.YaesuMemory, 1, 5), 1, 5, 1));
             ToolTip.SetTip(ftMem, Lang.T("Questa memoria (1–5) viene sovrascritta; nel menu 017–021 va impostata su TEXT", "This memory (1–5) gets overwritten; set it to TEXT in menu 017–021", "Dieser Speicher (1–5) wird überschrieben; im Menü 017–021 auf TEXT stellen"));
             var ftAutoCw = Add(Lang.T("Modo CW automatico", "Automatic CW mode", "Automatisch auf CW"), new ComboBox
             {
-                ItemsSource = new[] { Lang.T("no", "no", "nein"), "CW-U", "CW-L" },
+                ItemsSource = new[] { Lang.T("no", "no", "nein"), Lang.T("CW-U (tono: DATA-U)", "CW-U (tone: DATA-U)", "CW-U (bei Ton: DATA-U)"), Lang.T("CW-L (tono: DATA-L)", "CW-L (tone: DATA-L)", "CW-L (bei Ton: DATA-L)") },
                 SelectedIndex = Math.Clamp(s.YaesuAutoCw, 0, 2),
             });
             ToolTip.SetTip(ftAutoCw, Lang.T("Alla connessione e prima di trasmettere la radio passa a questo modo", "On connecting and before sending, the radio is switched to this mode", "Beim Verbinden und vor dem Senden wird das Funkgerät auf diese Betriebsart gestellt"));
@@ -330,7 +339,10 @@ namespace HfSunSdr.App
                 SetRowVisible(ftMem, r == 2 && !rig && ftKeying.SelectedIndex == 0);
                 SetRowVisible(rigHost, r == 2 && rig);
                 SetRowVisible(rigPort, r == 2 && rig);
-                SetRowVisible(ftKeyPort, r == 2 && ftKeying.SelectedIndex > 0);
+                SetRowVisible(ftKeyPort, r == 2 && ftKeying.SelectedIndex is 1 or 2);
+                SetRowVisible(ftOut, r == 2 && ftKeying.SelectedIndex == 3);
+                SetRowVisible(ftLevel, r == 2 && ftKeying.SelectedIndex == 3);
+                SetRowVisible(ftEdge, r == 2 && ftKeying.SelectedIndex == 3);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             ftLink.SelectionChanged += (_, _) => ShowRadio();
@@ -483,6 +495,9 @@ namespace HfSunSdr.App
                 s.YaesuMemory = (int)(ftMem.Value ?? 5);
                 s.YaesuCwDirectFreq = ftDirect.IsChecked == true;
                 s.YaesuAutoCw = Math.Max(0, ftAutoCw.SelectedIndex);
+                if (ftOut.SelectedItem is string fo) s.YaesuAudioOut = fo;
+                s.YaesuToneLevel = (int)(ftLevel.Value ?? 50);
+                s.YaesuEdgeMs = (int)(ftEdge.Value ?? 5);
                 s.TciHost = (host.Text ?? "127.0.0.1").Trim();
                 s.TciPort = (int)(port.Value ?? 40001);
                 s.Receiver = (int)(rx.Value ?? 0);

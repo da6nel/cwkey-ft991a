@@ -33,7 +33,7 @@ namespace HfSunSdr.Settings
         /// <summary>rigctld: Adresse und Port (Standard 127.0.0.1:4532).</summary>
         public string RigctldHost { get; set; } = "127.0.0.1";
         public int RigctldPort { get; set; } = 4532;
-        /// <summary>CW: 0 = Keyer des Geräts per CAT (Textspeicher / send_morse), 1 = DTR, 2 = RTS auf <see cref="YaesuKeyPort"/>.</summary>
+        /// <summary>CW: 0 = Keyer des Geräts per CAT (Textspeicher / send_morse), 1 = DTR, 2 = RTS auf <see cref="YaesuKeyPort"/>, 3 = Ton über die Soundkarte (DATA).</summary>
         public int YaesuKeying { get; set; }
         /// <summary>Zweite COM-Schnittstelle («Standard COM Port») für DTR/RTS-Tastung.</summary>
         public string YaesuKeyPort { get; set; } = "";
@@ -45,13 +45,17 @@ namespace HfSunSdr.Settings
         public bool YaesuCwDirectFreq { get; set; }
         /// <summary>Beim Verbinden und vor dem Senden auf CW stellen: 0 = nein, 1 = CW-U, 2 = CW-L.</summary>
         public int YaesuAutoCw { get; set; } = 2;
+        /// <summary>Ton-CW: Wiedergabegerät (Teil des Namens), Pegel in Prozent, Flankenzeit in ms.</summary>
+        public string YaesuAudioOut { get; set; } = "USB Audio CODEC";
+        public int YaesuToneLevel { get; set; } = 50;
+        public int YaesuEdgeMs { get; set; } = 5;
 
         /// <summary>QRZ.com: jedes geloggte QSO ins Logbuch hochladen (Logbook-API, braucht ein XML-Abo).</summary>
         public bool QrzOn { get; set; }
         /// <summary>API-Schlüssel des QRZ.com-Logbuchs (Logbook › Settings).</summary>
         public string QrzApiKey { get; set; } = "";
         /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
-        public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw);
+        public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw, YaesuAudioOut, YaesuToneLevel, YaesuEdgeMs);
 
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;

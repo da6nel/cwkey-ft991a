@@ -192,9 +192,12 @@ namespace HfSunSdr.Yaesu
                     {
                         char code = char.ToUpperInvariant(arg[1]);
                         string m = YaesuCat.ModeName(code);
-                        if (code != _modeCode || m != Modulation)
+                        // Ton-CW: DATA-L/DATA-U gelten als CW (Decoder, Pitch), ohne Pitch-Versatz der Anzeige
+                        bool data = Keying == YaesuKeying.Audio && code is '8' or 'C';
+                        if (data) m = "cw";
+                        if (code != _modeCode || m != Modulation || data != DataMode)
                         {
-                            _modeCode = code; Modulation = m; LowerSideband = YaesuCat.IsLowerSideband(code); changed = true;
+                            _modeCode = code; Modulation = m; LowerSideband = YaesuCat.IsLowerSideband(code); DataMode = data; changed = true;
                         }
                     }
                     break;

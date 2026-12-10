@@ -1,5 +1,8 @@
 **CWKey FT-991A** ist eine angepasste Fassung von CWKey (IZ0JNY, IC8TEM): ein schlanker CW-Decoder, Skimmer und Keyer – hier mit Anbindung an das **Yaesu FT-991A** über das USB-Kabel und mit **deutscher Oberfläche**. SunSDR (ExpertSDR3, TCI) und FlexRadio (SmartSDR) funktionieren weiterhin wie im Original.
 
+### Neu in 0.6.7
+- **CW als Ton über die Soundkarte (wie Fldigi)**: neue Sendeart unter ⚙ › Funkgerät › „CW senden“. CWKey erzeugt den Morseton selbst mit weichen Flanken (einstellbar, Standard 5 ms) und exaktem Timing aus dem Soundkartentakt; das FT-991A sendet in DATA-LSB. Tonpegel einstellbar, Tonhöhe = CW-Pitch. Am Gerät wie für Fldigi: Menü 070 = REAR, 071 = DAKY, 072 = USB.
+
 ### Neu in 0.6.6
 - **Automatisch auf CW**: CWKey stellt das FT-991A beim Verbinden und vor jedem Senden auf **CW-L** (oder CW-U, einstellbar in ⚙ › Funkgerät) – kein Umschalten von Hand mehr.
 - **QRZ.com-Logbuch**: Jedes geloggte QSO kann über die Logbook-API von QRZ.com hochgeladen werden (⚙ › Log QSO: Haken setzen und API-Schlüssel eintragen). Braucht ein QRZ-Abo ab Stufe „XML“.

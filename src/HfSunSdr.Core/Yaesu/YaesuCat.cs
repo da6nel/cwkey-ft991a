@@ -225,6 +225,51 @@ namespace HfSunSdr.Yaesu
             return el;
         }
 
+        /// <summary>
+        /// CW als Tonsignal (wie Fldigi in DATA-LSB/USB): Sinus mit <paramref name="toneHz"/>, Flanken als angehobener Kosinus
+        /// über <paramref name="edgeMs"/>, Pegel 0…1. Vorne <paramref name="leadMs"/> Stille (Umschaltzeit des Senders),
+        /// hinten <paramref name="tailMs"/>. In <paramref name="echoes"/> je Zeichen der Abtastwert, an dem es fertig ist.
+        /// </summary>
+        public static float[] ToneCw(string text, int wpm, double toneHz, double level, double edgeMs, int rate,
+            double leadMs = 0, double tailMs = 0, List<(long sample, string echo)>? echoes = null)
+        {
+            var ends = new List<(int index, string echo)>();
+            var el = Elements(text, ends);
+            double dot = 1.2 / Math.Max(4, wpm) * rate;          // Abtastwerte je Punkt
+            long lead = (long)Math.Round(leadMs / 1000.0 * rate);
+            long tail = (long)Math.Round(tailMs / 1000.0 * rate);
+            double units = 0;
+            foreach (int e in el) units += Math.Abs(e);
+            long total = lead + (long)Math.Round(units * dot) + tail;
+            var buf = new float[Math.Max(0, total)];
+            int edge = Math.Max(1, (int)Math.Round(Math.Clamp(edgeMs, 1, 20) / 1000.0 * rate));
+            double amp = Math.Clamp(level, 0, 1);
+            double w = 2 * Math.PI * toneHz / rate;
+            double t = lead;
+            int k = 0;
+            for (int i = 0; i < el.Count; i++)
+            {
+                long start = (long)Math.Round(t);
+                t += Math.Abs(el[i]) * dot;
+                long end = (long)Math.Round(t);
+                if (el[i] > 0)
+                {
+                    long len = end - start;
+                    int ed = (int)Math.Min(edge, len / 2);
+                    for (long n = 0; n < len && start + n < buf.Length; n++)
+                    {
+                        double g = 1;
+                        if (n < ed) g = 0.5 - 0.5 * Math.Cos(Math.PI * n / ed);
+                        else if (n >= len - ed) g = 0.5 - 0.5 * Math.Cos(Math.PI * (len - n) / ed);
+                        // Phase am Gesamtzeitpunkt: durchgehend, keine Sprünge zwischen Elementen
+                        buf[start + n] = (float)(amp * g * Math.Sin(w * (start + n)));
+                    }
+                }
+                while (k < ends.Count && ends[k].index == i) { echoes?.Add((end, ends[k].echo)); k++; }
+            }
+            return buf;
+        }
+
         /// <summary>Dauer eines Textes in Millisekunden bei <paramref name="wpm"/> (PARIS: Punkt = 1200 / WPM ms).</summary>
         public static double DurationMs(string text, int wpm)
         {

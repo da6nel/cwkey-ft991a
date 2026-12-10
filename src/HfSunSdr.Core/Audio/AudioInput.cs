@@ -29,7 +29,7 @@ namespace HfSunSdr.Audio
         public string DeviceName { get; }
         public int SampleRate { get; }
 
-        private static void Init()
+        internal static void Init()
         {
             lock (InitLock)
             {
@@ -37,12 +37,34 @@ namespace HfSunSdr.Audio
             }
         }
 
-        private static void Term()
+        internal static void Term()
         {
             lock (InitLock)
             {
                 if (_initCount > 0 && --_initCount == 0) { try { PortAudio.Terminate(); } catch { } }
             }
+        }
+
+        /// <summary>Namen aller Wiedergabegeräte (für die Auswahl in den Einstellungen).</summary>
+        public static List<string> OutputDevices()
+        {
+            var list = new List<string>();
+            try
+            {
+                Init();
+                try
+                {
+                    int n = PortAudio.DeviceCount;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var d = PortAudio.GetDeviceInfo(i);
+                        if (d.maxOutputChannels > 0 && !list.Contains(d.name)) list.Add(d.name);
+                    }
+                }
+                finally { Term(); }
+            }
+            catch { }
+            return list;
         }
 
         /// <summary>Namen aller Aufnahmegeräte (für die Auswahl in den Einstellungen).</summary>

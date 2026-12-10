@@ -199,8 +199,11 @@ namespace HfSunSdr.Yaesu
                 var m = await CmdAsync("get_mode");
                 if (m.ok)
                 {
-                    string name = ModeName(Field(m.lines, "Mode"), out bool lower);
-                    if (name != Modulation || lower != LowerSideband) { Modulation = name; LowerSideband = lower; changed = true; }
+                    string raw = Field(m.lines, "Mode").Trim().ToUpperInvariant();
+                    string name = ModeName(raw, out bool lower);
+                    bool data = Keying == YaesuKeying.Audio && raw is "PKTLSB" or "PKTUSB";
+                    if (data) name = "cw";
+                    if (name != Modulation || lower != LowerSideband || data != DataMode) { Modulation = name; LowerSideband = lower; DataMode = data; changed = true; }
                 }
                 var p = await CmdAsync("get_ptt");
                 if (p.ok) { bool tx = Field(p.lines, "PTT") is not ("0" or ""); if (tx != Trx) { Trx = tx; changed = true; } }
