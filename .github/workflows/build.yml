@@ -1,4 +1,4 @@
-name: Compilazione e test
+name: Bauen und testen
 
 on:
   push:
