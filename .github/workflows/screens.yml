@@ -5,6 +5,9 @@ on:
     branches: [design]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   screens:
     runs-on: ubuntu-latest
@@ -22,3 +25,11 @@ jobs:
         with:
           name: screens
           path: shots/*.png
+      - name: Bilder in den Zweig „screens“ legen (zum Ansehen ohne Artefakt-Download)
+        if: always()
+        run: |
+          cd shots
+          git init -q -b screens
+          git config user.name "screens"; git config user.email "screens@localhost"
+          git add *.png && git commit -q -m "Bildschirmfotos ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" screens
