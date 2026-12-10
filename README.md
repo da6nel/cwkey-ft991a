@@ -1,3 +1,22 @@
+## CWKey FT-991A Edition · DA6NEL – Vorschau
+
+Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-991A**, mit deutscher Oberfläche.
+
+![Hauptfenster](docs/vorschau/hauptfenster.png)
+
+| Einstellungen als Seitenleiste | Funkgerät |
+|---|---|
+| ![Hauptfenster mit Einstellungen](docs/vorschau/hauptfenster-einstellungen.png) | ![Einstellungen Funkgerät](docs/vorschau/einstellungen-radio.png) |
+| **Logbuch (QRZ.com, Club Log)** | **Makros** |
+| ![Einstellungen Logbuch](docs/vorschau/einstellungen-log.png) | ![Einstellungen Makros](docs/vorschau/einstellungen-macro.png) |
+
+Infoleiste nach dem Loggen:
+
+![Infoleiste OK](docs/vorschau/infoleiste-ok.png)
+![Infoleiste Fehler](docs/vorschau/infoleiste-fehler.png)
+
+---
+
 <a href="https://github.com/IZ0JNY/CWKey/releases/latest"><img src="docs/images/cwkey-banner.png" alt="Download CWKey 1.0" width="100%"></a>
 
 **[⬇ Download CWKey 1.0](https://github.com/IZ0JNY/CWKey/releases/latest)**
