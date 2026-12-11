@@ -35,7 +35,9 @@ namespace HfSunSdr.App
         private readonly StackPanel _details = new() { Spacing = 10 };
         private readonly StackPanel _recentRows = new() { Spacing = 0 };
         private readonly TextBlock _recentEmpty;
-        private bool _rcvdAuto, _nameAuto, _settingAuto;
+        private bool _rcvdAuto, _nameAuto;
+        // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
+        private string? _autoRcvd = "599", _autoName = "";
 
         public TextBox RstSent { get; }
         public TextBox RstRcvd { get; }
@@ -71,8 +73,9 @@ namespace HfSunSdr.App
             _grid.FontFamily = Ui.DaMono; _dist.FontFamily = Ui.DaMono;
 
             RstSent = Box("599"); RstRcvd = Box("599"); OpName = Box("");
-            RstRcvd.TextChanged += (_, _) => { if (!_settingAuto) { RcvdManual = true; _rcvdAuto = false; Mark(); } };
-            OpName.TextChanged += (_, _) => { if (!_settingAuto) { NameManual = true; _nameAuto = false; Mark(); } };
+            // TextChanged kommt in Avalonia erst nach dem Setzen: von Hand ist nur, was vom automatischen Wert abweicht
+            RstRcvd.TextChanged += (_, _) => { if (RstRcvd.Text != _autoRcvd) { RcvdManual = true; _rcvdAuto = false; Mark(); } };
+            OpName.TextChanged += (_, _) => { if (OpName.Text != _autoName) { NameManual = true; _nameAuto = false; Mark(); } };
             var fields = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") };
             void Field(string label, TextBox tb, int c)
             {
@@ -133,9 +136,8 @@ namespace HfSunSdr.App
             _entityBox.IsVisible = false;
             _badges.Children.Clear();
             _name.Text = _qth.Text = _grid.Text = _dist.Text = "—";
-            _settingAuto = true;
+            _autoRcvd = "599"; _autoName = "";
             RstRcvd.Text = "599"; OpName.Text = "";
-            _settingAuto = false;
             RcvdManual = NameManual = false;
             _rcvdAuto = _nameAuto = false;
             Mark();
@@ -185,10 +187,8 @@ namespace HfSunSdr.App
         /// <summary>Rapport bzw. Name aus dem Text übernehmen, solange das Feld nicht von Hand geändert wurde.</summary>
         public void AutoFill(string? rst, string? name)
         {
-            _settingAuto = true;
-            if (rst != null && !RcvdManual && RstRcvd.Text != rst) { RstRcvd.Text = rst; _rcvdAuto = true; }
-            if (name != null && !NameManual && OpName.Text != name) { OpName.Text = name; _nameAuto = true; }
-            _settingAuto = false;
+            if (rst != null && !RcvdManual && RstRcvd.Text != rst) { _autoRcvd = rst; RstRcvd.Text = rst; _rcvdAuto = true; }
+            if (name != null && !NameManual && OpName.Text != name) { _autoName = name; OpName.Text = name; _nameAuto = true; }
             Mark();
         }
 
