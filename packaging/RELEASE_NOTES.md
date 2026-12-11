@@ -3,9 +3,12 @@
 ### Vorschau
 ![Hauptfenster](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster.png)
 
-<details><summary>Weitere Bilder: Senden, Einstellungen, Logbuch, Infoleiste</summary>
+<details><summary>Weitere Bilder: Senden, Contest, Einstellungen, Logbuch, Infoleiste</summary>
 
 ![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
+![Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-contest.png)
+![Contest-Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/contest-logbuch.png)
+![Einstellungen Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-contest.png)
 ![Operator](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-op.png)
 ![Einstellungen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-einstellungen.png)
 ![Funkgerät](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-radio.png)
