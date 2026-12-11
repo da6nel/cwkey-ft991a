@@ -39,6 +39,14 @@ namespace HfSunSdr.App
         // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
         private string? _autoRcvd = "599", _autoName = "";
 
+        /// <summary>Knopf „QRZ.com ↗“ oder Rechtsklick auf das Rufzeichen: Seite des Rufzeichens im Browser öffnen.</summary>
+        public event Action<string>? OpenQrz;
+        private readonly TextBlock _qrzStatus = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        private readonly Button _qrzButton;
+        private readonly TextBlock _thirdLabel = new() { FontSize = 10, Foreground = Muted };
+        private readonly Border _dupe;
+        private bool _contest;
+
         public TextBox RstSent { get; }
         public TextBox RstRcvd { get; }
         public TextBox OpName { get; }
@@ -53,9 +61,27 @@ namespace HfSunSdr.App
             Width = 300;
 
             _entityBox = new Border { Child = _entity, Background = Ui.B(Ui.Btn), BorderBrush = FieldLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), IsVisible = false };
+            _qrzButton = new Button
+            {
+                Content = "QRZ.com ↗", FontSize = 11, Padding = new Thickness(7, 1), MinHeight = 0, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), IsVisible = false,
+            };
+            ToolTip.SetTip(_qrzButton, Lang.T("Apre la pagina del nominativo su qrz.com nel browser", "Opens the callsign page on qrz.com in the browser", "Öffnet die Seite des Rufzeichens auf qrz.com im Browser"));
+            _qrzButton.Click += (_, _) => { if (CurrentCall.Length > 0) OpenQrz?.Invoke(CurrentCall); };
+            _call.PointerPressed += (_, e) =>
+            {
+                if (CurrentCall.Length > 0 && e.GetCurrentPoint(_call).Properties.IsRightButtonPressed) { OpenQrz?.Invoke(CurrentCall); e.Handled = true; }
+            };
+            ToolTip.SetTip(_call, Lang.T("Clic destro: apre qrz.com", "Right-click: opens qrz.com", "Rechtsklick: öffnet qrz.com"));
+            _dupe = new Border
+            {
+                Child = new TextBlock { Text = Lang.T("DOPPIO", "DUPE", "DOPPELT"), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = Brushes.White },
+                Background = Ui.B(Ui.BadFill), CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 2), Margin = new Thickness(0, 0, 6, 4), IsVisible = false,
+            };
             var callRow = new DockPanel();
             DockPanel.SetDock(_entityBox, Dock.Right);
-            callRow.Children.Add(_entityBox); callRow.Children.Add(_call);
+            DockPanel.SetDock(_qrzButton, Dock.Right);
+            callRow.Children.Add(_entityBox); callRow.Children.Add(_qrzButton); callRow.Children.Add(_call);
 
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto") };
             void Cell(string label, TextBlock v, int r, int c)
@@ -80,7 +106,8 @@ namespace HfSunSdr.App
             void Field(string label, TextBox tb, int c)
             {
                 var p = new StackPanel { Spacing = 3, Margin = new Thickness(c == 0 ? 0 : 4, 0, c == 2 ? 0 : 4, 0) };
-                p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
+                if (c == 2) { _thirdLabel.Text = label; p.Children.Add(_thirdLabel); }
+                else p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
                 p.Children.Add(tb);
                 Grid.SetColumn(p, c);
                 fields.Children.Add(p);
@@ -90,7 +117,7 @@ namespace HfSunSdr.App
             Field(Lang.T("Nome", "Name", "Name"), OpName, 2);
             ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)"));
 
-            _details.Children.AddRange(new Control[] { callRow, _badges, grid, fields, _hint });
+            _details.Children.AddRange(new Control[] { callRow, _badges, grid, fields, _hint, _qrzStatus });
             var top = new StackPanel { Spacing = 10 };
             top.Children.Add(_title);
             top.Children.Add(_details);
@@ -104,6 +131,28 @@ namespace HfSunSdr.App
             Children.Add(Card(bottom));
 
             Clear(qrzActive: false);
+        }
+
+        private string CurrentCall => _call.Text is { Length: > 2 } c && c != "—" ? c : "";
+
+        /// <summary>Contest-Ebene: drittes Feld = erhaltener Austausch statt Name.</summary>
+        public void SetContestMode(bool on)
+        {
+            if (_contest == on) return;
+            _contest = on;
+            _thirdLabel.Text = on ? Lang.T("Ricevuto", "Received", "Erhalten") : Lang.T("Nome", "Name", "Name");
+            ToolTip.SetTip(OpName, on ? Lang.T("Scambio ricevuto (numero, DOK …), preso dal testo", "Received exchange (number, DOK …), taken from the text", "Erhaltener Austausch (Nummer, DOK …), aus dem Text übernommen") : null);
+        }
+
+        /// <summary>Warnung „doppelt“ (Station schon im Contest-Log auf diesem Band).</summary>
+        public void SetDupe(bool on) => _dupe.IsVisible = on;
+
+        /// <summary>Statuszeile für QRZ.com: grün, wenn Daten geladen; gelb mit Grund, wenn nicht; null = ausblenden.</summary>
+        public void SetQrzStatus(string? text, bool ok)
+        {
+            _qrzStatus.IsVisible = !string.IsNullOrEmpty(text);
+            _qrzStatus.Text = text ?? "";
+            _qrzStatus.Foreground = ok ? Ui.B(Ui.Good) : new SolidColorBrush(Color.FromRgb(0xE3, 0xB3, 0x41));
         }
 
         private static TextBlock Value() => new() { FontSize = 12, Foreground = Ui.B(Ui.Text), TextTrimming = TextTrimming.CharacterEllipsis, Text = "—" };
@@ -133,6 +182,9 @@ namespace HfSunSdr.App
             _title.Text = qrzActive ? Lang.T("ASSISTENTE QSO · QRZ.COM", "QSO ASSISTANT · QRZ.COM", "QSO-ASSISTENT · QRZ.COM") : Lang.T("ASSISTENTE QSO", "QSO ASSISTANT", "QSO-ASSISTENT");
             _call.Text = "—";
             _call.Foreground = Muted;
+            _qrzButton.IsVisible = false;
+            _dupe.IsVisible = false;
+            _qrzStatus.IsVisible = false;
             _entityBox.IsVisible = false;
             _badges.Children.Clear();
             _name.Text = _qth.Text = _grid.Text = _dist.Text = "—";
@@ -151,10 +203,12 @@ namespace HfSunSdr.App
             Clear(qrzActive);
             _call.Text = call;
             _call.Foreground = Brushes.White;
+            _qrzButton.IsVisible = true;
             _entityBox.IsVisible = entity != null;
             _entity.Text = entity ?? "";
             _hint.IsVisible = false;
             _badges.Children.Clear();
+            _badges.Children.Add(_dupe);
             bool onBand = band != null && workedBands.Contains(band);
             if (band != null && !onBand)
                 _badges.Children.Add(Badge(Lang.T($"Nuovo su {band}", $"New on {band}", $"Neu auf {band}"), NewBg, NewFg, null));

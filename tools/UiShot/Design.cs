@@ -51,7 +51,7 @@ public static class Design
         var panel = new SettingsPanel(ss);
         var pw = new Window { Width = 600, Height = 980, Content = panel };
         pw.Show();
-        foreach (var k in new[] { "radio", "op", "macro", "log", "dec", "view", "sk", "sys" })
+        foreach (var k in new[] { "radio", "op", "macro", "contest", "log", "dec", "view", "sk", "sys" })
         {
             panel.SelectPage(k);
             Save(pw, dir, "settings-" + k);
@@ -102,6 +102,27 @@ public static class Design
         Run(1);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-settings");
+        // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
+        s.ContestFile = Path.Combine(Path.GetTempPath(), $"cwkey-contest-{Guid.NewGuid():N}.adi");
+        s.MyDok = "S55"; s.ContestNr = 41; s.ContestBand = "10M";
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        typeof(MainWindow).GetMethod("SetBank", bf)!.Invoke(w, new object[] { 2 });
+        ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "OK2PVF";
+        engine.RxText.Enqueue("TEST DA6NEL DE OK2PVF OK2PVF\nDA6NEL 5NN 117 TU\n");
+        Run(2);
+        typeof(MainWindow).GetMethod("LogQso", bf)!.Invoke(w, null);
+        Run(0.5);
+        ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
+        engine.RxText.Enqueue("DA6NEL DE DL1ABC 5NN 088 R01 R01\n");
+        Run(2);
+        Save(w, dir, "main-contest");
+        var clog = HfSunSdr.Logging.ContestLog.Load(s.ContestFile);
+        var cw = new ContestLogWindow(s, clog);
+        cw.Show();
+        Save(cw, dir, "contest-log");
+        cw.Close();
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+
         // schmales Fenster: Band, Uhr und Assistent treten zurück
         w.Width = 900; w.Height = 600;
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);

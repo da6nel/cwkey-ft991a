@@ -60,7 +60,7 @@ namespace HfSunSdr.Logging
                     string body = await Http.GetStringAsync($"{Endpoint}?s={Uri.EscapeDataString(_key)};callsign={Uri.EscapeDataString(call)}", ct);
                     var (info, error, keyOk) = Parse(body);
                     if (!keyOk) { _key = ""; continue; }   // Sitzung abgelaufen: neu anmelden
-                    LastError = info == null ? error : "";
+                    LastError = error;
                     // «Not found» merken, andere Fehler nicht
                     if (info != null || error.Contains("not found", StringComparison.OrdinalIgnoreCase)) _cache[call] = info;
                     return info;
@@ -112,6 +112,7 @@ namespace HfSunSdr.Logging
                 var root = XDocument.Parse(xml).Root;
                 var session = Child(root, "Session");
                 string error = Val(session, "Error");
+                if (error.Length == 0) error = Val(session, "Message");   // z. B. Hinweis auf fehlendes XML-Abo
                 bool keyOk = Val(session, "Key").Length > 0 || !(error.Contains("Session Timeout", StringComparison.OrdinalIgnoreCase) || error.Contains("Invalid session key", StringComparison.OrdinalIgnoreCase));
                 var c = Child(root, "Callsign");
                 if (c == null) return (null, error, keyOk);

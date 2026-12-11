@@ -70,6 +70,13 @@ namespace HfSunSdr.Logging
         /// <summary>Records aus dem Inhalt einer ADIF-Datei (öffentlich für die Tests).</summary>
         public static IEnumerable<LoggedQso> Parse(byte[] data)
         {
+            foreach (var f in Records(data))
+                if (f.TryGetValue("CALL", out var call) && call.Length > 0) yield return Make(f);
+        }
+
+        /// <summary>Alle Records als Feld → Wert (Feldnamen in Großbuchstaben).</summary>
+        public static IEnumerable<Dictionary<string, string>> Records(byte[] data)
+        {
             var f = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             int i = 0;
             bool header = Array.IndexOf(data, (byte)'<') > 0;   // Text vor dem ersten Feld = Kopf bis <EOH>
@@ -86,8 +93,8 @@ namespace HfSunSdr.Logging
                 if (name == "EOH") { header = false; f.Clear(); continue; }
                 if (name == "EOR")
                 {
-                    if (!header && f.TryGetValue("CALL", out var call) && call.Length > 0) yield return Make(f);
-                    f.Clear();
+                    if (!header && f.Count > 0) yield return f;
+                    f = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                     continue;
                 }
                 if (parts.Length < 2 || !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int len) || len < 0) continue;

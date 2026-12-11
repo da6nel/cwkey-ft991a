@@ -124,7 +124,7 @@ namespace HfSunSdr.Settings
         public int IqRate { get; set; } = 96000;
         public double SkimmerDetectDb { get; set; } = 5;
         /// <summary>Versione delle impostazioni salvate (per aggiornare i valori predefiniti cambiati).</summary>
-        public int SettingsVersion { get; set; } = 4;
+        public int SettingsVersion { get; set; } = 5;
         public bool SkimmerMirror { get; set; }
         /// <summary>Dove si vedono i nominativi decodificati: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT), 2 entrambi.</summary>
         public int SpotsWhere { get; set; } = ShowBoth;
@@ -210,6 +210,7 @@ namespace HfSunSdr.Settings
 
         public static List<CwMacro> DefaultMacros() => new()
         {
+            // Ebene 1 · Standard (F1–F8, wie ab Werk)
             new() { Name = "CQ", Text = "CQ CQ DE {MYCALL} {MYCALL} K" },
             new() { Name = "{MYCALL}", Text = "{MYCALL}" },
             new() { Name = "599", Text = "599 TU" },
@@ -218,30 +219,110 @@ namespace HfSunSdr.Settings
             new() { Name = "Rapporto", Text = "{CALL} DE {MYCALL} TNX FER CALL UR RST {RST} {RST} = OP {NAME} = HW? {CALL} DE {MYCALL} K" },
             new() { Name = "AGN?", Text = "AGN?" },
             new() { Name = "QRZ?", Text = "QRZ? DE {MYCALL} K" },
-            // secondo banco, Maiusc + F1…F8
-            new() { Name = "TEST", Text = "TEST {MYCALL} {MYCALL}" },
-            new() { Name = "Scambio", Text = "{CALL} 5NN {NR}" },
-            new() { Name = "TU", Text = "TU" },
-            new() { Name = "R", Text = "R" },
+            // Ebene 2 · Ragchew (typischer deutscher QSO-Ablauf)
+            new() { Name = "Saluto", Text = "{CALL} DE {MYCALL} = {GM} DR OM {OPNAME} ES TNX FER CALL = UR RST {RST} {RST} =" },
+            new() { Name = "Nome/QTH", Text = "NAME {NAME} {NAME} = QTH {QTH} = LOC {LOC} =" },
+            new() { Name = "Stazione", Text = "RIG FT991A PWR 100W = ANT G5RV =" },
+            new() { Name = "Meteo", Text = "WX HR CLOUDY TEMP 5C =" },
+            new() { Name = "Passo", Text = "SO HW? {CALL} DE {MYCALL} KN" },
+            new() { Name = "Grazie", Text = "TNX FER NICE QSO DR {OPNAME} = HPE CUAGN SN =" },
+            new() { Name = "QSL", Text = "QSL OK VIA BURO = TNX =" },
+            new() { Name = "Fine", Text = "73 ES GL {CALL} DE {MYCALL} |SK| E E" },
+            // Ebene 3 · Contest ({EXCH} = Austausch mit laufender Nummer, DOK, Locator … aus ⚙ › Contest)
+            new() { Name = "CQ TEST", Text = "CQ TEST {MYCALL} {MYCALL} TEST" },
+            new() { Name = "{MYCALL}", Text = "{MYCALL}" },
+            new() { Name = "Scambio", Text = "{CALL} 5NN {EXCH}" },
+            new() { Name = "TU", Text = "TU {MYCALL}" },
+            new() { Name = "{CALL}", Text = "{CALL}" },
             new() { Name = "NR?", Text = "NR?" },
-            new() { Name = "CALL?", Text = "CL?" },
-            new() { Name = "QRL?", Text = "QRL?" },
-            new() { Name = "Nome/QTH", Text = "{CALL} DE {MYCALL} = NAME {NAME} = HW? {CALL} DE {MYCALL} KN" },
+            new() { Name = "?", Text = "?" },
+            new() { Name = "Scambio 2×", Text = "{EXCH} {EXCH}" },
         };
+
+        /// <summary>Texte der alten zweiten Ebene (Umschalt + F1–F8) bis 0.7: daran erkennt das Update eigene Änderungen.</summary>
+        private static readonly string[] OldShiftTexts =
+        {
+            "TEST {MYCALL} {MYCALL}", "{CALL} 5NN {NR}", "TU", "R", "NR?", "CL?", "QRL?", "{CALL} DE {MYCALL} = NAME {NAME} = HW? {CALL} DE {MYCALL} KN",
+        };
+
+        /// <summary>Eigene Texte der alten zweiten Ebene, aufbewahrt beim Update auf die Makro-Ebenen (0.8).</summary>
+        public List<CwMacro> LegacyShiftMacros { get; set; } = new();
 
         /// <summary>Nomi di partenza delle macro nella lingua scelta (quelli cambiati dall'utente restano com'erano).</summary>
         public void LocalizeMacroNames()
         {
-            var names = new[] { ("Risposta", "Answer", "Antwort"), ("Rapporto", "Report", "Rapport"), ("Scambio", "Exchange", "Austausch"), ("Nome/QTH", "Name/QTH", "Name/QTH") };
+            var names = new[]
+            {
+                ("Risposta", "Answer", "Antwort"), ("Rapporto", "Report", "Rapport"), ("Scambio", "Exchange", "Austausch"), ("Nome/QTH", "Name/QTH", "Name/QTH"),
+                ("Saluto", "Greeting", "Begrüßung"), ("Stazione", "Station", "Station"), ("Meteo", "Weather", "Wetter"), ("Passo", "Over", "Übergabe"),
+                ("Grazie", "Thanks", "Danke"), ("Fine", "End", "Ende"), ("Scambio 2×", "Exchange 2×", "Austausch 2×"),
+            };
             foreach (var m in Macros)
                 foreach (var (it, en, de) in names)
                     if (m.Name == it || m.Name == en || m.Name == de) m.Name = Lang.T(it, en, de);
         }
 
-        /// <summary>Macro in tutto: F1–F8 e Maiusc + F1–F8.</summary>
-        public const int MacroCount = 16;
+        /// <summary>Makros insgesamt: drei Ebenen zu je F1–F8.</summary>
+        public const int MacroCount = 24;
+        public const int BankCount = 3;
+        /// <summary>Gewählte Makro-Ebene: 0 Standard, 1 Ragchew, 2 Contest.</summary>
+        public int MacroBank { get; set; }
+        public bool ContestMode => MacroBank == 2;
 
-        /// <summary>Sostituisce {MYCALL}, {CALL}, {RST}, {NR} (tre cifre) e {NAME}.</summary>
+        /// <summary>Eigenes QTH für {QTH}.</summary>
+        public string MyQth { get; set; } = "";
+        /// <summary>Name der Gegenstation für {OPNAME} (aus dem QSO-Assistenten, wird nicht gespeichert).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string OpName { get; set; } = "";
+
+        // ---- Contest (Ebene 3)
+        public string ContestPreset { get; set; } = "darc10";
+        public string ContestId { get; set; } = "DARC-10";
+        public string ContestTitle { get; set; } = "DARC 10m-Contest";
+        public int ContestNr { get; set; } = 1;
+        /// <summary>Stellen der laufenden Nummer: 3 (001), 4 (0001) oder 0 (ohne führende Nullen).</summary>
+        public int ContestDigits { get; set; } = 3;
+        /// <summary>Kurzzahlen beim Senden: 0 → T, 9 → N.</summary>
+        public bool ContestCut { get; set; } = true;
+        public bool ExchNr { get; set; } = true;
+        public bool ExchDok { get; set; } = true;
+        public bool ExchLoc { get; set; }
+        public bool ExchCountry { get; set; }
+        public string ExchText { get; set; } = "";
+        /// <summary>DOK für den Austausch; leer = „NM“ (kein DARC-Mitglied).</summary>
+        public string MyDok { get; set; } = "";
+        public string MyCountry { get; set; } = "DL";
+        public string ContestPower { get; set; } = "LOW";
+        public string ContestBand { get; set; } = "10M";
+        public bool ContestAlsoNormal { get; set; }
+        public bool ContestDupeWarn { get; set; } = true;
+        /// <summary>ADIF-Datei des laufenden Contests (leer = neue Datei beim ersten QSO).</summary>
+        public string ContestFile { get; set; } = "";
+        /// <summary>Für die Cabrillo-Kopfzeilen NAME und EMAIL.</summary>
+        public string ContestFullName { get; set; } = "";
+        public string ContestEmail { get; set; } = "";
+
+        /// <summary>Teile des Austauschs in Reihenfolge; <paramref name="cut"/> = Kurzzahlen anwenden (nur zum Senden).</summary>
+        public List<string> ExchangeParts(bool cut)
+        {
+            var p = new List<string>();
+            if (ExchNr)
+            {
+                string n = ContestDigits switch { 4 => ContestNr.ToString("D4"), 0 => ContestNr.ToString(), _ => ContestNr.ToString("D3") };
+                if (cut && ContestCut) n = n.Replace('0', 'T').Replace('9', 'N');
+                p.Add(n);
+            }
+            if (ExchDok) p.Add(string.IsNullOrWhiteSpace(MyDok) ? "NM" : MyDok.Trim().ToUpperInvariant());
+            if (ExchLoc && MyLocator.Trim().Length >= 4) p.Add(MyLocator.Trim().ToUpperInvariant()[..4]);
+            if (ExchCountry && MyCountry.Trim().Length > 0) p.Add(MyCountry.Trim().ToUpperInvariant());
+            if (ExchText.Trim().Length > 0) p.Add(ExchText.Trim().ToUpperInvariant());
+            return p;
+        }
+
+        /// <summary>{GM}: GM bis 11:59 UTC, GA bis 17:59, sonst GE.</summary>
+        public static string Greeting(DateTime utc) => utc.Hour >= 4 && utc.Hour < 12 ? "GM" : utc.Hour >= 12 && utc.Hour < 18 ? "GA" : "GE";
+
+        /// <summary>Ersetzt {MYCALL}, {CALL}, {RST}, {NR}, {NAME}, {OPNAME}, {QTH}, {LOC}, {GM} und {EXCH}.</summary>
         public string Expand(string text)
         {
             return (text ?? "")
@@ -250,6 +331,11 @@ namespace HfSunSdr.Settings
                 .Replace("{RST}", Rst, StringComparison.OrdinalIgnoreCase)
                 .Replace("{NR}", Nr.ToString("D3"), StringComparison.OrdinalIgnoreCase)
                 .Replace("{NAME}", Name, StringComparison.OrdinalIgnoreCase)
+                .Replace("{OPNAME}", string.IsNullOrWhiteSpace(OpName) ? "OM" : OpName.Trim(), StringComparison.OrdinalIgnoreCase)
+                .Replace("{QTH}", MyQth, StringComparison.OrdinalIgnoreCase)
+                .Replace("{LOC}", MyLocator, StringComparison.OrdinalIgnoreCase)
+                .Replace("{GM}", Greeting(DateTime.UtcNow), StringComparison.OrdinalIgnoreCase)
+                .Replace("{EXCH}", string.Join(' ', ExchangeParts(cut: true)), StringComparison.OrdinalIgnoreCase)
                 .ToUpperInvariant();
         }
 
@@ -299,6 +385,20 @@ namespace HfSunSdr.Settings
                 s.Where599 = ShowBoth;
                 s.SettingsVersion = 4;
             }
+            if (s.SettingsVersion < 5)
+            {
+                // 0.8: drei Makro-Ebenen; die alte zweite Ebene (Umschalt + F1–F8) wird zu „Ragchew“,
+                // eigene Texte daraus bleiben in LegacyShiftMacros erhalten
+                for (int i = 0; i < 8; i++)
+                {
+                    var m = s.Macros[8 + i];
+                    if (!string.Equals(m.Text.Trim(), OldShiftTexts[i], StringComparison.OrdinalIgnoreCase)) s.LegacyShiftMacros.Add(new CwMacro { Name = m.Name, Text = m.Text });
+                    s.Macros[8 + i] = def[8 + i];
+                }
+                s.SettingsVersion = 5;
+            }
+            s.MacroBank = Math.Clamp(s.MacroBank, 0, BankCount - 1);
+            s.ContestNr = Math.Max(1, s.ContestNr);
             s.PitchHz = Math.Clamp(s.PitchHz, 200, 1500);
             s.FilterHz = Math.Clamp(s.FilterHz, 25, 400);
             s.Threshold = Math.Clamp(s.Threshold, 0.25, 0.75);

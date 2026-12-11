@@ -329,7 +329,7 @@ namespace HfSunSdr.App
             {
                 _txShown = tx;
                 // beim Senden nur das Frequenzfeld rot, Schrift weiß
-                if (tx) _freqCell.Background = Ui.B(Ui.BadFill); else _freqCell.ClearValue(Border.BackgroundProperty);
+                if (tx) { _pulseStart = DateTime.UtcNow; Pulse(); _freqCell.Background = _pulseBrush; } else _freqCell.ClearValue(Border.BackgroundProperty);
                 _freqLabel.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
                 _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;
                 _freqUnit.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
@@ -425,6 +425,9 @@ namespace HfSunSdr.App
         {
             _assist = new QsoAssistant { Margin = new Thickness(10, 2, 0, 0), IsVisible = _s.QsoAssistOn };
             _assist.RstSent.Text = _s.Rst;
+            _assist.OpenQrz += OpenQrzPage;
+            _assist.SetContestMode(_s.ContestMode);
+            _assist.OpName.TextChanged += (_, _) => { if (!_s.ContestMode) _s.OpName = (_assist.OpName.Text ?? "").Trim(); };
             _assist.RstSent.TextChanged += (_, _) =>
             {
                 string r = (_assist.RstSent.Text ?? "").Trim().ToUpperInvariant();
@@ -456,10 +459,18 @@ namespace HfSunSdr.App
         {
             if (fresh)
             {
-                // der Rapport kam oft schon vor dem Rufzeichen: die letzten Zeilen gehören zum QSO
+                // der Rapport kam oft schon vor dem Rufzeichen: ab der Zeile, in der das Rufzeichen zuletzt
+                // vorkam, gehört der Text zu diesem QSO (nicht der Rest vom QSO davor)
                 _qsoText.Clear();
-                int n = Math.Min(_rxText.Length, 300);
-                _qsoText.Append(_rxText.ToString(_rxText.Length - n, n));
+                int n = Math.Min(_rxText.Length, 600);
+                string recent = _rxText.ToString(_rxText.Length - n, n);
+                string c = (_s.Call ?? "").Trim().ToUpperInvariant();
+                int at = c.Length >= 3 ? recent.LastIndexOf(c, StringComparison.OrdinalIgnoreCase) : -1;
+                if (at >= 0)
+                {
+                    int line = recent.LastIndexOf('\n', at);
+                    _qsoText.Append(recent[(line + 1)..]);
+                }
             }
             _callLookupAt = DateTime.UtcNow.AddMilliseconds(500);
             _chipsDirty = true;
@@ -484,6 +495,16 @@ namespace HfSunSdr.App
             long hz = _engine.Tci?.Ready == true ? _engine.Tci.FreqA : 0;
             string band = PrettyBand(Adif.Band(hz));
             _assist.SetCall(call, ent == null ? null : $"{ent.Prefix} · {ent.Continent}", QrzActive, worked, band.Length > 0 ? band : null);
+            if (_s.ContestMode && _s.ContestDupeWarn)
+            {
+                EnsureContest();
+                bool dupe = _contest!.IsDupe(call, hz);
+                _assist.SetDupe(dupe);
+                if (dupe) Flash(Lang.T($"{call} già nel log del contest su questa banda", $"{call} already in the contest log on this band", $"{call} schon im Contest-Log auf diesem Band"), 5, error: true);
+            }
+            if (!_s.QrzLookupOn) _assist.SetQrzStatus(Lang.T("QRZ.com: ricerca spenta (⚙ › Log)", "QRZ.com: lookup off (⚙ › Log)", "QRZ.com: Nachschlagen aus (⚙ › Logbuch)"), false);
+            else if (!_qrz.HasLogin) _assist.SetQrzStatus(Lang.T("QRZ.com: mancano utente e password (⚙ › Log)", "QRZ.com: user and password missing (⚙ › Log)", "QRZ.com: Benutzername und Passwort fehlen (⚙ › Logbuch)"), false);
+            else _assist.SetQrzStatus(Lang.T("QRZ.com: ricerca …", "QRZ.com: looking up …", "QRZ.com: wird abgefragt …"), true);
             if (ent != null) ToolTip.SetTip(_assist, $"{ent.Name} · CQ {ent.CqZone} · ITU {ent.ItuZone}");
             // ohne QRZ: Entfernung grob bis zur Mitte des Landes
             string? dist = ent != null && (ent.Lat != 0 || ent.Lon != 0) ? Dist(ent.Lat, ent.Lon, approx: true) : null;
@@ -495,13 +516,17 @@ namespace HfSunSdr.App
             if (info == null)
             {
                 if (_qrz.LastError.Length > 0) Log("QRZ XML: " + _qrz.LastError);
+                _assist.SetQrzStatus("QRZ.com: " + (_qrz.LastError.Length > 0 ? _qrz.LastError : Lang.T("nessun dato", "no data", "keine Daten")), false);
                 return;
             }
+            _assist.SetQrzStatus(info.Name.Length > 0
+                ? Lang.T("QRZ.com: nome, QTH e locator caricati", "QRZ.com: name, QTH and locator loaded", "QRZ.com: Name, QTH und Locator geladen")
+                : "QRZ.com: " + (_qrz.LastError.Length > 0 ? _qrz.LastError : Lang.T("nessun nome (abbonamento XML?)", "no name (XML subscription?)", "kein Name geliefert (XML-Abo?)")), info.Name.Length > 0);
             string? d2 = Locator.TryParse(info.Grid, out double la, out double lo) ? Dist(la, lo, false)
                 : info.Lat != 0 || info.Lon != 0 ? Dist(info.Lat, info.Lon, false) : dist;
             _assist.SetDetails(info.Name, info.Qth.Length > 0 ? info.Qth : ent?.Name, info.Grid, d2);
             string first = QrzXml.FirstName(info.Name);
-            if (first.Length > 0 && QsoText.Name(_qsoText.ToString()) == null) _assist.AutoFill(null, first);
+            if (!_s.ContestMode && first.Length > 0 && QsoText.Name(_qsoText.ToString()) == null) _assist.AutoFill(null, first);
         }
 
         /// <summary>Entfernung und Richtung vom eigenen Locator; null ohne eigenen Locator.</summary>
@@ -516,7 +541,10 @@ namespace HfSunSdr.App
         {
             if (_s.Call.Length == 0 || _assist == null) return;
             string t = _qsoText.ToString();
-            _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t));
+            if (_s.ContestMode)
+                _assist.AutoFill(QsoText.ExchangeRst(t), QsoText.Exchange(t, ContestPreset.Find(_s.ContestPreset).RcvdFields));
+            else
+                _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t));
         }
 
         /// <summary>Nach dem Loggen: in die Liste der letzten QSOs und ins „schon gearbeitet“.</summary>

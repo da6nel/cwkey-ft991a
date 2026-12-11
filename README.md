@@ -8,6 +8,11 @@ Beim Senden (ON AIR, Leistung/SWR/ALC, Sendefortschritt):
 
 ![Senden](docs/vorschau/hauptfenster-senden.png)
 
+Contest (Makro-Ebene 3) und Contest-Logbuch mit Cabrillo-Export:
+
+![Contest](docs/vorschau/hauptfenster-contest.png)
+![Contest-Logbuch](docs/vorschau/contest-logbuch.png)
+
 | Einstellungen als Seitenleiste | Funkgerät |
 |---|---|
 | ![Hauptfenster mit Einstellungen](docs/vorschau/hauptfenster-einstellungen.png) | ![Einstellungen Funkgerät](docs/vorschau/einstellungen-radio.png) |

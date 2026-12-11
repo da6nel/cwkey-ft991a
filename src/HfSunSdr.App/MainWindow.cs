@@ -79,7 +79,6 @@ namespace HfSunSdr.App
         private readonly BandStrip _strip = new() { Height = 64 };
         private readonly List<(long hz, string call, DateTime utc)> _reports = new();
         private readonly Button[] _macroButtons = new Button[8];
-        private bool _shiftBank;
         private readonly ObservableCollection<SkimmerRow> _rows = new();
         private readonly Dictionary<int, SkimmerRow> _rowById = new();
         private readonly Dictionary<int, string> _spotted = new();
@@ -393,10 +392,9 @@ namespace HfSunSdr.App
             {
                 int idx = i;
                 var b = new Button { Padding = new Thickness(8, 6), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0), HorizontalContentAlignment = HorizontalAlignment.Left, Background = Ui.B(Ui.Card), CornerRadius = new CornerRadius(6) };
-                b.Click += (_, _) => SendMacro(_shiftBank ? idx + 8 : idx);
+                b.Click += (_, _) => SendMacro(_s.MacroBank * 8 + idx);
                 b.PointerEntered += (_, _) => ShowHint(_macroHints[idx]);
                 b.PointerExited += (_, _) => ShowHint(null);
-                b.AddHandler(PointerPressedEvent, (_, e) => SetShiftBank((e.KeyModifiers & KeyModifiers.Shift) != 0), Avalonia.Interactivity.RoutingStrategies.Tunnel);
                 _macroButtons[i] = b;
                 macros.Children.Add(b);
             }
@@ -440,7 +438,12 @@ namespace HfSunSdr.App
                 if (!e.GetCurrentPoint(_echo).Properties.IsRightButtonPressed) return;
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
-            bottom.Children.AddRange(new Control[] { macros, _logBar, txRow, BuildTxPanel(), _echo });
+            // kleine Ebenen-Wahl 1 · 2 · 3 links neben F1–F8
+            var macroRow = new DockPanel();
+            var bankSel = BuildBankSelector();
+            DockPanel.SetDock(bankSel, Dock.Left);
+            macroRow.Children.Add(bankSel); macroRow.Children.Add(macros);
+            bottom.Children.AddRange(new Control[] { BuildContestBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo });
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -475,8 +478,6 @@ namespace HfSunSdr.App
             RefreshMacros();
             KeyDown += OnKey;
             AddHandler(KeyDownEvent, OnKeyTunnel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-            AddHandler(KeyUpEvent, (_, e) => { if (e.Key is Key.LeftShift or Key.RightShift) SetShiftBank(false); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-            Deactivated += (_, _) => SetShiftBank(false);
 
             var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Background, (_, _) => Tick());
             timer.Start();
@@ -696,41 +697,41 @@ namespace HfSunSdr.App
 
         private void RefreshMacros()
         {
-            // tenendo premuto Maiusc i tasti mostrano il secondo banco (Maiusc + F1…F8)
+            int bank = Math.Clamp(_s.MacroBank, 0, AppSettings.BankCount - 1);
+            var accent = BankColor(bank);
             for (int i = 0; i < 8; i++)
             {
-                var m = _s.Macros[_shiftBank ? i + 8 : i];
-                var other = _s.Macros[_shiftBank ? i : i + 8];
-                string Label(CwMacro x) => x.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase);
+                var m = _s.Macros[bank * 8 + i];
+                string label = m.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase).Replace("{CALL}", _s.Call.Length > 0 ? _s.Call : "CALL", StringComparison.OrdinalIgnoreCase);
                 var key = new Border
                 {
-                    Child = new TextBlock { Text = $"{(_shiftBank ? "⇧" : "")}F{i + 1}", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.AccentText) },
-                    BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
+                    Child = new TextBlock { Text = $"F{i + 1}", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.AccentText) },
+                    BorderBrush = new SolidColorBrush(accent), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
                     Background = new SolidColorBrush(Color.FromArgb(0x30, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)), Padding = new Thickness(5, 0), Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center,
                 };
                 var row = new DockPanel();
                 DockPanel.SetDock(key, Dock.Left);
                 row.Children.Add(key);
-                row.Children.Add(new TextBlock { Text = Label(m), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+                row.Children.Add(new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
                 _macroButtons[i].Content = row;
-                _macroButtons[i].Foreground = _shiftBank ? Brushes.LightSkyBlue : Brushes.White;
-                _macroHints[i] = $"{(_shiftBank ? "⇧" : "")}F{i + 1}: " + (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : m.Text) +
-                    $"   ·   {(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : other.Text)}";
+                _macroButtons[i].Foreground = Brushes.White;
+                _macroHints[i] = $"{BankName(bank)} · F{i + 1}: " + (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : m.Text) + "   ·   " + Lang.T("Ctrl + 1/2/3 cambia livello", "Ctrl + 1/2/3 switches level", "Strg + 1/2/3 wechselt die Ebene");
             }
+            UpdateBankSelector();
         }
 
-        private void SetShiftBank(bool on)
-        {
-            if (_shiftBank == on) return;
-            _shiftBank = on;
-            RefreshMacros();
-        }
+        /// <summary>Früher: Umschalt zeigte die zweite Ebene. Seit 0.8 gibt es die Ebenen 1 · 2 · 3; bleibt für ältere Werkzeuge.</summary>
+        private void SetShiftBank(bool on) { }
 
         // F1–F8 ed Esc funzionano anche con il cursore nella casella di testo
         private void OnKeyTunnel(object? sender, KeyEventArgs e)
         {
-            if (e.Key is Key.LeftShift or Key.RightShift) SetShiftBank(true);
-            if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(e.Key - Key.F1 + ((e.KeyModifiers & KeyModifiers.Shift) != 0 ? 8 : 0)); e.Handled = true; }
+            if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(_s.MacroBank * 8 + (e.Key - Key.F1)); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.D1 or Key.D2 or Key.D3 or Key.NumPad1 or Key.NumPad2 or Key.NumPad3)
+            {
+                SetBank(e.Key is Key.D1 or Key.NumPad1 ? 0 : e.Key is Key.D2 or Key.NumPad2 ? 1 : 2);
+                e.Handled = true;
+            }
             else if (e.Key == Key.Escape) { StopTx(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Enter) { LogQso(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Delete) { ClearDecode(); e.Handled = true; }
@@ -895,7 +896,14 @@ namespace HfSunSdr.App
                 Name = (_assist.OpName.Text ?? "").Trim(),
             };
             if (q.StartUtc > q.EndUtc || (q.EndUtc - q.StartUtc).TotalHours > 6) q.StartUtc = q.EndUtc;
-            if (!await new QsoWindow(q).ShowDialog<bool>(this)) return;
+            // Contest (Ebene 3): sofort ins Contest-Log, ohne Fenster; ins normale Log nur, wenn eingeschaltet
+            if (_s.ContestMode)
+            {
+                if (q.Call.Length < 3) { Flash(Lang.T("Manca il nominativo", "Callsign missing", "Rufzeichen fehlt"), 3, error: true); return; }
+                LogContest(q);
+                if (!_s.ContestAlsoNormal) { _call!.Text = ""; return; }
+            }
+            else if (!await new QsoWindow(q).ShowDialog<bool>(this)) return;
             string rec = HfSunSdr.Logging.Adif.Record(q);
             string file = string.IsNullOrWhiteSpace(_s.LogFile)
                 ? DefaultLogFile()
@@ -1171,6 +1179,7 @@ namespace HfSunSdr.App
             if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
             if (_ticks % 3 == 0) UpdateTx();
+            Pulse();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 2) CheckCallLookup();
             if (_ticks % 12 == 6 && _chipsDirty) UpdateChips();

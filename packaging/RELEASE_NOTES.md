@@ -3,15 +3,27 @@
 ### Vorschau
 ![Hauptfenster](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster.png)
 
-<details><summary>Weitere Bilder: Senden, Einstellungen, Logbuch, Infoleiste</summary>
+<details><summary>Weitere Bilder: Senden, Contest, Einstellungen, Logbuch, Infoleiste</summary>
 
 ![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
+![Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-contest.png)
+![Contest-Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/contest-logbuch.png)
+![Einstellungen Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-contest.png)
 ![Operator](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-op.png)
 ![Einstellungen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-einstellungen.png)
 ![Funkgerät](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-radio.png)
 ![Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-log.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
+
+### Neu in 0.8.0
+- **Drei Makro-Ebenen**: kleine Ziffern 1 · 2 · 3 links neben F1 (oder Strg + 1/2/3). Ebene 1 Standard (wie bisher), Ebene 2 **Ragchew** (Begrüßung, Name/QTH, Station, Wetter, Übergabe, Danke, QSL, Ende), Ebene 3 **Contest**. F1–F8 senden immer die gewählte Ebene. Die alte zweite Ebene (Umschalt + F1–F8) entfällt; eigene Texte daraus stehen unter ⚙ › Makros.
+- **Neue Platzhalter**: {GM} (GM/GA/GE nach UTC), {OPNAME} (Name der Gegenstation aus dem QSO-Assistenten, sonst OM), {QTH}, {LOC}, {EXCH} (Contest-Austausch).
+- **Contest (Ebene 3)**: lila Leiste mit nächster Nummer, Austausch und QSO-Zahl. Vorgaben für DARC 10m, WAG, XMAS, Ausbildungscontest und CWA (Austausch mit laufender Nummer, DOK oder „NM“, wahlweise Locator, Landeskenner, freier Text), Startnummer frei wählbar, Kurzzahlen (9 → N, 0 → T). Log QSO bzw. Strg + Enter loggt ohne Rückfrage ins **eigene Contest-Logbuch** und zählt die Nummer weiter; der erhaltene Austausch kommt aus dem dekodierten Text. Doppelte werden gemeldet.
+- **Contest-Logbuch** mit Rate und Doppelten, **Export als Cabrillo 3.0** (Spalten wie im DARC-Musterlog, zum Hochladen auf dem DARC Contest Hub) oder ADIF. Einstellungen unter ⚙ › Contest.
+- **QSO-Assistent**: Knopf „QRZ.com ↗“ und Rechtsklick auf das Rufzeichen öffnen die QRZ-Seite im Browser. Eine Statuszeile zeigt, ob QRZ-Daten geladen wurden oder warum nicht (Nachschlagen aus, Zugangsdaten fehlen, Anmeldung abgelehnt, kein XML-Abo).
+- **Senden**: das rote Frequenzfeld pulsiert ruhig.
+- Neue Einstellung ⚙ › Operator › „Mein QTH“.
 
 ### Neu in 0.7.1
 - **Beim Senden nur das Frequenzfeld rot**, Schrift weiß, oben „● ON AIR · VFO A“. Der rote Rahmen um das ganze Fenster und die ON-AIR-Marke oben rechts sind weg.
