@@ -16,6 +16,12 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.8.1
+- **Ebene 3 mit F9 und F10**: **F9 · Log QSO +** loggt ins Contest-Logbuch, zählt die Nummer weiter und leert Rufzeichen, Rapport und Austausch fürs nächste QSO. **F10 · Log QSO DEL** verwirft ein QSO, das nicht zustande kam: nichts wird geloggt, die Nummer bleibt für die nächste Station. Beides auch über die Tasten F9 und F10.
+- **Contest-Logbuch bearbeiten**: Stift oder Doppelklick ändert eine Zeile (Nummer, Zeit, Frequenz, Rufzeichen, Rapporte, Austausch), der Papierkorb löscht nach Rückfrage. Neu: **Contest-Zeitraum** (UTC) – QSOs außerhalb erscheinen grau durchgestrichen und lassen sich vor dem Export auf einmal löschen. Vor jeder Änderung wird die Datei als .bak gesichert.
+- Der Knopf in der lila Leiste heißt jetzt „Contest-Logbuch“.
+- Die Liste „Letzte QSOs“ hat eine feste Höhe mit Bildlauf und ragt nicht mehr in die Contest-Leiste.
+
 ### Neu in 0.8.0
 - **Drei Makro-Ebenen**: kleine Ziffern 1 · 2 · 3 links neben F1 (oder Strg + 1/2/3). Ebene 1 Standard (wie bisher), Ebene 2 **Ragchew** (Begrüßung, Name/QTH, Station, Wetter, Übergabe, Danke, QSL, Ende), Ebene 3 **Contest**. F1–F8 senden immer die gewählte Ebene. Die alte zweite Ebene (Umschalt + F1–F8) entfällt; eigene Texte daraus stehen unter ⚙ › Makros.
 - **Neue Platzhalter**: {GM} (GM/GA/GE nach UTC), {OPNAME} (Name der Gegenstation aus dem QSO-Assistenten, sonst OM), {QTH}, {LOC}, {EXCH} (Contest-Austausch).

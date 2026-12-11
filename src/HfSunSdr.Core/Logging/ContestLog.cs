@@ -125,6 +125,36 @@ namespace HfSunSdr.Logging
             Adif.AppendToFile(AdifRecord(q, myCall, contestId), Path);
         }
 
+        /// <summary>Eintrag ersetzen (bearbeitet im Contest-Logbuch) und Datei neu schreiben.</summary>
+        public void Replace(ContestQso old, ContestQso now, string myCall, string contestId)
+        {
+            int i = _qsos.IndexOf(old);
+            if (i < 0) return;
+            _qsos[i] = now;
+            _qsos.Sort((a, b) => a.Utc.CompareTo(b.Utc));
+            Save(myCall, contestId);
+        }
+
+        /// <summary>Einträge löschen und Datei neu schreiben.</summary>
+        public void Remove(IEnumerable<ContestQso> qsos, string myCall, string contestId)
+        {
+            foreach (var q in qsos.ToList()) _qsos.Remove(q);
+            Save(myCall, contestId);
+        }
+
+        /// <summary>Ganze Datei neu schreiben (vorher als .bak gesichert).</summary>
+        public void Save(string myCall, string contestId)
+        {
+            string? dir = System.IO.Path.GetDirectoryName(Path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            if (File.Exists(Path)) File.Copy(Path, Path + ".bak", true);
+            File.WriteAllText(Path, ToAdif(myCall, contestId), new UTF8Encoding(false));
+        }
+
+        /// <summary>QSOs außerhalb des Contest-Zeitraums (leere Grenzen zählen nicht).</summary>
+        public List<ContestQso> Outside(DateTime? fromUtc, DateTime? toUtc) =>
+            _qsos.Where(q => (fromUtc is { } f && q.Utc < f) || (toUtc is { } t && q.Utc > t)).ToList();
+
         /// <summary>Doppelt: dieselbe Station (ohne /P usw.) schon auf diesem Band gearbeitet.</summary>
         public bool IsDupe(string call, long freqHz)
         {

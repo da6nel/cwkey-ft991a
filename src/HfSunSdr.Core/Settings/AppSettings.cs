@@ -301,6 +301,9 @@ namespace HfSunSdr.Settings
         /// <summary>Für die Cabrillo-Kopfzeilen NAME und EMAIL.</summary>
         public string ContestFullName { get; set; } = "";
         public string ContestEmail { get; set; } = "";
+        /// <summary>Contest-Zeitraum in UTC, „yyyy-MM-dd HH:mm“ (leer = ohne Grenze).</summary>
+        public string ContestFrom { get; set; } = "";
+        public string ContestTo { get; set; } = "";
 
         /// <summary>Teile des Austauschs in Reihenfolge; <paramref name="cut"/> = Kurzzahlen anwenden (nur zum Senden).</summary>
         public List<string> ExchangeParts(bool cut)

@@ -335,7 +335,7 @@ namespace HfSunSdr.App
             rxGrid.Children.Add(chipBar);
             var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0), ClipToBounds = true };
             // Text links, QSO-Assistent und letzte QSOs rechts
-            var rxRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            var rxRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ClipToBounds = true };
             var assist = BuildAssistant();
             Grid.SetColumn(assist, 1);
             rxRow.Children.Add(rxCard); rxRow.Children.Add(assist);
@@ -442,7 +442,9 @@ namespace HfSunSdr.App
             var macroRow = new DockPanel();
             var bankSel = BuildBankSelector();
             DockPanel.SetDock(bankSel, Dock.Left);
-            macroRow.Children.Add(bankSel); macroRow.Children.Add(macros);
+            var contestKeys = BuildContestKeys();
+            DockPanel.SetDock(contestKeys, Dock.Right);
+            macroRow.Children.Add(bankSel); macroRow.Children.Add(contestKeys); macroRow.Children.Add(macros);
             bottom.Children.AddRange(new Control[] { BuildContestBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo });
 
             var editor = new MacroEditor(_s) { IsVisible = false };
@@ -727,6 +729,8 @@ namespace HfSunSdr.App
         private void OnKeyTunnel(object? sender, KeyEventArgs e)
         {
             if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(_s.MacroBank * 8 + (e.Key - Key.F1)); e.Handled = true; }
+            else if (e.Key == Key.F9 && _s.ContestMode) { ContestLogNext(); e.Handled = true; }
+            else if (e.Key == Key.F10 && _s.ContestMode) { ContestDiscard(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.D1 or Key.D2 or Key.D3 or Key.NumPad1 or Key.NumPad2 or Key.NumPad3)
             {
                 SetBank(e.Key is Key.D1 or Key.NumPad1 ? 0 : e.Key is Key.D2 or Key.NumPad2 ? 1 : 2);
