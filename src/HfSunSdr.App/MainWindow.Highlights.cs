@@ -182,7 +182,7 @@ namespace HfSunSdr.App
             {
                 var g = new Grid { ColumnDefinitions = new ColumnDefinitions("34,*,52") };
                 var l = new TextBlock { Text = label, FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
-                var b = new ProgressBar { Minimum = 0, Maximum = 1, Height = 8, MinHeight = 8, Foreground = color, Background = Ui.B(Ui.Btn), VerticalAlignment = VerticalAlignment.Center, CornerRadius = new CornerRadius(4) };
+                var b = new ProgressBar { Minimum = 0, Maximum = 1, Height = 8, MinHeight = 8, MinWidth = 0, Foreground = color, Background = Ui.B(Ui.Btn), VerticalAlignment = VerticalAlignment.Center, CornerRadius = new CornerRadius(4) };
                 var v = new TextBlock { FontFamily = Ui.DaMono, FontSize = 13, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Right, Text = "—" };
                 Grid.SetColumn(b, 1); Grid.SetColumn(v, 2);
                 g.Children.AddRange(new Control[] { l, b, v });
@@ -202,7 +202,7 @@ namespace HfSunSdr.App
         private Control BuildTxPanel()
         {
             _txText = new TextBlock { FontFamily = Ui.DaMono, FontSize = 18, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
-            _txBar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 4, MinHeight = 4, Foreground = TxOrange, Background = Ui.B(Ui.Btn), Margin = new Thickness(0, 4, 0, 2) };
+            _txBar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 4, MinHeight = 4, MinWidth = 0, Foreground = TxOrange, Background = Ui.B(Ui.Btn), Margin = new Thickness(0, 4, 0, 2) };
             _txMorse = new TextBlock { FontFamily = Ui.DaMono, FontSize = 14, Foreground = TxOrange, LetterSpacing = 2 };
             _txPanel = new StackPanel { Margin = new Thickness(2, 6, 0, 0), IsVisible = false };
             _txPanel.Children.AddRange(new Control[] { _txText, _txBar, _txMorse });

@@ -87,6 +87,10 @@ public static class Design
         Save(w, dir, "main-empfang");
         // Rufzeichen übernehmen: QSO-Assistent füllt sich (ohne QRZ-Zugang: Land und Entfernung aus cty.dat)
         var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        // ein QSO-Anfang im dekodierten Text (der Decoder braucht headless zu lange): Rufzeichen, Rapport, Name
+        var engine = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w)!;
+        engine.RxText.Enqueue("CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n");
+        Run(1.5);
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
         Run(2);
         Save(w, dir, "main");
