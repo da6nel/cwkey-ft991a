@@ -66,6 +66,18 @@ namespace HfSunSdr.Settings
         public string ClubLogApiKey { get; set; } = "";
         /// <summary>Nach dem Loggen eine Leiste mit dem Ergebnis der Uploads zeigen.</summary>
         public bool LogInfoOn { get; set; } = true;
+        /// <summary>Rufzeichen über den XML-Dienst von QRZ.com nachschlagen (Name, QTH, Locator).</summary>
+        public bool QrzLookupOn { get; set; }
+        public string QrzUser { get; set; } = "";
+        public string QrzPassword { get; set; } = "";
+        /// <summary>Eigener Maidenhead-Locator für Entfernung und Richtung im QSO-Assistenten.</summary>
+        public string MyLocator { get; set; } = "";
+        /// <summary>QSO-Assistent rechts neben dem dekodierten Text.</summary>
+        public bool QsoAssistOn { get; set; } = true;
+        /// <summary>Senden abbrechen, wenn das SWR darüber liegt (0 = nie).</summary>
+        public double SwrLimit { get; set; } = 2.0;
+        /// <summary>Letzte Frequenz je Band für die Bandauswahl („40 m“ → Hz).</summary>
+        public Dictionary<string, long> BandFreqs { get; set; } = new();
         /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
         public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw, YaesuAudioOut, YaesuToneLevel, YaesuEdgeMs);
 

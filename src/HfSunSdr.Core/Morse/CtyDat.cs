@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 namespace HfSunSdr.Morse
 {
     /// <summary>Un paese DXCC di cty.dat.</summary>
-    public sealed record CtyEntity(string Name, string Prefix, string Continent, int CqZone, int ItuZone);
+    public sealed record CtyEntity(string Name, string Prefix, string Continent, int CqZone, int ItuZone, double Lat = 0, double Lon = 0);
 
     /// <summary>Risultato del controllo di un nominativo.</summary>
     public sealed record CtyResult(string Call, bool Valid, CtyEntity? Entity, string Reason);
@@ -52,7 +52,10 @@ namespace HfSunSdr.Morse
                     if (f.Length < 8) continue;
                     int.TryParse(f[1].Trim(), out int cq);
                     int.TryParse(f[2].Trim(), out int itu);
-                    cur = new CtyEntity(f[0].Trim(), f[7].Trim().TrimStart('*'), f[3].Trim(), cq, itu);
+                    // in cty.dat ist die Länge nach Westen positiv: umdrehen (Osten positiv)
+                    double.TryParse(f[4].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double lat);
+                    double.TryParse(f[5].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double lonW);
+                    cur = new CtyEntity(f[0].Trim(), f[7].Trim().TrimStart('*'), f[3].Trim(), cq, itu, lat, -lonW);
                     c.EntityCount++;
                     sb.Clear();
                     continue;

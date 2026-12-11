@@ -461,6 +461,13 @@ namespace HfSunSdr.App
             var nr = Add(Lang.T("Numero {NR}", "Serial {NR}", "Nummer {NR}"), Num(s.Nr, 1, 99999, 1));
             Head(Lang.T("Trasmissione", "Transmit", "Senden"));
             var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)", "Verzögerung PTT → CW (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
+            var swrLim = Add(Lang.T("Limite SWR", "SWR limit", "SWR-Grenze"), Num(s.SwrLimit, 0, 5, 0.1, "0.0"));
+            Desc(swrLim, Lang.T("Sopra questo valore la trasmissione si ferma (0 = mai). Serve una radio che dia l'SWR (FT-991A via CAT, ExpertSDR3 via TCI)", "Above this value transmitting stops (0 = never). Needs a radio that reports SWR (FT-991A via CAT, ExpertSDR3 via TCI)", "Darüber bricht CWKey das Senden ab (0 = nie). Braucht ein Gerät, das das SWR meldet (FT-991A über CAT, ExpertSDR3 über TCI)"));
+            Head(Lang.T("Assistente QSO", "QSO assistant", "QSO-Assistent"));
+            var assistOn = Add(Lang.T("Assistente QSO", "QSO assistant", "QSO-Assistent"), Sw(s.QsoAssistOn));
+            Desc(assistOn, Lang.T("Accanto al testo: dati della stazione, QSO già fatti, rapporto e nome per il log, ultimi QSO", "Next to the text: station details, earlier QSOs, report and name for the log, recent QSOs", "Neben dem Text: Daten der Gegenstation, frühere QSOs, Rapport und Name fürs Log, letzte QSOs"));
+            var myLoc = Add(Lang.T("Il mio locator", "My locator", "Mein Locator"), new TextBox { Text = s.MyLocator, Watermark = "JO60PU" });
+            Desc(myLoc, Lang.T("Per distanza e direzione verso la stazione", "For distance and bearing to the station", "Für Entfernung und Richtung zur Gegenstation"));
 
             Page("log");
             Head(Lang.T("Locale", "Local", "Lokal"));
@@ -475,6 +482,10 @@ namespace HfSunSdr.App
             var qrzOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.QrzOn));
             ToolTip.SetTip(qrzOn, Lang.T("Con la Logbook API di QRZ.com (serve un abbonamento QRZ di livello XML o superiore)", "Via the QRZ.com Logbook API (needs a QRZ subscription at XML level or higher)", "Über die Logbook-API von QRZ.com (braucht ein QRZ-Abo ab Stufe XML)"));
             var qrzKey = Add(Lang.T("Chiave API QRZ", "QRZ API key", "QRZ-API-Schlüssel"), new TextBox { Text = s.QrzApiKey, PasswordChar = '•', Watermark = "XXXX-XXXX-XXXX-XXXX" });
+            var qrzLook = Add(Lang.T("Cerca nominativi (XML)", "Look up callsigns (XML)", "Rufzeichen nachschlagen (XML)"), Sw(s.QrzLookupOn));
+            Desc(qrzLook, Lang.T("Nome, QTH e locator nell'assistente QSO; serve un abbonamento QRZ XML", "Name, QTH and locator in the QSO assistant; needs a QRZ XML subscription", "Name, QTH und Locator im QSO-Assistenten; braucht ein QRZ-XML-Abo"));
+            var qrzUser = Add(Lang.T("Utente QRZ", "QRZ user", "QRZ-Benutzername"), new TextBox { Text = s.QrzUser, Watermark = s.MyCall });
+            var qrzPass = Add(Lang.T("Password QRZ", "QRZ password", "QRZ-Passwort"), new TextBox { Text = s.QrzPassword, PasswordChar = '•' });
             Head("Club Log");
             var clubOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.ClubLogOn));
             var clubEmail = Add("E-Mail", new TextBox { Text = s.ClubLogEmail });
@@ -742,6 +753,9 @@ namespace HfSunSdr.App
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
                 s.PttDelayMs = (int)(ptt.Value ?? 30);
+                s.SwrLimit = (double)(swrLim.Value ?? 2m);
+                s.QsoAssistOn = assistOn.IsChecked == true;
+                s.MyLocator = (myLoc.Text ?? "").Trim().ToUpperInvariant();
                 s.LogUdpOn = logUdp.IsChecked == true;
                 s.LogFormat = Math.Max(0, logFmt.SelectedIndex);
                 s.LogUdpHost = string.IsNullOrWhiteSpace(logHost.Text) ? "127.0.0.1" : logHost.Text.Trim();
@@ -749,6 +763,9 @@ namespace HfSunSdr.App
                 s.LogFile = (logFile.Text ?? "").Trim().Trim('"');
                 s.QrzOn = qrzOn.IsChecked == true;
                 s.QrzApiKey = (qrzKey.Text ?? "").Trim();
+                s.QrzLookupOn = qrzLook.IsChecked == true;
+                s.QrzUser = (qrzUser.Text ?? "").Trim();
+                s.QrzPassword = qrzPass.Text ?? "";
                 s.ClubLogOn = clubOn.IsChecked == true;
                 s.ClubLogEmail = (clubEmail.Text ?? "").Trim();
                 s.ClubLogPassword = (clubPass.Text ?? "").Trim();

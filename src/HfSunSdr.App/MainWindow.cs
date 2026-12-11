@@ -54,7 +54,7 @@ namespace HfSunSdr.App
     /// Finestra principale, piccola: stato della radio, cascata e testo decodificato (oppure l'elenco dello
     /// skimmer), tasti F1–F8 delle macro, riga per scrivere e trasmettere.
     /// </summary>
-    public sealed class MainWindow : Window
+    public sealed partial class MainWindow : Window
     {
         private readonly AppSettings _s;
         private readonly Engine _engine;
@@ -169,13 +169,21 @@ namespace HfSunSdr.App
             // ---- Kopfbereich im Konsolenstil: große Frequenz, beschriftete Messfelder, rechts Kennzeichnung und Knöpfe
             var lineBrush = Ui.B(Ui.Line);
             _freqLabel = new TextBlock { Text = "VFO A", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 };
-            _freqBig = new TextBlock { Text = "-.---.---", FontFamily = Ui.DaMono, FontSize = 46, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Bottom, LineHeight = 50 };
+            _freqBig = new FreqDisplay { DigitFont = Ui.DaMono, DigitSize = 46, VerticalAlignment = VerticalAlignment.Bottom };
+            _freqBig.Show(0, "-.---.---");
+            _freqBig.Tune += async hz =>
+            {
+                var t = _engine.Tci;
+                if (t == null || !t.Ready || t.Trx) return;
+                SelfQsy();
+                await t.SetFreqAAsync(hz);
+            };
             var freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMono, FontSize = 18, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(6, 0, 0, 7), VerticalAlignment = VerticalAlignment.Bottom };
             var freqRow = new StackPanel { Orientation = Orientation.Horizontal };
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
             var freqBox = new StackPanel { Margin = new Thickness(14, 6, 16, 4), VerticalAlignment = VerticalAlignment.Center };
             freqBox.Children.Add(_freqLabel); freqBox.Children.Add(freqRow);
-            ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio", "VFO A frequency read from the radio", "Frequenz von VFO A, aus dem Funkgerät gelesen"));
+            ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab (über der Tausenderstelle 1 kHz)"));
             var freqCell = new Border { Child = freqBox, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
 
             _fMode = FieldValue(); _fWpm = FieldValue(); _fSnr = FieldValue(); _fRatio = FieldValue(); _fLink = FieldValue();
@@ -234,9 +242,20 @@ namespace HfSunSdr.App
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(10, 7, 8, 7), ClipToBounds = true };
             Grid.SetRow(rightTop, 0); Grid.SetRow(right, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(right);
-            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), Background = Ui.B(Ui.Panel) };
-            Grid.SetColumn(freqCell, 0); Grid.SetColumn(fieldsCell, 1); Grid.SetColumn(rightCol, 2);
-            top.Children.AddRange(new Control[] { freqCell, fieldsCell, rightCol });
+            var bandCell = new Border { Child = BuildBandCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0), Width = 236 };
+            var utcCell = new Border { Child = BuildUtcCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            _bandCell = bandCell; _utcCellRef = utcCell;
+            // ON AIR links neben der Kennzeichnung, nur beim Senden
+            _onAir = new Border
+            {
+                Background = Ui.B(Ui.BadFill), CornerRadius = new CornerRadius(5), Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 8, 0), IsVisible = false, VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = "● ON AIR", FontWeight = FontWeight.Bold, FontSize = 12, LetterSpacing = 1.5, Foreground = Brushes.White },
+            };
+            DockPanel.SetDock(_onAir, Dock.Right);
+            rightTop.Children.Insert(1, _onAir);
+            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel) };
+            Grid.SetColumn(freqCell, 0); Grid.SetColumn(bandCell, 1); Grid.SetColumn(fieldsCell, 2); Grid.SetColumn(utcCell, 3); Grid.SetColumn(rightCol, 4);
+            top.Children.AddRange(new Control[] { freqCell, bandCell, fieldsCell, utcCell, rightCol });
             _rxInfo.IsVisible = false;
 
             // ---- decodifica
@@ -309,7 +328,7 @@ namespace HfSunSdr.App
             split.DragCompleted += (_, _) => { _s.WaterfallHeight = Math.Round(dp.RowDefinitions[0].ActualHeight); _dirty = true; };
             // pulsanti su un rigo loro, sopra il testo: non lo coprono più
             // dekodierter Text als Karte: Kopfzeile mit Titel und Werkzeugen, darunter der Text
-            var rxGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+            var rxGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
             var cardHead = new DockPanel { Margin = new Thickness(12, 5, 8, 5) };
             var cardTitle = new TextBlock { Text = Lang.T("DECODIFICATO", "DECODED", "DEKODIERT"), FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8, VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(tools, Dock.Right);
@@ -320,9 +339,17 @@ namespace HfSunSdr.App
             _rx.Padding = new Thickness(14, 8);
             rxGrid.Children.Add(headBox);
             rxGrid.Children.Add(_rxScroll);
+            var chipBar = BuildChips();
+            Grid.SetRow(chipBar, 2);
+            rxGrid.Children.Add(chipBar);
             var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0), ClipToBounds = true };
-            Grid.SetRow(rxCard, 3);
-            dp.Children.Add(rxCard);
+            // Text links, QSO-Assistent und letzte QSOs rechts
+            var rxRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            var assist = BuildAssistant();
+            Grid.SetColumn(assist, 1);
+            rxRow.Children.Add(rxCard); rxRow.Children.Add(assist);
+            Grid.SetRow(rxRow, 3);
+            dp.Children.Add(rxRow);
             _decodePanel = dp;
 
             // ---- skimmer
@@ -392,6 +419,7 @@ namespace HfSunSdr.App
                 bool fresh = c.Length > 0 && (_s.Call.Length == 0 || (!c.StartsWith(_s.Call, StringComparison.Ordinal) && !_s.Call.StartsWith(c, StringComparison.Ordinal)));
                 if (fresh) _qsoStart = DateTime.UtcNow;
                 _s.Call = c;
+                CallEdited(fresh);
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
             };
             var log = new Button { Content = "Log QSO", Padding = new Thickness(10, 2), Background = Ui.B(Ui.GoodFill), BorderBrush = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
@@ -418,7 +446,7 @@ namespace HfSunSdr.App
                 if (!e.GetCurrentPoint(_echo).Properties.IsRightButtonPressed) return;
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
-            bottom.Children.AddRange(new Control[] { macros, _logBar, txRow, _echo });
+            bottom.Children.AddRange(new Control[] { macros, _logBar, txRow, BuildTxPanel(), _echo });
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -439,11 +467,13 @@ namespace HfSunSdr.App
             // Einstellungen als Seitenleiste rechts: Wasserfall und Text rücken zusammen, nichts wird verdeckt
             var outer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             Grid.SetColumn(_settingsHost, 1);
-            outer.Children.Add(root);
+            _txFrame = new Border { Child = root, BorderBrush = Ui.B(Ui.BadFill), BorderThickness = new Thickness(0) };
+            outer.Children.Add(_txFrame);
             outer.Children.Add(_settingsHost);
             _zoomHost = new LayoutTransformControl { Child = outer };
             Content = _zoomHost;
-            Opened += (_, _) => ApplyZoom();
+            Opened += (_, _) => { ApplyZoom(); FitWidth(); };
+            SizeChanged += (_, _) => FitWidth();
 
             _opacityValue = s.BackgroundOpacity;
             ApplyOpacity();
@@ -465,7 +495,9 @@ namespace HfSunSdr.App
             // aggiornamenti: all'avvio e poi ogni 2 ore finché SunKey è aperto
             DispatcherTimer.RunOnce(() => { if (_s.CheckUpdates) CheckForUpdate(); }, TimeSpan.FromSeconds(4));
             new DispatcherTimer(TimeSpan.FromHours(2), DispatcherPriority.Background, (_, _) => { if (_s.CheckUpdates) CheckForUpdate(); }).Start();
-            if (_s.SkimmerOn) ShowTab(1);
+            // Start immer im Dekodieren; ein eingeschalteter Skimmer läuft im Hintergrund weiter
+            if (_s.SkimmerOn) SetSkimmerOn(true);
+            ShowTab(0);
             Closing += (_, _) =>
             {
                 _s.WinX = Position.X; _s.WinY = Position.Y; _s.WinW = Width; _s.WinH = Height;
@@ -497,7 +529,8 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_opacity, Lang.T($"Sfondo opaco al {_opacityValue * 100:0} % (clic o rotella per la trasparenza)", $"Background {_opacityValue * 100:0} % opaque (click or wheel for transparency)", $"Hintergrund {_opacityValue * 100:0} % deckend (Klick oder Mausrad für Transparenz)"));
         }
 
-        private TextBlock _freqBig = null!, _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
+        private FreqDisplay _freqBig = null!;
+        private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
 
         /// <summary>Wert eines Messfeldes im Kopfbereich (Schrift DA6NEL Mono).</summary>
         private static TextBlock FieldValue() => new() { Text = "—", FontFamily = Ui.DaMono, FontSize = 19, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
@@ -527,8 +560,10 @@ namespace HfSunSdr.App
         private void ShowHead(HfSunSdr.Rig.IRadio? t)
         {
             bool ready = t != null && t.Ready;
-            _freqBig.Text = ready ? BigQrg(t!.FreqA) : "-.---.---";
-            _freqBig.Foreground = ready ? (t!.Trx ? Ui.B(Ui.Bad) : Brushes.White) : UnitBrush;
+            _freqBig.Show(ready ? t!.FreqA : 0, ready ? BigQrg(t!.FreqA) : "-.---.---");
+            _freqBig.DigitBrush = ready ? (t!.Trx ? Ui.B(Ui.Bad) : Brushes.White) : UnitBrush;
+            _freqBig.CanTune = ready && !t!.Trx;
+            ShowBand(ready ? t!.FreqA : 0);
             _freqLabel.Text = !ready ? "VFO A" : $"VFO A · {(t!.Trx ? "TX" : "RX")}{(t.Split ? " · SPLIT " + BigQrg(t.FreqB) : "")}";
             _fMode.Text = ready ? t!.Modulation.ToUpperInvariant() : "—";
             _fLink.Text = t == null ? Lang.T("off", "off", "aus") : t.LinkName;
@@ -621,6 +656,11 @@ namespace HfSunSdr.App
             if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
             ApplyLook();
             RefreshMacros();
+            _qrz.SetLogin(_s.QrzUser, _s.QrzPassword);
+            _assistCall = "";
+            _callLookupAt = DateTime.UtcNow;
+            FitWidth();
+            UpdateClock();
         }
 
         /// <summary>Tasto Collega / Scollega: testo e suggerimento secondo lo stato.</summary>
@@ -740,6 +780,7 @@ namespace HfSunSdr.App
         {
             var m = _s.Macros[i];
             if (string.IsNullOrWhiteSpace(m.Text)) return;
+            if (_engine.Tci?.Ready == true) SetActiveMacro(i % 8);
             SendText(_s.Expand(m.Text));
             if (m.Text.Contains("{NR}", StringComparison.OrdinalIgnoreCase)) _s.Nr++;
         }
@@ -750,6 +791,7 @@ namespace HfSunSdr.App
             text = text.Trim();
             if (t == null || text.Length == 0) return;
             if (!t.Ready) { Log(Lang.T("Radio non collegata: niente trasmissione", "Radio not connected: nothing sent", "Funkgerät nicht verbunden: nichts gesendet")); return; }
+            BeginTx(text);
             if (_sentWpm != _s.TxWpm || t.CwMacrosSpeed != _s.TxWpm)
             {
                 await t.SetCwMacrosSpeedAsync(_s.TxWpm);
@@ -796,7 +838,7 @@ namespace HfSunSdr.App
             }
         }
         private System.Threading.CancellationTokenSource? _txSeq;
-        private void StopTx() { _txSeq?.Cancel(); _ = _engine.Tci?.StopCwAsync(); }
+        private void StopTx() { _txSeq?.Cancel(); _ = _engine.Tci?.StopCwAsync(); EndTx(); }
 
         private readonly LogInfoBar _logBar = new();
 
@@ -852,7 +894,10 @@ namespace HfSunSdr.App
             var q = new HfSunSdr.Logging.Qso
             {
                 Call = _s.Call, StartUtc = _qsoStart, EndUtc = DateTime.UtcNow, FrequencyHz = rx,
-                TxFrequencyHz = t != null && t.Split ? t.FreqB : 0, RstSent = _s.Rst, RstRcvd = "599", StationCall = _s.MyCall,
+                TxFrequencyHz = t != null && t.Split ? t.FreqB : 0, StationCall = _s.MyCall,
+                RstSent = string.IsNullOrWhiteSpace(_assist.RstSent.Text) ? _s.Rst : _assist.RstSent.Text.Trim().ToUpperInvariant(),
+                RstRcvd = string.IsNullOrWhiteSpace(_assist.RstRcvd.Text) ? "599" : _assist.RstRcvd.Text.Trim().ToUpperInvariant(),
+                Name = (_assist.OpName.Text ?? "").Trim(),
             };
             if (q.StartUtc > q.EndUtc || (q.EndUtc - q.StartUtc).TotalHours > 6) q.StartUtc = q.EndUtc;
             if (!await new QsoWindow(q).ShowDialog<bool>(this)) return;
@@ -900,6 +945,7 @@ namespace HfSunSdr.App
             bar?.Finish();
             var results = await Task.WhenAll(tasks);
             for (int i = 0; i < jobs.Count; i++) if (results[i]) parts.Add(jobs[i].name);
+            AddRecent(q, jobs.Select((j, i) => (j.name, results[i])).ToList());
             _flash = parts.Count > 0 ? Lang.T($"QSO con {q.Call} registrato: {string.Join(" e ", parts)}", $"QSO with {q.Call} logged: {string.Join(" and ", parts)}", $"QSO mit {q.Call} geloggt: {string.Join(" und ", parts)}") : Lang.T($"QSO con {q.Call} NON registrato", $"QSO with {q.Call} NOT logged", $"QSO mit {q.Call} NICHT geloggt");
             _flashUntil = DateTime.UtcNow.AddSeconds(6); _status.Text = _flash;
             Log($"QSO {q.Call} {Qrg(q.FrequencyHz)} → {string.Join(", ", parts)}");
@@ -1129,12 +1175,19 @@ namespace HfSunSdr.App
             if (_ticks % 5 == 0) SendLogStatus();
             if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
+            if (_ticks % 3 == 0) UpdateTx();
+            if (_ticks % 12 == 0) UpdateClock();
+            if (_ticks % 5 == 2) CheckCallLookup();
+            if (_ticks % 12 == 6 && _chipsDirty) UpdateChips();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
             bool txt = false;
-            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); txt = true; }
+            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); _qsoText.Append(t); txt = true; }
             if (txt)
             {
+                if (_qsoText.Length > 3000) _qsoText.Remove(0, _qsoText.Length - 2000);
+                _chipsDirty = true;
+                AutoFillFromText();
                 if (_rxText.Length > 6000) _rxText.Remove(0, _rxText.Length - 5000);
                 RenderRx();
             }
@@ -1149,7 +1202,7 @@ namespace HfSunSdr.App
             if (!_engine.DeepActive && _rxPending.Text?.Length > 0) _rxPending.Text = "";
             if (txt) _rxScroll.ScrollToEnd();
             bool echo = false;
-            while (_engine.TxEcho.TryDequeue(out var c)) { _echoText.Append(c); echo = true; }
+            while (_engine.TxEcho.TryDequeue(out var c)) { _echoText.Append(c); OnTxEcho(c); echo = true; }
             if (echo)
             {
                 if (_echoText.Length > 200) _echoText.Remove(0, _echoText.Length - 200);
