@@ -74,6 +74,8 @@ namespace HfSunSdr.Settings
         public string MyLocator { get; set; } = "";
         /// <summary>QSO-Assistent rechts neben dem dekodierten Text.</summary>
         public bool QsoAssistOn { get; set; } = true;
+        /// <summary>Schwebende Hinweise beim Überfahren mit der Maus.</summary>
+        public bool TooltipsOn { get; set; } = true;
         /// <summary>Senden abbrechen, wenn das SWR darüber liegt (0 = nie).</summary>
         public double SwrLimit { get; set; } = 2.0;
         /// <summary>Letzte Frequenz je Band für die Bandauswahl („40 m“ → Hz).</summary>

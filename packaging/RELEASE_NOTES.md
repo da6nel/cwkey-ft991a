@@ -13,6 +13,11 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.7.1
+- **Beim Senden nur das Frequenzfeld rot**, Schrift weiß, oben „● ON AIR · VFO A“. Der rote Rahmen um das ganze Fenster und die ON-AIR-Marke oben rechts sind weg.
+- **Log QSO und Stop mit Tastenkürzel im Knopf** („Strg ↵“, „Esc“). Die Erklärungen der unteren Leiste (Makros, Log QSO, Stop, Tempo) stehen jetzt oben in der Statuszeile, solange die Maus darauf ist – kein schwebendes Feld verdeckt mehr den Knopf.
+- **Hinweise beim Überfahren abschaltbar**: ⚙ › Anzeige › „Hinweise beim Überfahren“.
+
 ### Neu in 0.7.0
 - **Abstimmen per Mausrad auf der Frequenzanzeige**: Mausrad über einer Ziffer ändert genau diese Stelle (über der Tausenderstelle in 1-kHz-Schritten), die Ziffer unter der Maus ist blau unterstrichen.
 - **Bandauswahl als Dropdown** (160 m bis 70 cm): das Gerät geht auf die zuletzt benutzte Frequenz im Band, beim ersten Mal an den Anfang des CW-Bereichs. Darunter ein Balken mit dem CW-Bereich (IARU Region 1) und der aktuellen Lage; außerhalb des CW-Bereichs wird der Hinweis gelb.
