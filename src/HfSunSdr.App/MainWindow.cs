@@ -178,13 +178,13 @@ namespace HfSunSdr.App
                 SelfQsy();
                 await t.SetFreqAAsync(hz);
             };
-            var freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMono, FontSize = 18, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(6, 0, 0, 7), VerticalAlignment = VerticalAlignment.Bottom };
+            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMono, FontSize = 18, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(6, 0, 0, 7), VerticalAlignment = VerticalAlignment.Bottom };
             var freqRow = new StackPanel { Orientation = Orientation.Horizontal };
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
             var freqBox = new StackPanel { Margin = new Thickness(14, 6, 16, 4), VerticalAlignment = VerticalAlignment.Center };
             freqBox.Children.Add(_freqLabel); freqBox.Children.Add(freqRow);
             ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab (über der Tausenderstelle 1 kHz)"));
-            var freqCell = new Border { Child = freqBox, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var freqCell = _freqCell = new Border { Child = freqBox, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
 
             _fMode = FieldValue(); _fWpm = FieldValue(); _fSnr = FieldValue(); _fRatio = FieldValue(); _fLink = FieldValue();
             _xitVal = FieldValue();
@@ -245,14 +245,6 @@ namespace HfSunSdr.App
             var bandCell = new Border { Child = BuildBandCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0), Width = 236 };
             var utcCell = new Border { Child = BuildUtcCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
             _bandCell = bandCell; _utcCellRef = utcCell;
-            // ON AIR links neben der Kennzeichnung, nur beim Senden
-            _onAir = new Border
-            {
-                Background = Ui.B(Ui.BadFill), CornerRadius = new CornerRadius(5), Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 8, 0), IsVisible = false, VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = "● ON AIR", FontWeight = FontWeight.Bold, FontSize = 12, LetterSpacing = 1.5, Foreground = Brushes.White },
-            };
-            DockPanel.SetDock(_onAir, Dock.Right);
-            rightTop.Children.Insert(1, _onAir);
             var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel) };
             Grid.SetColumn(freqCell, 0); Grid.SetColumn(bandCell, 1); Grid.SetColumn(fieldsCell, 2); Grid.SetColumn(utcCell, 3); Grid.SetColumn(rightCol, 4);
             top.Children.AddRange(new Control[] { freqCell, bandCell, fieldsCell, utcCell, rightCol });
@@ -402,6 +394,8 @@ namespace HfSunSdr.App
                 int idx = i;
                 var b = new Button { Padding = new Thickness(8, 6), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0), HorizontalContentAlignment = HorizontalAlignment.Left, Background = Ui.B(Ui.Card), CornerRadius = new CornerRadius(6) };
                 b.Click += (_, _) => SendMacro(_shiftBank ? idx + 8 : idx);
+                b.PointerEntered += (_, _) => ShowHint(_macroHints[idx]);
+                b.PointerExited += (_, _) => ShowHint(null);
                 b.AddHandler(PointerPressedEvent, (_, e) => SetShiftBank((e.KeyModifiers & KeyModifiers.Shift) != 0), Avalonia.Interactivity.RoutingStrategies.Tunnel);
                 _macroButtons[i] = b;
                 macros.Children.Add(b);
@@ -409,7 +403,7 @@ namespace HfSunSdr.App
             _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Text zum Senden (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
             _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
             _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
-            ToolTip.SetTip(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Sendetempo in WPM (Mausrad oder Pfeiltasten)"));
+            Hint(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Sendetempo in WPM (Mausrad oder Pfeiltasten)"));
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
             _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign", "Rufzeichen"), Text = s.Call, Width = 86, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
             _call.TextChanged += (_, _) =>
@@ -422,11 +416,11 @@ namespace HfSunSdr.App
                 CallEdited(fresh);
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
             };
-            var log = new Button { Content = "Log QSO", Padding = new Thickness(10, 2), Background = Ui.B(Ui.GoodFill), BorderBrush = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
-            ToolTip.SetTip(log, Lang.T("Registra il QSO: lo manda in ADIF a Log4OM (UDP) e lo aggiunge al file .adi (Ctrl + Invio)", "Logs the QSO: sends it as ADIF to Log4OM (UDP) and appends it to the .adi file (Ctrl + Enter)", "Loggt das QSO: schickt es als ADIF an Log4OM (UDP) und hängt es an die .adi-Datei an (Strg + Enter)"));
+            var log = new Button { Content = KeyLabel("Log QSO", Lang.T("Ctrl ↵", "Ctrl ↵", "Strg ↵"), Color.FromRgb(0x1A, 0x6A, 0x2F)), Padding = new Thickness(10, 2), Background = Ui.B(Ui.GoodFill), BorderBrush = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
+            Hint(log, Lang.T("Log QSO: ADIF a Log4OM (UDP), file .adi, QRZ e Club Log se accesi · Ctrl + Invio", "Log QSO: ADIF to Log4OM (UDP), .adi file, QRZ and Club Log if enabled · Ctrl + Enter", "Log QSO: ADIF an Log4OM (UDP), .adi-Datei, QRZ und Club Log, falls eingeschaltet · Strg + Enter"));
             log.Click += (_, _) => LogQso();
-            var stop = new Button { Content = "Stop", Padding = new Thickness(10, 2), Background = Ui.B(Ui.BadFill), BorderBrush = Ui.B(Ui.BadFill), Foreground = Brushes.White };
-            ToolTip.SetTip(stop, Lang.T("Ferma la trasmissione (Esc)", "Stops transmitting (Esc)", "Senden abbrechen (Esc)"));
+            var stop = new Button { Content = KeyLabel("Stop", "Esc", Color.FromRgb(0x8E, 0x2A, 0x2D)), Padding = new Thickness(10, 2), Background = Ui.B(Ui.BadFill), BorderBrush = Ui.B(Ui.BadFill), Foreground = Brushes.White };
+            Hint(stop, Lang.T("Ferma la trasmissione · Esc", "Stops transmitting · Esc", "Senden abbrechen · Esc"));
             stop.Click += (_, _) => StopTx();
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
             var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
@@ -467,8 +461,7 @@ namespace HfSunSdr.App
             // Einstellungen als Seitenleiste rechts: Wasserfall und Text rücken zusammen, nichts wird verdeckt
             var outer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             Grid.SetColumn(_settingsHost, 1);
-            _txFrame = new Border { Child = root, BorderBrush = Ui.B(Ui.BadFill), BorderThickness = new Thickness(0) };
-            outer.Children.Add(_txFrame);
+            outer.Children.Add(root);
             outer.Children.Add(_settingsHost);
             _zoomHost = new LayoutTransformControl { Child = outer };
             Content = _zoomHost;
@@ -478,6 +471,7 @@ namespace HfSunSdr.App
             _opacityValue = s.BackgroundOpacity;
             ApplyOpacity();
             ApplyLook();
+            ToolTip.SetServiceEnabled(this, _s.TooltipsOn);
             RefreshMacros();
             KeyDown += OnKey;
             AddHandler(KeyDownEvent, OnKeyTunnel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -561,10 +555,10 @@ namespace HfSunSdr.App
         {
             bool ready = t != null && t.Ready;
             _freqBig.Show(ready ? t!.FreqA : 0, ready ? BigQrg(t!.FreqA) : "-.---.---");
-            _freqBig.DigitBrush = ready ? (t!.Trx ? Ui.B(Ui.Bad) : Brushes.White) : UnitBrush;
+            _freqBig.DigitBrush = ready ? Brushes.White : UnitBrush;
             _freqBig.CanTune = ready && !t!.Trx;
             ShowBand(ready ? t!.FreqA : 0);
-            _freqLabel.Text = !ready ? "VFO A" : $"VFO A · {(t!.Trx ? "TX" : "RX")}{(t.Split ? " · SPLIT " + BigQrg(t.FreqB) : "")}";
+            _freqLabel.Text = !ready ? "VFO A" : $"{(t!.Trx ? "● ON AIR · VFO A" : "VFO A · RX")}{(t.Split ? " · SPLIT " + BigQrg(t.FreqB) : "")}";
             _fMode.Text = ready ? t!.Modulation.ToUpperInvariant() : "—";
             _fLink.Text = t == null ? Lang.T("off", "off", "aus") : t.LinkName;
             _fLink.Foreground = t == null ? UnitBrush : !t.Connected ? Ui.B(Ui.Bad) : ready ? Ui.B(Ui.Good) : Brushes.Orange;
@@ -656,6 +650,7 @@ namespace HfSunSdr.App
             if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
             ApplyLook();
             RefreshMacros();
+            ToolTip.SetServiceEnabled(this, _s.TooltipsOn);
             _qrz.SetLogin(_s.QrzUser, _s.QrzPassword);
             _assistCall = "";
             _callLookupAt = DateTime.UtcNow;
@@ -719,8 +714,8 @@ namespace HfSunSdr.App
                 row.Children.Add(new TextBlock { Text = Label(m), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
                 _macroButtons[i].Content = row;
                 _macroButtons[i].Foreground = _shiftBank ? Brushes.LightSkyBlue : Brushes.White;
-                ToolTip.SetTip(_macroButtons[i], (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : m.Text) +
-                    $"\n{(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : other.Text)}");
+                _macroHints[i] = $"{(_shiftBank ? "⇧" : "")}F{i + 1}: " + (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : m.Text) +
+                    $"   ·   {(_shiftBank ? "" : "⇧")}F{i + 1} {Label(other)}: {(string.IsNullOrWhiteSpace(other.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : other.Text)}";
             }
         }
 
@@ -1358,7 +1353,8 @@ namespace HfSunSdr.App
             while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
             if (t == null)
             {
-                if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
+                if (_hint != null) _status.Text = _hint;
+                else if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
                 else _status.Text = Lang.T("Radio scollegata (tasto Collega)", "Radio disconnected (Connect button)", "Funkgerät getrennt (Taste Verbinden)");
                 _dot.Background = Brushes.Gray;
                 ToolTip.SetTip(_dot, Lang.T("Scollegato", "Disconnected", "Getrennt"));
@@ -1368,7 +1364,8 @@ namespace HfSunSdr.App
             var d = _engine.Receiver.Decoder;
             WatchXit(t);
             if (_flashError && DateTime.UtcNow >= _flashUntil) { _flashError = false; _status.ClearValue(TextBlock.ForegroundProperty); }
-            if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
+            if (_hint != null) _status.Text = _hint;
+            else if (DateTime.UtcNow < _flashUntil) _status.Text = _flash;
             else if (t.Ready)
             {
                 string mode = t.Modulation.ToUpperInvariant();

@@ -337,6 +337,8 @@ namespace HfSunSdr.App
             Page("view");
             Head(Lang.T("Generale", "General", "Allgemein"));
             var lang = Add("Lingua / Language / Sprache", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automatisch", "Italiano", "English", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "de" => 3, _ => 0 } });
+            var tips = Add(Lang.T("Suggerimenti al passaggio del mouse", "Hover hints", "Hinweise beim Überfahren"), Sw(s.TooltipsOn));
+            Desc(tips, Lang.T("Spiegazioni sotto il mouse; la riga in basso (macro, Log QSO, Stop) le mostra sempre nella riga di stato", "Explanations under the mouse; the bottom row (macros, Log QSO, Stop) always shows them in the status line", "Erklärungen unter der Maus; die untere Leiste (Makros, Log QSO, Stop) zeigt sie immer in der Statuszeile"));
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
             Page("radio");
@@ -794,6 +796,7 @@ namespace HfSunSdr.App
                 s.ClusterOn = clOn.IsChecked == true;
                 s.CheckUpdates = upd.IsChecked == true;
                 s.ClearOnQsy = qsyClear.IsChecked == true;
+                s.TooltipsOn = tips.IsChecked == true;
                 s.Language = lang.SelectedIndex switch { 1 => "it", 2 => "en", 3 => "de", _ => "" };
                 s.ClusterHost = string.IsNullOrWhiteSpace(clHost.Text) ? "127.0.0.1" : clHost.Text.Trim();
                 s.ClusterPort = (int)(clPort.Value ?? 7373);

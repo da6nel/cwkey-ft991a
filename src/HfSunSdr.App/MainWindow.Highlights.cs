@@ -26,7 +26,6 @@ namespace HfSunSdr.App
         private static readonly IBrush WarnFg = new SolidColorBrush(Color.FromRgb(0xE3, 0xB3, 0x41));
 
         // ---- Kopfzeile
-        private Border _onAir = null!, _txFrame = null!;
         private ComboBox _bandCombo = null!;
         private Border _bandBar = null!, _bandCw = null!, _bandMark = null!;
         private Canvas _bandCanvas = null!;
@@ -41,7 +40,39 @@ namespace HfSunSdr.App
         private const double BandBarWidth = 200;
 
         // ---- Senden
+        private Border _freqCell = null!;
+        private TextBlock _freqUnit = null!;
         private bool _txShown;
+
+        // ---- Hinweise der unteren Leiste in der Statuszeile statt als schwebendes Feld
+        private string? _hint;
+        private readonly string[] _macroHints = new string[8];
+
+        private void ShowHint(string? text)
+        {
+            _hint = string.IsNullOrEmpty(text) ? null : text;
+            if (_hint != null) { _status.Text = _hint; _status.Foreground = Ui.B(Ui.AccentText); }
+            else { _status.ClearValue(TextBlock.ForegroundProperty); UpdateStatus(); }
+        }
+
+        private void Hint(Control c, string text)
+        {
+            c.PointerEntered += (_, _) => ShowHint(text);
+            c.PointerExited += (_, _) => ShowHint(null);
+        }
+
+        /// <summary>Knopftext mit Tastenkürzel daneben («Log QSO  Strg ↵»).</summary>
+        private static Control KeyLabel(string text, string key, Color keyBg)
+        {
+            var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
+            p.Children.Add(new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            p.Children.Add(new Border
+            {
+                Background = new SolidColorBrush(keyBg), CornerRadius = new CornerRadius(3), Padding = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10 },
+            });
+            return p;
+        }
         private int _swrOver;
         private readonly StringBuilder _txPlan = new();
         private int _txDone;
@@ -297,8 +328,11 @@ namespace HfSunSdr.App
             if (tx != _txShown)
             {
                 _txShown = tx;
-                _onAir.IsVisible = tx;
-                _txFrame.BorderThickness = new Thickness(tx ? 3 : 0);
+                // beim Senden nur das Frequenzfeld rot, Schrift weiß
+                if (tx) _freqCell.Background = Ui.B(Ui.BadFill); else _freqCell.ClearValue(Border.BackgroundProperty);
+                _freqLabel.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
+                _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;
+                _freqUnit.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
                 _bandBox.IsVisible = !tx;
                 _meterBox.IsVisible = tx;
                 _swrOver = 0;
