@@ -293,7 +293,7 @@ namespace HfSunSdr.Settings
         public string MyDok { get; set; } = "";
         public string MyCountry { get; set; } = "DL";
         public string ContestPower { get; set; } = "LOW";
-        public string ContestBand { get; set; } = "ALL";
+        public string ContestBand { get; set; } = "10M";
         public bool ContestAlsoNormal { get; set; }
         public bool ContestDupeWarn { get; set; } = true;
         /// <summary>ADIF-Datei des laufenden Contests (leer = neue Datei beim ersten QSO).</summary>

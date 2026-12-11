@@ -53,6 +53,8 @@ namespace HfSunSdr.Tests
             Assert.Equal("088", QsoText.Exchange("5NN 088 TU", 2));
             Assert.Null(QsoText.Exchange("CQ TEST DL1ABC", 2));
             Assert.Equal("DARC-10", ContestPreset.Find("darc10").CabrilloId);
+            Assert.Equal("599", QsoText.ExchangeRst("UR RST 579 579 = DA6NEL 5NN 117 TU"));
+            Assert.Equal("579", QsoText.ExchangeRst("DA6NEL 579 088 R01"));
         }
     }
 }

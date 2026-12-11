@@ -95,7 +95,7 @@ namespace HfSunSdr.App
             _cTitle = new TextBlock { FontSize = 12, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
             _cExch = new TextBlock { FontFamily = Ui.DaMono, FontSize = 13, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
             _cCount = new TextBlock { FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
-            _cNr = new NumericUpDown { Minimum = 1, Maximum = 99999, Increment = 1, FormatString = "0", Width = 64, MinWidth = 64, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Ui.DaMono, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            _cNr = new NumericUpDown { Minimum = 1, Maximum = 99999, Increment = 1, FormatString = "0", Width = 64, MinWidth = 64, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Ui.DaMono, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             _cNr.ValueChanged += (_, _) =>
             {
                 if (_cNrUpdating) return;

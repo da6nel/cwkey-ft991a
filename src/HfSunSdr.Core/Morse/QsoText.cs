@@ -51,6 +51,13 @@ namespace HfSunSdr.Morse
             return parts.Count == 0 ? null : string.Join(' ', parts);
         }
 
+        /// <summary>Rapport vor dem letzten Contest-Austausch («5NN 117» → 599), null wenn keiner.</summary>
+        public static string? ExchangeRst(string text)
+        {
+            var m = Regex.Matches((text ?? "").ToUpperInvariant(), @"\b([1-5][1-9NT][1-9NT]|5NN)\s+[A-Z0-9/]{1,6}");
+            return m.Count == 0 ? null : m[^1].Groups[1].Value.Replace('N', '9').Replace('T', '0');
+        }
+
         /// <summary>Der zuletzt genannte Name, null wenn keiner im Text steht.</summary>
         public static string? Name(string text)
         {

@@ -459,10 +459,18 @@ namespace HfSunSdr.App
         {
             if (fresh)
             {
-                // der Rapport kam oft schon vor dem Rufzeichen: die letzten Zeilen gehören zum QSO
+                // der Rapport kam oft schon vor dem Rufzeichen: ab der Zeile, in der das Rufzeichen zuletzt
+                // vorkam, gehört der Text zu diesem QSO (nicht der Rest vom QSO davor)
                 _qsoText.Clear();
-                int n = Math.Min(_rxText.Length, 300);
-                _qsoText.Append(_rxText.ToString(_rxText.Length - n, n));
+                int n = Math.Min(_rxText.Length, 600);
+                string recent = _rxText.ToString(_rxText.Length - n, n);
+                string c = (_s.Call ?? "").Trim().ToUpperInvariant();
+                int at = c.Length >= 3 ? recent.LastIndexOf(c, StringComparison.OrdinalIgnoreCase) : -1;
+                if (at >= 0)
+                {
+                    int line = recent.LastIndexOf('\n', at);
+                    _qsoText.Append(recent[(line + 1)..]);
+                }
             }
             _callLookupAt = DateTime.UtcNow.AddMilliseconds(500);
             _chipsDirty = true;
@@ -534,7 +542,7 @@ namespace HfSunSdr.App
             if (_s.Call.Length == 0 || _assist == null) return;
             string t = _qsoText.ToString();
             if (_s.ContestMode)
-                _assist.AutoFill(QsoText.Rst(t), QsoText.Exchange(t, ContestPreset.Find(_s.ContestPreset).RcvdFields));
+                _assist.AutoFill(QsoText.ExchangeRst(t), QsoText.Exchange(t, ContestPreset.Find(_s.ContestPreset).RcvdFields));
             else
                 _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t));
         }
