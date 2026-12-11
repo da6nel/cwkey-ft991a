@@ -116,10 +116,23 @@ public static class Design
         engine.RxText.Enqueue("DA6NEL DE DL1ABC 5NN 088 R01 R01\n");
         Run(2);
         Save(w, dir, "main-contest");
+        // F10: verwerfen, Nummer bleibt; dann F9 für DL1ABC
+        typeof(MainWindow).GetMethod("ContestDiscard", bf)!.Invoke(w, null);
+        Run(0.5);
+        ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
+        engine.RxText.Enqueue("DA6NEL DE DL1ABC 5NN 088 R01 R01\n");
+        Run(1.5);
+        typeof(MainWindow).GetMethod("ContestLogNext", bf)!.Invoke(w, null);
+        Run(1);
+        Save(w, dir, "main-contest-f9");
         var clog = HfSunSdr.Logging.ContestLog.Load(s.ContestFile);
+        s.ContestFrom = DateTime.UtcNow.AddMinutes(-1).ToString("yyyy-MM-dd HH:mm");
         var cw = new ContestLogWindow(s, clog);
         cw.Show();
         Save(cw, dir, "contest-log");
+        typeof(ContestLogWindow).GetField("_editing", bf)!.SetValue(cw, clog.Qsos[^1]);
+        typeof(ContestLogWindow).GetMethod("Fill", bf)!.Invoke(cw, null);
+        Save(cw, dir, "contest-log-edit");
         cw.Close();
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
 

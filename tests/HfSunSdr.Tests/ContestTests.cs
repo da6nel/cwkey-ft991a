@@ -42,6 +42,19 @@ namespace HfSunSdr.Tests
             Assert.Contains("QSO: 28027 CW 2027-01-10 0914 DA6NEL        599 042  S55    DL1ABC        599 088  R01    0\r\n", cab);
             Assert.EndsWith("END-OF-LOG:\r\n", cab);
             Assert.Contains("<SRX_STRING:7>088 R01", back.ToAdif("DA6NEL", "DARC-10"));
+            // bearbeiten, Zeitraum, löschen: Datei wird neu geschrieben
+            string p2 = Path.Combine(Path.GetTempPath(), $"contest-{Guid.NewGuid():N}.adi");
+            var ed = new ContestLog(p2);
+            foreach (var x in back.Qsos) ed.Add(x, "DA6NEL", "DARC-10");
+            ed.Replace(ed.Qsos[1], ed.Qsos[1] with { Nr = 40, ExchSent = "040 S55" }, "DA6NEL", "DARC-10");
+            var outside = ed.Outside(new DateTime(2027, 1, 10, 9, 13, 0, DateTimeKind.Utc), null);
+            Assert.Single(outside);
+            ed.Remove(outside, "DA6NEL", "DARC-10");
+            var again = ContestLog.Load(p2);
+            File.Delete(p2); File.Delete(p2 + ".bak");
+            Assert.Single(again.Qsos);
+            Assert.Equal(40, again.Qsos[0].Nr);
+            Assert.Equal("040 S55", again.Qsos[0].ExchSent);
         }
 
         [Fact]

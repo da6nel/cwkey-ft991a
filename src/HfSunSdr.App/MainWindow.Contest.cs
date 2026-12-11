@@ -72,6 +72,7 @@ namespace HfSunSdr.App
                 b.Foreground = on ? Ui.B(Ui.Text) : new SolidColorBrush(Color.FromRgb(0x6E, 0x76, 0x81));
             }
             if (_contestBar != null) { _contestBar.IsVisible = _s.ContestMode; UpdateContestBar(); }
+            if (_contestKeys != null) _contestKeys.IsVisible = _s.ContestMode;
             _assist?.SetContestMode(_s.ContestMode);
         }
 
@@ -102,7 +103,7 @@ namespace HfSunSdr.App
                 _s.ContestNr = (int)(_cNr.Value ?? 1); _dirty = true; UpdateContestBar();
             };
             Hint(_cNr, Lang.T("Prossimo numero progressivo: si cambia a mano (rotella, frecce) e sale da solo a ogni QSO registrato", "Next serial number: change it by hand (wheel, arrows); it goes up by itself with every logged QSO", "Nächste laufende Nummer: von Hand änderbar (Mausrad, Pfeiltasten), steigt mit jedem geloggten QSO von selbst"));
-            var log = new Button { Content = Lang.T("Log contest", "Contest log", "Contest-Log"), FontSize = 11, Padding = new Thickness(9, 2), MinHeight = 0 };
+            var log = new Button { Content = Lang.T("Log del contest", "Contest logbook", "Contest-Logbuch"), FontSize = 11, Padding = new Thickness(9, 2), MinHeight = 0 };
             log.Click += async (_, _) => { EnsureContest(); await new ContestLogWindow(_s, _contest!).ShowDialog(this); EnsureContest(); };
             var label = new TextBlock { Text = "CONTEST", FontWeight = FontWeight.Bold, FontSize = 11, LetterSpacing = 1, Foreground = new SolidColorBrush(Color.FromRgb(0xD2, 0xA8, 0xFF)), VerticalAlignment = VerticalAlignment.Center };
             TextBlock L(string t) => new() { Text = t, FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
@@ -168,6 +169,60 @@ namespace HfSunSdr.App
             AddRecent(q, new[] { (Lang.T("Contest", "Contest", "Contest"), true) });
             Flash(Lang.T($"Contest: {q.Call} registrato con n. {nr}", $"Contest: {q.Call} logged with no. {nr}", $"Contest: {q.Call} geloggt mit Nr. {nr}") + (dupe ? Lang.T(" (doppio)", " (dupe)", " (doppelt)") : ""), 5, error: dupe);
             UpdateContestBar();
+        }
+
+        // ================================================================ F9 / F10 in Ebene 3
+
+        private Control BuildContestKeys()
+        {
+            Button Key(string key, string text, Color bg, Color line, Color fg, Color keyBg)
+            {
+                var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
+                p.Children.Add(new Border { Background = new SolidColorBrush(keyBg), CornerRadius = new CornerRadius(3), Padding = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10, Foreground = new SolidColorBrush(fg) } });
+                p.Children.Add(new TextBlock { Text = text, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(fg) });
+                return new Button
+                {
+                    Content = p, Width = 150, Padding = new Thickness(6, 6), Margin = new Thickness(4, 0), CornerRadius = new CornerRadius(6), HorizontalContentAlignment = HorizontalAlignment.Center,
+                    Background = new SolidColorBrush(bg), BorderBrush = new SolidColorBrush(line), BorderThickness = new Thickness(1),
+                };
+            }
+            var plus = Key("F9", "Log QSO +", Color.FromRgb(0x23, 0x86, 0x36), Color.FromRgb(0x2E, 0xA0, 0x43), Colors.White, Color.FromRgb(0x1A, 0x6A, 0x2F));
+            var del = Key("F10", "Log QSO DEL", Color.FromRgb(0x3D, 0x2A, 0x14), Color.FromRgb(0xD2, 0x99, 0x22), Color.FromRgb(0xF0, 0xC3, 0x5A), Color.FromRgb(0x5A, 0x3D, 0x14));
+            plus.Click += (_, _) => ContestLogNext();
+            del.Click += (_, _) => ContestDiscard();
+            Hint(plus, Lang.T("F9: registra il QSO nel log del contest, il numero sale e i campi si svuotano per il prossimo QSO", "F9: logs the QSO in the contest log, the number goes up and the fields are cleared for the next QSO", "F9: QSO ins Contest-Logbuch, Nummer zählt weiter, Felder werden fürs nächste QSO geleert"));
+            Hint(del, Lang.T("F10: QSO non riuscito – niente nel log, campi vuoti, il numero resta per la prossima stazione", "F10: QSO not completed – nothing logged, fields cleared, the number stays for the next station", "F10: QSO nicht zustande gekommen – nichts geloggt, Felder geleert, die Nummer bleibt für die nächste Station"));
+            _contestKeys = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, -4, 0), IsVisible = _s.ContestMode };
+            _contestKeys.Children.AddRange(new Control[] { plus, del });
+            return _contestKeys;
+        }
+        private StackPanel? _contestKeys;
+
+        /// <summary>F9 · Log QSO +: ins Contest-Logbuch, Nummer +1, Felder leeren.</summary>
+        private void ContestLogNext()
+        {
+            if (!_s.ContestMode) return;
+            if ((_s.Call ?? "").Trim().Length < 3) { Flash(Lang.T("Manca il nominativo", "Callsign missing", "Rufzeichen fehlt"), 3, error: true); return; }
+            LogQso();
+            ClearQsoFields();
+        }
+
+        /// <summary>F10 · Log QSO DEL: nichts loggen, Felder leeren, die Nummer bleibt.</summary>
+        private void ContestDiscard()
+        {
+            if (!_s.ContestMode) return;
+            string c = (_s.Call ?? "").Trim();
+            ClearQsoFields();
+            Flash(Lang.T($"{c} scartato – il n. {_s.ContestNr:000} resta libero", $"{c} discarded – no. {_s.ContestNr:000} stays free", $"{c} verworfen – Nr. {_s.ContestNr:000} bleibt frei").Trim(), 4);
+        }
+
+        private void ClearQsoFields()
+        {
+            _call.Text = "";
+            _qsoText.Clear();
+            _assistCall = "";
+            _assist.Clear(QrzActive);
+            _chipsDirty = true;
         }
 
         /// <summary>Seite des Rufzeichens auf qrz.com im Browser öffnen.</summary>

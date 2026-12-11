@@ -127,7 +127,8 @@ namespace HfSunSdr.App
             var bottom = new StackPanel { Spacing = 6 };
             bottom.Children.Add(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 });
             bottom.Children.Add(_recentEmpty);
-            bottom.Children.Add(_recentRows);
+            // feste Höhe mit Bildlauf: die Liste ragt nicht über den Textbereich hinaus (z. B. in die Contest-Leiste)
+            bottom.Children.Add(new ScrollViewer { Content = _recentRows, MaxHeight = 140, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
             Children.Add(Card(bottom));
 
             Clear(qrzActive: false);
