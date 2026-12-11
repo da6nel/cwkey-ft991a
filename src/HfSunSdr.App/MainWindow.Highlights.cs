@@ -316,7 +316,8 @@ namespace HfSunSdr.App
                 _mAlc.Value = double.IsNaN(alc) ? 0 : alc;
                 _vAlc.Text = double.IsNaN(alc) ? "—" : alc < 0.5 ? "OK" : $"{alc * 100:0} %";
                 double lim = _s.SwrLimit;
-                if (!double.IsNaN(swr) && lim >= 1.1)
+                // nur wenn CWKey selbst sendet (nicht beim Abstimmen des Tuners oder Senden aus einem anderen Programm)
+                if (!double.IsNaN(swr) && lim >= 1.1 && _txPlan.Length > 0)
                 {
                     _swrNote.IsVisible = swr >= lim * 0.8;
                     _swrNote.Text = Lang.T($"SWR alto – limite {lim:0.0}", $"High SWR – limit {lim:0.0}", $"SWR hoch – Grenze {lim:0.0}".Replace('.', ','));
