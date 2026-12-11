@@ -1,0 +1,213 @@
+// CWKey FT-991A Edition (DA6NEL) — QSO-Assistent und Liste der letzten QSOs
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace HfSunSdr.App
+{
+    /// <summary>
+    /// Rechte Spalte neben dem dekodierten Text: oben die Gegenstation (Rufzeichen, Land, Name, QTH, Locator,
+    /// Entfernung und Richtung, schon gearbeitet), Rapport und Name für das Log; darunter die letzten QSOs mit dem
+    /// Ergebnis der Uploads.
+    /// </summary>
+    public sealed class QsoAssistant : StackPanel
+    {
+        private static readonly IBrush Muted = Ui.B(Ui.Muted);
+        private static readonly IBrush AutoLine = Ui.B(Ui.Good);
+        private static readonly IBrush FieldLine = Ui.B(Ui.FieldLine);
+        private static readonly IBrush NewBg = new SolidColorBrush(Color.FromRgb(0x3D, 0x2A, 0x14));
+        private static readonly IBrush NewFg = new SolidColorBrush(Color.FromRgb(0xFF, 0xA6, 0x57));
+
+        private readonly TextBlock _title = new() { FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 };
+        private readonly TextBlock _call = new() { FontFamily = Ui.DaMono, FontSize = 28, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
+        private readonly TextBlock _entity = new() { FontSize = 11, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
+        private readonly Border _entityBox;
+        private readonly WrapPanel _badges = new() { Orientation = Orientation.Horizontal };
+        private readonly TextBlock _name = Value(), _qth = Value(), _grid = Value(), _dist = Value();
+        private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
+        private readonly StackPanel _details = new() { Spacing = 10 };
+        private readonly StackPanel _recentRows = new() { Spacing = 0 };
+        private readonly TextBlock _recentEmpty;
+        private bool _rcvdAuto, _nameAuto;
+        // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
+        private string? _autoRcvd = "599", _autoName = "";
+
+        public TextBox RstSent { get; }
+        public TextBox RstRcvd { get; }
+        public TextBox OpName { get; }
+
+        /// <summary>Die Felder Rapport empfangen oder Name wurden von Hand geändert (dann nicht mehr automatisch füllen).</summary>
+        public bool RcvdManual { get; private set; }
+        public bool NameManual { get; private set; }
+
+        public QsoAssistant()
+        {
+            Spacing = 10;
+            Width = 300;
+
+            _entityBox = new Border { Child = _entity, Background = Ui.B(Ui.Btn), BorderBrush = FieldLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), IsVisible = false };
+            var callRow = new DockPanel();
+            DockPanel.SetDock(_entityBox, Dock.Right);
+            callRow.Children.Add(_entityBox); callRow.Children.Add(_call);
+
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto") };
+            void Cell(string label, TextBlock v, int r, int c)
+            {
+                var p = new StackPanel { Spacing = 1, Margin = new Thickness(0, 0, 8, 8) };
+                p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
+                p.Children.Add(v);
+                Grid.SetRow(p, r); Grid.SetColumn(p, c);
+                grid.Children.Add(p);
+            }
+            Cell(Lang.T("Nome", "Name", "Name"), _name, 0, 0);
+            Cell("QTH", _qth, 0, 1);
+            Cell("Locator", _grid, 1, 0);
+            Cell(Lang.T("Distanza · direzione", "Distance · bearing", "Entfernung · Richtung"), _dist, 1, 1);
+            _grid.FontFamily = Ui.DaMono; _dist.FontFamily = Ui.DaMono;
+
+            RstSent = Box("599"); RstRcvd = Box("599"); OpName = Box("");
+            // TextChanged kommt in Avalonia erst nach dem Setzen: von Hand ist nur, was vom automatischen Wert abweicht
+            RstRcvd.TextChanged += (_, _) => { if (RstRcvd.Text != _autoRcvd) { RcvdManual = true; _rcvdAuto = false; Mark(); } };
+            OpName.TextChanged += (_, _) => { if (OpName.Text != _autoName) { NameManual = true; _nameAuto = false; Mark(); } };
+            var fields = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") };
+            void Field(string label, TextBox tb, int c)
+            {
+                var p = new StackPanel { Spacing = 3, Margin = new Thickness(c == 0 ? 0 : 4, 0, c == 2 ? 0 : 4, 0) };
+                p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
+                p.Children.Add(tb);
+                Grid.SetColumn(p, c);
+                fields.Children.Add(p);
+            }
+            Field(Lang.T("RST dato", "RST sent", "RST gesendet"), RstSent, 0);
+            Field(Lang.T("RST ricevuto", "RST rcvd", "RST erhalten"), RstRcvd, 1);
+            Field(Lang.T("Nome", "Name", "Name"), OpName, 2);
+            ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)"));
+
+            _details.Children.AddRange(new Control[] { callRow, _badges, grid, fields, _hint });
+            var top = new StackPanel { Spacing = 10 };
+            top.Children.Add(_title);
+            top.Children.Add(_details);
+            Children.Add(Card(top));
+
+            _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt"), FontSize = 11, Foreground = Muted };
+            var bottom = new StackPanel { Spacing = 6 };
+            bottom.Children.Add(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 });
+            bottom.Children.Add(_recentEmpty);
+            bottom.Children.Add(_recentRows);
+            Children.Add(Card(bottom));
+
+            Clear(qrzActive: false);
+        }
+
+        private static TextBlock Value() => new() { FontSize = 12, Foreground = Ui.B(Ui.Text), TextTrimming = TextTrimming.CharacterEllipsis, Text = "—" };
+
+        private static TextBox Box(string text) => new()
+        {
+            Text = text, FontFamily = Ui.DaMono, Padding = new Thickness(6, 3), MinHeight = 26, HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+
+        private static Border Card(Control child) => new()
+        {
+            Child = child, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12),
+        };
+
+        /// <summary>Grüner Rahmen um Felder, die aus dem dekodierten Text kommen.</summary>
+        private void Mark()
+        {
+            RstRcvd.BorderBrush = _rcvdAuto ? AutoLine : FieldLine;
+            OpName.BorderBrush = _nameAuto ? AutoLine : FieldLine;
+            _hint.IsVisible = _rcvdAuto || _nameAuto;
+            _hint.Text = Lang.T("Bordo verde: preso dal testo decodificato", "Green border: taken from the decoded text", "Grün umrandet: aus dem dekodierten Text übernommen");
+        }
+
+        /// <summary>Kein Rufzeichen: leere Karte mit Hinweis.</summary>
+        public void Clear(bool qrzActive)
+        {
+            _title.Text = qrzActive ? Lang.T("ASSISTENTE QSO · QRZ.COM", "QSO ASSISTANT · QRZ.COM", "QSO-ASSISTENT · QRZ.COM") : Lang.T("ASSISTENTE QSO", "QSO ASSISTANT", "QSO-ASSISTENT");
+            _call.Text = "—";
+            _call.Foreground = Muted;
+            _entityBox.IsVisible = false;
+            _badges.Children.Clear();
+            _name.Text = _qth.Text = _grid.Text = _dist.Text = "—";
+            _autoRcvd = "599"; _autoName = "";
+            RstRcvd.Text = "599"; OpName.Text = "";
+            RcvdManual = NameManual = false;
+            _rcvdAuto = _nameAuto = false;
+            Mark();
+            _hint.IsVisible = true;
+            _hint.Text = Lang.T("Scrivi o scegli un nominativo: qui compaiono nome, QTH, distanza e i QSO già fatti", "Type or pick a callsign: name, QTH, distance and earlier QSOs appear here", "Rufzeichen eingeben oder übernehmen: hier erscheinen Name, QTH, Entfernung und frühere QSOs");
+        }
+
+        /// <summary>Neues Rufzeichen: Land aus cty.dat, frühere QSOs; die QRZ-Daten kommen mit <see cref="SetDetails"/>.</summary>
+        public void SetCall(string call, string? entity, bool qrzActive, IReadOnlyList<string> workedBands, string? band)
+        {
+            Clear(qrzActive);
+            _call.Text = call;
+            _call.Foreground = Brushes.White;
+            _entityBox.IsVisible = entity != null;
+            _entity.Text = entity ?? "";
+            _hint.IsVisible = false;
+            _badges.Children.Clear();
+            bool onBand = band != null && workedBands.Contains(band);
+            if (band != null && !onBand)
+                _badges.Children.Add(Badge(Lang.T($"Nuovo su {band}", $"New on {band}", $"Neu auf {band}"), NewBg, NewFg, null));
+            if (workedBands.Count > 0)
+            {
+                var bands = new List<string>();
+                foreach (var b in workedBands) if (!bands.Contains(b)) bands.Add(b);
+                _badges.Children.Add(Badge(Lang.T($"Già collegato: {workedBands.Count}× ({string.Join(", ", bands)})", $"Worked before: {workedBands.Count}× ({string.Join(", ", bands)})", $"Schon gearbeitet: {workedBands.Count}× ({string.Join(", ", bands)})"), Ui.B(Ui.Btn), Ui.B(Ui.Text), FieldLine));
+            }
+            else
+                _badges.Children.Add(Badge(Lang.T("Primo QSO", "First QSO", "Erstes QSO"), Ui.B(Ui.Btn), Ui.B(Ui.Text), FieldLine));
+        }
+
+        private static Border Badge(string text, IBrush bg, IBrush fg, IBrush? line) => new()
+        {
+            Child = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = fg },
+            Background = bg, BorderBrush = line, BorderThickness = new Thickness(line == null ? 0 : 1), CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(9, 2), Margin = new Thickness(0, 0, 6, 4),
+        };
+
+        /// <summary>Name, QTH, Locator, Entfernung · Richtung (leere Werte = «—»).</summary>
+        public void SetDetails(string? name, string? qth, string? grid, string? dist)
+        {
+            _name.Text = string.IsNullOrWhiteSpace(name) ? "—" : name;
+            _qth.Text = string.IsNullOrWhiteSpace(qth) ? "—" : qth;
+            _grid.Text = string.IsNullOrWhiteSpace(grid) ? "—" : grid;
+            _dist.Text = string.IsNullOrWhiteSpace(dist) ? "—" : dist;
+        }
+
+        /// <summary>Rapport bzw. Name aus dem Text übernehmen, solange das Feld nicht von Hand geändert wurde.</summary>
+        public void AutoFill(string? rst, string? name)
+        {
+            if (rst != null && !RcvdManual && RstRcvd.Text != rst) { _autoRcvd = rst; RstRcvd.Text = rst; _rcvdAuto = true; }
+            if (name != null && !NameManual && OpName.Text != name) { _autoName = name; OpName.Text = name; _nameAuto = true; }
+            Mark();
+        }
+
+        /// <summary>Letzte QSOs: Uhrzeit, Rufzeichen, Band und Ergebnis der Uploads (leer = aus der Datei).</summary>
+        public void SetRecent(IEnumerable<(DateTime utc, string call, string band, string status, bool ok)> rows)
+        {
+            _recentRows.Children.Clear();
+            foreach (var (utc, call, band, status, ok) in rows)
+            {
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("44,*,46,Auto"), Margin = new Thickness(0, 3) };
+                var t = new TextBlock { Text = utc == DateTime.MinValue ? "" : utc.ToString("HH:mm", CultureInfo.InvariantCulture), FontFamily = Ui.DaMono, FontSize = 12, Foreground = Muted };
+                var c = new TextBlock { Text = call, FontFamily = Ui.DaMono, FontSize = 12, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
+                var b = new TextBlock { Text = band, FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
+                var s = new TextBlock { Text = status, FontSize = 11, Foreground = ok ? Ui.B(Ui.Good) : NewFg, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(c, 1); Grid.SetColumn(b, 2); Grid.SetColumn(s, 3);
+                g.Children.AddRange(new Control[] { t, c, b, s });
+                _recentRows.Children.Add(new Border { Child = g, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) });
+            }
+            _recentEmpty.IsVisible = _recentRows.Children.Count == 0;
+        }
+    }
+}

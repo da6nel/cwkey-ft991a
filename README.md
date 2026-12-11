@@ -4,6 +4,10 @@ Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-99
 
 ![Hauptfenster](docs/vorschau/hauptfenster.png)
 
+Beim Senden (ON AIR, Leistung/SWR/ALC, Sendefortschritt):
+
+![Senden](docs/vorschau/hauptfenster-senden.png)
+
 | Einstellungen als Seitenleiste | Funkgerät |
 |---|---|
 | ![Hauptfenster mit Einstellungen](docs/vorschau/hauptfenster-einstellungen.png) | ![Einstellungen Funkgerät](docs/vorschau/einstellungen-radio.png) |

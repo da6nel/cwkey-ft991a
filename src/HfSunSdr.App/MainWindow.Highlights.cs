@@ -1,0 +1,501 @@
+// CWKey FT-991A Edition (DA6NEL) — Neuerungen 0.7: Bandauswahl, UTC-Uhr, Rufzeichen übernehmen, QSO-Assistent,
+// letzte QSOs, ON AIR mit Messwerten und Sendefortschritt
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Layout;
+using Avalonia.Media;
+using HfSunSdr.Logging;
+using HfSunSdr.Morse;
+using HfSunSdr.Rig;
+
+namespace HfSunSdr.App
+{
+    public sealed partial class MainWindow
+    {
+        private static readonly IBrush TxOrange = new SolidColorBrush(Color.FromRgb(0xFF, 0xA6, 0x57));
+        private static readonly IBrush TxRest = new SolidColorBrush(Color.FromRgb(0x5A, 0x63, 0x70));
+        private static readonly IBrush WarnFg = new SolidColorBrush(Color.FromRgb(0xE3, 0xB3, 0x41));
+
+        // ---- Kopfzeile
+        private Border _onAir = null!, _txFrame = null!;
+        private ComboBox _bandCombo = null!;
+        private Border _bandBar = null!, _bandCw = null!, _bandMark = null!;
+        private Canvas _bandCanvas = null!;
+        private TextBlock _bandCaption = null!;
+        private Control _bandBox = null!, _meterBox = null!;
+        private ProgressBar _mPo = null!, _mSwr = null!, _mAlc = null!;
+        private TextBlock _vPo = null!, _vSwr = null!, _vAlc = null!, _swrNote = null!;
+        private TextBlock _utc = null!, _utcSub = null!;
+        private Border _bandCell = null!, _utcCellRef = null!;
+        private bool _bandUpdating;
+        private string _bandShown = "?";
+        private const double BandBarWidth = 200;
+
+        // ---- Senden
+        private bool _txShown;
+        private int _swrOver;
+        private readonly StringBuilder _txPlan = new();
+        private int _txDone;
+        private DateTime _txActive;
+        private StackPanel _txPanel = null!;
+        private TextBlock _txText = null!, _txMorse = null!;
+        private ProgressBar _txBar = null!;
+        private int _activeMacro = -1;
+
+        // ---- Rufzeichen, Assistent, letzte QSOs
+        private WrapPanel _chips = null!;
+        private Border _chipBar = null!;
+        private bool _chipsDirty;
+        private readonly StringBuilder _qsoText = new();
+        private QsoAssistant _assist = null!;
+        private readonly QrzXml _qrz = new();
+        private AdifLog _adif = new();
+        private readonly List<(DateTime utc, string call, string band, string status, bool ok)> _recent = new();
+        private DateTime _callLookupAt = DateTime.MaxValue;
+        private string _assistCall = "";
+
+        /// <summary>„40m“ → „40 m“, „70cm“ → „70 cm“.</summary>
+        private static string PrettyBand(string b) => b.EndsWith("cm", StringComparison.Ordinal) ? b[..^2] + " cm" : b.EndsWith('m') ? b[..^1] + " m" : b;
+
+        // ================================================================ Band
+
+        private Control BuildBandCell()
+        {
+            _bandCombo = new ComboBox
+            {
+                ItemsSource = BandPlan.Bands.Select(b => b.Name).ToArray(), PlaceholderText = "—", FontFamily = Ui.DaMono, FontSize = 17,
+                HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 30, Padding = new Thickness(10, 2),
+            };
+            ToolTip.SetTip(_bandCombo, Lang.T("Banda: l'apparato va all'ultima frequenza usata su quella banda (la prima volta all'inizio del segmento CW)", "Band: the radio goes to the last frequency used on that band (the first time to the start of the CW segment)", "Band: das Gerät geht auf die zuletzt benutzte Frequenz in diesem Band (beim ersten Mal an den Anfang des CW-Bereichs)"));
+            _bandCombo.SelectionChanged += async (_, _) =>
+            {
+                if (_bandUpdating || _bandCombo.SelectedItem is not string name) return;
+                var t = _engine.Tci;
+                var b = BandPlan.ByName(name);
+                if (b == null || t == null || !t.Ready || t.Trx) return;
+                if (b.Contains(t.FreqA)) return;
+                long hz = _s.BandFreqs.TryGetValue(b.Name, out long last) && b.Contains(last) ? last : b.DefaultHz;
+                await t.SetFreqAAsync(hz);
+            };
+            _bandBar = new Border { Width = BandBarWidth, Height = 8, CornerRadius = new CornerRadius(4), Background = Ui.B(Ui.Btn) };
+            _bandCw = new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = Ui.B(Ui.Accent) };
+            _bandMark = new Border { Width = 2, Height = 12, Background = Brushes.White, IsVisible = false };
+            _bandCanvas = new Canvas { Width = BandBarWidth, Height = 12 };
+            Canvas.SetTop(_bandBar, 2); Canvas.SetTop(_bandCw, 2); Canvas.SetTop(_bandMark, 0);
+            _bandCanvas.Children.AddRange(new Control[] { _bandBar, _bandCw, _bandMark });
+            _bandCaption = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), Text = " " };
+            var box = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
+            box.Children.Add(new TextBlock { Text = "BAND", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
+            box.Children.Add(_bandCombo);
+            box.Children.Add(_bandCanvas);
+            box.Children.Add(_bandCaption);
+            _bandBox = box;
+            _meterBox = BuildMeters();
+            _meterBox.IsVisible = false;
+            var host = new Grid { Margin = new Thickness(16, 6, 16, 6) };
+            host.Children.Add(_bandBox);
+            host.Children.Add(_meterBox);
+            return host;
+        }
+
+        /// <summary>Bandauswahl, Lage im Bandplan und Hinweis darunter nachführen.</summary>
+        private void ShowBand(long hz)
+        {
+            var b = hz > 0 ? BandPlan.Find(hz) : null;
+            if (b != null && (!_s.BandFreqs.TryGetValue(b.Name, out long old) || old != hz)) { _s.BandFreqs[b.Name] = hz; }
+            string key = b?.Name ?? "";
+            if (key != _bandShown)
+            {
+                _bandShown = key;
+                _bandUpdating = true;
+                _bandCombo.SelectedItem = b?.Name;
+                if (b == null) _bandCombo.SelectedIndex = -1;
+                _bandUpdating = false;
+            }
+            if (b == null)
+            {
+                _bandCw.Width = 0; _bandMark.IsVisible = false;
+                _bandCaption.Text = hz > 0 ? Lang.T("Fuori dalle bande radioamatoriali", "Outside the amateur bands", "Außerhalb der Amateurfunkbänder") : " ";
+                _bandCaption.Foreground = hz > 0 ? Ui.B(Ui.Bad) : Ui.B(Ui.Muted);
+                return;
+            }
+            double x0 = BandPlan.Position(b, b.CwLowHz) * BandBarWidth, x1 = BandPlan.Position(b, b.CwHighHz) * BandBarWidth;
+            Canvas.SetLeft(_bandCw, x0); _bandCw.Width = Math.Max(4, x1 - x0);
+            Canvas.SetLeft(_bandMark, Math.Clamp(BandPlan.Position(b, hz) * BandBarWidth - 1, 0, BandBarWidth - 2));
+            _bandMark.IsVisible = true;
+            bool cw = b.InCw(hz);
+            _bandCaption.Text = cw
+                ? Lang.T($"Nel segmento CW ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"In the CW segment ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Im CW-Bereich ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})")
+                : Lang.T($"Fuori dal segmento CW ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Outside the CW segment ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Außerhalb des CW-Bereichs ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})");
+            _bandCaption.Foreground = cw ? Ui.B(Ui.Muted) : WarnFg;
+        }
+
+        // ================================================================ UTC
+
+        private Control BuildUtcCell()
+        {
+            _utc = new TextBlock { FontFamily = Ui.DaMono, FontSize = 24, Foreground = Brushes.White, Text = "--:--:--" };
+            _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
+            var p = new StackPanel { Spacing = 1, Margin = new Thickness(16, 6, 16, 6), VerticalAlignment = VerticalAlignment.Center };
+            p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
+            p.Children.Add(_utc);
+            p.Children.Add(_utcSub);
+            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; sotto l'ora locale e il tuo locator (⚙ › Operatore)", "UTC time for the log; below it local time and your locator (⚙ › Operator)", "UTC-Zeit fürs Log; darunter Ortszeit und dein Locator (⚙ › Operator)"));
+            UpdateClock();
+            return p;
+        }
+
+        private void UpdateClock()
+        {
+            var now = DateTime.Now;
+            _utc.Text = now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            string loc = (_s.MyLocator ?? "").Trim().ToUpperInvariant();
+            _utcSub.Text = Lang.T("Locale ", "Local ", "Lokal ") + now.ToString("HH:mm", CultureInfo.InvariantCulture) + (loc.Length > 0 ? " · " + loc : "");
+        }
+
+        /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
+        private void FitWidth()
+        {
+            double z = 1;
+            try { z = Math.Max(0.5, Zoom); } catch { }
+            double w = Bounds.Width / z;
+            if (w <= 0) return;
+            if (_utcCellRef != null) _utcCellRef.IsVisible = w >= 1180;
+            if (_bandCell != null) _bandCell.IsVisible = w >= 940;
+            if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
+        }
+
+        // ================================================================ Senden: ON AIR, Messwerte, Fortschritt
+
+        private Control BuildMeters()
+        {
+            (ProgressBar bar, TextBlock val, Control row) Row(string label, IBrush color)
+            {
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("34,*,52") };
+                var l = new TextBlock { Text = label, FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
+                var b = new ProgressBar { Minimum = 0, Maximum = 1, Height = 8, MinHeight = 8, MinWidth = 0, Foreground = color, Background = Ui.B(Ui.Btn), VerticalAlignment = VerticalAlignment.Center, CornerRadius = new CornerRadius(4) };
+                var v = new TextBlock { FontFamily = Ui.DaMono, FontSize = 13, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Right, Text = "—" };
+                Grid.SetColumn(b, 1); Grid.SetColumn(v, 2);
+                g.Children.AddRange(new Control[] { l, b, v });
+                return (b, v, g);
+            }
+            var po = Row("PO", Ui.B(Ui.Good));
+            var swr = Row("SWR", WarnFg);
+            var alc = Row("ALC", Ui.B(Ui.AccentText));
+            _mPo = po.bar; _vPo = po.val; _mSwr = swr.bar; _vSwr = swr.val; _mAlc = alc.bar; _vAlc = alc.val;
+            _swrNote = new TextBlock { FontSize = 10, Foreground = WarnFg, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+            var p = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
+            p.Children.AddRange(new[] { po.row, swr.row, alc.row, (Control)_swrNote });
+            ToolTip.SetTip(p, Lang.T("Valori durante la trasmissione letti dalla radio (FT-991A: approssimati come in Hamlib)", "Values during transmit read from the radio (FT-991A: approximate, as in Hamlib)", "Messwerte beim Senden vom Gerät (FT-991A: Näherungswerte wie in Hamlib)"));
+            return p;
+        }
+
+        private Control BuildTxPanel()
+        {
+            _txText = new TextBlock { FontFamily = Ui.DaMono, FontSize = 18, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
+            _txBar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 4, MinHeight = 4, MinWidth = 0, Foreground = TxOrange, Background = Ui.B(Ui.Btn), Margin = new Thickness(0, 4, 0, 2) };
+            _txMorse = new TextBlock { FontFamily = Ui.DaMono, FontSize = 14, Foreground = TxOrange, LetterSpacing = 2 };
+            _txPanel = new StackPanel { Margin = new Thickness(2, 6, 0, 0), IsVisible = false };
+            _txPanel.Children.AddRange(new Control[] { _txText, _txBar, _txMorse });
+            ToolTip.SetTip(_txPanel, Lang.T("Trasmissione in corso: in arancione il testo già trasmesso, sottolineato il carattere attuale (Esc ferma)", "Transmitting: already sent text in orange, current character underlined (Esc stops)", "Sendet gerade: Gesendetes in Orange, das aktuelle Zeichen unterstrichen (Esc bricht ab)"));
+            return _txPanel;
+        }
+
+        /// <summary>Neuer Text geht raus: an den geplanten Text anhängen (oder neu beginnen, wenn gerade nichts läuft).</summary>
+        private void BeginTx(string text)
+        {
+            bool idle = _txPlan.Length == 0 || _txDone >= NonSpace(_txPlan.ToString());
+            if (idle) { _txPlan.Clear(); _txDone = 0; }
+            if (_txPlan.Length > 0) _txPlan.Append(' ');
+            _txPlan.Append(text.ToUpperInvariant().Replace("|", ""));
+            _txActive = DateTime.UtcNow;
+            RenderTx();
+        }
+
+        private static int NonSpace(string s) { int n = 0; foreach (char c in s) if (!char.IsWhiteSpace(c)) n++; return n; }
+
+        private void OnTxEcho(string c)
+        {
+            if (_txPlan.Length == 0) return;
+            foreach (char ch in c) if (!char.IsWhiteSpace(ch) && ch != '|') _txDone++;
+            _txActive = DateTime.UtcNow;
+            RenderTx();
+        }
+
+        private void EndTx()
+        {
+            _txPlan.Clear(); _txDone = 0;
+            _txPanel.IsVisible = false;
+            _echo.IsVisible = true;
+            SetActiveMacro(-1);
+        }
+
+        private void RenderTx()
+        {
+            string plan = _txPlan.ToString();
+            int total = NonSpace(plan);
+            if (total == 0) { _txPanel.IsVisible = false; _echo.IsVisible = true; return; }
+            int done = Math.Min(_txDone, total);
+            var inl = new InlineCollection();
+            var sb = new StringBuilder();
+            int k = 0, state = 0;   // 0 gesendet, 1 aktuell, 2 Rest
+            char current = '\0';
+            void Flush()
+            {
+                if (sb.Length == 0) return;
+                var r = new Run(sb.ToString()) { Foreground = state == 0 ? TxOrange : TxRest };
+                inl.Add(r); sb.Clear();
+            }
+            foreach (char ch in plan)
+            {
+                int st = char.IsWhiteSpace(ch) ? (k < done ? 0 : 2) : k < done ? 0 : k == done ? 1 : 2;
+                if (st == 1)
+                {
+                    Flush();
+                    current = ch;
+                    inl.Add(new Run(ch.ToString()) { Foreground = Brushes.White, FontWeight = FontWeight.Bold, TextDecorations = TextDecorations.Underline });
+                    state = 2;
+                    k++;
+                    continue;
+                }
+                if (st != state) { Flush(); state = st; }
+                sb.Append(ch);
+                if (!char.IsWhiteSpace(ch)) k++;
+            }
+            Flush();
+            _txText.Inlines = inl;
+            _txBar.Value = total == 0 ? 0 : (double)done / total;
+            _txMorse.Text = current != '\0' && MorseCode.Encode.TryGetValue(current, out var code)
+                ? current + "   " + string.Join(' ', code.Select(e => e == '.' ? '·' : '−'))
+                : " ";
+            _txPanel.IsVisible = true;
+            _echo.IsVisible = false;
+        }
+
+        private void SetActiveMacro(int i)
+        {
+            if (_activeMacro == i) return;
+            if (_activeMacro >= 0 && _activeMacro < 8) { _macroButtons[_activeMacro].ClearValue(Button.BorderBrushProperty); _macroButtons[_activeMacro].ClearValue(Button.BorderThicknessProperty); }
+            _activeMacro = i;
+            if (i >= 0 && i < 8) { _macroButtons[i].BorderBrush = TxOrange; _macroButtons[i].BorderThickness = new Thickness(1.5); }
+        }
+
+        /// <summary>Alle 120 ms: ON AIR, Rahmen, Messwerte, SWR-Grenze, Ende des Sendens.</summary>
+        private void UpdateTx()
+        {
+            var t = _engine.Tci;
+            bool tx = t != null && t.Ready && t.Trx;
+            if (tx != _txShown)
+            {
+                _txShown = tx;
+                _onAir.IsVisible = tx;
+                _txFrame.BorderThickness = new Thickness(tx ? 3 : 0);
+                _bandBox.IsVisible = !tx;
+                _meterBox.IsVisible = tx;
+                _swrOver = 0;
+                _swrNote.IsVisible = false;
+            }
+            if (tx)
+            {
+                _txActive = DateTime.UtcNow;
+                var m = t as ITxMeters;
+                double po = m?.TxPowerW ?? double.NaN, swr = m?.TxSwr ?? double.NaN, alc = m?.TxAlc ?? double.NaN;
+                _mPo.Value = double.IsNaN(po) ? 0 : Math.Clamp(po / 100.0, 0, 1);
+                _vPo.Text = double.IsNaN(po) ? "—" : $"{po:0} W";
+                _mSwr.Value = double.IsNaN(swr) ? 0 : Math.Clamp((swr - 1) / 2.0, 0, 1);
+                _vSwr.Text = double.IsNaN(swr) ? "—" : swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+                _mAlc.Value = double.IsNaN(alc) ? 0 : alc;
+                _vAlc.Text = double.IsNaN(alc) ? "—" : alc < 0.5 ? "OK" : $"{alc * 100:0} %";
+                double lim = _s.SwrLimit;
+                // nur wenn CWKey selbst sendet (nicht beim Abstimmen des Tuners oder Senden aus einem anderen Programm)
+                if (!double.IsNaN(swr) && lim >= 1.1 && _txPlan.Length > 0)
+                {
+                    _swrNote.IsVisible = swr >= lim * 0.8;
+                    _swrNote.Text = Lang.T($"SWR alto – limite {lim:0.0}", $"High SWR – limit {lim:0.0}", $"SWR hoch – Grenze {lim:0.0}".Replace('.', ','));
+                    // zwei Messungen hintereinander über der Grenze: Senden abbrechen
+                    _swrOver = swr > lim ? _swrOver + 1 : 0;
+                    if (_swrOver >= 2)
+                    {
+                        _swrOver = 0;
+                        StopTx();
+                        string v = swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+                        Flash(Lang.T($"SWR {v} sopra il limite: trasmissione fermata – controlla antenna e accordatore", $"SWR {v} above the limit: transmission stopped – check antenna and tuner", $"SWR {v} über der Grenze: Senden abgebrochen – Antenne und Tuner prüfen"), 10, error: true);
+                        Log($"SWR {v} > {lim:0.0}: TX stop");
+                    }
+                }
+            }
+            else if (_txPlan.Length > 0 && _engine.TxQueueEmpty && (DateTime.UtcNow - _txActive).TotalSeconds > 1.5) EndTx();
+            else if (_txPlan.Length > 0 && (DateTime.UtcNow - _txActive).TotalSeconds > 20) EndTx();   // nichts mehr gehört
+        }
+
+        // ================================================================ Rufzeichen aus dem Text
+
+        private Control BuildChips()
+        {
+            _chips = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var label = new TextBlock { Text = Lang.T("Nominativi nel testo:", "Callsigns in the text:", "Rufzeichen erkannt – übernehmen:"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            var row = new DockPanel { Margin = new Thickness(12, 6, 8, 6) };
+            DockPanel.SetDock(label, Dock.Left);
+            row.Children.Add(label); row.Children.Add(_chips);
+            _chipBar = new Border { Child = row, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 1, 0, 0), IsVisible = false };
+            ToolTip.SetTip(_chipBar, Lang.T("Clic: il nominativo va nella casella (verde = nel database SCP, «?» = correzione proposta)", "Click: the callsign goes to the box (green = in the SCP database, \"?\" = suggested correction)", "Klick: Rufzeichen ins Feld übernehmen (grün = in der SCP-Datenbank, „?“ = vorgeschlagene Korrektur)"));
+            return _chipBar;
+        }
+
+        private void UpdateChips()
+        {
+            _chipsDirty = false;
+            var cty = _engine.Cty;
+            var db = _engine.Calls;
+            int n = Math.Min(_rxText.Length, 500);
+            string recent = _rxText.ToString(_rxText.Length - n, n);
+            var calls = cty == null ? new List<string>() : QsoText.Calls(recent, w => cty.Check(w).Valid, _s.MyCall, 4);
+            var items = new List<(string call, int kind)>();   // 0 bekannt, 1 unbekannt, 2 Korrektur
+            foreach (var c in calls)
+            {
+                bool known = db?.Contains(c) == true;
+                items.Add((c, known ? 0 : 1));
+                if (!known && db?.Correct(c) is { } fix && fix != c && !calls.Contains(fix) && !items.Any(x => x.call == fix)) items.Add((fix, 2));
+            }
+            _chips.Children.Clear();
+            foreach (var (call, kind) in items.Take(5))
+            {
+                bool cur = string.Equals(call, _s.Call, StringComparison.OrdinalIgnoreCase);
+                var b = new Button
+                {
+                    Content = kind == 2 ? call + " ?" : call, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
+                    CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1),
+                    Background = cur ? Ui.B(Ui.Accent) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
+                    BorderBrush = cur ? Ui.B(Ui.Accent) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
+                    Foreground = cur ? Brushes.White : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
+                };
+                string pick = call;
+                b.Click += (_, _) => { _call.Text = pick; _chipsDirty = true; };
+                _chips.Children.Add(b);
+            }
+            _chipBar.IsVisible = _chips.Children.Count > 0;
+        }
+
+        // ================================================================ QSO-Assistent
+
+        private Control BuildAssistant()
+        {
+            _assist = new QsoAssistant { Margin = new Thickness(10, 2, 0, 0), IsVisible = _s.QsoAssistOn };
+            _assist.RstSent.Text = _s.Rst;
+            _assist.RstSent.TextChanged += (_, _) =>
+            {
+                string r = (_assist.RstSent.Text ?? "").Trim().ToUpperInvariant();
+                if (r.Length > 0 && r != _s.Rst) { _s.Rst = r; _dirty = true; }
+            };
+            _qrz.SetLogin(_s.QrzUser, _s.QrzPassword);
+            _assist.Clear(QrzActive);
+            // ADIF-Datei im Hintergrund lesen: schon gearbeitet und die letzten QSOs
+            string file = string.IsNullOrWhiteSpace(_s.LogFile) ? DefaultLogFile() : _s.LogFile;
+            Task.Run(() => AdifLog.Load(file)).ContinueWith(t =>
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    _adif = t.Result;
+                    foreach (var q in _adif.Recent(5).AsEnumerable().Reverse()) _recent.Insert(0, (q.Utc, q.Call, PrettyBand(q.Band), "", true));
+                    ShowRecent();
+                    if (_s.Call.Length > 0) OnCallChanged();
+                });
+            }, TaskScheduler.Default);
+            return _assist;
+        }
+
+        private bool QrzActive => _s.QrzLookupOn && _qrz.HasLogin;
+
+        private void ShowRecent() => _assist.SetRecent(_recent.Take(6));
+
+        /// <summary>Rufzeichen geändert: nach kurzer Pause Assistent füllen (beim Tippen nicht bei jedem Buchstaben).</summary>
+        private void CallEdited(bool fresh)
+        {
+            if (fresh)
+            {
+                // der Rapport kam oft schon vor dem Rufzeichen: die letzten Zeilen gehören zum QSO
+                _qsoText.Clear();
+                int n = Math.Min(_rxText.Length, 300);
+                _qsoText.Append(_rxText.ToString(_rxText.Length - n, n));
+            }
+            _callLookupAt = DateTime.UtcNow.AddMilliseconds(500);
+            _chipsDirty = true;
+        }
+
+        private void CheckCallLookup()
+        {
+            if (DateTime.UtcNow < _callLookupAt) return;
+            _callLookupAt = DateTime.MaxValue;
+            OnCallChanged();
+        }
+
+        private async void OnCallChanged()
+        {
+            string call = (_s.Call ?? "").Trim().ToUpperInvariant();
+            if (call == _assistCall && call.Length > 0) return;
+            _assistCall = call;
+            _qrz.SetLogin(_s.QrzUser, _s.QrzPassword);
+            if (call.Length < 3) { _assist.Clear(QrzActive); return; }
+            var ent = _engine.Cty?.Lookup(call);
+            var worked = _adif.Worked(call).Select(q => PrettyBand(q.Band)).Where(b => b.Length > 0).ToList();
+            long hz = _engine.Tci?.Ready == true ? _engine.Tci.FreqA : 0;
+            string band = PrettyBand(Adif.Band(hz));
+            _assist.SetCall(call, ent == null ? null : $"{ent.Prefix} · {ent.Continent}", QrzActive, worked, band.Length > 0 ? band : null);
+            if (ent != null) ToolTip.SetTip(_assist, $"{ent.Name} · CQ {ent.CqZone} · ITU {ent.ItuZone}");
+            // ohne QRZ: Entfernung grob bis zur Mitte des Landes
+            string? dist = ent != null && (ent.Lat != 0 || ent.Lon != 0) ? Dist(ent.Lat, ent.Lon, approx: true) : null;
+            _assist.SetDetails(null, ent?.Name, null, dist);
+            AutoFillFromText();
+            if (!QrzActive) return;
+            var info = await _qrz.LookupAsync(call);
+            if (call != _assistCall) return;   // inzwischen ein anderes Rufzeichen
+            if (info == null)
+            {
+                if (_qrz.LastError.Length > 0) Log("QRZ XML: " + _qrz.LastError);
+                return;
+            }
+            string? d2 = Locator.TryParse(info.Grid, out double la, out double lo) ? Dist(la, lo, false)
+                : info.Lat != 0 || info.Lon != 0 ? Dist(info.Lat, info.Lon, false) : dist;
+            _assist.SetDetails(info.Name, info.Qth.Length > 0 ? info.Qth : ent?.Name, info.Grid, d2);
+            string first = QrzXml.FirstName(info.Name);
+            if (first.Length > 0 && QsoText.Name(_qsoText.ToString()) == null) _assist.AutoFill(null, first);
+        }
+
+        /// <summary>Entfernung und Richtung vom eigenen Locator; null ohne eigenen Locator.</summary>
+        private string? Dist(double lat, double lon, bool approx)
+        {
+            if (!Locator.TryParse(_s.MyLocator, out double myLat, out double myLon)) return null;
+            var (km, deg) = Locator.DistanceBearing(myLat, myLon, lat, lon);
+            return (approx ? "≈ " : "") + $"{km:0} km · {deg:0}°";
+        }
+
+        private void AutoFillFromText()
+        {
+            if (_s.Call.Length == 0 || _assist == null) return;
+            string t = _qsoText.ToString();
+            _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t));
+        }
+
+        /// <summary>Nach dem Loggen: in die Liste der letzten QSOs und ins „schon gearbeitet“.</summary>
+        private void AddRecent(Qso q, IReadOnlyList<(string name, bool ok)> results)
+        {
+            long hz = q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz;
+            string band = Adif.Band(hz);
+            _adif.Add(new LoggedQso(q.Call, band, q.StartUtc, q.Name));
+            static string Short(string n) => n switch { "QRZ.com" => "QRZ", "Club Log" => "CL", "Log4OM" => "L4OM", _ => n };
+            string status = results.Count == 0 ? Lang.T("file ✓", "file ✓", "Datei ✓") : string.Join(" ", results.Select(r => Short(r.name) + (r.ok ? " ✓" : " ✗")));
+            _recent.Insert(0, (q.StartUtc, q.Call, PrettyBand(band), status, results.All(r => r.ok)));
+            if (_recent.Count > 20) _recent.RemoveAt(_recent.Count - 1);
+            ShowRecent();
+        }
+    }
+}

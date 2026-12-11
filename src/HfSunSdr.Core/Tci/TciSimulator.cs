@@ -36,6 +36,8 @@ namespace HfSunSdr.Tci
         public string Text { get; set; } = "CQ CQ DE IK0ABC IK0ABC K";
         /// <summary>Ritardo PTT → CW impostato dal programma (CW_MACROS_DELAY), in ms.</summary>
         public int CwDelayMs { get; set; }
+        /// <summary>Pause zwischen zwei Zeichen des Echos (CW_MON) in ms.</summary>
+        public int CharDelayMs { get; set; } = 60;
         public double Wpm { get; set; } = 20;
         public double PitchHz { get; set; } = 620;
         public double SnrDb { get; set; } = 15;
@@ -192,11 +194,14 @@ namespace HfSunSdr.Tci
                                 {
                                     await Send("trx:0,true;");
                                     await Task.Delay(CwDelayMs, ct);
+                                    int sent = 0;
                                     foreach (char c in text)
                                     {
                                         if (c == '|' || c == '<' || c == '>') continue;
                                         await Send($"cw_mon:{c};");
-                                        await Task.Delay(60, ct);
+                                        // Messwerte beim Senden wie ExpertSDR3 (TX_SENSORS), etwa alle 200 ms
+                                        if (sent++ % 3 == 0) await Send("tx_sensors:0,-20.0,48.0,50.0,1.4;");
+                                        await Task.Delay(CharDelayMs, ct);
                                     }
                                     await Send("cw_macros_empty:0;");
                                     await Task.Delay(200, ct);

@@ -103,6 +103,31 @@ namespace HfSunSdr.Yaesu
             return -73 + 70;
         }
 
+        /// <summary>Stützpunkte (Rohwert 0…255 → Wert) linear verbinden.</summary>
+        private static double Interp((int raw, double v)[] cal, int raw)
+        {
+            raw = Math.Clamp(raw, 0, 255);
+            for (int i = 1; i < cal.Length; i++)
+                if (raw <= cal[i].raw)
+                {
+                    var (r0, v0) = cal[i - 1];
+                    var (r1, v1) = cal[i];
+                    return v0 + (v1 - v0) * (raw - r0) / Math.Max(1, r1 - r0);
+                }
+            return cal[^1].v;
+        }
+
+        /// <summary>«RM5nnn»: Ausgangsleistung in Watt (Näherung, Stützpunkte wie in Hamlib für den FT-991).</summary>
+        public static double PowerW(int raw) => Interp(PowerCal, raw);
+        private static readonly (int raw, double v)[] PowerCal = { (0, 0), (10, 0.8), (50, 8), (100, 26), (150, 54), (200, 92), (250, 140), (255, 154) };
+
+        /// <summary>«RM6nnn»: Stehwellenverhältnis (Näherung, Stützpunkte wie in Hamlib für den FT-991).</summary>
+        public static double Swr(int raw) => Interp(SwrCal, raw);
+        private static readonly (int raw, double v)[] SwrCal = { (0, 1.0), (26, 1.2), (52, 1.5), (89, 2.0), (126, 3.0), (173, 4.0), (236, 5.0), (255, 25.0) };
+
+        /// <summary>«RM4nnn»: ALC von 0 bis 1.</summary>
+        public static double Alc(int raw) => Math.Clamp(raw, 0, 255) / 255.0;
+
         /// <summary>«KP»: 00 = 300 Hz … 75 = 1050 Hz in 10-Hz-Schritten.</summary>
         public static int PitchFromKp(int kp) => 300 + 10 * Math.Clamp(kp, 0, 75);
         public static int KpFromPitch(int hz) => Math.Clamp((int)Math.Round((hz - 300) / 10.0), 0, 75);

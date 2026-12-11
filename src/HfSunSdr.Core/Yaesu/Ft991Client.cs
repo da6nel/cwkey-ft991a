@@ -18,7 +18,7 @@ namespace HfSunSdr.Yaesu
     /// CAT RATE, hier Standard 38400 Baud, 8N2 wie in Hamlib), Abfrage alle 200 ms. CW über den Textspeicher (KM/KY) oder DTR/RTS.
     /// Die COM-Schnittstelle gehört dann dem Programm allein; zum Teilen mit anderen Programmen <see cref="RigctldClient"/> nehmen.
     /// </summary>
-    public sealed class Ft991Client : ClassicRadio
+    public sealed class Ft991Client : ClassicRadio, Rig.ITxMeters
     {
         private readonly string _catPort;
         private readonly int _baud;
@@ -42,6 +42,10 @@ namespace HfSunSdr.Yaesu
             _baud = baud <= 0 ? 38400 : baud;
             _memorySlot = Math.Clamp(memorySlot, 1, 5);
         }
+
+        public double TxPowerW { get; private set; } = double.NaN;
+        public double TxSwr { get; private set; } = double.NaN;
+        public double TxAlc { get; private set; } = double.NaN;
 
         public override string LinkName => "CAT";
         public override string Endpoint => $"{_catPort} {_baud}";
@@ -149,7 +153,9 @@ namespace HfSunSdr.Yaesu
                     tick++;
                     // schnell: Frequenz, Betriebsart, Senden; langsamer: der Rest
                     string q = "FA;MD0;TX;";
-                    if (tick % 2 == 0) q += "SM0;";
+                    if (tick % 2 == 0 && !Trx) q += "SM0;";
+                    // beim Senden: ALC, Leistung und SWR für die Anzeige im Hauptfenster
+                    if (Trx) q += "RM4;RM5;RM6;";
                     if (tick % 5 == 0) q += "FB;FT;KS;KP;BI;XT;";
                     if (!Ready && tick % 10 == 0) q += "ID;";
                     if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen"));
@@ -202,7 +208,12 @@ namespace HfSunSdr.Yaesu
                     }
                     break;
                 case "TX":
-                    if (arg.Length >= 1) { bool tx = arg[0] != '0'; if (tx != Trx) { Trx = tx; changed = true; } }
+                    if (arg.Length >= 1)
+                    {
+                        bool tx = arg[0] != '0';
+                        if (tx != Trx) { Trx = tx; changed = true; }
+                        if (!tx) TxPowerW = TxSwr = TxAlc = double.NaN;
+                    }
                     break;
                 case "FT":
                     if (arg.Length >= 1) { bool sp = arg[0] is '1' or '3'; if (sp != Split) { Split = sp; changed = true; } }
@@ -218,6 +229,15 @@ namespace HfSunSdr.Yaesu
                     break;
                 case "XT":
                     if (arg.Length >= 1) { bool x = arg[0] == '1'; if (x != Xit) { Xit = x; changed = true; } }
+                    break;
+                case "RM":
+                    // «RM» + Messgerät (4 ALC, 5 PO, 6 SWR) + Rohwert 000…255
+                    if (Trx && arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1, 3), out int rm))
+                    {
+                        if (arg[0] == '4') TxAlc = YaesuCat.Alc(rm);
+                        else if (arg[0] == '5') TxPowerW = YaesuCat.PowerW(rm);
+                        else if (arg[0] == '6') TxSwr = YaesuCat.Swr(rm);
+                    }
                     break;
                 case "SM":
                     if (arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1), out int sm)) RxDbm = YaesuCat.SMeterDbm(sm);

@@ -21,7 +21,7 @@ namespace HfSunSdr.Tci
     /// velocità CW, livello del segnale), riceve l'audio di ricezione e manda il testo CW al keyer della radio.
     /// Si ricollega da solo quando il collegamento cade.
     /// </summary>
-    public sealed class TciClient : Rig.IRadio
+    public sealed class TciClient : Rig.IRadio, Rig.ITxMeters
     {
         private readonly string _host;
         private readonly int _port;
@@ -95,6 +95,15 @@ namespace HfSunSdr.Tci
         public bool RxFilterKnown { get; private set; }
         public IReadOnlyList<string> Modulations => _modulations;
         private readonly List<string> _modulations = new();
+
+        private double _txPower = double.NaN, _txSwr = double.NaN;
+        private DateTime _txAt;
+        private bool TxFresh => Trx && DateTime.UtcNow - _txAt < TimeSpan.FromSeconds(2);
+        /// <summary>Leistung beim Senden (TX_SENSORS, TCI 2.x), NaN beim Empfang.</summary>
+        public double TxPowerW => TxFresh ? _txPower : double.NaN;
+        public double TxSwr => TxFresh ? _txSwr : double.NaN;
+        /// <summary>ALC meldet der TCI nicht.</summary>
+        public double TxAlc => double.NaN;
 
         private float _rxDbm = float.NaN;
         private DateTime _rxDbmAt;
@@ -276,6 +285,13 @@ namespace HfSunSdr.Tci
                     // TCI 2.x: RX_SENSORS:ricevitore,dBm;
                     if (a.Length >= 2 && Rx(a[0]) && TryFloat(a[1], out float dbm)) { _rxDbm = dbm; _rxDbmAt = DateTime.UtcNow; }
                     return false;
+                case "tx_sensors":
+                    // TCI 2.x: TX_SENSORS:trx,Mikrofon dBm,Leistung W,Spitze W,SWR;
+                    if (a.Length >= 5 && Rx(a[0]) && TryFloat(a[3], out float pk) && TryFloat(a[4], out float swr))
+                    {
+                        _txPower = pk; _txSwr = swr; _txAt = DateTime.UtcNow;
+                    }
+                    return false;
                 case "rx_channel_sensors":
                 case "rx_smeter":
                     // RX_CHANNEL_SENSORS / RX_SMETER (TCI 1.x): ricevitore,canale,dBm;
@@ -291,6 +307,7 @@ namespace HfSunSdr.Tci
         private async Task OnReadyAsync()
         {
             await SendAsync("rx_sensors_enable:true,200;");
+            await SendAsync("tx_sensors_enable:true,200;");
             if (AudioWanted) await StartAudioAsync();
             if (IqWanted > 0) await StartIqAsync(IqWanted);
             Changed();

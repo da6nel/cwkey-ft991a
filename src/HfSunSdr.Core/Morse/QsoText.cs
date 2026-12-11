@@ -1,0 +1,66 @@
+// CWKey FT-991A Edition (DA6NEL) — Rapport, Name und Rufzeichen aus dem dekodierten Text
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace HfSunSdr.Morse
+{
+    /// <summary>
+    /// Liest aus dem dekodierten Text, was die Gegenstation gegeben hat: Rapport («UR RST 579», «5NN»), Name
+    /// («NAME PETER», «OP PETER») und die Rufzeichen, die darin vorkommen.
+    /// </summary>
+    public static class QsoText
+    {
+        // Rapport: nach RST/UR/RPRT, oder für sich allein in der typischen Form; N und T stehen für 9 und 0
+        private static readonly Regex RstRe = new(@"\b(?:RST|UR|RPRT|RPT)(?:\s+(?:IS|RST|UR))*\s+([1-5][1-9NT][1-9NT])\b", RegexOptions.Compiled);
+        private static readonly Regex NameRe = new(@"\b(?:NAME|NAME\s+IS|NM|OP|OPR|OP\s+IS)\s+(?:HR\s+|IS\s+)?([A-Z]{2,12})\b", RegexOptions.Compiled);
+        private static readonly HashSet<string> NotNames = new(StringComparer.Ordinal) { "HR", "IS", "ES", "DE", "QTH", "RST", "UR", "TNX", "FER", "HW", "BK", "KN", "K" };
+
+        /// <summary>Der zuletzt gegebene Rapport (5NN → 599), null wenn keiner im Text steht.</summary>
+        public static string? Rst(string text)
+        {
+            string? last = null;
+            foreach (Match m in RstRe.Matches((text ?? "").ToUpperInvariant())) last = m.Groups[1].Value;
+            return last?.Replace('N', '9').Replace('T', '0');
+        }
+
+        /// <summary>Der zuletzt genannte Name, null wenn keiner im Text steht.</summary>
+        public static string? Name(string text)
+        {
+            string? last = null;
+            foreach (Match m in NameRe.Matches((text ?? "").ToUpperInvariant()))
+                if (!NotNames.Contains(m.Groups[1].Value)) last = m.Groups[1].Value;
+            return last;
+        }
+
+        /// <summary>
+        /// Wörter des Textes, die wie Rufzeichen aussehen und gültig sind, neueste zuerst, ohne Doppelte und ohne das
+        /// eigene Rufzeichen. <paramref name="valid"/> prüft ein Wort (z. B. mit cty.dat).
+        /// </summary>
+        public static List<string> Calls(string text, Func<string, bool> valid, string myCall, int max = 4)
+        {
+            var found = new List<string>();
+            string t = (text ?? "").ToUpperInvariant();
+            int i = t.Length - 1;
+            string me = (myCall ?? "").Trim().ToUpperInvariant();
+            while (i >= 0 && found.Count < max)
+            {
+                while (i >= 0 && !In(t[i])) i--;
+                int end = i;
+                while (i >= 0 && In(t[i])) i--;
+                if (end < 0) break;
+                string w = t.Substring(i + 1, end - i).Trim('/');
+                if (w.Length < 3 || w == me || found.Contains(w)) continue;
+                bool digit = false, letter = false;
+                foreach (char c in w) { if (char.IsAsciiDigit(c)) digit = true; else if (char.IsAsciiLetter(c)) letter = true; }
+                if (!digit || !letter) continue;
+                if (valid(w)) found.Add(w);
+            }
+            return found;
+        }
+
+        private static bool In(char c) => char.IsAsciiLetterOrDigit(c) || c == '/';
+    }
+}
