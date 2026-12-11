@@ -17,6 +17,7 @@
 </details>
 
 ### Neu in 0.8.1
+- **Deutsches Handbuch** zur FT-991A Edition als PDF (`CWKey-FT991A-Handbuch.pdf`, unten bei den Dateien): alle Weiterentwicklungen mit Bedienung – FT-991A anschließen, Hauptfenster, QSO-Assistent, Senden und SWR-Grenze, Makro-Ebenen, Loggen, Contest mit Cabrillo-Export, Einstellungen und Tastenkürzel.
 - **Ebene 3 mit F9 und F10**: **F9 · Log QSO +** loggt ins Contest-Logbuch, zählt die Nummer weiter und leert Rufzeichen, Rapport und Austausch fürs nächste QSO. **F10 · Log QSO DEL** verwirft ein QSO, das nicht zustande kam: nichts wird geloggt, die Nummer bleibt für die nächste Station. Beides auch über die Tasten F9 und F10.
 - **Contest-Logbuch bearbeiten**: Stift oder Doppelklick ändert eine Zeile (Nummer, Zeit, Frequenz, Rufzeichen, Rapporte, Austausch), der Papierkorb löscht nach Rückfrage. Neu: **Contest-Zeitraum** (UTC) – QSOs außerhalb erscheinen grau durchgestrichen und lassen sich vor dem Export auf einmal löschen. Vor jeder Änderung wird die Datei als .bak gesichert.
 - Der Knopf in der lila Leiste heißt jetzt „Contest-Logbuch“.

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>CWKey FT-991A Edition – Handbuch</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-center { content: counter(page); } }
+* { box-sizing: border-box; }
+body { font-family: "Inter", "Segoe UI", "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1b1f24; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 4mm; color: #0d2240; page-break-before: always; padding-top: 2mm; border-bottom: 2px solid #1f6feb; padding-bottom: 2mm; }
+h1.first { page-break-before: avoid; }
+h2 { font-size: 13.5pt; margin: 6mm 0 2mm; color: #0d2240; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; color: #1b1f24; page-break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+code, .k { font-family: "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace; font-size: 9.5pt; background: #eef2f7; border-radius: 3px; padding: 0 1.2mm; }
+.k { border: 1px solid #c9d3df; background: #f6f8fa; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; page-break-inside: auto; }
+th, td { border: 1px solid #d0d7de; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+th { background: #eef2f7; color: #0d2240; }
+tr { page-break-inside: avoid; }
+figure { margin: 3mm 0 4mm; page-break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #c9d3df; border-radius: 4px; display: block; }
+figure.half img { width: 62%; margin: 0 auto; }
+figure.narrow img { width: 34%; margin: 0 auto; }
+figcaption { font-size: 9pt; color: #57606a; margin-top: 1.5mm; text-align: center; }
+.box { border-left: 4px solid #1f6feb; background: #f1f6fd; padding: 2.5mm 4mm; margin: 3mm 0; page-break-inside: avoid; }
+.warn { border-left-color: #d29922; background: #fdf8ec; }
+.new { display: inline-block; font-size: 8pt; font-weight: 700; color: #fff; background: #1f6feb; border-radius: 3px; padding: 0 1.5mm; margin-left: 1.5mm; vertical-align: 1px; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .t1 { font-size: 30pt; font-weight: 800; color: #0d2240; line-height: 1.1; }
+.cover .t2 { font-size: 16pt; color: #1f6feb; margin: 3mm 0 10mm; }
+.cover .meta { font-size: 11pt; color: #57606a; line-height: 1.7; }
+.cover img { width: 100%; border: 1px solid #c9d3df; border-radius: 4px; margin: 8mm 0; }
+.toc { columns: 2; column-gap: 10mm; font-size: 10.5pt; }
+.toc div { margin-bottom: 1.2mm; }
+.small { font-size: 9pt; color: #57606a; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="t1">CWKey<br>FT-991A Edition</div>
+  <div class="t2">Handbuch für die Weiterentwicklung von DA6NEL</div>
+  <img src="img/main.png" alt="Hauptfenster von CWKey FT-991A Edition">
+  <div class="meta">
+    Version 0.8.1 · Dezember 2026<br>
+    Daniel Gappel, DA6NEL · DOK S55 · JO60PU · da6nel@darc.de<br>
+    Quelltext und Downloads: github.com/da6nel/cwkey-ft991a<br>
+    Grundlage: CWKey von Ivan IZ0JNY mit Costantino Cerrotta IC8TEM · Lizenz GNU GPL 3.0
+  </div>
+</section>
+
+<h1 class="first" style="page-break-before: always;">Inhalt</h1>
+<div class="toc">
+  <div>1 · Überblick und Neuerungen</div>
+  <div>2 · Installation und Update</div>
+  <div>3 · FT-991A anschließen</div>
+  <div>4 · Das Hauptfenster</div>
+  <div>5 · QSO-Assistent und letzte QSOs</div>
+  <div>6 · Senden</div>
+  <div>7 · Makros und Makro-Ebenen</div>
+  <div>8 · QSOs loggen</div>
+  <div>9 · Contest</div>
+  <div>10 · Einstellungen im Überblick</div>
+  <div>11 · Tastenkürzel</div>
+  <div>12 · Grenzen, Tipps, Hilfe</div>
+  <div>13 · Dank und Lizenz</div>
+</div>
+
+<h1>1 · Überblick und Neuerungen</h1>
+<p>CWKey ist ein Decoder, Skimmer und Keyer für Telegrafie (CW). Das Original von Ivan IZ0JNY und Costantino IC8TEM arbeitet mit SunSDR (TCI) und FlexRadio. Die <strong>FT-991A Edition</strong> ist eine Weiterentwicklung für das <strong>Yaesu FT-991A</strong> mit deutscher Oberfläche und vielen Erweiterungen für den Alltag am Gerät, fürs Loggen und für Contests.</p>
+<p>Die Bedienung des Decoders, des Skimmers und des Wasserfalls ist im Original-Handbuch beschrieben (<code>docs/CWKey-Manual.pdf</code>, englisch, bzw. <code>CWKey-Manuale.pdf</code>, italienisch). Dieses Handbuch beschreibt, was in der FT-991A Edition dazugekommen ist und wie man es benutzt.</p>
+
+<h2>Was die FT-991A Edition kann</h2>
+<table>
+<tr><th style="width:22%">Bereich</th><th>Neuerung</th><th style="width:11%">ab</th></tr>
+<tr><td>Funkgerät</td><td>Steuerung des FT-991A per CAT (COM-Schnittstelle) oder über Hamlib <code>rigctld</code>; Empfangsaudio über den eingebauten USB Audio CODEC; Senden über den Keyer des Geräts, DTR/RTS oder als Ton über die Soundkarte (DATA)</td><td>0.6</td></tr>
+<tr><td>Oberfläche</td><td>Deutsche Oberfläche, Einstellungen als Seitenleiste mit Erklärung unter jeder Einstellung, Hinweise der unteren Leiste in der Statuszeile</td><td>0.6 / 0.7.1</td></tr>
+<tr><td>Logbuch</td><td>Upload ins QRZ.com-Logbuch und zu Club Log, Infoleiste nach dem Loggen</td><td>0.6</td></tr>
+<tr><td>Kopfzeile</td><td>Abstimmen per Mausrad auf jeder Ziffer, Bandauswahl als Liste mit Bandplan-Balken, UTC-Uhr mit Ortszeit und Locator</td><td>0.7</td></tr>
+<tr><td>QSO-Assistent</td><td>Land, Entfernung und Richtung, „Neu auf Band“, „Schon gearbeitet“, Name/QTH/Locator von QRZ.com, Rapport und Name aus dem Text, Knopf „QRZ.com ↗“</td><td>0.7 / 0.8</td></tr>
+<tr><td>Rufzeichen</td><td>Erkannte Rufzeichen als Knöpfe unter dem Text, mit Korrekturvorschlag</td><td>0.7</td></tr>
+<tr><td>Senden</td><td>Frequenzfeld pulsiert rot mit „ON AIR“, Leistung/SWR/ALC, Abbruch bei zu hohem SWR, Sendefortschritt mit aktuellem Zeichen und Morsezeichen</td><td>0.7 / 0.8</td></tr>
+<tr><td>Makros</td><td>Drei Ebenen (Standard, Ragchew, Contest), neue Platzhalter {GM}, {OPNAME}, {QTH}, {LOC}, {EXCH}</td><td>0.8</td></tr>
+<tr><td>Contest</td><td>Vorgaben für DARC-Contests, laufende Nummer, eigenes Contest-Logbuch, F9 „Log QSO +“ und F10 „Log QSO DEL“, Doppelte, Bearbeiten, Contest-Zeitraum, Export als Cabrillo 3.0 und ADIF</td><td>0.8 / 0.8.1</td></tr>
+<tr><td>Start</td><td>Startet immer im Dekodieren; ein eingeschalteter Skimmer läuft im Hintergrund weiter</td><td>0.7</td></tr>
+</table>
+
+<h1>2 · Installation und Update</h1>
+<h2>Herunterladen und installieren</h2>
+<ol>
+<li>Auf <code>github.com/da6nel/cwkey-ft991a</code> rechts auf <strong>Releases</strong> gehen und die neueste Version öffnen.</li>
+<li>Für Windows <code>CWKey-Setup.exe</code> herunterladen und starten. Für Linux gibt es ein AppImage, für macOS je ein Paket für Apple-Silicon- und Intel-Rechner.</li>
+<li>Beim ersten Start ⚙ öffnen und Funkgerät, Rufzeichen und Logbuch einrichten (Kapitel 3 und 10).</li>
+</ol>
+<h2>Update</h2>
+<p>CWKey fragt beim Start bei GitHub nach, ob es eine neuere Version gibt. Wenn ja, erscheint oben rechts ein grüner Knopf <strong>⬆ 0.x.y</strong>. Ein Klick öffnet die Release-Seite; dort <code>CWKey-Setup.exe</code> laden und über die alte Version installieren. Einstellungen, Makros und Logdateien bleiben erhalten.</p>
+<div class="box">Die Update-Prüfung funktioniert nur, weil das Repository <code>da6nel/cwkey-ft991a</code> öffentlich ist. Abschalten lässt sie sich unter ⚙ › System.</div>
+
+<h1>3 · FT-991A anschließen</h1>
+<h2>Treiber und Schnittstellen (Windows)</h2>
+<p>Den Yaesu-Treiber „Virtual COM Port Driver“ (Silicon Labs CP210x) installieren. Im Geräte-Manager erscheinen dann zwei Schnittstellen:</p>
+<table>
+<tr><th>Name im Geräte-Manager</th><th>Zweck in CWKey</th></tr>
+<tr><td>Silicon Labs Dual CP2105 … <strong>Enhanced</strong> COM Port (COMx)</td><td><strong>CAT</strong> – diese Schnittstelle in CWKey eintragen (z. B. COM5)</td></tr>
+<tr><td>Silicon Labs Dual CP2105 … <strong>Standard</strong> COM Port (COMy)</td><td>nur für CW-Tastung über DTR/RTS</td></tr>
+</table>
+<p>Als Audioeingang dient „Mikrofon (USB Audio CODEC)“ bzw. „USB Audio CODEC“.</p>
+<h2>Menü am FT-991A</h2>
+<table>
+<tr><th style="width:32%">Menü</th><th>Einstellung</th></tr>
+<tr><td>031 CAT RATE</td><td><strong>38400 bps</strong> (muss zur Geschwindigkeit in CWKey bzw. rigctld passen)</td></tr>
+<tr><td>032 CAT TOT</td><td>100 ms (Werkseinstellung)</td></tr>
+<tr><td>033 CAT RTS</td><td>ENABLE (Werkseinstellung)</td></tr>
+<tr><td>017 CW MEMORY 1</td><td><strong>TEXT</strong> – nötig bei rigctld (Hamlib nutzt Speicher 1)</td></tr>
+<tr><td>021 CW MEMORY 5</td><td><strong>TEXT</strong> – nötig bei CAT direkt (CWKey nutzt standardmäßig Speicher 5)</td></tr>
+<tr><td>056 CW BK-IN TYPE</td><td>SEMI oder FULL nach Geschmack; CWKey schaltet BK-IN beim Senden ein</td></tr>
+<tr><td>059 CW FREQ DISPLAY</td><td>PITCH OFFSET (Standard); bei DIRECT FREQ das Häkchen in CWKey setzen</td></tr>
+<tr><td>060 PC KEYING</td><td>OFF beim Keyer des Geräts; DTR oder RTS nur für die DTR/RTS-Tastung</td></tr>
+</table>
+<div class="box warn">Der CW-Speicher, den CWKey benutzt (Standard 5, bei rigctld 1), wird bei jedem Senden überschrieben.</div>
+<h2>Einstellungen in CWKey (⚙ › Funkgerät)</h2>
+<ul>
+<li><strong>Funkgerätetyp:</strong> „Yaesu FT-991A (CAT / rigctld)“.</li>
+<li><strong>Verbindung:</strong> <em>CAT direkt</em> mit CAT-Schnittstelle (z. B. COM5) und 38400 Baud – die Schnittstelle gehört dann CWKey allein. Oder <em>Hamlib rigctld</em> mit Adresse 127.0.0.1 und Port 4532, damit WSJT-X, Log4OM &amp; Co. das Gerät gleichzeitig nutzen können. rigctld vorher starten, z. B. <code>rigctld -m 1035 -r COM5 -s 38400</code>.</li>
+<li><strong>Audio-Eingang:</strong> „USB Audio CODEC“.</li>
+<li><strong>CW senden:</strong> <em>Keyer des Geräts (CAT)</em> – empfohlen, sauberes Timing aus dem Gerät. Alternativ <em>DTR</em> oder <em>RTS</em> über die zweite COM-Schnittstelle oder <em>Ton über die Soundkarte</em> in DATA-LSB wie bei Fldigi (Menü 070 = REAR, 071 = DAKY, 072 = USB).</li>
+<li><strong>Automatisch auf CW:</strong> CW-L (Standard) oder CW-U – CWKey stellt das Gerät beim Verbinden und vor jedem Senden darauf.</li>
+<li><strong>Pitch vom Funkgerät:</strong> eingeschaltet lassen.</li>
+</ul>
+<figure class="narrow"><img src="img/settings-radio.png" alt="Einstellungen Funkgerät"><figcaption>⚙ › Funkgerät</figcaption></figure>
+
+<h1>4 · Das Hauptfenster</h1>
+<figure><img src="img/main.png" alt="Hauptfenster"><figcaption>Hauptfenster beim Empfang mit QSO-Assistent</figcaption></figure>
+<p>Von oben nach unten: Kopfzeile mit Frequenz, Band, Messwerten und Uhr · Wasserfall · dekodierter Text mit erkannten Rufzeichen · rechts QSO-Assistent und letzte QSOs · unten Makros, Texteingabe, Rufzeichenfeld, Tempo, Log QSO und Stop.</p>
+<p>CWKey startet immer im <strong>Dekodieren</strong> <span class="new">0.7</span>. Ein eingeschalteter Skimmer läuft im Hintergrund weiter und ist über „Skimmer“ erreichbar.</p>
+
+<h2>Kopfzeile</h2>
+<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · Band · Messwerte · UTC-Uhr</figcaption></figure>
+<h3>Abstimmen per Mausrad <span class="new">0.7</span></h3>
+<p>Die Maus über eine Ziffer der Frequenz halten – sie wird blau unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es also in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Beim Senden ist das Abstimmen gesperrt.</p>
+<h3>Bandauswahl <span class="new">0.7</span></h3>
+<p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Bei einem Wechsel geht das Gerät auf die zuletzt benutzte Frequenz in diesem Band, beim ersten Mal an den Anfang des CW-Bereichs. Der Balken darunter zeigt das Band: blau der CW-Bereich nach IARU-Region-1-Bandplan, der weiße Strich die aktuelle Frequenz. Der Hinweis darunter wird gelb, wenn man außerhalb des CW-Bereichs ist, und rot außerhalb der Amateurfunkbänder.</p>
+<h3>UTC-Uhr <span class="new">0.7</span></h3>
+<p>Die Uhr zeigt die UTC-Zeit fürs Log, darunter Ortszeit und den eigenen Locator (⚙ › Operator › Mein Locator).</p>
+<h3>Schmale Fenster</h3>
+<p>Ist das Fenster schmal (unter etwa 1000 Pixel), blendet CWKey Uhr, Band und QSO-Assistent aus, damit Frequenz und Knöpfe Platz haben.</p>
+
+<h2>Erkannte Rufzeichen übernehmen <span class="new">0.7</span></h2>
+<figure><img src="img/rufzeichen.png" alt="Rufzeichen-Knöpfe"><figcaption>Leiste unter dem dekodierten Text</figcaption></figure>
+<p>Unter dem dekodierten Text stehen die zuletzt erkannten Rufzeichen als Knöpfe, das neueste links. Ein Klick setzt es ins Rufzeichenfeld.</p>
+<ul>
+<li><strong>Grün:</strong> Das Rufzeichen steht in der Rufzeichen-Datenbank (SCP) und ist damit sehr wahrscheinlich richtig dekodiert.</li>
+<li><strong>Grau:</strong> gültiges Rufzeichen, aber nicht in der Datenbank.</li>
+<li><strong>„?“:</strong> vorgeschlagene Korrektur aus der Datenbank (z. B. bei einem falsch dekodierten Buchstaben).</li>
+<li><strong>Blau:</strong> das Rufzeichen, das gerade im Feld steht.</li>
+</ul>
+
+<h1>5 · QSO-Assistent und letzte QSOs</h1>
+<figure class="half"><img src="img/assistent.png" alt="QSO-Assistent"><figcaption>QSO-Assistent mit Rapport und Name aus dem Text</figcaption></figure>
+<p>Sobald ein Rufzeichen im Feld steht, füllt sich der Assistent rechts neben dem Text <span class="new">0.7</span>:</p>
+<ul>
+<li><strong>Rufzeichen und Land</strong> (Präfix und Kontinent aus cty.dat; Mauszeiger darauf zeigt Landesname und Zonen).</li>
+<li><strong>„Neu auf 40 m“</strong> (orange), wenn die Station auf dem aktuellen Band noch nicht im Log steht, und <strong>„Schon gearbeitet: 2× (20 m, 80 m)“</strong> aus der eigenen ADIF-Datei – oder „Erstes QSO“.</li>
+<li><strong>Name, QTH, Locator</strong> von QRZ.com (siehe unten) und <strong>Entfernung · Richtung</strong> vom eigenen Locator. Ohne QRZ-Daten rechnet CWKey bis zur Landesmitte; das ist mit „≈“ gekennzeichnet.</li>
+<li><strong>RST gesendet</strong> – der Rapport, den man gibt ({RST} in den Makros).</li>
+<li><strong>RST erhalten</strong> und <strong>Name</strong> der Gegenstation – CWKey liest sie aus dem dekodierten Text (z. B. „UR RST 579“, „NAME PETER“, „OP HANS“). Übernommene Werte sind <strong>grün umrandet</strong>. Wer ein Feld von Hand ändert, behält seinen Wert.</li>
+</ul>
+<p>Rapport und Name gehen beim Loggen ins Log. Der Name steht außerdem in den Makros als {OPNAME} zur Verfügung.</p>
+<h2>Daten von QRZ.com <span class="new">0.8</span></h2>
+<ol>
+<li>⚙ › Logbuch › QRZ.com: <strong>„Rufzeichen nachschlagen (XML)“</strong> einschalten.</li>
+<li><strong>QRZ-Benutzername</strong> (das eigene Rufzeichen) und das normale <strong>QRZ-Passwort</strong> eintragen. Der API-Schlüssel fürs Logbuch ist etwas anderes.</li>
+<li>Name, QTH und Locator liefert QRZ.com nur mit einem Abo ab Stufe „XML“.</li>
+</ol>
+<p>Die <strong>Statuszeile</strong> unten im Assistenten zeigt grün „Name, QTH und Locator geladen“ oder gelb den Grund, warum nicht: Nachschlagen aus, Zugangsdaten fehlen, Anmeldung abgelehnt, kein Name geliefert (XML-Abo?).</p>
+<p>Der Knopf <strong>„QRZ.com ↗“</strong> neben dem Rufzeichen und ein <strong>Rechtsklick auf das Rufzeichen</strong> öffnen die Seite der Station auf qrz.com im Browser.</p>
+<h2>Letzte QSOs</h2>
+<p>Darunter stehen die letzten QSOs mit Uhrzeit, Rufzeichen, Band und dem Ergebnis der Uploads, z. B. „QRZ ✓ CL ✓“ oder „Contest ✓“. Beim Start füllt CWKey die Liste aus der ADIF-Datei. Die Liste hat eine feste Höhe mit Bildlauf.</p>
+
+<h1>6 · Senden</h1>
+<p>Gesendet wird mit den Makrotasten F1–F8 oder mit der Texteingabe (Text eintippen, Enter). Das Tempo steht im Feld <strong>WPM</strong> (Mausrad oder Pfeiltasten). <span class="k">Esc</span> oder <strong>Stop</strong> bricht das Senden ab.</p>
+<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Frequenzfeld pulsiert rot, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
+<h2>ON AIR <span class="new">0.7.1 / 0.8</span></h2>
+<p>Beim Senden pulsiert das Frequenzfeld ruhig rot (einmal in 2,4 Sekunden), darüber steht „● ON AIR · VFO A“ in Weiß. Das Abstimmen per Mausrad und die Bandauswahl sind gesperrt.</p>
+<h2>Leistung, SWR und ALC <span class="new">0.7</span></h2>
+<p>An der Stelle der Bandauswahl erscheinen beim Senden drei Balken:</p>
+<ul>
+<li><strong>PO</strong> – Ausgangsleistung in Watt,</li>
+<li><strong>SWR</strong> – Stehwellenverhältnis,</li>
+<li><strong>ALC</strong> – „OK“ bei wenig Ausschlag, sonst in Prozent.</li>
+</ul>
+<p>Das FT-991A liefert diese Werte per CAT (<code>RM4</code>, <code>RM5</code>, <code>RM6</code>); CWKey rechnet sie mit denselben Stützpunkten wie Hamlib um. Es sind <strong>Näherungswerte</strong> – zum Vergleich lohnt ein Blick auf die Anzeige am Gerät. Mit SunSDR kommen Leistung und SWR über TCI, ALC gibt es dort nicht.</p>
+<h2>SWR-Grenze <span class="new">0.7</span></h2>
+<p>Unter <strong>⚙ › Operator › Senden › SWR-Grenze</strong> (Standard 2,0; 0 = aus) legt man fest, ab wann CWKey das Senden abbricht:</p>
+<ul>
+<li>Ab 80 % der Grenze (bei 2,0 also ab 1,6) erscheint beim Senden der gelbe Hinweis „SWR hoch“.</li>
+<li>Liegt das SWR zweimal hintereinander über der Grenze, bricht CWKey ab und meldet das rot in der Statuszeile.</li>
+<li>Die Grenze gilt nur, wenn CWKey selbst sendet – nicht beim Abstimmen mit dem Tuner oder beim Senden aus einem anderen Programm.</li>
+</ul>
+<div class="box warn">Die Abschaltung verhindert nicht den Sendestart: Das SWR ist erst messbar, wenn gesendet wird. Zwischen Start und Abbruch vergehen etwa 0,2–0,4 Sekunden.</div>
+<h2>Sendefortschritt <span class="new">0.7</span></h2>
+<figure><img src="img/senden-unten.png" alt="Sendefortschritt"><figcaption>Gesendetes in Orange, aktuelles Zeichen unterstrichen, darunter Balken und Morsezeichen</figcaption></figure>
+<p>Unter der Eingabezeile zeigt CWKey den ausgehenden Text: bereits Gesendetes in Orange, das aktuelle Zeichen weiß unterstrichen, der Rest grau. Darunter ein Fortschrittsbalken und das aktuelle Zeichen als Morsezeichen. Die gedrückte F-Taste ist orange umrandet.</p>
+<h2>Erklärungen in der Statuszeile <span class="new">0.7.1</span></h2>
+<p>Fährt man mit der Maus über einen Makroknopf, Log QSO, Stop oder das Tempo, steht die Erklärung bzw. der Makrotext oben rechts in der Statuszeile – kein schwebendes Feld verdeckt den Knopf. Log QSO und Stop zeigen ihr Tastenkürzel im Knopf. Die übrigen schwebenden Hinweise im Programm lassen sich unter ⚙ › Anzeige › „Hinweise beim Überfahren“ ausschalten.</p>
+
+<h1>7 · Makros und Makro-Ebenen</h1>
+<p>Die acht Makrotasten F1–F8 gibt es in <strong>drei Ebenen</strong> <span class="new">0.8</span>. Umgeschaltet wird mit den kleinen Ziffern <strong>1 · 2 · 3</strong> links neben F1 oder mit <span class="k">Strg</span> + <span class="k">1</span> / <span class="k">2</span> / <span class="k">3</span>. F1–F8 senden immer die gerade gewählte Ebene.</p>
+<table>
+<tr><th style="width:8%">Taste</th><th style="width:30%">Ebene 1 · Standard</th><th style="width:31%">Ebene 2 · Ragchew</th><th>Ebene 3 · Contest</th></tr>
+<tr><td>F1</td><td>CQ</td><td>Begrüßung</td><td>CQ TEST</td></tr>
+<tr><td>F2</td><td>{MYCALL}</td><td>Name/QTH</td><td>{MYCALL}</td></tr>
+<tr><td>F3</td><td>599</td><td>Station</td><td>Austausch</td></tr>
+<tr><td>F4</td><td>73</td><td>Wetter</td><td>TU</td></tr>
+<tr><td>F5</td><td>Antwort</td><td>Übergabe</td><td>{CALL}</td></tr>
+<tr><td>F6</td><td>Rapport</td><td>Danke</td><td>NR?</td></tr>
+<tr><td>F7</td><td>AGN?</td><td>QSL</td><td>?</td></tr>
+<tr><td>F8</td><td>QRZ?</td><td>Ende</td><td>Austausch 2×</td></tr>
+<tr><td>F9</td><td>–</td><td>–</td><td>Log QSO + (Kapitel 9)</td></tr>
+<tr><td>F10</td><td>–</td><td>–</td><td>Log QSO DEL (Kapitel 9)</td></tr>
+</table>
+<h2>Ebene 2 · Ragchew – Ablauf eines typischen QSOs</h2>
+<table>
+<tr><th style="width:15%">Taste</th><th>Text ab Werk</th></tr>
+<tr><td>F1 Begrüßung</td><td><code>{CALL} DE {MYCALL} = {GM} DR OM {OPNAME} ES TNX FER CALL = UR RST {RST} {RST} =</code></td></tr>
+<tr><td>F2 Name/QTH</td><td><code>NAME {NAME} {NAME} = QTH {QTH} = LOC {LOC} =</code></td></tr>
+<tr><td>F3 Station</td><td><code>RIG FT991A PWR 100W = ANT G5RV =</code></td></tr>
+<tr><td>F4 Wetter</td><td><code>WX HR CLOUDY TEMP 5C =</code></td></tr>
+<tr><td>F5 Übergabe</td><td><code>SO HW? {CALL} DE {MYCALL} KN</code></td></tr>
+<tr><td>F6 Danke</td><td><code>TNX FER NICE QSO DR {OPNAME} = HPE CUAGN SN =</code></td></tr>
+<tr><td>F7 QSL</td><td><code>QSL OK VIA BURO = TNX =</code></td></tr>
+<tr><td>F8 Ende</td><td><code>73 ES GL {CALL} DE {MYCALL} |SK| E E</code></td></tr>
+</table>
+<p>Station und Wetter sind Vorschläge – unter ⚙ › Makros anpassen. Typischer Ablauf: F1 → F2 → F3 → F5, nach der Antwort der Gegenstation F6 → F7 → F8.</p>
+<h2>Platzhalter</h2>
+<table>
+<tr><th style="width:20%">Platzhalter</th><th>wird beim Senden ersetzt durch</th></tr>
+<tr><td><code>{MYCALL}</code></td><td>eigenes Rufzeichen</td></tr>
+<tr><td><code>{CALL}</code></td><td>Rufzeichen der Gegenstation (Rufzeichenfeld)</td></tr>
+<tr><td><code>{RST}</code></td><td>gegebener Rapport (QSO-Assistent „RST gesendet“)</td></tr>
+<tr><td><code>{NAME}</code></td><td>eigener Name (⚙ › Operator)</td></tr>
+<tr><td><code>{OPNAME}</code> <span class="new">0.8</span></td><td>Name der Gegenstation aus dem QSO-Assistenten, sonst „OM“</td></tr>
+<tr><td><code>{QTH}</code> <span class="new">0.8</span></td><td>eigenes QTH (⚙ › Operator › Mein QTH)</td></tr>
+<tr><td><code>{LOC}</code> <span class="new">0.8</span></td><td>eigener Locator</td></tr>
+<tr><td><code>{GM}</code> <span class="new">0.8</span></td><td>GM (4–12 Uhr UTC), GA (12–18 Uhr UTC) oder GE</td></tr>
+<tr><td><code>{EXCH}</code> <span class="new">0.8</span></td><td>Contest-Austausch, z. B. <code>T42 S55</code> (Kapitel 9)</td></tr>
+<tr><td><code>{NR}</code></td><td>alter fortlaufender Zähler (dreistellig)</td></tr>
+<tr><td><code>|SK| |KN| |AR| |BT|</code></td><td>zusammengezogene Betriebszeichen</td></tr>
+<tr><td><code>&gt;</code> / <code>&lt;</code></td><td>Tempo um 2 WPM rauf bzw. runter</td></tr>
+</table>
+<p>Alle Texte und Namen ändert man unter <strong>⚙ › Makros</strong>; die drei Ebenen stehen dort untereinander. Eigene Texte der früheren zweiten Ebene (Umschalt + F1–F8, bis 0.7) hat das Update aufbewahrt – sie stehen ganz unten auf derselben Seite.</p>
+<figure class="narrow"><img src="img/settings-macro.png" alt="Einstellungen Makros"><figcaption>⚙ › Makros</figcaption></figure>
+
+<h1>8 · QSOs loggen</h1>
+<p><strong>Log QSO</strong> oder <span class="k">Strg</span> + <span class="k">Enter</span> öffnet das QSO-Fenster mit Rufzeichen, Zeiten, Frequenz, Rapporten und Name zur Kontrolle; der Knopf „Log“ speichert es. In Ebene 3 (Contest) wird ohne Fenster sofort geloggt (Kapitel 9).</p>
+<h2>Wohin das QSO geht</h2>
+<ul>
+<li><strong>ADIF-Datei</strong> – immer, Standard in Dokumente › CWKey (⚙ › Logbuch).</li>
+<li><strong>Log4OM</strong> per UDP, wenn eingeschaltet.</li>
+<li><strong>QRZ.com-Logbuch</strong> – ⚙ › Logbuch › QRZ.com: Upload einschalten und den <strong>QRZ-API-Schlüssel</strong> eintragen (QRZ.com › My Logbook › Settings › API Key). Braucht ein QRZ-Abo ab Stufe „XML“.</li>
+<li><strong>Club Log</strong> – E-Mail des Kontos, ein <strong>App-Passwort</strong> (Club Log › Settings › App Passwords), das Rufzeichen des Logs und ein <strong>API-Schlüssel</strong>, den man per E-Mail beim Club-Log-Helpdesk anfordert. Bis der Schlüssel da ist, den Upload ausgeschaltet lassen: Club Log sperrt sonst nach wiederholt abgelehnten Anfragen die IP-Adresse. Lädt Log4OM ohnehin zu Club Log hoch, braucht man den Upload in CWKey nicht.</li>
+</ul>
+<h2>Infoleiste</h2>
+<p>Nach dem Loggen zeigt eine Leiste über der Eingabezeile, welche Ziele geklappt haben:</p>
+<figure><img src="img/infobar-ok.png" alt="Infoleiste OK"></figure>
+<figure><img src="img/infobar-error.png" alt="Infoleiste Fehler"><figcaption>Infoleiste nach dem Loggen – alles in Ordnung bzw. mit Fehler</figcaption></figure>
+
+<h1>9 · Contest</h1>
+<p>Für Contests ist die <strong>Ebene 3</strong> da <span class="new">0.8</span>. Sobald sie gewählt ist, erscheint über den Makros die lila Contest-Leiste, rechts die Knöpfe <strong>F9</strong> und <strong>F10</strong>, und das Loggen geht ins eigene Contest-Logbuch.</p>
+<figure><img src="img/main-contest-f9.png" alt="Contest"><figcaption>Ebene 3: Contest-Leiste, F9 „Log QSO +“ und F10 „Log QSO DEL“</figcaption></figure>
+
+<h2>Vor dem Contest: ⚙ › Contest</h2>
+<ol>
+<li><strong>Contest</strong> aus der Liste wählen. Die Vorgabe setzt Name, Cabrillo-Kennung und Austausch nach der DARC-Ausschreibung:
+  <table>
+  <tr><th>Contest</th><th>Cabrillo</th><th>Austausch (DL-Station)</th></tr>
+  <tr><td>DARC 10m-Contest</td><td>DARC-10</td><td>RST + laufende Nummer + DOK (oder NM)</td></tr>
+  <tr><td>Worked All Germany</td><td>WAG</td><td>RST + DOK</td></tr>
+  <tr><td>DARC XMAS-Contest</td><td>XMAS</td><td>RST + DOK</td></tr>
+  <tr><td>DARC Ausbildungscontest</td><td>AUSBILDUNG</td><td>RST + DOK</td></tr>
+  <tr><td>CW-Ausbildungscontest</td><td>CWA</td><td>RST + DOK</td></tr>
+  <tr><td>Eigener Contest</td><td>frei</td><td>frei zusammenstellbar</td></tr>
+  </table>
+  Vor jedem Contest die aktuelle Ausschreibung prüfen – Kennung und Austausch können sich ändern; alles bleibt von Hand änderbar.</li>
+<li><strong>Leistung</strong> (LOW/HIGH/QRP) und <strong>Band</strong> (ALL oder ein Band; der DARC 10m-Contest verlangt 10M) für die Cabrillo-Kopfzeilen.</li>
+<li><strong>Austausch</strong> zusammenstellen: laufende Nummer, DOK (eigener DOK, z. B. <code>S55</code>; leer = „NM“), Locator (4 Stellen), Landeskenner, freier Text. Die <strong>Vorschau</strong> zeigt, was gesendet wird.</li>
+<li><strong>Nächste Nummer</strong> (Startnummer frei wählbar, z. B. 1 = 001), <strong>Stellen</strong> (001, 0001 oder ohne Nullen) und <strong>Kurzzahlen</strong> (9 → N, 0 → T; <code>042</code> wird als <code>T42</code> gesendet, ins Log kommt 042).</li>
+<li><strong>Auch ins normale Log</strong> – aus: Contest-QSOs gehen nur ins Contest-Logbuch; an: zusätzlich in ADIF-Datei, Log4OM, QRZ und Club Log.</li>
+<li><strong>Doppelte melden</strong> – dieselbe Station auf demselben Band wird rot als „DOPPELT“ gemeldet.</li>
+<li><strong>Vor- und Nachname</strong> und <strong>E-Mail</strong> für die Cabrillo-Datei.</li>
+</ol>
+<figure class="narrow"><img src="img/settings-contest.png" alt="Einstellungen Contest"><figcaption>⚙ › Contest</figcaption></figure>
+
+<h2>Die Contest-Leiste</h2>
+<figure><img src="img/contest-leiste.png" alt="Contest-Leiste"></figure>
+<p>Sie zeigt den Contest, die <strong>nächste Nummer</strong> (von Hand änderbar per Eingabe oder Mausrad), den Austausch so, wie er gesendet wird, die Zahl der QSOs und die Rate pro Stunde. Rechts öffnet <strong>Contest-Logbuch</strong> das Logbuch.</p>
+
+<h2>Ablauf eines Contest-QSOs</h2>
+<ol>
+<li><strong>F1 CQ TEST</strong> rufen.</li>
+<li>Rufzeichen der antwortenden Station eintragen oder unter dem Text anklicken.</li>
+<li><strong>F3 Austausch</strong> sendet z. B. <code>DL1ABC 5NN T42 S55</code>.</li>
+<li>CWKey liest den Austausch der Gegenstation aus dem Text (z. B. <code>5NN 088 R01</code>) und trägt ihn im Assistenten unter <strong>„Erhalten“</strong> ein (Kurzzahlen werden zurückübersetzt). Bei Bedarf von Hand korrigieren; fehlt etwas, <strong>F6 NR?</strong> oder <strong>F7 ?</strong>.</li>
+<li><strong>F4 TU</strong> senden.</li>
+<li><strong>F9 · Log QSO +</strong> drücken: Das QSO kommt mit Nr. 042 ins Contest-Logbuch, die Nummer springt auf 043, Rufzeichen, Rapport und „Erhalten“ werden geleert – bereit fürs nächste QSO. <span class="k">Strg</span> + <span class="k">Enter</span> loggt ebenfalls sofort.</li>
+</ol>
+<h2>F10 · Log QSO DEL <span class="new">0.8.1</span></h2>
+<p>Kam ein QSO nicht zustande – etwa weil die Gegenstation keine Nummer übermittelt hat –, drückt man <strong>F10</strong>: Es wird <strong>nichts geloggt</strong>, die Felder werden geleert, und die Nummer bleibt frei für die nächste Station. Beispiel: Nr. 010 wird nicht verbraucht, die nächste Station bekommt wieder 010.</p>
+
+<h2>Das Contest-Logbuch <span class="new">0.8 / 0.8.1</span></h2>
+<figure><img src="img/contest-log-edit.png" alt="Contest-Logbuch"><figcaption>Contest-Logbuch: oberste Zeile im Bearbeiten, rechts die Cabrillo-Vorschau</figcaption></figure>
+<ul>
+<li>Oben: QSOs, nächste Nummer, Rate pro Stunde, Zahl der Doppelten und der QSOs außerhalb des Zeitraums, darunter der Pfad der Logdatei.</li>
+<li><strong>Bearbeiten:</strong> Stift oder Doppelklick auf eine Zeile – Nummer, Uhrzeit, Frequenz, Rufzeichen, beide Rapporte und Austausch werden zu Eingabefeldern. <span class="k">Enter</span> oder ✓ übernimmt, <span class="k">Esc</span> oder ✕ bricht ab. Eine geänderte Nummer wird im gesendeten Austausch mitgeändert.</li>
+<li><strong>Löschen:</strong> Papierkorb, danach „Löschen“ zur Bestätigung.</li>
+<li><strong>Contest-Zeitraum (UTC):</strong> Beginn und Ende im Format <code>2027-01-10 09:00</code> eintragen. QSOs außerhalb werden grau durchgestrichen; <strong>„Außerhalb löschen“</strong> entfernt sie nach einer Rückfrage auf einmal.</li>
+<li>Vor jeder Änderung sichert CWKey die Datei als <code>.bak</code>. Doppelte stehen mit rotem Rufzeichen.</li>
+<li><strong>Neuen Contest beginnen:</strong> neue Logdatei, die Nummer beginnt wieder bei 001.</li>
+</ul>
+<p>Die Contest-Logdateien liegen in <strong>Dokumente › CWKey › Contest</strong> als ADIF-Datei, eine je Contest (z. B. <code>DARC-10_2027-01-10_0900.adi</code>), mit Nummer und Austausch in den ADIF-Feldern STX, STX_STRING und SRX_STRING.</p>
+
+<h2>Export und Upload</h2>
+<ul>
+<li><strong>Export Cabrillo (.log)</strong> erzeugt eine Datei nach Cabrillo 3.0 mit allen Kopfzeilen (CONTEST, CALLSIGN, CATEGORY-…, SPECIFIC mit dem DOK, GRID-LOCATOR, NAME, EMAIL). Die QSO-Zeilen haben die festen Spalten des DARC-Musterlogs: Rufzeichen 13 Zeichen breit, Nummern 4, DOK 6, fehlende Angaben als „-“, am Ende die Sender-ID 0.</li>
+<li><strong>Export ADIF (.adi)</strong> für Contests, die ADIF annehmen, oder für das eigene Log.</li>
+<li>Die Cabrillo-Datei lädt man auf dem <strong>DARC Contest Hub</strong> (<code>dxhf2.darc.de/cont_hub/</code>) beim jeweiligen Contest hoch. Der Hub schickt eine Bestätigung und meldet Fehler in der Datei.</li>
+</ul>
+<div class="box">Vor dem ersten echten Contest einmal ein Probe-Log exportieren und auf dem Contest Hub prüfen lassen.</div>
+
+<h1>10 · Einstellungen im Überblick</h1>
+<p>⚙ oben rechts öffnet die Einstellungen als Seitenleiste. Unter jeder Einstellung steht eine kurze Erklärung; „Speichern“ übernimmt, „Abbrechen“ oder ✕ verwirft. Neu in der FT-991A Edition:</p>
+<table>
+<tr><th style="width:26%">Seite</th><th style="width:30%">Einstellung</th><th>Bedeutung</th></tr>
+<tr><td>Funkgerät</td><td>Funkgerätetyp, Verbindung, CAT-Schnittstelle, CW senden</td><td>FT-991A anbinden (Kapitel 3)</td></tr>
+<tr><td>Operator</td><td>Mein QTH</td><td>für {QTH}</td></tr>
+<tr><td>Operator · Senden</td><td>SWR-Grenze</td><td>Senden abbrechen über diesem SWR (0 = aus)</td></tr>
+<tr><td>Operator · QSO-Assistent</td><td>QSO-Assistent, Mein Locator</td><td>Assistent ein/aus; Locator für Entfernung, Richtung, {LOC}</td></tr>
+<tr><td>Makros</td><td>Ebene 1, 2, 3</td><td>Namen und Texte der 24 Makros</td></tr>
+<tr><td>Contest</td><td>Contest, Austausch, Nummer, Logbuch, Cabrillo-Angaben</td><td>Kapitel 9</td></tr>
+<tr><td>Logbuch · QRZ.com</td><td>Upload, API-Schlüssel, Rufzeichen nachschlagen (XML), Benutzername, Passwort</td><td>Logbuch-Upload und Daten im Assistenten</td></tr>
+<tr><td>Logbuch · Club Log</td><td>E-Mail, App-Passwort, Rufzeichen, API-Schlüssel</td><td>Upload zu Club Log</td></tr>
+<tr><td>Anzeige</td><td>Hinweise beim Überfahren</td><td>schwebende Erklärungen ein/aus</td></tr>
+<tr><td>System</td><td>Nach Updates suchen</td><td>grüner ⬆-Knopf bei neuer Version</td></tr>
+</table>
+<figure class="narrow"><img src="img/settings-op.png" alt="Einstellungen Operator"><figcaption>⚙ › Operator mit SWR-Grenze, QSO-Assistent und Locator</figcaption></figure>
+
+<h1>11 · Tastenkürzel</h1>
+<table>
+<tr><th style="width:32%">Taste</th><th>Wirkung</th></tr>
+<tr><td><span class="k">F1</span> … <span class="k">F8</span></td><td>Makro der gewählten Ebene senden</td></tr>
+<tr><td><span class="k">Strg</span> + <span class="k">1</span> / <span class="k">2</span> / <span class="k">3</span></td><td>Makro-Ebene Standard / Ragchew / Contest</td></tr>
+<tr><td><span class="k">F9</span> (Ebene 3)</td><td>Log QSO +: loggen, Nummer +1, Felder leeren</td></tr>
+<tr><td><span class="k">F10</span> (Ebene 3)</td><td>Log QSO DEL: nicht loggen, Felder leeren, Nummer bleibt</td></tr>
+<tr><td><span class="k">Enter</span> in der Texteingabe</td><td>Text senden</td></tr>
+<tr><td><span class="k">Esc</span></td><td>Senden abbrechen</td></tr>
+<tr><td><span class="k">Strg</span> + <span class="k">Enter</span></td><td>QSO loggen (in Ebene 3 ohne Fenster)</td></tr>
+<tr><td><span class="k">Strg</span> + <span class="k">Entf</span></td><td>dekodierten Text leeren</td></tr>
+<tr><td><span class="k">Strg</span> + <span class="k">+</span> / <span class="k">−</span> / <span class="k">0</span></td><td>Anzeige vergrößern / verkleinern / zurücksetzen</td></tr>
+<tr><td>Mausrad über einer Frequenzziffer</td><td>in dieser Stelle abstimmen</td></tr>
+<tr><td>Rechtsklick auf das Rufzeichen im Assistenten</td><td>Seite auf qrz.com öffnen</td></tr>
+</table>
+
+<h1>12 · Grenzen, Tipps, Hilfe</h1>
+<ul>
+<li><strong>Esc beim Keyer des Geräts:</strong> Einen laufenden CW-Speicher kann man per CAT nicht sauber abbrechen. CWKey schaltet BK-IN kurz aus (der Sender fällt ab) und schickt den Rest nicht mehr. Bei rigctld wird <code>stop_morse</code> gesendet (Hamlib 4.5 oder neuer).</li>
+<li><strong>Skimmer:</strong> Das FT-991A hat keinen IQ-Ausgang; der Skimmer sieht nur die Filterbreite (höchstens 3 kHz). Tipp: CW-Bandbreite auf 3000 Hz stellen.</li>
+<li><strong>Messwerte beim Senden</strong> sind Näherungswerte (Kapitel 6).</li>
+<li><strong>DTR/RTS-Tastung:</strong> Timing per Software, unter Windows bis etwa 35 WPM sauber.</li>
+<li><strong>QRZ-Name fehlt:</strong> Statuszeile im Assistenten lesen (Kapitel 5).</li>
+<li><strong>Protokoll:</strong> Bei Problemen die Datei <code>cwkey-log.txt</code> (⚙ › System) mitschicken.</li>
+</ul>
+<p>Fragen und Fehler zur FT-991A Edition: an DA6NEL (da6nel@darc.de) oder als Issue auf <code>github.com/da6nel/cwkey-ft991a</code> – bitte nicht beim Original-Entwickler, er betreut diese Fassung nicht.</p>
+
+<h1>13 · Dank und Lizenz</h1>
+<p>CWKey wurde von <strong>Ivan IZ0JNY</strong> mit <strong>Costantino Cerrotta IC8TEM</strong> entwickelt (Teile aus IP-TRX-CTRL von IC8TEM). Die Dekodierung DeepCW stammt von e04 (MIT-Lizenz), die Länderdatei cty.dat von AD1C. Herzlichen Dank für diese Grundlage!</p>
+<p>Die FT-991A Edition ist eine Weiterentwicklung von Daniel Gappel, DA6NEL. Sie steht wie das Original unter der <strong>GNU General Public License Version 3</strong> oder später: Man darf sie benutzen, weitergeben und verändern, solange der Quelltext offen bleibt und die Lizenz erhalten bleibt. Den Quelltext gibt es auf <code>github.com/da6nel/cwkey-ft991a</code>.</p>
+<p>Die Software ist für den Amateurfunk gedacht und wird ohne jede Gewährleistung bereitgestellt. Die Bilder in diesem Handbuch stammen aus einem Testlauf mit simuliertem Funkgerät; Rufzeichen und Werte sind Beispiele.</p>
+<p class="small">CWKey FT-991A Edition · Handbuch 0.8.1 · Dezember 2026 · 73 de DA6NEL</p>
+</body>
+</html>
