@@ -59,7 +59,7 @@ namespace HfSunSdr.App
             {
                 int idx = i;
                 g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                var l = new TextBlock { Text = i < 8 ? $"F{i + 1}" : $"⇧F{i - 7}", VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Margin = new Thickness(0, i == 8 ? 8 : 0, 4, 0), Foreground = i < 8 ? Brushes.White : Brushes.LightSkyBlue };
+                var l = new TextBlock { Text = $"{i / 8 + 1}·F{i % 8 + 1}", VerticalAlignment = VerticalAlignment.Center, FontSize = 11, Margin = new Thickness(0, i > 0 && i % 8 == 0 ? 8 : 0, 4, 0), Foreground = i < 8 ? Brushes.White : Brushes.LightSkyBlue };
                 var n = Box(s.Macros[i].Name);
                 var t = Box(s.Macros[i].Text);
                 n.TextChanged += (_, _) => { s.Macros[idx].Name = (n.Text ?? "").Trim(); Changed?.Invoke(); };
@@ -243,7 +243,8 @@ namespace HfSunSdr.App
             {
                 ("radio", "radio", Lang.T("Radio", "Radio", "Funkgerät"), Lang.T("Collegamento, audio e trasmissione CW", "Connection, audio and CW sending", "Verbindung, Audio und CW senden")),
                 ("op", "user", Lang.T("Operatore", "Operator", "Operator"), Lang.T("Nominativo e dati per le macro", "Callsign and macro data", "Rufzeichen und Angaben für Makros")),
-                ("macro", "keyboard", Lang.T("Macro", "Macros", "Makros"), Lang.T("Testi dei tasti F1–F8 e Maiusc + F1–F8", "Texts of the F1–F8 and Shift + F1–F8 keys", "Texte der Tasten F1–F8 und Umschalt + F1–F8")),
+                ("macro", "keyboard", Lang.T("Macro", "Macros", "Makros"), Lang.T("Tasti F1–F8 nei livelli 1 · 2 · 3", "Keys F1–F8 in levels 1 · 2 · 3", "Tasten F1–F8 in den Ebenen 1 · 2 · 3")),
+                ("contest", "trophy", "Contest", Lang.T("Livello 3: scambio, numero progressivo, log e Cabrillo", "Level 3: exchange, serial number, log and Cabrillo", "Ebene 3: Austausch, laufende Nummer, Logbuch und Cabrillo")),
                 ("log", "notebook", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log")),
                 ("dec", "wave-sine", Lang.T("Decodificatore", "Decoder", "Decoder"), Lang.T("Riconoscimento e sintonia", "Recognition and tuning", "Erkennung und Abstimmung")),
                 ("view", "palette", Lang.T("Aspetto", "Appearance", "Anzeige"), Lang.T("Lingua, testo e cascata", "Language, text and waterfall", "Sprache, Schrift und Wasserfall")),
@@ -459,6 +460,7 @@ namespace HfSunSdr.App
             Head(Lang.T("Stazione", "Station", "Station"));
             var my = Add(Lang.T("Il mio nominativo", "My callsign", "Mein Rufzeichen"), new TextBox { Text = s.MyCall });
             var name = Add(Lang.T("Il mio nome", "My name", "Mein Name"), new TextBox { Text = s.Name });
+            var qth = Add(Lang.T("Il mio QTH {QTH}", "My QTH {QTH}", "Mein QTH {QTH}"), new TextBox { Text = s.MyQth, Watermark = "BRAND-ERBISDORF NR FREIBERG" });
             var rst = Add(Lang.T("Rapporto {RST}", "Report {RST}", "Rapport {RST}"), new TextBox { Text = s.Rst });
             var nr = Add(Lang.T("Numero {NR}", "Serial {NR}", "Nummer {NR}"), Num(s.Nr, 1, 99999, 1));
             Head(Lang.T("Trasmissione", "Transmit", "Senden"));
@@ -498,6 +500,70 @@ namespace HfSunSdr.App
             var infoOn = Add(Lang.T("Riepilogo dopo il log", "Summary after logging", "Infoleiste nach dem Loggen"), Sw(s.LogInfoOn));
             ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive", "Jedes QSO wird auch an diese Datei angehängt: jedes Logprogramm kann sie importieren, falls das UDP-Senden nicht ankam"));
             ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsYaesu ? "FT-991A: solo con DTR/RTS; col keyer della radio vale il menu 057" : s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsYaesu ? "FT-991A: only with DTR/RTS; with the radio keyer menu 057 applies" : s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")", "Wartezeit zwischen dem Umschalten auf Senden und dem ersten CW-Element, damit die Relais von Endstufe und Antenne Zeit haben (" + (s.IsYaesu ? "FT-991A: nur bei DTR/RTS; beim Keyer des Geräts gilt Menü 057" : s.IsFlex ? "beim Flex in SmartSDR einstellen: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
+
+            Page("contest");
+            var cMono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            Head(Lang.T("Gara", "Contest", "Wettbewerb"));
+            var presets = HfSunSdr.Logging.ContestPreset.All;
+            var cPreset = Add(Lang.T("Contest", "Contest", "Contest"), new ComboBox { ItemsSource = presets.Select(p => p.Title).ToArray(), SelectedIndex = Math.Max(0, presets.ToList().FindIndex(p => p.Key == s.ContestPreset)) });
+            Desc(cPreset, Lang.T("Imposta nome, sigla Cabrillo e scambio come da regolamento DARC; poi tutto resta modificabile", "Sets name, Cabrillo ID and exchange per the DARC rules; everything stays editable", "Setzt Name, Cabrillo-Kennung und Austausch nach DARC-Ausschreibung; danach bleibt alles änderbar"));
+            var cTitle = Add(Lang.T("Nome", "Name", "Name"), new TextBox { Text = s.ContestTitle });
+            var cId = Add("Cabrillo CONTEST:", new TextBox { Text = s.ContestId, FontFamily = cMono });
+            Desc(cId, Lang.T("Sigla nella riga CONTEST: del file Cabrillo (A–Z, 0–9, trattino)", "ID in the CONTEST: line of the Cabrillo file (A–Z, 0–9, hyphen)", "Kennung in der Zeile CONTEST: der Cabrillo-Datei (A–Z, 0–9, Bindestrich)"));
+            string[] powers = { "LOW", "HIGH", "QRP" };
+            var cPower = Add(Lang.T("Potenza", "Power", "Leistung"), new ComboBox { ItemsSource = powers, SelectedIndex = Math.Max(0, Array.IndexOf(powers, s.ContestPower)) });
+            string[] cbands = { "ALL", "160M", "80M", "40M", "20M", "15M", "10M" };
+            var cBand = Add(Lang.T("Banda", "Band", "Band"), new ComboBox { ItemsSource = cbands, SelectedIndex = Math.Max(0, Array.IndexOf(cbands, s.ContestBand)) });
+            Desc(cBand, Lang.T("CATEGORY-BAND; il DARC 10m-Contest vuole 10M", "CATEGORY-BAND; the DARC 10m contest wants 10M", "CATEGORY-BAND; der DARC 10m-Contest verlangt 10M"));
+            Head(Lang.T("Scambio ({EXCH} nelle macro)", "Exchange ({EXCH} in the macros)", "Austausch ({EXCH} in den Makros)"));
+            var xNr = Add(Lang.T("Numero progressivo", "Serial number", "Laufende Nummer"), Sw(s.ExchNr));
+            var xDok = Add("DOK", Sw(s.ExchDok));
+            var myDok = Add(Lang.T("Il mio DOK", "My DOK", "Mein DOK"), new TextBox { Text = s.MyDok, Watermark = "S55", FontFamily = cMono });
+            Desc(myDok, Lang.T("Vuoto: «NM» (non socio DARC)", "Empty: \"NM\" (not a DARC member)", "Leer: „NM“ (kein DARC-Mitglied)"));
+            var xLoc = Add(Lang.T("Locator (4 caratteri)", "Locator (4 characters)", "Locator (4 Stellen)"), Sw(s.ExchLoc));
+            var xCty = Add(Lang.T("Prefisso del paese", "Country prefix", "Landeskenner"), Sw(s.ExchCountry));
+            var myCty = Add(Lang.T("Il mio prefisso", "My prefix", "Mein Landeskenner"), new TextBox { Text = s.MyCountry, FontFamily = cMono });
+            var xText = Add(Lang.T("Testo libero", "Free text", "Freier Text"), new TextBox { Text = s.ExchText, FontFamily = cMono });
+            var cNr = Add(Lang.T("Prossimo numero", "Next number", "Nächste Nummer"), Num(s.ContestNr, 1, 99999, 1));
+            Desc(cNr, Lang.T("Inizio libero (per esempio 1 = 001); sale da solo a ogni QSO registrato", "Free start (for example 1 = 001); goes up by itself with every logged QSO", "Frei wählbarer Start (z. B. 1 = 001); steigt mit jedem geloggten QSO von selbst"));
+            var cDig = Add(Lang.T("Cifre", "Digits", "Stellen"), new ComboBox { ItemsSource = new[] { "3 (001)", "4 (0001)", Lang.T("senza zeri (1)", "no leading zeros (1)", "ohne führende Nullen (1)") }, SelectedIndex = s.ContestDigits switch { 4 => 1, 0 => 2, _ => 0 } });
+            var cCut = Add(Lang.T("Numeri abbreviati (9 → N, 0 → T)", "Cut numbers (9 → N, 0 → T)", "Kurzzahlen (9 → N, 0 → T)"), Sw(s.ContestCut));
+            var cPrev = new TextBlock { FontFamily = cMono, FontSize = 12, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
+            Add(Lang.T("Anteprima", "Preview", "Vorschau"), cPrev);
+            Head(Lang.T("Log", "Log", "Logbuch"));
+            var cNormal = Add(Lang.T("Anche nel log normale", "Also in the normal log", "Auch ins normale Log"), Sw(s.ContestAlsoNormal));
+            Desc(cNormal, Lang.T("Oltre al log del contest: file .adi, Log4OM, QRZ, Club Log come sempre", "Besides the contest log: .adi file, Log4OM, QRZ, Club Log as usual", "Zusätzlich zum Contest-Log: .adi-Datei, Log4OM, QRZ, Club Log wie sonst"));
+            var cDupe = Add(Lang.T("Segnala i doppi", "Warn about dupes", "Doppelte melden"), Sw(s.ContestDupeWarn));
+            var cFull = Add(Lang.T("Nome e cognome (Cabrillo)", "Full name (Cabrillo)", "Vor- und Nachname (Cabrillo)"), new TextBox { Text = s.ContestFullName });
+            var cMail = Add("E-Mail (Cabrillo)", new TextBox { Text = s.ContestEmail });
+            cur.Children.Add(new TextBlock { Text = Lang.T("Il log del contest è un file ADIF proprio in Documenti › CWKey › Contest; l'export Cabrillo si fa dalla finestra «Log contest» (barra viola nel livello 3).", "The contest log is its own ADIF file in Documents › CWKey › Contest; export to Cabrillo from the \"Contest log\" window (purple bar in level 3).", "Das Contest-Log ist eine eigene ADIF-Datei in Dokumente › CWKey › Contest; den Cabrillo-Export gibt es im Fenster „Contest-Log“ (lila Leiste in Ebene 3)."), FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0) });
+            void ContestPreview()
+            {
+                var t = new AppSettings
+                {
+                    ExchNr = xNr.IsChecked == true, ExchDok = xDok.IsChecked == true, ExchLoc = xLoc.IsChecked == true, ExchCountry = xCty.IsChecked == true,
+                    MyDok = myDok.Text ?? "", MyCountry = myCty.Text ?? "", ExchText = xText.Text ?? "", MyLocator = s.MyLocator, ContestNr = (int)(cNr.Value ?? 1),
+                    ContestDigits = cDig.SelectedIndex switch { 1 => 4, 2 => 0, _ => 3 }, ContestCut = cCut.IsChecked == true,
+                };
+                cPrev.Text = "5NN " + string.Join(' ', t.ExchangeParts(cut: true));
+                SetRowVisible(myDok, xDok.IsChecked == true);
+                SetRowVisible(myCty, xCty.IsChecked == true);
+            }
+            cPreset.SelectionChanged += (_, _) =>
+            {
+                var p = HfSunSdr.Logging.ContestPreset.All[Math.Max(0, cPreset.SelectedIndex)];
+                if (p.Key == "custom") { ContestPreview(); return; }
+                cTitle.Text = p.Title;
+                if (p.CabrilloId.Length > 0) cId.Text = p.CabrilloId;
+                xNr.IsChecked = p.Nr; xDok.IsChecked = p.Dok; xLoc.IsChecked = p.Loc; xCty.IsChecked = false;
+                if (p.Key == "darc10") cBand.SelectedIndex = Array.IndexOf(cbands, "10M");
+                ContestPreview();
+            };
+            foreach (var t in new[] { xNr, xDok, xLoc, xCty, cCut }) t.IsCheckedChanged += (_, _) => ContestPreview();
+            foreach (var t in new[] { myDok, myCty, xText }) t.TextChanged += (_, _) => ContestPreview();
+            cNr.ValueChanged += (_, _) => ContestPreview();
+            cDig.SelectionChanged += (_, _) => ContestPreview();
+            ContestPreview();
 
             Page("dec");
             Head(Lang.T("Riconoscimento", "Recognition", "Erkennung"));
@@ -606,15 +672,15 @@ namespace HfSunSdr.App
             Head(Lang.T("Segnaposto", "Placeholders", "Platzhalter"));
             {
                 var wrapP = new WrapPanel { Margin = new Thickness(0, 10, 0, 4) };
-                foreach (var ph in new[] { "{MYCALL}", "{CALL}", "{RST}", "{NR}", "{NAME}", "|SK|", "|KN|", ">", "<" })
+                foreach (var ph in new[] { "{MYCALL}", "{CALL}", "{RST}", "{NAME}", "{OPNAME}", "{QTH}", "{LOC}", "{GM}", "{EXCH}", "{NR}", "|SK|", "|KN|", ">", "<" })
                     wrapP.Children.Add(new Border { Background = Ui.B(Ui.Field), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 6, 6), Child = new TextBlock { Text = ph, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = AccentText, FontSize = 12 } });
                 card!.Children.Add(wrapP);
                 card.Children.Add(new TextBlock
                 {
                     FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10),
-                    Text = Lang.T("Sostituiti all'invio: il mio nominativo, il corrispondente, rapporto, numero, il mio nome (in «Operatore»). |SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM.",
-                        "Replaced when sending: my callsign, the other station, report, serial, my name (under \"Operator\"). |SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM.",
-                        "Werden beim Senden ersetzt: eigenes Rufzeichen, Gegenstation, Rapport, Nummer, eigener Name (unter „Operator“). |SK| |KN| |AR| |BT| zusammengezogene Betriebszeichen; > und < ändern das Tempo um 2 WPM."),
+                    Text = Lang.T("Sostituiti all'invio: il mio nominativo, il corrispondente, rapporto, il mio nome, nome del corrispondente (assistente QSO, altrimenti OM), il mio QTH e locator, GM/GA/GE secondo l'ora UTC, scambio del contest (⚙ › Contest), {NR} vecchio contatore. |SK| |KN| |AR| |BT| abbreviazioni unite; > alza e < abbassa la velocità di 2 WPM. Ctrl + 1/2/3 cambia livello.",
+                        "Replaced when sending: my callsign, the other station, report, my name, the other operator's name (QSO assistant, otherwise OM), my QTH and locator, GM/GA/GE by UTC time, contest exchange (⚙ › Contest), {NR} old counter. |SK| |KN| |AR| |BT| joined prosigns; > raises and < lowers the speed by 2 WPM. Ctrl + 1/2/3 switches level.",
+                        "Werden beim Senden ersetzt: eigenes Rufzeichen, Gegenstation, Rapport, eigener Name, Name der Gegenstation (QSO-Assistent, sonst OM), eigenes QTH und Locator, GM/GA/GE nach UTC-Zeit, Contest-Austausch (⚙ › Contest), {NR} alter Zähler. |SK| |KN| |AR| |BT| zusammengezogene Betriebszeichen; > und < ändern das Tempo um 2 WPM. Strg + 1/2/3 wechselt die Ebene."),
                 });
             }
             var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
@@ -624,7 +690,7 @@ namespace HfSunSdr.App
                 {
                     int idx = i;
                     var mg = new Grid { ColumnDefinitions = new ColumnDefinitions("44,110,*"), Margin = new Thickness(0, 6) };
-                    var key = new TextBlock { Text = i < 8 ? $"F{i + 1}" : $"⇧F{i - 7}", FontFamily = mono, Foreground = AccentText, VerticalAlignment = VerticalAlignment.Center };
+                    var key = new TextBlock { Text = $"F{i % 8 + 1}", FontFamily = mono, Foreground = AccentText, VerticalAlignment = VerticalAlignment.Center };
                     var n = new TextBox { Text = s.Macros[i].Name, FontFamily = mono, Margin = new Thickness(0, 0, 8, 0) };
                     var t = new TextBox { Text = s.Macros[i].Text, FontFamily = mono };
                     n.TextChanged += (_, _) => { s.Macros[idx].Name = (n.Text ?? "").Trim(); MacrosChanged?.Invoke(); };
@@ -634,10 +700,18 @@ namespace HfSunSdr.App
                     card!.Children.Add(new Border { Child = mg, BorderBrush = Line, BorderThickness = new Thickness(0, card.Children.Count == 0 ? 0 : 1, 0, 0) });
                 }
             }
-            Head(Lang.T("Tasti F1–F8", "Keys F1–F8", "Tasten F1–F8"));
-            MacroRows(0, Math.Min(8, AppSettings.MacroCount));
-            Head(Lang.T("Maiusc + F1–F8 (secondo banco)", "Shift + F1–F8 (second bank)", "Umschalt + F1–F8 (zweite Ebene)"));
-            MacroRows(8, AppSettings.MacroCount);
+            Head(Lang.T("Livello 1 · Standard", "Level 1 · Standard", "Ebene 1 · Standard"));
+            MacroRows(0, 8);
+            Head(Lang.T("Livello 2 · Ragchew", "Level 2 · Ragchew", "Ebene 2 · Ragchew"));
+            MacroRows(8, 16);
+            Head(Lang.T("Livello 3 · Contest", "Level 3 · Contest", "Ebene 3 · Contest"));
+            MacroRows(16, 24);
+            if (s.LegacyShiftMacros.Count > 0)
+            {
+                Head(Lang.T("Testi propri del vecchio secondo banco (Maiusc + F1–F8)", "Own texts of the old second bank (Shift + F1–F8)", "Eigene Texte der alten zweiten Ebene (Umschalt + F1–F8)"));
+                foreach (var m in s.LegacyShiftMacros)
+                    card!.Children.Add(new SelectableTextBlock { Text = $"{m.Name}: {m.Text}", FontFamily = mono, Foreground = Muted, Margin = new Thickness(0, 6), TextWrapping = TextWrapping.Wrap });
+            }
             cur.Children.Add(new TextBlock { Text = Lang.T("A sinistra il nome sul tasto, a destra il testo inviato. Le modifiche valgono subito.", "Left: the name on the key, right: the text sent. Changes apply at once.", "Links der Name auf der Taste, rechts der gesendete Text. Änderungen gelten sofort."), FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0) });
 
             Desc(lang, Lang.T("Lingua dell'interfaccia; vale dal prossimo avvio", "Interface language; applies from the next start", "Sprache der Oberfläche; gilt ab dem nächsten Start"));
@@ -752,6 +826,7 @@ namespace HfSunSdr.App
 #endif
                 s.MyCall = (my.Text ?? "").Trim().ToUpperInvariant();
                 s.Name = (name.Text ?? "").Trim().ToUpperInvariant();
+                s.MyQth = (qth.Text ?? "").Trim().ToUpperInvariant();
                 s.Rst = (rst.Text ?? "599").Trim().ToUpperInvariant();
                 s.Nr = (int)(nr.Value ?? 1);
                 s.PttDelayMs = (int)(ptt.Value ?? 30);
@@ -765,6 +840,24 @@ namespace HfSunSdr.App
                 s.LogFile = (logFile.Text ?? "").Trim().Trim('"');
                 s.QrzOn = qrzOn.IsChecked == true;
                 s.QrzApiKey = (qrzKey.Text ?? "").Trim();
+                s.ContestPreset = HfSunSdr.Logging.ContestPreset.All[Math.Max(0, cPreset.SelectedIndex)].Key;
+                s.ContestTitle = (cTitle.Text ?? "").Trim();
+                string newId = (cId.Text ?? "").Trim().ToUpperInvariant();
+                if (newId != s.ContestId) s.ContestFile = "";   // anderer Contest: neue Logdatei
+                s.ContestId = newId;
+                s.ContestPower = cPower.SelectedItem as string ?? "LOW";
+                s.ContestBand = cBand.SelectedItem as string ?? "ALL";
+                s.ExchNr = xNr.IsChecked == true; s.ExchDok = xDok.IsChecked == true; s.ExchLoc = xLoc.IsChecked == true; s.ExchCountry = xCty.IsChecked == true;
+                s.MyDok = (myDok.Text ?? "").Trim().ToUpperInvariant();
+                s.MyCountry = (myCty.Text ?? "").Trim().ToUpperInvariant();
+                s.ExchText = (xText.Text ?? "").Trim().ToUpperInvariant();
+                s.ContestNr = (int)(cNr.Value ?? 1);
+                s.ContestDigits = cDig.SelectedIndex switch { 1 => 4, 2 => 0, _ => 3 };
+                s.ContestCut = cCut.IsChecked == true;
+                s.ContestAlsoNormal = cNormal.IsChecked == true;
+                s.ContestDupeWarn = cDupe.IsChecked == true;
+                s.ContestFullName = (cFull.Text ?? "").Trim();
+                s.ContestEmail = (cMail.Text ?? "").Trim();
                 s.QrzLookupOn = qrzLook.IsChecked == true;
                 s.QrzUser = (qrzUser.Text ?? "").Trim();
                 s.QrzPassword = qrzPass.Text ?? "";

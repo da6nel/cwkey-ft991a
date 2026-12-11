@@ -1,0 +1,198 @@
+// CWKey FT-991A Edition (DA6NEL) — 0.8: Makro-Ebenen 1 · 2 · 3, Contest-Leiste, Contest-Log mit laufender Nummer
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using HfSunSdr.Logging;
+using HfSunSdr.Settings;
+
+namespace HfSunSdr.App
+{
+    public sealed partial class MainWindow
+    {
+        private readonly Button[] _bankButtons = new Button[AppSettings.BankCount];
+        private Border _contestBar = null!;
+        private TextBlock _cTitle = null!, _cExch = null!, _cCount = null!;
+        private NumericUpDown _cNr = null!;
+        private ContestLog? _contest;
+        private bool _cNrUpdating;
+
+        private static Color BankColor(int bank) => bank switch
+        {
+            1 => Color.FromRgb(0x3F, 0xB9, 0x50),
+            2 => Color.FromRgb(0xA3, 0x71, 0xF7),
+            _ => Color.FromRgb(0x2F, 0x81, 0xF7),
+        };
+
+        private static string BankName(int bank) => bank switch
+        {
+            1 => Lang.T("Livello 2 · Ragchew", "Level 2 · Ragchew", "Ebene 2 · Ragchew"),
+            2 => Lang.T("Livello 3 · Contest", "Level 3 · Contest", "Ebene 3 · Contest"),
+            _ => Lang.T("Livello 1 · Standard", "Level 1 · Standard", "Ebene 1 · Standard"),
+        };
+
+        // ================================================================ Ebenen-Wahl
+
+        /// <summary>Drei kleine Ziffern übereinander links neben F1: wechseln die Makro-Ebene (auch Strg + 1/2/3).</summary>
+        private Control BuildBankSelector()
+        {
+            var p = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 4, 0) };
+            for (int i = 0; i < AppSettings.BankCount; i++)
+            {
+                int bank = i;
+                var b = new Button
+                {
+                    Content = (i + 1).ToString(CultureInfo.InvariantCulture), FontSize = 9, FontWeight = FontWeight.SemiBold, Width = 20, Height = 13, MinHeight = 0, MinWidth = 0,
+                    Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+                    CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1),
+                };
+                b.Click += (_, _) => SetBank(bank);
+                Hint(b, BankName(bank) + " · " + Lang.T($"Ctrl + {i + 1}", $"Ctrl + {i + 1}", $"Strg + {i + 1}"));
+                _bankButtons[i] = b;
+                p.Children.Add(b);
+            }
+            return p;
+        }
+
+        private void UpdateBankSelector()
+        {
+            for (int i = 0; i < _bankButtons.Length; i++)
+            {
+                var b = _bankButtons[i];
+                if (b == null) continue;
+                bool on = i == _s.MacroBank;
+                b.Background = on ? Ui.B(Ui.Btn) : Brushes.Transparent;
+                b.BorderBrush = on ? new SolidColorBrush(BankColor(i)) : Brushes.Transparent;
+                b.Foreground = on ? Ui.B(Ui.Text) : new SolidColorBrush(Color.FromRgb(0x6E, 0x76, 0x81));
+            }
+            if (_contestBar != null) { _contestBar.IsVisible = _s.ContestMode; UpdateContestBar(); }
+            _assist?.SetContestMode(_s.ContestMode);
+        }
+
+        private void SetBank(int bank)
+        {
+            bank = Math.Clamp(bank, 0, AppSettings.BankCount - 1);
+            if (bank == _s.MacroBank) return;
+            _s.MacroBank = bank;
+            _dirty = true;
+            RefreshMacros();
+            if (_s.ContestMode) EnsureContest();
+            _assistCall = "";   // Assistent neu füllen (Contest: Austausch, doppelt)
+            _callLookupAt = DateTime.UtcNow;
+            Flash(BankName(bank), 2);
+        }
+
+        // ================================================================ Contest-Leiste
+
+        private Control BuildContestBar()
+        {
+            _cTitle = new TextBlock { FontSize = 12, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
+            _cExch = new TextBlock { FontFamily = Ui.DaMono, FontSize = 13, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
+            _cCount = new TextBlock { FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
+            _cNr = new NumericUpDown { Minimum = 1, Maximum = 99999, Increment = 1, FormatString = "0", Width = 64, MinWidth = 64, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Ui.DaMono, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            _cNr.ValueChanged += (_, _) =>
+            {
+                if (_cNrUpdating) return;
+                _s.ContestNr = (int)(_cNr.Value ?? 1); _dirty = true; UpdateContestBar();
+            };
+            Hint(_cNr, Lang.T("Prossimo numero progressivo: si cambia a mano (rotella, frecce) e sale da solo a ogni QSO registrato", "Next serial number: change it by hand (wheel, arrows); it goes up by itself with every logged QSO", "Nächste laufende Nummer: von Hand änderbar (Mausrad, Pfeiltasten), steigt mit jedem geloggten QSO von selbst"));
+            var log = new Button { Content = Lang.T("Log contest", "Contest log", "Contest-Log"), FontSize = 11, Padding = new Thickness(9, 2), MinHeight = 0 };
+            log.Click += async (_, _) => { EnsureContest(); await new ContestLogWindow(_s, _contest!).ShowDialog(this); EnsureContest(); };
+            var label = new TextBlock { Text = "CONTEST", FontWeight = FontWeight.Bold, FontSize = 11, LetterSpacing = 1, Foreground = new SolidColorBrush(Color.FromRgb(0xD2, 0xA8, 0xFF)), VerticalAlignment = VerticalAlignment.Center };
+            TextBlock L(string t) => new() { Text = t, FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+            row.Children.AddRange(new Control[] { label, _cTitle, L(Lang.T("Prossimo n.", "Next no.", "Nächste Nr.")), _cNr, L(Lang.T("Scambio", "Exchange", "Austausch")), _cExch, _cCount });
+            var dock = new DockPanel();
+            DockPanel.SetDock(log, Dock.Right);
+            dock.Children.Add(log); dock.Children.Add(row);
+            _contestBar = new Border
+            {
+                Child = dock, Background = new SolidColorBrush(Color.FromRgb(0x1C, 0x15, 0x30)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x89, 0x57, 0xE5)),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(12, 4), Margin = new Thickness(0, 6, 0, 0), IsVisible = _s.ContestMode,
+            };
+            if (_s.ContestMode) EnsureContest();
+            return _contestBar;
+        }
+
+        private void UpdateContestBar()
+        {
+            if (_contestBar == null || !_contestBar.IsVisible) return;
+            _cTitle.Text = string.IsNullOrWhiteSpace(_s.ContestTitle) ? _s.ContestId : _s.ContestTitle;
+            _cNrUpdating = true;
+            if ((int)(_cNr.Value ?? 0) != _s.ContestNr) _cNr.Value = _s.ContestNr;
+            _cNrUpdating = false;
+            _cNr.IsEnabled = _s.ExchNr;
+            _cExch.Text = "5NN " + string.Join(' ', _s.ExchangeParts(cut: true));
+            int n = _contest?.Qsos.Count ?? 0;
+            _cCount.Text = Lang.T($"Log: {n} QSO", $"Log: {n} QSOs", $"Log: {n} QSOs") + (_contest != null && n > 0 ? Lang.T($" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h") : "");
+        }
+
+        /// <summary>Contest-Datei öffnen oder neu anlegen (Dokumente › CWKey › Contest › KENNUNG_Datum.adi).</summary>
+        private void EnsureContest()
+        {
+            if (string.IsNullOrWhiteSpace(_s.ContestFile))
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), HfSunSdr.Brand.DocsFolder, "Contest");
+                string id = string.IsNullOrWhiteSpace(_s.ContestId) ? "CONTEST" : _s.ContestId;
+                foreach (char c in Path.GetInvalidFileNameChars()) id = id.Replace(c, '_');
+                _s.ContestFile = Path.Combine(dir, $"{id}_{DateTime.UtcNow:yyyy-MM-dd_HHmm}.adi");
+                _dirty = true;
+            }
+            if (_contest == null || _contest.Path != _s.ContestFile) _contest = ContestLog.Load(_s.ContestFile);
+            UpdateContestBar();
+        }
+
+        /// <summary>Contest-QSO speichern, Nummer weiterzählen; fürs normale Log Nummer und Austausch in q eintragen.</summary>
+        private void LogContest(Qso q)
+        {
+            EnsureContest();
+            int nr = _s.ContestNr;
+            string sent = string.Join(' ', _s.ExchangeParts(cut: false));
+            string rcvd = (_assist.OpName.Text ?? "").Trim().ToUpperInvariant();
+            long hz = q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz;
+            var cq = new ContestQso(q.EndUtc, hz, q.Call, q.RstSent, sent, q.RstRcvd, rcvd, _s.ExchNr ? nr : 0);
+            bool dupe = _contest!.IsDupe(q.Call, hz);
+            try { _contest.Add(cq, _s.MyCall, _s.ContestId); }
+            catch (Exception ex) { Flash(Lang.T("Log contest: ", "Contest log: ", "Contest-Log: ") + ex.Message, 8, error: true); return; }
+            if (_s.ExchNr) _s.ContestNr = nr + 1;
+            _dirty = true;
+            q.SerialSent = _s.ExchNr ? nr.ToString(CultureInfo.InvariantCulture) : "";
+            q.Name = "";
+            q.Comment = $"{_s.ContestId} {sent} / {rcvd}".Trim();
+            AddRecent(q, new[] { (Lang.T("Contest", "Contest", "Contest"), true) });
+            Flash(Lang.T($"Contest: {q.Call} registrato con n. {nr}", $"Contest: {q.Call} logged with no. {nr}", $"Contest: {q.Call} geloggt mit Nr. {nr}") + (dupe ? Lang.T(" (doppio)", " (dupe)", " (doppelt)") : ""), 5, error: dupe);
+            UpdateContestBar();
+        }
+
+        /// <summary>Seite des Rufzeichens auf qrz.com im Browser öffnen.</summary>
+        private void OpenQrzPage(string call)
+        {
+            string c = (call ?? "").Trim().ToUpperInvariant();
+            if (c.Length < 3) return;
+            CreditsWindow.Open(this, "https://www.qrz.com/db/" + Uri.EscapeDataString(c));
+        }
+
+        // ================================================================ ruhiges Pulsieren beim Senden
+
+        private DateTime _pulseStart;
+
+        /// <summary>Frequenzfeld beim Senden: langsam zwischen Rot und dunklem Rot (Periode 2,4 s).</summary>
+        private void Pulse()
+        {
+            if (!_txShown) return;
+            double t = (DateTime.UtcNow - _pulseStart).TotalSeconds;
+            double k = 0.5 - 0.5 * Math.Cos(t * 2 * Math.PI / 2.4);   // 0 … 1
+            byte L(byte a, byte b) => (byte)Math.Round(a + (b - a) * k);
+            var hi = Ui.BadFill;   // B3 36 3A
+            var lo = Color.FromRgb(0x86, 0x28, 0x2C);
+            _pulseBrush.Color = Color.FromRgb(L(hi.R, lo.R), L(hi.G, lo.G), L(hi.B, lo.B));
+        }
+        private readonly SolidColorBrush _pulseBrush = new(Ui.BadFill);
+    }
+}
