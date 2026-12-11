@@ -393,6 +393,14 @@ namespace HfSunSdr.App
             int n = Math.Min(_rxText.Length, 500);
             string recent = _rxText.ToString(_rxText.Length - n, n);
             var calls = cty == null ? new List<string>() : QsoText.Calls(recent, w => cty.Check(w).Valid, _s.MyCall, 4);
+            // neuer Motor (CWK 1.4): das aus den DeepCW-Wahrscheinlichkeiten nachgelesene Rufzeichen kommt nach vorn
+            // und ersetzt die verlesene Schreibweise aus dem Text (DL1EBC → DL1ABC)
+            if (_engine.MainCall(recent) is { } read && !string.Equals(read, _s.MyCall, StringComparison.OrdinalIgnoreCase))
+            {
+                calls.RemoveAll(c => c != read && Near(c, read));
+                calls.Remove(read);
+                calls.Insert(0, read);
+            }
             var items = new List<(string call, int kind)>();   // 0 bekannt, 1 unbekannt, 2 Korrektur
             foreach (var c in calls)
             {
@@ -417,6 +425,20 @@ namespace HfSunSdr.App
                 _chips.Children.Add(b);
             }
             _chipBar.IsVisible = _chips.Children.Count > 0;
+        }
+
+        /// <summary>Zwei Rufzeichen unterscheiden sich um höchstens ein Zeichen (vertauscht, zu viel oder zu wenig).</summary>
+        private static bool Near(string a, string b)
+        {
+            if (Math.Abs(a.Length - b.Length) > 1) return false;
+            int i = 0, j = 0, diff = 0;
+            while (i < a.Length && j < b.Length)
+            {
+                if (a[i] == b[j]) { i++; j++; continue; }
+                if (++diff > 1) return false;
+                if (a.Length > b.Length) i++; else if (b.Length > a.Length) j++; else { i++; j++; }
+            }
+            return diff + (a.Length - i) + (b.Length - j) <= 1;
         }
 
         // ================================================================ QSO-Assistent

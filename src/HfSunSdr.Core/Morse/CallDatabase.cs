@@ -24,7 +24,29 @@ namespace HfSunSdr.Morse
         private CallDatabase(string path) { Path = path; }
 
         public bool Contains(string call) => _rate.ContainsKey(Base(call));
+        /// <summary>Tutti i nominativi con la loro attività (per i banchi di prova).</summary>
+        public IEnumerable<KeyValuePair<string, int>> All => _rate;
         public int Rate(string call) => _rate.TryGetValue(Base(call), out int r) ? r : 0;
+
+        /// <summary>
+        /// Nominativi noti che contengono il pezzo scritto (come il «Check partial» dei programmi da contest), i più attivi
+        /// prima; al massimo <paramref name="max"/>. Servono almeno 2 caratteri.
+        /// </summary>
+        public List<string> Partial(string part, int max = 4)
+        {
+            part = (part ?? "").Trim().ToUpperInvariant();
+            var res = new List<(string call, int rate, bool starts)>();
+            if (part.Length < 2) return new List<string>();
+            foreach (var kv in _rate)
+            {
+                int k = kv.Key.IndexOf(part, StringComparison.Ordinal);
+                if (k >= 0) res.Add((kv.Key, kv.Value, k == 0));
+            }
+            res.Sort((a, b) => a.starts != b.starts ? (a.starts ? -1 : 1) : b.rate != a.rate ? b.rate.CompareTo(a.rate) : string.CompareOrdinal(a.call, b.call));
+            var outList = new List<string>();
+            foreach (var r in res) { if (outList.Count >= max) break; outList.Add(r.call); }
+            return outList;
+        }
 
         /// <summary>Il nominativo senza /P, /M, /QRP o prefisso portatile (EA8/DL1ABC → DL1ABC).</summary>
         public static string Base(string call)

@@ -36,7 +36,7 @@ namespace HfSunSdr.App
         public MacroEditor(AppSettings s)
         {
             _s = s;
-            var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var mono = Ui.DaMono;
             TextBox Box(string? text, double width = double.NaN, string watermark = "")
             {
                 var t = new TextBox { Text = text, Watermark = watermark, FontFamily = mono, Padding = new Thickness(4, 1), MinHeight = 22, FontSize = 12, Margin = new Thickness(0, 1, 4, 1) };
@@ -154,7 +154,7 @@ namespace HfSunSdr.App
             Width = 340; SizeToContent = SizeToContent.Height;
             FontSize = 12;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var mono = Ui.DaMono;
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("110,*"), Margin = new Thickness(12) };
             int row = 0;
             TextBox Add(string label, string value)
@@ -502,7 +502,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(ptt, Lang.T("Attesa tra il passaggio in trasmissione e il primo segno CW, per dare tempo ai relè di amplificatore e antenna (" + (s.IsYaesu ? "FT-991A: solo con DTR/RTS; col keyer della radio vale il menu 057" : s.IsFlex ? "su un Flex si regola in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "CW_MACROS_DELAY di ExpertSDR3") + ")", "Wait between switching to transmit and the first CW element, to give amplifier and antenna relays time (" + (s.IsYaesu ? "FT-991A: only with DTR/RTS; with the radio keyer menu 057 applies" : s.IsFlex ? "on a Flex it is set in SmartSDR: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")", "Wartezeit zwischen dem Umschalten auf Senden und dem ersten CW-Element, damit die Relais von Endstufe und Antenne Zeit haben (" + (s.IsYaesu ? "FT-991A: nur bei DTR/RTS; beim Keyer des Geräts gilt Menü 057" : s.IsFlex ? "beim Flex in SmartSDR einstellen: Settings › Radio Setup › TX › TX Delay" : "ExpertSDR3 CW_MACROS_DELAY") + ")"));
 
             Page("contest");
-            var cMono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var cMono = Ui.DaMono;
             Head(Lang.T("Gara", "Contest", "Wettbewerb"));
             var presets = HfSunSdr.Logging.ContestPreset.All;
             var cPreset = Add(Lang.T("Contest", "Contest", "Contest"), new ComboBox { ItemsSource = presets.Select(p => p.Title).ToArray(), SelectedIndex = Math.Max(0, presets.ToList().FindIndex(p => p.Key == s.ContestPreset)) });
@@ -673,7 +673,7 @@ namespace HfSunSdr.App
             {
                 var wrapP = new WrapPanel { Margin = new Thickness(0, 10, 0, 4) };
                 foreach (var ph in new[] { "{MYCALL}", "{CALL}", "{RST}", "{NAME}", "{OPNAME}", "{QTH}", "{LOC}", "{GM}", "{EXCH}", "{NR}", "|SK|", "|KN|", ">", "<" })
-                    wrapP.Children.Add(new Border { Background = Ui.B(Ui.Field), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 6, 6), Child = new TextBlock { Text = ph, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = AccentText, FontSize = 12 } });
+                    wrapP.Children.Add(new Border { Background = Ui.B(Ui.Field), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 6, 6), Child = new TextBlock { Text = ph, FontFamily = Ui.DaMono, Foreground = AccentText, FontSize = 12 } });
                 card!.Children.Add(wrapP);
                 card.Children.Add(new TextBlock
                 {
@@ -683,7 +683,7 @@ namespace HfSunSdr.App
                         "Werden beim Senden ersetzt: eigenes Rufzeichen, Gegenstation, Rapport, eigener Name, Name der Gegenstation (QSO-Assistent, sonst OM), eigenes QTH und Locator, GM/GA/GE nach UTC-Zeit, Contest-Austausch (⚙ › Contest), {NR} alter Zähler. |SK| |KN| |AR| |BT| zusammengezogene Betriebszeichen; > und < ändern das Tempo um 2 WPM. Strg + 1/2/3 wechselt die Ebene."),
                 });
             }
-            var mono = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var mono = Ui.DaMono;
             void MacroRows(int from, int to)
             {
                 for (int i = from; i < to; i++)

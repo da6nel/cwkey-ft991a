@@ -34,6 +34,16 @@ namespace HfSunSdr
         /// <summary>Edizione con release proprie (tag con prefisso), che non sono la «latest» del repository.</summary>
         public const bool IsSideEdition = IsMB1;
 
+        /// <summary>
+        /// Neuer Decoder-Motor aus CWK 1.4 (Ivan IZ0JNY): QRN-Bereinigung vor DeepCW und Rufzeichen-Nachlesen.
+        /// OLD_ENGINE nur für Vergleichsprüfungen.
+        /// </summary>
+#if OLD_ENGINE
+        public const bool NewEngine = false;
+#else
+        public const bool NewEngine = true;
+#endif
+
         /// <summary>La radio scelta nelle impostazioni è un FlexRadio (API SmartSDR) invece di un SunSDR (TCI).</summary>
         public static volatile bool Flex;
         /// <summary>Die gewählte Radio ist ein Yaesu FT-991A (CAT direkt oder über rigctld).</summary>

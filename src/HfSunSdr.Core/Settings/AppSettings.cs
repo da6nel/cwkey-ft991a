@@ -190,6 +190,8 @@ namespace HfSunSdr.Settings
         public string TextFont { get; set; } = "";
         public double DecodeFontSize { get; set; } = 15;
         public double SkimFontSize { get; set; } = 12;
+        /// <summary>Skimmer «Trust» (CWK 1.4): nur sicher gelesene Zeilen (Rufzeichen oder lesbarer Text), ab Werk an.</summary>
+        public bool SkimTrust { get; set; } = true;
         public double MacroFontSize { get; set; } = 11;
         /// <summary>Colore del testo decodificato (ARGB).</summary>
         public uint TextColor { get; set; } = 0xFFFFFFFF;
