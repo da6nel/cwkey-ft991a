@@ -3,13 +3,28 @@
 ### Vorschau
 ![Hauptfenster](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster.png)
 
-<details><summary>Weitere Bilder: Einstellungen, Logbuch, Infoleiste</summary>
+<details><summary>Weitere Bilder: Senden, Einstellungen, Logbuch, Infoleiste</summary>
 
+![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
+![Operator](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-op.png)
 ![Einstellungen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-einstellungen.png)
 ![Funkgerät](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-radio.png)
 ![Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-log.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
+
+### Neu in 0.7.0
+- **Abstimmen per Mausrad auf der Frequenzanzeige**: Mausrad über einer Ziffer ändert genau diese Stelle (über der Tausenderstelle in 1-kHz-Schritten), die Ziffer unter der Maus ist blau unterstrichen.
+- **Bandauswahl als Dropdown** (160 m bis 70 cm): das Gerät geht auf die zuletzt benutzte Frequenz im Band, beim ersten Mal an den Anfang des CW-Bereichs. Darunter ein Balken mit dem CW-Bereich (IARU Region 1) und der aktuellen Lage; außerhalb des CW-Bereichs wird der Hinweis gelb.
+- **UTC-Uhr** im Kopfbereich, darunter Ortszeit und eigener Locator.
+- **Rufzeichen übernehmen**: unter dem dekodierten Text stehen die zuletzt erkannten Rufzeichen als Knöpfe (grün = in der SCP-Datenbank, „?“ = vorgeschlagene Korrektur); ein Klick setzt das Rufzeichen.
+- **QSO-Assistent** rechts neben dem Text: Land, Entfernung und Richtung vom eigenen Locator, „Neu auf 40 m“ und „Schon gearbeitet“ aus der ADIF-Datei. Mit QRZ-XML-Zugang (⚙ › Logbuch) zusätzlich Name, QTH und Locator. Rapport und Name der Gegenstation werden aus dem Text übernommen (grün umrandet) und gehen ins Log.
+- **Letzte QSOs** unter dem Assistenten, mit dem Ergebnis der Uploads (QRZ, Club Log, Log4OM).
+- **ON AIR beim Senden**: roter Rahmen um das Fenster, rote Marke oben und statt der Bandauswahl Leistung, SWR und ALC (FT-991A über CAT, SunSDR über TCI). Liegt das SWR über der Grenze (⚙ › Operator, Standard 2,0), bricht CWKey das Senden ab.
+- **Sendefortschritt**: der ausgehende Text mit Gesendetem in Orange, dem aktuellen Zeichen unterstrichen, Fortschrittsbalken und Morsezeichen; die gedrückte F-Taste ist orange umrandet.
+- **Start immer im Dekodieren**, auch wenn zuletzt der Skimmer offen war (er läuft im Hintergrund weiter).
+- Neue Einstellungen: ⚙ › Operator › SWR-Grenze, QSO-Assistent, Mein Locator; ⚙ › Logbuch › Rufzeichen nachschlagen (XML), QRZ-Benutzername und -Passwort.
+- In schmalen Fenstern treten Band, Uhr und Assistent zurück, damit Frequenz und Knöpfe Platz haben.
 
 ### Neu in 0.6.11
 - **Neues Hauptfenster im Konsolenstil**: große Frequenzanzeige in der Schrift **DA6NEL Mono**, daneben beschriftete Messfelder (Mode, Tempo, S/N, XIT, Strich/Punkt, Verbindung). Der Wasserfall hat jetzt ein feines Raster.
