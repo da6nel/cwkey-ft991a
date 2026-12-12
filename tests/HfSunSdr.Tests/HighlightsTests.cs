@@ -99,6 +99,17 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void QthComesFromTheText()
+        {
+            Assert.Equal("DRESDEN", QsoText.Qth("UR RST 579 NAME PETER QTH DRESDEN"));
+            Assert.Equal("BERNBURG", QsoText.Qth("NAME JOERG = QTH IS BERNBURG = HW?"));
+            Assert.Equal("HALLE", QsoText.Qth("QTH HR HALLE HALLE"));
+            Assert.Equal("LEIPZIG", QsoText.Qth("QTH DRESDEN ... QTH LEIPZIG"));
+            Assert.Null(QsoText.Qth("QTH NAME PETER"));
+            Assert.Null(QsoText.Qth("CQ CQ DE DL1ABC K"));
+        }
+
+        [Fact]
         public void CallsAreFoundNewestFirst()
         {
             var cty = CtyDat.Load();

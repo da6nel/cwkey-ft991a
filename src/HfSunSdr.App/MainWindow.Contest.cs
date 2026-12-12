@@ -165,6 +165,7 @@ namespace HfSunSdr.App
             _dirty = true;
             q.SerialSent = _s.ExchNr ? nr.ToString(CultureInfo.InvariantCulture) : "";
             q.Name = "";
+            q.Qth = "";
             q.Comment = $"{_s.ContestId} {sent} / {rcvd}".Trim();
             AddRecent(q, new[] { (Lang.T("Contest", "Contest", "Contest"), true) });
             Flash(Lang.T($"Contest: {q.Call} registrato con n. {nr}", $"Contest: {q.Call} logged with no. {nr}", $"Contest: {q.Call} geloggt mit Nr. {nr}") + (dupe ? Lang.T(" (doppio)", " (dupe)", " (doppelt)") : ""), 5, error: dupe);

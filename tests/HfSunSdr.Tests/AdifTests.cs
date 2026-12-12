@@ -33,6 +33,16 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void QTH_va_nel_campo_ADIF_QTH()
+        {
+            var q = Sample(); q.Qth = "Bernburg";
+            string r = Adif.Record(q);
+            Assert.Contains("<NAME:5>Mario <QTH:8>Bernburg ", r);
+            Assert.DoesNotContain("COMMENT", r);
+            Assert.DoesNotContain("<QTH:", Adif.Record(Sample()));
+        }
+
+        [Fact]
         public void Split_mette_la_frequenza_di_trasmissione()
         {
             var q = Sample(); q.TxFrequencyHz = 7_026_500;

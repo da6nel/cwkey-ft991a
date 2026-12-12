@@ -916,6 +916,7 @@ namespace HfSunSdr.App
                 RstSent = string.IsNullOrWhiteSpace(_assist.RstSent.Text) ? _s.Rst : _assist.RstSent.Text.Trim().ToUpperInvariant(),
                 RstRcvd = string.IsNullOrWhiteSpace(_assist.RstRcvd.Text) ? "599" : _assist.RstRcvd.Text.Trim().ToUpperInvariant(),
                 Name = (_assist.OpName.Text ?? "").Trim(),
+                Qth = _s.ContestMode ? "" : (_assist.OpQth.Text ?? "").Trim(),
             };
             if (q.StartUtc > q.EndUtc || (q.EndUtc - q.StartUtc).TotalHours > 6) q.StartUtc = q.EndUtc;
             // Contest (Ebene 3): sofort ins Contest-Log, ohne Fenster; ins normale Log nur, wenn eingeschaltet

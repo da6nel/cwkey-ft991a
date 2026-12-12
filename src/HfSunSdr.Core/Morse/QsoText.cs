@@ -1,4 +1,4 @@
-// CWKey FT-991A Edition (DA6NEL) — Rapport, Name und Rufzeichen aus dem dekodierten Text
+// CWKey FT-991A Edition (DA6NEL) — Rapport, Name, QTH und Rufzeichen aus dem dekodierten Text
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
@@ -9,7 +9,7 @@ namespace HfSunSdr.Morse
 {
     /// <summary>
     /// Liest aus dem dekodierten Text, was die Gegenstation gegeben hat: Rapport («UR RST 579», «5NN»), Name
-    /// («NAME PETER», «OP PETER») und die Rufzeichen, die darin vorkommen.
+    /// («NAME PETER», «OP PETER»), QTH («QTH DRESDEN») und die Rufzeichen, die darin vorkommen.
     /// </summary>
     public static class QsoText
     {
@@ -56,6 +56,19 @@ namespace HfSunSdr.Morse
         {
             var m = Regex.Matches((text ?? "").ToUpperInvariant(), @"\b([1-5][1-9NT][1-9NT]|5NN)\s+[A-Z0-9/]{1,6}");
             return m.Count == 0 ? null : m[^1].Groups[1].Value.Replace('N', '9').Replace('T', '0');
+        }
+
+        // QTH: «QTH DRESDEN», «QTH IS BERNBURG», «QTH HR HALLE»; nur das erste Wort des Ortes
+        private static readonly Regex QthRe = new(@"\bQTH(?:\s+(?:IS|HR))*\s+([A-Z]{2,20})\b", RegexOptions.Compiled);
+        private static readonly HashSet<string> NotQth = new(StringComparer.Ordinal) { "HR", "IS", "ES", "DE", "NR", "NAME", "OP", "RST", "UR", "TNX", "FER", "HW", "BK", "KN", "K", "LOC", "QRA", "IN" };
+
+        /// <summary>Das zuletzt genannte QTH, null wenn keins im Text steht.</summary>
+        public static string? Qth(string text)
+        {
+            string? last = null;
+            foreach (Match m in QthRe.Matches((text ?? "").ToUpperInvariant()))
+                if (!NotQth.Contains(m.Groups[1].Value)) last = m.Groups[1].Value;
+            return last;
         }
 
         /// <summary>Der zuletzt genannte Name, null wenn keiner im Text steht.</summary>

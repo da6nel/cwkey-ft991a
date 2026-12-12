@@ -16,6 +16,9 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.9.2
+- **QTH-Feld im QSO-Assistenten** rechts neben dem Namen (Wunsch von Jörg DL4HTK): CWKey übernimmt das QTH aus dem dekodierten Text („QTH DRESDEN“, „QTH IS BERNBURG“) oder von QRZ.com, grün umrandet wie Rapport und Name. Beim Loggen geht es ins **ADIF-Feld QTH** – kein Umweg mehr über den Kommentar und ADIF Master. Auch im Fenster „Log QSO“ lässt es sich prüfen und ändern. Im Contest bleibt die Zeile wie bisher (Rapporte und Austausch).
+
 ### Neu in 0.9.1
 - ▶ **Video: [CWKey in Anwendung](https://www.youtube.com/watch?v=eui4fboAjKc)**
 - **Neuer Decoder-Motor aus CWK 1.4** von Ivan IZ0JNY („CWK Core“):

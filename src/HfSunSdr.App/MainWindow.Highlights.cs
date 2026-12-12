@@ -553,6 +553,8 @@ namespace HfSunSdr.App
             _assist.SetDetails(info.Name, info.Qth.Length > 0 ? info.Qth : ent?.Name, info.Grid, d2);
             string first = QrzXml.FirstName(info.Name);
             if (!_s.ContestMode && first.Length > 0 && QsoText.Name(_qsoText.ToString()) == null) _assist.AutoFill(null, first);
+            // QTH von QRZ.com nur, wenn die Station selbst keins gegeben hat (nicht das Land als Ersatz)
+            if (!_s.ContestMode && info.Qth.Length > 0 && QsoText.Qth(_qsoText.ToString()) == null) _assist.AutoFill(null, null, info.Qth.Trim());
         }
 
         /// <summary>Entfernung und Richtung vom eigenen Locator; null ohne eigenen Locator.</summary>
@@ -570,7 +572,7 @@ namespace HfSunSdr.App
             if (_s.ContestMode)
                 _assist.AutoFill(QsoText.ExchangeRst(t), QsoText.Exchange(t, ContestPreset.Find(_s.ContestPreset).RcvdFields));
             else
-                _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t));
+                _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t), QsoText.Qth(t));
         }
 
         /// <summary>Nach dem Loggen: in die Liste der letzten QSOs und ins „schon gearbeitet“.</summary>
