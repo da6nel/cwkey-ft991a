@@ -92,6 +92,12 @@ public static class Design
         engine.RxText.Enqueue("CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n");
         Run(1.5);
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
+        // volle Liste „Letzte QSOs“ (zweispaltig, 10 Einträge): der untere Rand der Karten bleibt sichtbar
+        var recent = (System.Collections.IList)typeof(MainWindow).GetField("_recent", bf)!.GetValue(w)!;
+        var calls = new[] { "IN3GYO", "DF2IC", "G3PDH", "DF4DJ", "DJ1PQ", "OK1RR", "SP9KDA", "DL1ABC", "PA7RA", "IZ0JNY" };
+        for (int i = 0; i < calls.Length; i++)
+            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "40 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
+        typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
         Save(w, dir, "main");
         // Senden: Makro F6 (Rapport), Bild mitten im Text
@@ -102,6 +108,23 @@ public static class Design
         Run(1);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-settings");
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        // CQ-Automatik auf F1: senden, Pause mit Balken, Antwort
+        s.CqStopOnAnswer = false; s.CqPauseS = 8;
+        typeof(MainWindow).GetMethod("StartCq", bf)!.Invoke(w, null);
+        Run(2);
+        Save(w, dir, "main-cq-senden");
+        for (int k = 0; k < 40 && ((HfSunSdr.Morse.CqRepeat)typeof(MainWindow).GetField("_cq", bf)!.GetValue(w)!).Current != HfSunSdr.Morse.CqRepeat.Phase.Waiting; k++) Run(0.5);
+        Run(3);
+        Save(w, dir, "main-cq");
+        var cq = (HfSunSdr.Morse.CqRepeat)typeof(MainWindow).GetField("_cq", bf)!.GetValue(w)!;
+        cq.StopOnAnswer = true;
+        engine.RxText.Enqueue("DA6NEL DE PA7RA PA7RA K\n");
+        Run(1.5);
+        Save(w, dir, "main-cq-antwort");
+        typeof(MainWindow).GetMethod("StopTx", bf)!.Invoke(w, null);
+        Run(0.5);
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
         s.ContestFile = Path.Combine(Path.GetTempPath(), $"cwkey-contest-{Guid.NewGuid():N}.adi");
         s.MyDok = "S55"; s.ContestNr = 41; s.ContestBand = "10M";

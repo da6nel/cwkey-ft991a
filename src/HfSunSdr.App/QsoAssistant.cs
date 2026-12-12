@@ -17,7 +17,7 @@ namespace HfSunSdr.App
     /// Entfernung und Richtung, schon gearbeitet), Rapport, Name und QTH für das Log; darunter die letzten QSOs mit dem
     /// Ergebnis der Uploads.
     /// </summary>
-    public sealed class QsoAssistant : StackPanel
+    public sealed class QsoAssistant : Grid
     {
         private static readonly IBrush Muted = Ui.B(Ui.Muted);
         private static readonly IBrush AutoLine = Ui.B(Ui.Good);
@@ -33,7 +33,8 @@ namespace HfSunSdr.App
         private readonly TextBlock _name = Value(), _qth = Value(), _grid = Value(), _dist = Value();
         private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
         private readonly StackPanel _details = new() { Spacing = 10 };
-        private readonly StackPanel _recentRows = new() { Spacing = 0 };
+        // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren
+        private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*") };
         private readonly TextBlock _recentEmpty;
         private bool _rcvdAuto, _nameAuto, _qthAuto;
         // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
@@ -62,7 +63,9 @@ namespace HfSunSdr.App
 
         public QsoAssistant()
         {
-            Spacing = 10;
+            // oben der Assistent (so hoch wie nötig), darunter die letzten QSOs mit dem Platz, der übrig bleibt:
+            // so drückt eine volle Liste den Bereich nicht über die Makro-Leiste hinaus
+            RowDefinitions = new RowDefinitions("Auto,*");
             Width = 300;
 
             _entityBox = new Border { Child = _entity, Background = Ui.B(Ui.Btn), BorderBrush = FieldLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), IsVisible = false };
@@ -125,12 +128,20 @@ namespace HfSunSdr.App
             Children.Add(Card(top));
 
             _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt"), FontSize = 11, Foreground = Muted };
-            var bottom = new StackPanel { Spacing = 6 };
-            bottom.Children.Add(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 });
+            var bottom = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
+            var recentTitle = new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8, Margin = new Thickness(0, 0, 0, 6) };
+            bottom.Children.Add(recentTitle);
+            Grid.SetRow(_recentEmpty, 1);
             bottom.Children.Add(_recentEmpty);
-            // feste Höhe mit Bildlauf: die Liste ragt nicht über den Textbereich hinaus (z. B. in die Contest-Leiste)
-            bottom.Children.Add(new ScrollViewer { Content = _recentRows, MaxHeight = 140, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
-            Children.Add(Card(bottom));
+            // nimmt nur die übrige Höhe, der Rest lässt sich rollen
+            var scroll = new ScrollViewer { Content = _recentRows, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+            Grid.SetRow(scroll, 2);
+            bottom.Children.Add(scroll);
+            var bottomCard = Card(bottom);
+            bottomCard.Margin = new Thickness(0, 10, 0, 0);
+            bottomCard.Padding = new Thickness(14, 10, 14, 8);
+            Grid.SetRow(bottomCard, 1);
+            Children.Add(bottomCard);
 
             Clear(qrzActive: false);
         }
@@ -278,22 +289,36 @@ namespace HfSunSdr.App
             Mark();
         }
 
-        /// <summary>Letzte QSOs: Uhrzeit, Rufzeichen, Band und Ergebnis der Uploads (leer = aus der Datei).</summary>
+        /// <summary>Letzte QSOs in zwei Spalten: Uhrzeit, Rufzeichen, Band; ein Punkt zeigt das Ergebnis der Uploads
+        /// (grün alles gut, orange etwas fehlgeschlagen; Einzelheiten als Hinweis beim Überfahren).</summary>
         public void SetRecent(IEnumerable<(DateTime utc, string call, string band, string status, bool ok)> rows)
         {
             _recentRows.Children.Clear();
-            foreach (var (utc, call, band, status, ok) in rows)
+            _recentRows.RowDefinitions.Clear();
+            var list = rows.ToList();
+            int half = (list.Count + 1) / 2;
+            for (int r = 0; r < half; r++) _recentRows.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            for (int i = 0; i < list.Count; i++)
             {
-                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("44,*,46,Auto"), Margin = new Thickness(0, 3) };
-                var t = new TextBlock { Text = utc == DateTime.MinValue ? "" : utc.ToString("HH:mm", CultureInfo.InvariantCulture), FontFamily = Ui.DaMono, FontSize = 12, Foreground = Muted };
-                var c = new TextBlock { Text = call, FontFamily = Ui.DaMono, FontSize = 12, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
-                var b = new TextBlock { Text = band, FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
-                var s = new TextBlock { Text = status, FontSize = 11, Foreground = ok ? Ui.B(Ui.Good) : NewFg, VerticalAlignment = VerticalAlignment.Center };
-                Grid.SetColumn(c, 1); Grid.SetColumn(b, 2); Grid.SetColumn(s, 3);
-                g.Children.AddRange(new Control[] { t, c, b, s });
-                _recentRows.Children.Add(new Border { Child = g, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) });
+                var (utc, call, band, status, ok) = list[i];
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("32,*,Auto,Auto"), Margin = new Thickness(0, 2) };
+                var t = new TextBlock { Text = utc == DateTime.MinValue ? "" : utc.ToString("HH:mm", CultureInfo.InvariantCulture), FontFamily = Ui.DaMono, FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
+                var c = new TextBlock { Text = call, FontFamily = Ui.DaMono, FontSize = 11, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
+                var b = new TextBlock { Text = band.Replace(" ", ""), FontFamily = Ui.DaMono, FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(c, 1); Grid.SetColumn(b, 2);
+                g.Children.AddRange(new Control[] { t, c, b });
+                if (status.Length > 0)
+                {
+                    var dot = new TextBlock { Text = "●", FontSize = 8, Foreground = ok ? Ui.B(Ui.Good) : NewFg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+                    ToolTip.SetTip(dot, status);
+                    Grid.SetColumn(dot, 3);
+                    g.Children.Add(dot);
+                }
+                var cell = new Border { Child = g, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) };
+                Grid.SetRow(cell, i % half); Grid.SetColumn(cell, i < half ? 0 : 2);
+                _recentRows.Children.Add(cell);
             }
-            _recentEmpty.IsVisible = _recentRows.Children.Count == 0;
+            _recentEmpty.IsVisible = list.Count == 0;
         }
     }
 }

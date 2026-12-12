@@ -685,6 +685,17 @@ namespace HfSunSdr.App
                         "Werden beim Senden ersetzt: eigenes Rufzeichen, Gegenstation, Rapport, eigener Name, Name der Gegenstation (QSO-Assistent, sonst OM), eigenes QTH und Locator, GM/GA/GE nach UTC-Zeit, Contest-Austausch (⚙ › Contest), {NR} alter Zähler. |SK| |KN| |AR| |BT| zusammengezogene Betriebszeichen; > und < ändern das Tempo um 2 WPM. Strg + 1/2/3 wechselt die Ebene."),
                 });
             }
+            Head(Lang.T("CQ automatico (F1)", "CQ automatic (F1)", "CQ-Automatik (F1)"));
+            var cqPause = Add(Lang.T("Pausa tra le chiamate (s)", "Pause between calls (s)", "Pause zwischen den Rufen (s)"), Num(s.CqPauseS, 2, 60, 1));
+            Desc(cqPause, Lang.T("Si attiva con ↻ nel tasto F1 o con Maiusc + F1. La pausa comincia quando la chiamata è finita.", "Switch on with ↻ in the F1 key or Shift + F1. The pause starts when the call has been sent.", "Einschalten mit ↻ im F1-Knopf oder Umschalt + F1. Die Pause beginnt, wenn der Ruf zu Ende gesendet ist."));
+            var cqCalls = Add(Lang.T("Al massimo chiamate", "At most calls", "Höchstens Rufe"), Num(s.CqMaxCalls, 1, 99, 1));
+            var cqMin = Add(Lang.T("Al massimo minuti", "At most minutes", "Höchstens Minuten"), Num(s.CqMaxMin, 1, 60, 1));
+            Desc(cqMin, Lang.T("È un aiuto per chiamare CQ, non un funzionamento senza operatore: resta alla stazione. Per questo finisce sempre dopo le chiamate o i minuti impostati.", "It helps when calling CQ, it is not unattended operation: stay at the station. That is why it always ends after the set calls or minutes.", "Die Automatik hilft beim CQ-Rufen, sie ist kein unbeaufsichtigter Betrieb: Bleib an der Station. Deshalb endet sie immer nach der eingestellten Zahl an Rufen oder Minuten."));
+            var cqAnswer = Add(Lang.T("Fermati quando qualcuno risponde", "Stop when someone answers", "Stoppen, sobald jemand antwortet"), Sw(s.CqStopOnAnswer));
+            Desc(cqAnswer, Lang.T("Un nominativo decodificato nella pausa ferma l'automatico e va nella casella del nominativo.", "A callsign decoded in the pause stops the automatic and goes to the callsign box.", "Ein in der Pause dekodiertes Rufzeichen stoppt die Automatik und kommt ins Rufzeichenfeld."));
+            var cqBanks = Add(Lang.T("Anche F1 dei livelli 2 e 3", "Also F1 of levels 2 and 3", "Auch F1 der Ebenen 2 und 3"), Sw(s.CqAllBanks));
+            Desc(cqBanks, Lang.T("Per esempio CQ TEST nel contest.", "For example CQ TEST in a contest.", "Zum Beispiel CQ TEST im Contest."));
+
             var mono = Ui.DaMono;
             void MacroRows(int from, int to)
             {
@@ -833,6 +844,11 @@ namespace HfSunSdr.App
                 s.Nr = (int)(nr.Value ?? 1);
                 s.PttDelayMs = (int)(ptt.Value ?? 30);
                 s.SwrLimit = (double)(swrLim.Value ?? 2m);
+                s.CqPauseS = (int)(cqPause.Value ?? 5);
+                s.CqMaxCalls = (int)(cqCalls.Value ?? 10);
+                s.CqMaxMin = (int)(cqMin.Value ?? 10);
+                s.CqStopOnAnswer = cqAnswer.IsChecked == true;
+                s.CqAllBanks = cqBanks.IsChecked == true;
                 s.QsoAssistOn = assistOn.IsChecked == true;
                 s.MyLocator = (myLoc.Text ?? "").Trim().ToUpperInvariant();
                 s.LogUdpOn = logUdp.IsChecked == true;
