@@ -16,6 +16,17 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.9.1
+- **Neuer Decoder-Motor aus CWK 1.4** von Ivan IZ0JNY („CWK Core“):
+  - **QRN-Bereinigung vor DeepCW**: breitbandige Störungen (Prasseln, Klicks einer starken Nachbarstation) werden gedämpft, bevor das neuronale Netz liest – beim Dekodieren und im Skimmer.
+  - **Rufzeichen-Nachlesen**: unsichere Rufzeichen werden mit den DeepCW-Wahrscheinlichkeiten gegen die Rufzeichen-Datenbank geprüft; Wiederholungen der Station zählen zusammen. Wirkt im Dekodierfenster, bei den Rufzeichen-Chips (das nachgelesene Call steht vorn und ersetzt die verlesene Schreibweise), im QSO-Assistenten, im Wasserfall und im Skimmer.
+  - **Skimmer ohne Rauschzeilen** („EEIETIS“, „ESIESIESI“); Signale, die nur DeepCW gelesen hat, erscheinen jetzt auch.
+- **Trust-Taste im Skimmer** (links neben „Skimmer an“, ab Werk an): nur sicher gelesene Zeilen. Oben steht, wie viele ausgeblendet sind.
+- **Frequenzanzeige im LCD-Stil**: dünne weiße Ziffern in DA6NEL Mono Light, hinter jeder Stelle eine blasse 8 – auch vor der Zahl (bis 999 MHz). Die **UTC-Uhr** im gleichen Stil.
+- **Runde Einfassungen** für Frequenz, Band, Messfelder, Uhr und Wasserfall.
+- **Senden**: das Frequenzfeld pulsiert ruhig von Schwarz bis etwa 65 % Rot.
+- **Schrift DA6NEL Mono** jetzt auch in Statuszeile, Eingabefeldern, Makro-Editor, Contest-Einstellungen und Bandstreifen. Eine unter ⚙ › Anzeige gewählte eigene Schrift bleibt.
+
 ### Neu in 0.8.1
 - **Deutsches Handbuch** zur FT-991A Edition als PDF (`CWKey-FT991A-Handbuch.pdf`, unten bei den Dateien): alle Weiterentwicklungen mit Bedienung – FT-991A anschließen, Hauptfenster, QSO-Assistent, Senden und SWR-Grenze, Makro-Ebenen, Loggen, Contest mit Cabrillo-Export, Einstellungen und Tastenkürzel.
 - **Ebene 3 mit F9 und F10**: **F9 · Log QSO +** loggt ins Contest-Logbuch, zählt die Nummer weiter und leert Rufzeichen, Rapport und Austausch fürs nächste QSO. **F10 · Log QSO DEL** verwirft ein QSO, das nicht zustande kam: nichts wird geloggt, die Nummer bleibt für die nächste Station. Beides auch über die Tasten F9 und F10.

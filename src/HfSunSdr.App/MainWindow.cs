@@ -70,6 +70,7 @@ namespace HfSunSdr.App
         private readonly Border _dot;
         private readonly Button _link;
         private readonly ListBox _skimList;
+        private ToggleButton _skimTrust = null!;
         private readonly SolidColorBrush _textBrush = new(Colors.White);
         private readonly ProgressBar _level;
         private readonly ToggleButton _tabDecode, _tabSkim, _tabMacro, _pin;
@@ -93,7 +94,10 @@ namespace HfSunSdr.App
         private string? _lastStatusCall;
         private long _lastStatusHz;
 
-        private static readonly FontFamily Mono = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+        /// <summary>Schrift für Status, Felder und Listen: DA6NEL Mono (eingebettet).</summary>
+        private static FontFamily Mono => Ui.DaMono;
+        /// <summary>Ersatzschriften hinter einer selbst gewählten Schrift (⚙ › Anzeige).</summary>
+        private const string MonoFallback = "Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace";
 
         public MainWindow(AppSettings s)
         {
@@ -167,8 +171,8 @@ namespace HfSunSdr.App
             };
             // ---- Kopfbereich im Konsolenstil: große Frequenz, beschriftete Messfelder, rechts Kennzeichnung und Knöpfe
             var lineBrush = Ui.B(Ui.Line);
-            _freqLabel = new TextBlock { Text = "VFO A", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 };
-            _freqBig = new FreqDisplay { DigitFont = Ui.DaMono, DigitSize = 46, VerticalAlignment = VerticalAlignment.Bottom };
+            _freqLabel = new TextBlock { Text = "VFO A", FontFamily = Ui.DaMonoLight, FontSize = 11, Foreground = Ui.B(Ui.Muted), LetterSpacing = 1.3 };
+            _freqBig = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 44, Mask = "888.888.888", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Bottom };
             _freqBig.Show(0, "-.---.---");
             _freqBig.Tune += async hz =>
             {
@@ -177,13 +181,13 @@ namespace HfSunSdr.App
                 SelfQsy();
                 await t.SetFreqAAsync(hz);
             };
-            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMono, FontSize = 18, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(6, 0, 0, 7), VerticalAlignment = VerticalAlignment.Bottom };
+            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMonoLight, FontSize = 14, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(8, 0, 0, 9), VerticalAlignment = VerticalAlignment.Bottom };
             var freqRow = new StackPanel { Orientation = Orientation.Horizontal };
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
-            var freqBox = new StackPanel { Margin = new Thickness(14, 6, 16, 4), VerticalAlignment = VerticalAlignment.Center };
+            var freqBox = new StackPanel { Margin = new Thickness(12, 6, 12, 4), VerticalAlignment = VerticalAlignment.Center };
             freqBox.Children.Add(_freqLabel); freqBox.Children.Add(freqRow);
             ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab (über der Tausenderstelle 1 kHz)"));
-            var freqCell = _freqCell = new Border { Child = freqBox, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var freqCell = _freqCell = HeadBox(freqBox);
 
             _fMode = FieldValue(); _fWpm = FieldValue(); _fSnr = FieldValue(); _fRatio = FieldValue(); _fLink = FieldValue();
             _xitVal = FieldValue();
@@ -208,16 +212,16 @@ namespace HfSunSdr.App
             };
             foreach (var (c, r, col) in cells)
             {
-                var cell = c == _xit ? (Control)new Border { Child = _xit } : new Border { Child = c, Padding = new Thickness(12, 5) };
-                if (c == _xit) _xit.Padding = new Thickness(12, 5);
+                var cell = c == _xit ? (Control)new Border { Child = _xit } : new Border { Child = c, Padding = new Thickness(10, 5) };
+                if (c == _xit) _xit.Padding = new Thickness(10, 5);
                 ((Border)cell).BorderBrush = lineBrush;
                 ((Border)cell).BorderThickness = new Thickness(0, 0, col < 2 ? 1 : 0, r == 0 ? 1 : 0);
-                ((Border)cell).MinWidth = 104;
+                ((Border)cell).MinWidth = 90;
                 Grid.SetRow(cell, r); Grid.SetColumn(cell, col);
                 fields.Children.Add(cell);
             }
             ToolTip.SetTip(_fRatio.Parent as Control ?? _fRatio, Lang.T("Rapporto linea/punto misurato sul segnale", "Measured dash/dot ratio of the signal", "Gemessenes Strich/Punkt-Verhältnis des Signals"));
-            var fieldsCell = new Border { Child = fields, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var fieldsCell = HeadBox(fields);
 
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
             // Kennzeichnung der Fassung: auf den ersten Blick sichtbar, Klick öffnet die Info
@@ -238,13 +242,13 @@ namespace HfSunSdr.App
             var rightTop = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(badge, Dock.Right);
             rightTop.Children.Add(badge); rightTop.Children.Add(_status);
-            var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(10, 7, 8, 7), ClipToBounds = true };
+            var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
             Grid.SetRow(rightTop, 0); Grid.SetRow(right, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(right);
-            var bandCell = new Border { Child = BuildBandCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0), Width = 236 };
-            var utcCell = new Border { Child = BuildUtcCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var bandCell = HeadBox(BuildBandCell()); bandCell.Width = 204;
+            var utcCell = HeadBox(BuildUtcCell());
             _bandCell = bandCell; _utcCellRef = utcCell;
-            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel) };
+            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel), Margin = new Thickness(8, 8, 2, 8) };
             Grid.SetColumn(freqCell, 0); Grid.SetColumn(bandCell, 1); Grid.SetColumn(fieldsCell, 2); Grid.SetColumn(utcCell, 3); Grid.SetColumn(rightCol, 4);
             top.Children.AddRange(new Control[] { freqCell, bandCell, fieldsCell, utcCell, rightCol });
             _rxInfo.IsVisible = false;
@@ -310,8 +314,9 @@ namespace HfSunSdr.App
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = Brushes.Transparent, MinHeight = 5, Cursor = new Cursor(StandardCursorType.SizeNorthSouth) };
             ToolTip.SetTip(split, Lang.T("Trascina per allargare o stringere la cascata", "Drag to enlarge or shrink the waterfall", "Ziehen, um den Wasserfall zu vergrößern oder zu verkleinern"));
-            Grid.SetRow(_wf, 0); Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
-            dp.Children.Add(_wf);
+            Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
+            // Wasserfall in runder Einfassung wie die Felder oben
+            dp.Children.Add(new Border { Child = _wf, CornerRadius = new CornerRadius(8), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), ClipToBounds = true });
             dp.Children.Add(split);
             dp.Children.Add(_level);
             dp.RowDefinitions[0].MinHeight = 60;
@@ -365,6 +370,12 @@ namespace HfSunSdr.App
             _skimOn.Click += (_, _) => SetSkimmerOn(_skimOn.IsChecked == true);
             DockPanel.SetDock(_skimOn, Dock.Right);
             skBar.Children.Add(_skimOn);
+            // CWK 1.4: Trust – nur sicher gelesene Zeilen, gleiche Größe wie «Skimmer an», direkt links daneben
+            _skimTrust = new ToggleButton { Content = "Trust", IsChecked = s.SkimTrust, FontSize = 10, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 4, 0) };
+            ToolTip.SetTip(_skimTrust, Lang.T("Trust: solo le righe decodificate bene (nominativo affidabile o testo leggibile secondo DeepCW)", "Trust: only well-decoded lines (reliable callsign or text DeepCW read with confidence)", "Trust: nur sicher gelesene Zeilen (verlässliches Rufzeichen oder Text, den DeepCW sicher gelesen hat). Rauschzeilen werden immer ausgeblendet"));
+            _skimTrust.Click += (_, _) => { _s.SkimTrust = _skimTrust.IsChecked == true; _dirty = true; UpdateSkimmer(); };
+            DockPanel.SetDock(_skimTrust, Dock.Right);
+            skBar.Children.Add(_skimTrust);
             skBar.Children.Add(skimInfo);
             var sp = new DockPanel { IsVisible = false };
             DockPanel.SetDock(skBar, Dock.Top);
@@ -456,7 +467,7 @@ namespace HfSunSdr.App
             center.Children.Add(_macroPanel);
 
             var root = new DockPanel { Background = _rootBrush };
-            var topBox = new Border { Child = top, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) };
+            var topBox = new Border { Child = top, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(topBox);
@@ -528,6 +539,13 @@ namespace HfSunSdr.App
 
         private FreqDisplay _freqBig = null!;
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
+
+        /// <summary>Feld im Kopfbereich: eigene runde Einfassung mit Abstand zum nächsten.</summary>
+        private static Border HeadBox(Control child) => new()
+        {
+            Child = child, Background = Ui.B(Ui.Box), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 6, 0), ClipToBounds = true,
+        };
 
         /// <summary>Wert eines Messfeldes im Kopfbereich (Schrift DA6NEL Mono).</summary>
         private static TextBlock FieldValue() => new() { Text = "—", FontFamily = Ui.DaMono, FontSize = 19, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
@@ -677,7 +695,7 @@ namespace HfSunSdr.App
         {
             // ohne eigene Wahl: die eingebettete Schrift DA6NEL Mono
             FontFamily f = Ui.DaMono;
-            if (!string.IsNullOrWhiteSpace(_s.TextFont)) { try { f = new FontFamily(_s.TextFont + ", " + Mono.Name); } catch { } }
+            if (!string.IsNullOrWhiteSpace(_s.TextFont)) { try { f = new FontFamily(_s.TextFont + ", " + MonoFallback); } catch { } }
             _rx.FontFamily = f;
             _rx.FontSize = Math.Clamp(_s.DecodeFontSize, 8, 48);
             _textBrush.Color = Color.FromUInt32(_s.TextColor | 0xFF000000u);
@@ -1087,7 +1105,7 @@ namespace HfSunSdr.App
                 if (ch != null)
                 {
                     string text = ch.Text.Trim();
-                    CopyFromSkimmer(ch.FrequencyHz, Callsign.Find(text, _engine.Calls), text);
+                    CopyFromSkimmer(ch.FrequencyHz, _engine.CallOf(ch, text), text);
                 }
                 Log(Lang.T($"Nuova frequenza {Qrg(f)}: schermo pulito", $"New frequency {Qrg(f)}: screen cleared", $"Neue Frequenz {Qrg(f)}: Fenster geleert") + (ch != null ? Lang.T(", testo dallo skimmer", ", text from the skimmer", ", Text vom Skimmer") : ""));
             }
@@ -1166,7 +1184,12 @@ namespace HfSunSdr.App
             catch (Exception ex) { Log(Lang.T("Stato a Log4OM: ", "Status to Log4OM: ", "Status an Log4OM: ") + ex.Message); }
         }
 
-        private void ClearDecode() { _rxText.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars(); }
+        private void ClearDecode()
+        {
+            _rxText.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars();
+            // das Nachlesen der Rufzeichen beginnt nach dem Leeren neu
+            if (_engine.Receiver.Deep is { } d) _engine.MainFromFrame = HfSunSdr.Morse.CallReader.LastFrame(d) + 1;
+        }
 
         private void Log(string l) => _engine.LogLines.Enqueue($"{DateTime.Now:HH:mm:ss} {l}");
 
@@ -1430,12 +1453,12 @@ namespace HfSunSdr.App
                     {
                         double a = Audio(c.FrequencyHz);
                         if (a < HWaterfall.MinHz || a > HWaterfall.MaxHz) continue;
-                        if (show && Callsign.Find(c.Text, _engine.Calls) is { } call) _wf.Labels.Add((a, call, false));
+                        if (show && _engine.CallOf(c, c.Text) is { } call) _wf.Labels.Add((a, call, false));
                     }
             }
             // il decodificatore principale: l'ultimo nominativo nel testo recente, sul segnale che sta seguendo
             int n = Math.Min(_rxText.Length, 160);
-            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && Callsign.Find(_rxText.ToString(_rxText.Length - n, n), _engine.Calls) is { } mine
+            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && _engine.MainCall(_rxText.ToString(_rxText.Length - n, n)) is { } mine
                 && !_wf.Labels.Any(l => !l.cluster && l.call == mine))
                 _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false));
             if (_decodePanel.IsVisible) _wf.InvalidateVisual();
@@ -1447,9 +1470,18 @@ namespace HfSunSdr.App
             if (sk == null) { _skimInfo.Text = _engine.Tci?.Ready == true ? Lang.T("attendo il flusso IQ…", "waiting for the IQ stream…", "warte auf den IQ-Strom…") : Lang.T("radio non collegata", "radio not connected", "Funkgerät nicht verbunden"); return; }
             var chans = sk.Channels;
             var seen = new HashSet<int>();
+            int hidden = 0;
             foreach (var c in chans)
             {
                 if (c.CharCount < 3) continue;   // niente righe per i segnali che non hanno ancora dato testo
+                // CWK 1.4: reine Rauschzeilen («EEIETIS», «ESIESIESI») immer weg, mit Trust auch unsicher Gelesenes
+                string text0 = c.Text;
+                string? call0 = _engine.CallOf(c, text0.Trim());
+                string tail = text0.Length > 60 ? text0[^60..] : text0;
+                if (call0 != null) tail = tail.Replace(call0, " ");
+                if (HfSunSdr.Morse.NoiseText.IsNoise(tail, call0 != null)) { hidden++; continue; }
+                if (_s.SkimTrust && HfSunSdr.Morse.DecodeQuality.Score(text0, c.DeepStream, _engine.Calls)
+                    < (call0 != null ? HfSunSdr.Morse.DecodeQuality.CallThreshold : HfSunSdr.Morse.DecodeQuality.Threshold)) { hidden++; continue; }
                 seen.Add(c.Id);
                 if (!_rowById.TryGetValue(c.Id, out var r))
                 {
@@ -1462,7 +1494,7 @@ namespace HfSunSdr.App
                 r.FrequencyHz = c.FrequencyHz;
                 r.Freq = Qrg(c.FrequencyHz);
                 string text = c.Text.Trim();
-                string? call = Callsign.Find(text, _engine.Calls);
+                string? call = call0;
                 r.Call = call ?? "";
                 r.Wpm = c.Wpm.ToString("0", CultureInfo.InvariantCulture);
                 r.Text = text.Length > 60 ? text[^60..] : text;
@@ -1495,7 +1527,8 @@ namespace HfSunSdr.App
             _strip.InvalidateVisual();
             int logs = _engine.SpotServer?.ClientCount ?? 0;
             int deepN = sk.DeepChannelCount;
-            _skimInfo.Text = Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals", $"{_rows.Count} Stationen · {sk.SampleRate / 1000} kHz · {chans.Count} Signale") + (deepN > 0 ? $" ({deepN} DeepCW)" : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected", $" · {logs} Logprogramme verbunden") : "");
+            _skimInfo.Text = Lang.T($"{_rows.Count} stazioni · {sk.SampleRate / 1000} kHz · {chans.Count} segnali", $"{_rows.Count} stations · {sk.SampleRate / 1000} kHz · {chans.Count} signals", $"{_rows.Count} Stationen · {sk.SampleRate / 1000} kHz · {chans.Count} Signale") + (deepN > 0 ? $" ({deepN} DeepCW)" : "")
+                + (hidden > 0 ? Lang.T($" · {hidden} nascoste", $" · {hidden} hidden", $" · {hidden} ausgeblendet") : "") + (logs > 0 ? Lang.T($" · {logs} log collegati", $" · {logs} loggers connected", $" · {logs} Logprogramme verbunden") : "");
         }
 
         private static string Qrg(long hz) => hz <= 0 ? "—" : (hz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);

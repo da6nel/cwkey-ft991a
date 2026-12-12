@@ -237,17 +237,14 @@ namespace HfSunSdr.App
 
         private DateTime _pulseStart;
 
-        /// <summary>Frequenzfeld beim Senden: langsam zwischen Rot und dunklem Rot (Periode 2,4 s).</summary>
+        /// <summary>Frequenzfeld beim Senden: ruhig von Schwarz bis etwa 65 % Rot und zurück (Periode 2,4 s).</summary>
         private void Pulse()
         {
             if (!_txShown) return;
             double t = (DateTime.UtcNow - _pulseStart).TotalSeconds;
             double k = 0.5 - 0.5 * Math.Cos(t * 2 * Math.PI / 2.4);   // 0 … 1
-            byte L(byte a, byte b) => (byte)Math.Round(a + (b - a) * k);
-            var hi = Ui.BadFill;   // B3 36 3A
-            var lo = Color.FromRgb(0x86, 0x28, 0x2C);
-            _pulseBrush.Color = Color.FromRgb(L(hi.R, lo.R), L(hi.G, lo.G), L(hi.B, lo.B));
+            _pulseBrush.Color = Color.FromRgb((byte)Math.Round(166 * k), 0, 0);   // Spitze rgb(166, 0, 0) = 65 % Rot
         }
-        private readonly SolidColorBrush _pulseBrush = new(Ui.BadFill);
+        private readonly SolidColorBrush _pulseBrush = new(Colors.Black);
     }
 }

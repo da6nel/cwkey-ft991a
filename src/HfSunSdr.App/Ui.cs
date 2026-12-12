@@ -44,6 +44,10 @@ namespace HfSunSdr.App
 
         /// <summary>Schrift DA6NEL Mono, im Programm eingebettet (Assets/Fonts).</summary>
         public static readonly FontFamily DaMono = new($"avares://{typeof(Ui).Assembly.GetName().Name}/Assets/Fonts#DA6NEL Mono");
+        /// <summary>Dünne Variante DA6NEL Mono Light: Frequenzanzeige und UTC-Uhr im LCD-Stil.</summary>
+        public static readonly FontFamily DaMonoLight = new($"avares://{typeof(Ui).Assembly.GetName().Name}/Assets/Fonts#DA6NEL Mono Light");
+        /// <summary>Hintergrund der runden Felder im Kopfbereich.</summary>
+        public static readonly Color Box = Color.FromRgb(0x0D, 0x11, 0x17);
 
         /// <summary>Fluent-Design mit eigener Akzentfarbe und eigenem Hintergrund.</summary>
         public static FluentTheme CreateFluent()

@@ -33,7 +33,8 @@ namespace HfSunSdr.App
         private Control _bandBox = null!, _meterBox = null!;
         private ProgressBar _mPo = null!, _mSwr = null!, _mAlc = null!;
         private TextBlock _vPo = null!, _vSwr = null!, _vAlc = null!, _swrNote = null!;
-        private TextBlock _utc = null!, _utcSub = null!;
+        private FreqDisplay _utc = null!;
+        private TextBlock _utcSub = null!;
         private Border _bandCell = null!, _utcCellRef = null!;
         private bool _bandUpdating;
         private string _bandShown = "?";
@@ -174,9 +175,10 @@ namespace HfSunSdr.App
 
         private Control BuildUtcCell()
         {
-            _utc = new TextBlock { FontFamily = Ui.DaMono, FontSize = 24, Foreground = Brushes.White, Text = "--:--:--" };
+            // UTC im LCD-Stil wie die Frequenz: dünne Ziffern, blasse 8 dahinter
+            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 24, Mask = "88:88:88", GhostOpacity = 0.07 };
             _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
-            var p = new StackPanel { Spacing = 1, Margin = new Thickness(16, 6, 16, 6), VerticalAlignment = VerticalAlignment.Center };
+            var p = new StackPanel { Spacing = 1, Margin = new Thickness(12, 6, 12, 6), VerticalAlignment = VerticalAlignment.Center };
             p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
@@ -188,7 +190,7 @@ namespace HfSunSdr.App
         private void UpdateClock()
         {
             var now = DateTime.Now;
-            _utc.Text = now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            _utc.Show(0, now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture));
             string loc = (_s.MyLocator ?? "").Trim().ToUpperInvariant();
             _utcSub.Text = Lang.T("Locale ", "Local ", "Lokal ") + now.ToString("HH:mm", CultureInfo.InvariantCulture) + (loc.Length > 0 ? " · " + loc : "");
         }
@@ -200,8 +202,8 @@ namespace HfSunSdr.App
             try { z = Math.Max(0.5, Zoom); } catch { }
             double w = Bounds.Width / z;
             if (w <= 0) return;
-            if (_utcCellRef != null) _utcCellRef.IsVisible = w >= 1180;
-            if (_bandCell != null) _bandCell.IsVisible = w >= 940;
+            if (_utcCellRef != null) _utcCellRef.IsVisible = w >= 1300;
+            if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }
 
@@ -329,7 +331,9 @@ namespace HfSunSdr.App
             {
                 _txShown = tx;
                 // beim Senden nur das Frequenzfeld rot, Schrift weiß
-                if (tx) { _pulseStart = DateTime.UtcNow; Pulse(); _freqCell.Background = _pulseBrush; } else _freqCell.ClearValue(Border.BackgroundProperty);
+                if (tx) { _pulseStart = DateTime.UtcNow; Pulse(); _freqCell.Background = _pulseBrush; } else _freqCell.Background = Ui.B(Ui.Box);
+                _freqBig.GhostOpacity = tx ? 0.12 : 0.07;
+                _freqCell.BorderBrush = tx ? Ui.B(Color.FromRgb(0x5A, 0x10, 0x10)) : Ui.B(Ui.Line);
                 _freqLabel.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
                 _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;
                 _freqUnit.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
@@ -393,6 +397,14 @@ namespace HfSunSdr.App
             int n = Math.Min(_rxText.Length, 500);
             string recent = _rxText.ToString(_rxText.Length - n, n);
             var calls = cty == null ? new List<string>() : QsoText.Calls(recent, w => cty.Check(w).Valid, _s.MyCall, 4);
+            // neuer Motor (CWK 1.4): das aus den DeepCW-Wahrscheinlichkeiten nachgelesene Rufzeichen kommt nach vorn
+            // und ersetzt die verlesene Schreibweise aus dem Text (DL1EBC → DL1ABC)
+            if (_engine.MainCall(recent) is { } read && !string.Equals(read, _s.MyCall, StringComparison.OrdinalIgnoreCase))
+            {
+                calls.RemoveAll(c => c != read && Near(c, read));
+                calls.Remove(read);
+                calls.Insert(0, read);
+            }
             var items = new List<(string call, int kind)>();   // 0 bekannt, 1 unbekannt, 2 Korrektur
             foreach (var c in calls)
             {
@@ -417,6 +429,20 @@ namespace HfSunSdr.App
                 _chips.Children.Add(b);
             }
             _chipBar.IsVisible = _chips.Children.Count > 0;
+        }
+
+        /// <summary>Zwei Rufzeichen unterscheiden sich um höchstens ein Zeichen (vertauscht, zu viel oder zu wenig).</summary>
+        private static bool Near(string a, string b)
+        {
+            if (Math.Abs(a.Length - b.Length) > 1) return false;
+            int i = 0, j = 0, diff = 0;
+            while (i < a.Length && j < b.Length)
+            {
+                if (a[i] == b[j]) { i++; j++; continue; }
+                if (++diff > 1) return false;
+                if (a.Length > b.Length) i++; else if (b.Length > a.Length) j++; else { i++; j++; }
+            }
+            return diff + (a.Length - i) + (b.Length - j) <= 1;
         }
 
         // ================================================================ QSO-Assistent

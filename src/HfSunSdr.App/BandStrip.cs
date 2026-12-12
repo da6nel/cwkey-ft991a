@@ -57,7 +57,7 @@ namespace HfSunSdr.App
             double w = Bounds.Width, h = Bounds.Height;
             if (w < 20 || h < 10) return;
             ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), new Rect(0, 0, w, h));
-            var tf = new Typeface("Consolas, Menlo, DejaVu Sans Mono, monospace");
+            var tf = new Typeface(Ui.DaMono);
             if (_row != null && _rate > 0)
             {
                 // spettro: massimo delle righe che cadono in ogni pixel, scala automatica sul rumore
