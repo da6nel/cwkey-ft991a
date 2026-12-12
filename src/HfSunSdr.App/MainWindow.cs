@@ -171,8 +171,8 @@ namespace HfSunSdr.App
             };
             // ---- Kopfbereich im Konsolenstil: große Frequenz, beschriftete Messfelder, rechts Kennzeichnung und Knöpfe
             var lineBrush = Ui.B(Ui.Line);
-            _freqLabel = new TextBlock { Text = "VFO A", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 };
-            _freqBig = new FreqDisplay { DigitFont = Ui.DaMono, DigitSize = 46, VerticalAlignment = VerticalAlignment.Bottom };
+            _freqLabel = new TextBlock { Text = "VFO A", FontFamily = Ui.DaMonoLight, FontSize = 11, Foreground = Ui.B(Ui.Muted), LetterSpacing = 1.3 };
+            _freqBig = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 46, Mask = "888.888.888", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Bottom };
             _freqBig.Show(0, "-.---.---");
             _freqBig.Tune += async hz =>
             {
@@ -181,13 +181,13 @@ namespace HfSunSdr.App
                 SelfQsy();
                 await t.SetFreqAAsync(hz);
             };
-            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMono, FontSize = 18, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(6, 0, 0, 7), VerticalAlignment = VerticalAlignment.Bottom };
+            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMonoLight, FontSize = 14, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(8, 0, 0, 9), VerticalAlignment = VerticalAlignment.Bottom };
             var freqRow = new StackPanel { Orientation = Orientation.Horizontal };
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
             var freqBox = new StackPanel { Margin = new Thickness(14, 6, 16, 4), VerticalAlignment = VerticalAlignment.Center };
             freqBox.Children.Add(_freqLabel); freqBox.Children.Add(freqRow);
             ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab (über der Tausenderstelle 1 kHz)"));
-            var freqCell = _freqCell = new Border { Child = freqBox, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var freqCell = _freqCell = HeadBox(freqBox);
 
             _fMode = FieldValue(); _fWpm = FieldValue(); _fSnr = FieldValue(); _fRatio = FieldValue(); _fLink = FieldValue();
             _xitVal = FieldValue();
@@ -221,7 +221,7 @@ namespace HfSunSdr.App
                 fields.Children.Add(cell);
             }
             ToolTip.SetTip(_fRatio.Parent as Control ?? _fRatio, Lang.T("Rapporto linea/punto misurato sul segnale", "Measured dash/dot ratio of the signal", "Gemessenes Strich/Punkt-Verhältnis des Signals"));
-            var fieldsCell = new Border { Child = fields, BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var fieldsCell = HeadBox(fields);
 
             var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
             // Kennzeichnung der Fassung: auf den ersten Blick sichtbar, Klick öffnet die Info
@@ -245,10 +245,10 @@ namespace HfSunSdr.App
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(10, 7, 8, 7), ClipToBounds = true };
             Grid.SetRow(rightTop, 0); Grid.SetRow(right, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(right);
-            var bandCell = new Border { Child = BuildBandCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0), Width = 236 };
-            var utcCell = new Border { Child = BuildUtcCell(), BorderBrush = lineBrush, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var bandCell = HeadBox(BuildBandCell()); bandCell.Width = 236;
+            var utcCell = HeadBox(BuildUtcCell());
             _bandCell = bandCell; _utcCellRef = utcCell;
-            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel) };
+            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel), Margin = new Thickness(8, 8, 2, 8) };
             Grid.SetColumn(freqCell, 0); Grid.SetColumn(bandCell, 1); Grid.SetColumn(fieldsCell, 2); Grid.SetColumn(utcCell, 3); Grid.SetColumn(rightCol, 4);
             top.Children.AddRange(new Control[] { freqCell, bandCell, fieldsCell, utcCell, rightCol });
             _rxInfo.IsVisible = false;
@@ -314,8 +314,9 @@ namespace HfSunSdr.App
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = Brushes.Transparent, MinHeight = 5, Cursor = new Cursor(StandardCursorType.SizeNorthSouth) };
             ToolTip.SetTip(split, Lang.T("Trascina per allargare o stringere la cascata", "Drag to enlarge or shrink the waterfall", "Ziehen, um den Wasserfall zu vergrößern oder zu verkleinern"));
-            Grid.SetRow(_wf, 0); Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
-            dp.Children.Add(_wf);
+            Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
+            // Wasserfall in runder Einfassung wie die Felder oben
+            dp.Children.Add(new Border { Child = _wf, CornerRadius = new CornerRadius(8), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), ClipToBounds = true });
             dp.Children.Add(split);
             dp.Children.Add(_level);
             dp.RowDefinitions[0].MinHeight = 60;
@@ -466,7 +467,7 @@ namespace HfSunSdr.App
             center.Children.Add(_macroPanel);
 
             var root = new DockPanel { Background = _rootBrush };
-            var topBox = new Border { Child = top, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) };
+            var topBox = new Border { Child = top, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(topBox);
@@ -538,6 +539,13 @@ namespace HfSunSdr.App
 
         private FreqDisplay _freqBig = null!;
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
+
+        /// <summary>Feld im Kopfbereich: eigene runde Einfassung mit Abstand zum nächsten.</summary>
+        private static Border HeadBox(Control child) => new()
+        {
+            Child = child, Background = Ui.B(Ui.Box), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 8, 0), ClipToBounds = true,
+        };
 
         /// <summary>Wert eines Messfeldes im Kopfbereich (Schrift DA6NEL Mono).</summary>
         private static TextBlock FieldValue() => new() { Text = "—", FontFamily = Ui.DaMono, FontSize = 19, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };

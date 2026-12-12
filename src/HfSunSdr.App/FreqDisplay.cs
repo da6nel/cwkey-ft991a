@@ -15,10 +15,14 @@ namespace HfSunSdr.App
     /// Frequenz in großen Ziffern («7.025.000»). Das Mausrad über einer Ziffer ändert genau diese Stelle (über der
     /// Tausenderstelle in 1-kHz-Schritten); die Ziffer unter der Maus ist unterstrichen. <see cref="Tune"/> meldet die
     /// gewünschte neue Frequenz.
+    /// LCD-Stil: mit <see cref="Mask"/> (z. B. «888.888.888») steht hinter jeder Stelle blass das Maskenzeichen,
+    /// auch vor der Zahl, wie bei einer LCD-Anzeige.
     /// </summary>
     public sealed class FreqDisplay : StackPanel
     {
         private readonly List<(TextBlock tb, Border line, long step)> _cells = new();
+        private readonly List<TextBlock> _ghosts = new();
+        private double _ghostOpacity = 0.07;
         private string _text = "";
         private IBrush _fg = Brushes.White;
         private long _hz;
@@ -30,6 +34,15 @@ namespace HfSunSdr.App
 
         public FontFamily DigitFont { get; init; } = FontFamily.Default;
         public double DigitSize { get; init; } = 46;
+        /// <summary>LCD-Hintergrund: Zeichen hinter jeder Stelle («8», Punkt, Doppelpunkt); leer = ohne.</summary>
+        public string Mask { get; init; } = "";
+
+        /// <summary>Deckkraft der blassen Maskenzeichen (Empfang 0,07, beim Senden 0,12).</summary>
+        public double GhostOpacity
+        {
+            get => _ghostOpacity;
+            set { _ghostOpacity = value; foreach (var g in _ghosts) g.Opacity = value; }
+        }
 
         public FreqDisplay()
         {
@@ -47,6 +60,7 @@ namespace HfSunSdr.App
         public void Show(long hz, string text)
         {
             _hz = hz;
+            if (Mask.Length > text.Length) text = text.PadLeft(Mask.Length);
             if (text == _text) return;
             _text = text;
             if (_cells.Count != text.Length) Build(text.Length);
@@ -56,7 +70,8 @@ namespace HfSunSdr.App
             {
                 var c = _cells[i];
                 c.tb.Text = text[i].ToString();
-                bool digit = char.IsDigit(text[i]) || text[i] == '-';
+                // mit Maske zählen auch die leeren Stellen vor der Zahl (Mausrad dort: 10 MHz, 100 MHz)
+                bool digit = Mask.Length == text.Length ? Mask[i] == '8' : char.IsDigit(text[i]) || text[i] == '-';
                 _cells[i] = (c.tb, c.line, digit ? step : 0);
                 if (digit) step *= 10;
             }
@@ -66,13 +81,24 @@ namespace HfSunSdr.App
         {
             Children.Clear();
             _cells.Clear();
+            _ghosts.Clear();
             for (int i = 0; i < n; i++)
             {
                 int idx = i;
                 var tb = new TextBlock { FontFamily = DigitFont, FontSize = DigitSize, Foreground = _fg, LineHeight = DigitSize * 1.09 };
                 var line = new Border { Height = 2, Background = Ui.B(Ui.Accent), Opacity = 0, Margin = new Thickness(1, -4, 1, 0) };
                 var cell = new StackPanel { Background = Brushes.Transparent };
-                cell.Children.Add(tb); cell.Children.Add(line);
+                if (Mask.Length == n)
+                {
+                    // blasse 8 genau hinter der Ziffer: beide Zeichen übereinander in einer Zelle
+                    var ghost = new TextBlock { FontFamily = DigitFont, FontSize = DigitSize, Foreground = Brushes.White, Opacity = _ghostOpacity, LineHeight = DigitSize * 1.09, Text = Mask[i].ToString() };
+                    _ghosts.Add(ghost);
+                    var stack = new Grid();
+                    stack.Children.Add(ghost); stack.Children.Add(tb);
+                    cell.Children.Add(stack);
+                }
+                else cell.Children.Add(tb);
+                cell.Children.Add(line);
                 cell.PointerEntered += (_, _) => { if (_cells[idx].step > 0 && CanTune) line.Opacity = 1; };
                 cell.PointerExited += (_, _) => line.Opacity = 0;
                 cell.PointerWheelChanged += (_, e) =>
