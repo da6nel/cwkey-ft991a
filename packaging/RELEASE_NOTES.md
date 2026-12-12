@@ -17,6 +17,9 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.9.5
+- **Wiederholungszeichen ↻** im F1-Knopf ist jetzt genau so hoch wie die Großbuchstaben der Makro-Beschriftung (z. B. „CQ“) und hat einen dünneren Strich. Es wächst mit, wenn die Makro-Schrift oder der Zoom geändert wird.
+
 ### Neu in 0.9.4
 - **Wiederholungsknopf ↻** im F1-Knopf ist jetzt nur noch ein kleines Zeichen ohne Kasten: grau = aus, grün = an.
 - **Dekodiert und Letzte QSOs** enden auf gleicher Höhe; der Rollbalken der Letzten QSOs überdeckt die Bandangabe nicht mehr.
