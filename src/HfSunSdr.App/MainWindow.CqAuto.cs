@@ -42,12 +42,15 @@ namespace HfSunSdr.App
         private static readonly IBrush CqAmberLine = new SolidColorBrush(Color.FromRgb(0x9E, 0x6A, 0x03));
 
         /// <summary>Pfeil im Kreis (↻) als Grafik, damit er in jeder Schrift gleich aussieht.</summary>
-        private static Control LoopIcon(IBrush brush, double size = 13) => new Path
+        private static Control LoopIcon(IBrush brush, double size = 13, double stroke = 2.2) => new Path
         {
             Data = Geometry.Parse("M21,12 A9,9 0 1 1 18,5.3 M21,3 L21,9 L15,9"),
-            Stroke = brush, StrokeThickness = 2.2, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
+            Stroke = brush, StrokeThickness = stroke, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
             Width = size, Height = size, Stretch = Stretch.Uniform,
         };
+
+        /// <summary>Höhe des Wiederholungszeichens: Großbuchstabenhöhe der Makro-Schrift (≈ 0,72 × Schriftgröße).</summary>
+        private double CqIconSize => Math.Max(6, Math.Round(Math.Clamp(_s.MacroFontSize, 8, 28) * 0.72));
 
         /// <summary>F1-Platz: der Makro-Knopf, rechts darin ↻, unten der Balken der Pause.</summary>
         private Control BuildCqSlot(Button f1)
@@ -56,11 +59,11 @@ namespace HfSunSdr.App
             // nur ein kleines Zeichen ohne Kasten: grau = aus, grün = an
             _cqToggle = new ToggleButton
             {
-                Width = 16, Height = 16, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), CornerRadius = new CornerRadius(3),
+                Width = CqIconSize + 6, Height = CqIconSize + 6, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), CornerRadius = new CornerRadius(3),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
-                Content = LoopIcon(Ui.B(Ui.Muted), 11),
+                Content = LoopIcon(Ui.B(Ui.Muted), CqIconSize, 1.3),
             };
             // die Standardfarben des Umschalters (blau gefüllt) abschalten
             foreach (var k in new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed", "ToggleButtonBackgroundPointerOver", "ToggleButtonBackgroundPressed" })
@@ -238,7 +241,9 @@ namespace HfSunSdr.App
             bool on = _cq.Active;
             _cqToggle.IsChecked = on;
             _cqToggle.IsVisible = CqAllowedHere;
-            _cqToggle.Content = LoopIcon(on ? CqGreenBrush : Ui.B(Ui.Muted), 11);
+            // so hoch wie die Großbuchstaben der Makro-Schrift (wächst mit Schrift und Zoom), dünner Strich
+            _cqToggle.Width = _cqToggle.Height = CqIconSize + 6;
+            _cqToggle.Content = LoopIcon(on ? CqGreenBrush : Ui.B(Ui.Muted), CqIconSize, 1.3);
             var f1 = _macroButtons[0];
             if (on)
             {

@@ -717,6 +717,7 @@ namespace HfSunSdr.App
                 // i tasti restano col carattere dell'interfaccia finché non se ne sceglie uno
                 if (string.IsNullOrWhiteSpace(_s.TextFont)) b.ClearValue(Button.FontFamilyProperty); else b.FontFamily = f;
             }
+            UpdateCqLook();   // Wiederholungszeichen an die Makro-Schrift anpassen
         }
 
         private void RefreshMacros()
