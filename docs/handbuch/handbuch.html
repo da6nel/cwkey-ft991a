@@ -46,7 +46,7 @@ a { color: #1f6feb; text-decoration: none; }
   <div class="t2">Handbuch für die Weiterentwicklung von DA6NEL</div>
   <img src="img/main.png" alt="Hauptfenster von CWKey FT-991A Edition">
   <div class="meta">
-    Version 0.8.1 · Dezember 2026<br>
+    Version 0.9.1 · Dezember 2026<br>
     Daniel Gappel, DA6NEL · DOK S55 · JO60PU · da6nel@darc.de<br>
     Webseite: <a href="https://da6nel.darc.de">da6nel.darc.de</a> · QRZ.com: <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a><br>
     Quelltext und Downloads: github.com/da6nel/cwkey-ft991a<br>
@@ -88,6 +88,9 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Makros</td><td>Drei Ebenen (Standard, Ragchew, Contest), neue Platzhalter {GM}, {OPNAME}, {QTH}, {LOC}, {EXCH}</td><td>0.8</td></tr>
 <tr><td>Contest</td><td>Vorgaben für DARC-Contests, laufende Nummer, eigenes Contest-Logbuch, F9 „Log QSO +“ und F10 „Log QSO DEL“, Doppelte, Bearbeiten, Contest-Zeitraum, Export als Cabrillo 3.0 und ADIF</td><td>0.8 / 0.8.1</td></tr>
 <tr><td>Start</td><td>Startet immer im Dekodieren; ein eingeschalteter Skimmer läuft im Hintergrund weiter</td><td>0.7</td></tr>
+<tr><td>Decoder</td><td>Neuer Decoder-Motor aus CWK 1.4 von Ivan IZ0JNY: QRN-Bereinigung vor DeepCW und Rufzeichen-Nachlesen</td><td>0.9.1</td></tr>
+<tr><td>Skimmer</td><td>Rauschzeilen werden ausgeblendet, Taste <strong>Trust</strong> für nur sicher gelesene Zeilen</td><td>0.9.1</td></tr>
+<tr><td>Anzeige</td><td>Frequenz und UTC-Uhr im LCD-Stil (DA6NEL Mono Light, blasse 8 hinter jeder Stelle), runde Einfassungen, Schrift DA6NEL Mono überall</td><td>0.9.1</td></tr>
 </table>
 
 <h1>2 · Installation und Update</h1>
@@ -141,14 +144,16 @@ a { color: #1f6feb; text-decoration: none; }
 
 <h2>Kopfzeile</h2>
 <figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · Band · Messwerte · UTC-Uhr</figcaption></figure>
+<h3>LCD-Anzeige <span class="new">0.9.1</span></h3>
+<p>Frequenz und UTC-Uhr erscheinen wie auf einer LCD-Anzeige: dünne weiße Ziffern in der Schrift DA6NEL Mono Light, hinter jeder Stelle steht blass eine 8 – auch vor der Zahl, bis 999 MHz für 2 m und 70 cm. Frequenz, Band, Messwerte, Uhr und Wasserfall haben je eine eigene runde Einfassung.</p>
 <h3>Abstimmen per Mausrad <span class="new">0.7</span></h3>
-<p>Die Maus über eine Ziffer der Frequenz halten – sie wird blau unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es also in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Beim Senden ist das Abstimmen gesperrt.</p>
+<p>Die Maus über eine Ziffer der Frequenz halten – sie wird blau unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es also in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Das geht auch über den blassen 8ern vor der Zahl (10 MHz, 100 MHz). Beim Senden ist das Abstimmen gesperrt.</p>
 <h3>Bandauswahl <span class="new">0.7</span></h3>
 <p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Bei einem Wechsel geht das Gerät auf die zuletzt benutzte Frequenz in diesem Band, beim ersten Mal an den Anfang des CW-Bereichs. Der Balken darunter zeigt das Band: blau der CW-Bereich nach IARU-Region-1-Bandplan, der weiße Strich die aktuelle Frequenz. Der Hinweis darunter wird gelb, wenn man außerhalb des CW-Bereichs ist, und rot außerhalb der Amateurfunkbänder.</p>
 <h3>UTC-Uhr <span class="new">0.7</span></h3>
 <p>Die Uhr zeigt die UTC-Zeit fürs Log, darunter Ortszeit und den eigenen Locator (⚙ › Operator › Mein Locator).</p>
 <h3>Schmale Fenster</h3>
-<p>Ist das Fenster schmal (unter etwa 1000 Pixel), blendet CWKey Uhr, Band und QSO-Assistent aus, damit Frequenz und Knöpfe Platz haben.</p>
+<p>Ist das Fenster schmal, blendet CWKey nacheinander die Uhr (unter etwa 1300 Pixel), die Bandauswahl (unter etwa 1040 Pixel) und den QSO-Assistenten (unter etwa 980 Pixel) aus, damit Frequenz und Knöpfe Platz haben.</p>
 
 <h2>Erkannte Rufzeichen übernehmen <span class="new">0.7</span></h2>
 <figure><img src="img/rufzeichen.png" alt="Rufzeichen-Knöpfe"><figcaption>Leiste unter dem dekodierten Text</figcaption></figure>
@@ -159,6 +164,20 @@ a { color: #1f6feb; text-decoration: none; }
 <li><strong>„?“:</strong> vorgeschlagene Korrektur aus der Datenbank (z. B. bei einem falsch dekodierten Buchstaben).</li>
 <li><strong>Blau:</strong> das Rufzeichen, das gerade im Feld steht.</li>
 </ul>
+<p>Seit 0.9.1 steht das <strong>nachgelesene Rufzeichen</strong> (siehe unten) ganz vorn und ersetzt die verlesene Schreibweise aus dem Text – aus „DL1EBC“ wird zum Beispiel „DL1ABC“.</p>
+
+<h2>Decoder-Motor aus CWK 1.4 <span class="new">0.9.1</span></h2>
+<p>Ivan IZ0JNY hat für CWKey 1.4 den Decoder-Kern „CWK Core“ entwickelt; die FT-991A Edition nutzt ihn seit 0.9.1. Einzustellen gibt es nichts – er ist immer an.</p>
+<ul>
+<li><strong>QRN-Bereinigung:</strong> Breitbandige Störungen – Gewitter-Prasseln, Klicks einer lauten Nachbarstation – heben alle Frequenzen gleichzeitig an. Der Motor erkennt das an den Nachbarbereichen und dämpft es, bevor das neuronale Netz DeepCW den Abschnitt liest. Das hilft beim Dekodieren und im Skimmer, vor allem auf 80 und 40 m.</li>
+<li><strong>Rufzeichen-Nachlesen:</strong> DeepCW liefert alle 30 ms für jedes Zeichen eine Wahrscheinlichkeit. Bei Wörtern, die wie ein Rufzeichen aussehen, prüft der Motor ähnliche Rufzeichen aus der Rufzeichen-Datenbank (ein Punkt mehr oder weniger, ein E oder T zu viel) und nimmt das, das am besten zum Signal passt. Ruft die Station ihr Rufzeichen mehrmals, zählen die Wiederholungen zusammen – wie beim Hören, wenn man es „beim zweiten Mal versteht“. Das nachgelesene Rufzeichen erscheint bei den Rufzeichen-Knöpfen, im Wasserfall, im Skimmer und damit auch im QSO-Assistenten.</li>
+</ul>
+<div class="box">Ein echtes, aber in der Datenbank unbekanntes Rufzeichen kann in seltenen Fällen zu einem bekannten „korrigiert“ werden. Vor dem Loggen lohnt deshalb ein Blick auf den Text.</div>
+
+<h2>Skimmer: Rauschfilter und Trust <span class="new">0.9.1</span></h2>
+<p>Zeilen, die nur aus E, I, T, S, A, N, M, einzelnen Buchstaben oder Endlos-Mustern wie „ESIESIESI“ bestehen, blendet der Skimmer immer aus. Signale, die nur DeepCW gelesen hat, erscheinen jetzt auch.</p>
+<p>Die Taste <strong>Trust</strong> links neben „Skimmer an“ ist ab Werk eingeschaltet (blau). Dann zeigt der Skimmer nur Zeilen mit sicherem Rufzeichen oder Text, den DeepCW sicher gelesen hat. Oben steht, wie viele Signale gerade ausgeblendet sind. Wer alles sehen will, schaltet Trust aus.</p>
+<div class="box">Am FT-991A liefert das USB-Audio nur die rund 3 kHz um die eingestellte Frequenz. Der Skimmer sieht deshalb meist nur wenige Stationen – anders als mit einem SunSDR, der 48 bis 192 kHz auf einmal liefert.</div>
 
 <h1>5 · QSO-Assistent und letzte QSOs</h1>
 <figure class="half"><img src="img/assistent.png" alt="QSO-Assistent"><figcaption>QSO-Assistent mit Rapport und Name aus dem Text</figcaption></figure>
@@ -184,9 +203,9 @@ a { color: #1f6feb; text-decoration: none; }
 
 <h1>6 · Senden</h1>
 <p>Gesendet wird mit den Makrotasten F1–F8 oder mit der Texteingabe (Text eintippen, Enter). Das Tempo steht im Feld <strong>WPM</strong> (Mausrad oder Pfeiltasten). <span class="k">Esc</span> oder <strong>Stop</strong> bricht das Senden ab.</p>
-<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Frequenzfeld pulsiert rot, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
-<h2>ON AIR <span class="new">0.7.1 / 0.8</span></h2>
-<p>Beim Senden pulsiert das Frequenzfeld ruhig rot (einmal in 2,4 Sekunden), darüber steht „● ON AIR · VFO A“ in Weiß. Das Abstimmen per Mausrad und die Bandauswahl sind gesperrt.</p>
+<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Frequenzfeld pulsiert von Schwarz bis Rot, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
+<h2>ON AIR <span class="new">0.7.1 / 0.9.1</span></h2>
+<p>Beim Senden pulsiert das Frequenzfeld ruhig von Schwarz bis etwa 65 % Rot und zurück (einmal in 2,4 Sekunden), darüber steht „● ON AIR · VFO A“ in Weiß. Das Abstimmen per Mausrad und die Bandauswahl sind gesperrt.</p>
 <h2>Leistung, SWR und ALC <span class="new">0.7</span></h2>
 <p>An der Stelle der Bandauswahl erscheinen beim Senden drei Balken:</p>
 <ul>
