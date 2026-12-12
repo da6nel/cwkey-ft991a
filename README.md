@@ -16,6 +16,10 @@ Beim Senden (ON AIR, Leistung/SWR/ALC, Sendefortschritt):
 
 ![Senden](docs/vorschau/hauptfenster-senden.png)
 
+CQ-Automatik auf F1 (↻ oder Umschalt + F1): Ruf, Hörpause, nächster Ruf – stoppt bei Antwort:
+
+![CQ-Automatik](docs/vorschau/hauptfenster-cq.png)
+
 Contest (Makro-Ebene 3) und Contest-Logbuch mit Cabrillo-Export:
 
 ![Contest](docs/vorschau/hauptfenster-contest.png)

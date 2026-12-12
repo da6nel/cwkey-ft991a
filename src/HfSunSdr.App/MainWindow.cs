@@ -338,7 +338,7 @@ namespace HfSunSdr.App
             var chipBar = BuildChips();
             Grid.SetRow(chipBar, 2);
             rxGrid.Children.Add(chipBar);
-            var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0), ClipToBounds = true };
+            var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 4), ClipToBounds = true };
             // Text links, QSO-Assistent und letzte QSOs rechts
             var rxRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ClipToBounds = true };
             var assist = BuildAssistant();
@@ -407,9 +407,12 @@ namespace HfSunSdr.App
                 b.PointerEntered += (_, _) => ShowHint(_macroHints[idx]);
                 b.PointerExited += (_, _) => ShowHint(null);
                 _macroButtons[i] = b;
-                macros.Children.Add(b);
+                // F1: mit ↻ für die CQ-Automatik und dem Balken der Pause
+                macros.Children.Add(i == 0 ? BuildCqSlot(b) : b);
             }
             _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Text zum Senden (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            // Tippen im Sendefeld beendet die CQ-Automatik
+            _tx.TextChanged += (_, _) => { if (!string.IsNullOrEmpty(_tx.Text)) _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.Typing); };
             _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
             _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
             Hint(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Sendetempo in WPM (Mausrad oder Pfeiltasten)"));
@@ -456,12 +459,12 @@ namespace HfSunSdr.App
             var contestKeys = BuildContestKeys();
             DockPanel.SetDock(contestKeys, Dock.Right);
             macroRow.Children.Add(bankSel); macroRow.Children.Add(contestKeys); macroRow.Children.Add(macros);
-            bottom.Children.AddRange(new Control[] { BuildContestBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo });
+            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo });
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
             _macroPanel = editor;
-            var center = new Grid { Margin = new Thickness(6, 0) };
+            var center = new Grid { Margin = new Thickness(6, 0), ClipToBounds = true };
             center.Children.Add(_decodePanel);
             center.Children.Add(_skimPanel);
             center.Children.Add(_macroPanel);
@@ -738,6 +741,7 @@ namespace HfSunSdr.App
                 _macroHints[i] = $"{BankName(bank)} · F{i + 1}: " + (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : m.Text) + "   ·   " + Lang.T("Ctrl + 1/2/3 cambia livello", "Ctrl + 1/2/3 switches level", "Strg + 1/2/3 wechselt die Ebene");
             }
             UpdateBankSelector();
+            UpdateCqLook();
         }
 
         /// <summary>Früher: Umschalt zeigte die zweite Ebene. Seit 0.8 gibt es die Ebenen 1 · 2 · 3; bleibt für ältere Werkzeuge.</summary>
@@ -746,7 +750,8 @@ namespace HfSunSdr.App
         // F1–F8 ed Esc funzionano anche con il cursore nella casella di testo
         private void OnKeyTunnel(object? sender, KeyEventArgs e)
         {
-            if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(_s.MacroBank * 8 + (e.Key - Key.F1)); e.Handled = true; }
+            if (e.Key == Key.F1 && (e.KeyModifiers & KeyModifiers.Shift) != 0) { ToggleCq(); e.Handled = true; }
+            else if (e.Key >= Key.F1 && e.Key <= Key.F8) { SendMacro(_s.MacroBank * 8 + (e.Key - Key.F1)); e.Handled = true; }
             else if (e.Key == Key.F9 && _s.ContestMode) { ContestLogNext(); e.Handled = true; }
             else if (e.Key == Key.F10 && _s.ContestMode) { ContestDiscard(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.D1 or Key.D2 or Key.D3 or Key.NumPad1 or Key.NumPad2 or Key.NumPad3)
@@ -796,6 +801,7 @@ namespace HfSunSdr.App
 
         private void SendMacro(int i)
         {
+            CqOtherSend(i);
             var m = _s.Macros[i];
             if (string.IsNullOrWhiteSpace(m.Text)) return;
             if (_engine.Tci?.Ready == true) SetActiveMacro(i % 8);
@@ -856,7 +862,7 @@ namespace HfSunSdr.App
             }
         }
         private System.Threading.CancellationTokenSource? _txSeq;
-        private void StopTx() { _txSeq?.Cancel(); _ = _engine.Tci?.StopCwAsync(); EndTx(); }
+        private void StopTx() { _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.User); _txSeq?.Cancel(); _ = _engine.Tci?.StopCwAsync(); EndTx(); }
 
         private readonly LogInfoBar _logBar = new();
 
@@ -907,6 +913,7 @@ namespace HfSunSdr.App
         /// <summary>Log QSO: finestra con i dati, poi ADIF a Log4OM via UDP e in coda al file .adi.</summary>
         private async void LogQso()
         {
+            _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.Logged);
             var t = _engine.Tci;
             long rx = t?.FreqA ?? 0;
             var q = new HfSunSdr.Logging.Qso
@@ -1206,7 +1213,7 @@ namespace HfSunSdr.App
             if (_ticks % 5 == 0) SendLogStatus();
             if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
-            if (_ticks % 3 == 0) UpdateTx();
+            if (_ticks % 3 == 0) { UpdateTx(); CqTick(); }
             Pulse();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 2) CheckCallLookup();
@@ -1214,7 +1221,7 @@ namespace HfSunSdr.App
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
             bool txt = false;
-            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); _qsoText.Append(t); txt = true; }
+            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); _qsoText.Append(t); CqHeardText(t); txt = true; }
             if (txt)
             {
                 if (_qsoText.Length > 3000) _qsoText.Remove(0, _qsoText.Length - 2000);

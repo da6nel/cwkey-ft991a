@@ -270,6 +270,7 @@ namespace HfSunSdr.App
             _txPanel.IsVisible = false;
             _echo.IsVisible = true;
             SetActiveMacro(-1);
+            CqTxEnded();
         }
 
         private void RenderTx()
@@ -364,6 +365,7 @@ namespace HfSunSdr.App
                     if (_swrOver >= 2)
                     {
                         _swrOver = 0;
+                        _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.Swr);
                         StopTx();
                         string v = swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
                         Flash(Lang.T($"SWR {v} sopra il limite: trasmissione fermata – controlla antenna e accordatore", $"SWR {v} above the limit: transmission stopped – check antenna and tuner", $"SWR {v} über der Grenze: Senden abgebrochen – Antenne und Tuner prüfen"), 10, error: true);
@@ -468,7 +470,7 @@ namespace HfSunSdr.App
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
                     _adif = t.Result;
-                    foreach (var q in _adif.Recent(5).AsEnumerable().Reverse()) _recent.Insert(0, (q.Utc, q.Call, PrettyBand(q.Band), "", true));
+                    foreach (var q in _adif.Recent(10).AsEnumerable().Reverse()) _recent.Insert(0, (q.Utc, q.Call, PrettyBand(q.Band), "", true));
                     ShowRecent();
                     if (_s.Call.Length > 0) OnCallChanged();
                 });
@@ -478,7 +480,7 @@ namespace HfSunSdr.App
 
         private bool QrzActive => _s.QrzLookupOn && _qrz.HasLogin;
 
-        private void ShowRecent() => _assist.SetRecent(_recent.Take(6));
+        private void ShowRecent() => _assist.SetRecent(_recent.Take(10));
 
         /// <summary>Rufzeichen geändert: nach kurzer Pause Assistent füllen (beim Tippen nicht bei jedem Buchstaben).</summary>
         private void CallEdited(bool fresh)

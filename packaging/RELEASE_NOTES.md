@@ -6,6 +6,7 @@
 <details><summary>Weitere Bilder: Senden, Contest, Einstellungen, Logbuch, Infoleiste</summary>
 
 ![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
+![CQ-Automatik](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-cq.png)
 ![Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-contest.png)
 ![Contest-Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/contest-logbuch.png)
 ![Einstellungen Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-contest.png)
@@ -15,6 +16,11 @@
 ![Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-log.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
+
+### Neu in 0.9.3
+- **CQ-Automatik auf F1** (Wunsch von Rien, PA7RA): ↻ im F1-Knopf oder Umschalt + F1 wiederholt den CQ-Ruf mit einer Hörpause. Eine grüne Leiste zeigt Ruf, Restzeit und einen Stopp-Knopf, ein Balken im F1-Knopf die Pause. Schluss bei Esc, Tippen, anderem Makro, Log QSO, Abstimmen, zu hohem SWR – und wahlweise, sobald jemand antwortet (das Rufzeichen kommt dann ins Feld). Einstellbar unter ⚙ › Makros: Pause, höchstens Rufe, höchstens Minuten. Die Obergrenze gilt immer: Hilfe beim CQ-Rufen, kein unbeaufsichtigter Betrieb.
+- **Letzte QSOs zweispaltig** mit kleinerer Schrift: 10 QSOs auf einen Blick, ein Punkt zeigt das Upload-Ergebnis (Einzelheiten beim Überfahren).
+- **Unterer Rand** der Dekodiert-Karte und der Letzten QSOs ist wieder sichtbar, auch bei voller Liste.
 
 ### Neu in 0.9.2
 - **QTH-Feld im QSO-Assistenten** rechts neben dem Namen (Wunsch von Jörg DL4HTK): CWKey übernimmt das QTH aus dem dekodierten Text („QTH DRESDEN“, „QTH IS BERNBURG“) oder von QRZ.com, grün umrandet wie Rapport und Name. Beim Loggen geht es ins **ADIF-Feld QTH** – kein Umweg mehr über den Kommentar und ADIF Master. Auch im Fenster „Log QSO“ lässt es sich prüfen und ändern. Im Contest bleibt die Zeile wie bisher (Rapporte und Austausch).

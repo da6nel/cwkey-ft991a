@@ -192,6 +192,16 @@ namespace HfSunSdr.Settings
         public double SkimFontSize { get; set; } = 12;
         /// <summary>Skimmer «Trust» (CWK 1.4): nur sicher gelesene Zeilen (Rufzeichen oder lesbarer Text), ab Werk an.</summary>
         public bool SkimTrust { get; set; } = true;
+        /// <summary>CQ-Automatik (F1): Pause zwischen den Rufen in Sekunden.</summary>
+        public int CqPauseS { get; set; } = 5;
+        /// <summary>CQ-Automatik: höchstens so viele Rufe.</summary>
+        public int CqMaxCalls { get; set; } = 10;
+        /// <summary>CQ-Automatik: höchstens so viele Minuten.</summary>
+        public int CqMaxMin { get; set; } = 10;
+        /// <summary>CQ-Automatik: aufhören, sobald eine Antwort dekodiert wird.</summary>
+        public bool CqStopOnAnswer { get; set; } = true;
+        /// <summary>CQ-Automatik auch für F1 der Ebenen 2 und 3 (z. B. CQ TEST im Contest).</summary>
+        public bool CqAllBanks { get; set; }
         public double MacroFontSize { get; set; } = 11;
         /// <summary>Colore del testo decodificato (ARGB).</summary>
         public uint TextColor { get; set; } = 0xFFFFFFFF;
