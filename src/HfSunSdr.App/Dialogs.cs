@@ -171,6 +171,7 @@ namespace HfSunSdr.App
             var sent = Add(Lang.T("RST dato", "RST sent", "RST gesendet"), q.RstSent);
             var rcvd = Add(Lang.T("RST ricevuto", "RST received", "RST empfangen"), q.RstRcvd);
             var name = Add(Lang.T("Nome", "Name", "Name"), q.Name);
+            var qth = Add("QTH", q.Qth);
             var comment = Add(Lang.T("Note", "Notes", "Notizen"), q.Comment);
             string qrg = (q.FrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
             string split = q.TxFrequencyHz > 0 && q.TxFrequencyHz != q.FrequencyHz ? $" (TX {(q.TxFrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture)})" : "";
@@ -187,6 +188,7 @@ namespace HfSunSdr.App
                 q.RstSent = (sent.Text ?? "").Trim().ToUpperInvariant();
                 q.RstRcvd = (rcvd.Text ?? "").Trim().ToUpperInvariant();
                 q.Name = (name.Text ?? "").Trim();
+                q.Qth = (qth.Text ?? "").Trim();
                 q.Comment = (comment.Text ?? "").Trim();
                 if (q.Call.Length == 0) { call.Focus(); return; }
                 Close(true);

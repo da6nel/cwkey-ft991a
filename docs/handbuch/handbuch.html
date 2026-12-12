@@ -189,8 +189,9 @@ a { color: #1f6feb; text-decoration: none; }
 <li><strong>Name, QTH, Locator</strong> von QRZ.com (siehe unten) und <strong>Entfernung · Richtung</strong> vom eigenen Locator. Ohne QRZ-Daten rechnet CWKey bis zur Landesmitte; das ist mit „≈“ gekennzeichnet.</li>
 <li><strong>RST gesendet</strong> – der Rapport, den man gibt ({RST} in den Makros).</li>
 <li><strong>RST erhalten</strong> und <strong>Name</strong> der Gegenstation – CWKey liest sie aus dem dekodierten Text (z. B. „UR RST 579“, „NAME PETER“, „OP HANS“). Übernommene Werte sind <strong>grün umrandet</strong>. Wer ein Feld von Hand ändert, behält seinen Wert.</li>
+<li><strong>QTH</strong> <span class="new">0.9.2</span> rechts neben dem Namen – aus dem Text („QTH DRESDEN“, „QTH IS BERNBURG“; übernommen wird das erste Wort) oder, wenn die Station keins gegeben hat, von QRZ.com. Auch hier gilt: grün = übernommen, von Hand geändert bleibt.</li>
 </ul>
-<p>Rapport und Name gehen beim Loggen ins Log. Der Name steht außerdem in den Makros als {OPNAME} zur Verfügung.</p>
+<p>Rapport, Name und QTH gehen beim Loggen ins Log, das QTH ins ADIF-Feld <code>QTH</code>. Der Name steht außerdem in den Makros als {OPNAME} zur Verfügung. Im Contest (Ebene 3) entfällt das QTH-Feld; dort steht wie bisher der erhaltene Austausch.</p>
 <h2>Daten von QRZ.com <span class="new">0.8</span></h2>
 <ol>
 <li>⚙ › Logbuch › QRZ.com: <strong>„Rufzeichen nachschlagen (XML)“</strong> einschalten.</li>
@@ -277,7 +278,7 @@ a { color: #1f6feb; text-decoration: none; }
 <figure class="narrow"><img src="img/settings-macro.png" alt="Einstellungen Makros"><figcaption>⚙ › Makros</figcaption></figure>
 
 <h1>8 · QSOs loggen</h1>
-<p><strong>Log QSO</strong> oder <span class="k">Strg</span> + <span class="k">Enter</span> öffnet das QSO-Fenster mit Rufzeichen, Zeiten, Frequenz, Rapporten und Name zur Kontrolle; der Knopf „Log“ speichert es. In Ebene 3 (Contest) wird ohne Fenster sofort geloggt (Kapitel 9).</p>
+<p><strong>Log QSO</strong> oder <span class="k">Strg</span> + <span class="k">Enter</span> öffnet das QSO-Fenster mit Rufzeichen, Zeiten, Frequenz, Rapporten, Name und QTH zur Kontrolle; der Knopf „Log“ speichert es. In Ebene 3 (Contest) wird ohne Fenster sofort geloggt (Kapitel 9).</p>
 <h2>Wohin das QSO geht</h2>
 <ul>
 <li><strong>ADIF-Datei</strong> – immer, Standard in Dokumente › CWKey (⚙ › Logbuch).</li>

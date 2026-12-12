@@ -14,7 +14,7 @@ namespace HfSunSdr.App
 {
     /// <summary>
     /// Rechte Spalte neben dem dekodierten Text: oben die Gegenstation (Rufzeichen, Land, Name, QTH, Locator,
-    /// Entfernung und Richtung, schon gearbeitet), Rapport und Name für das Log; darunter die letzten QSOs mit dem
+    /// Entfernung und Richtung, schon gearbeitet), Rapport, Name und QTH für das Log; darunter die letzten QSOs mit dem
     /// Ergebnis der Uploads.
     /// </summary>
     public sealed class QsoAssistant : StackPanel
@@ -35,9 +35,9 @@ namespace HfSunSdr.App
         private readonly StackPanel _details = new() { Spacing = 10 };
         private readonly StackPanel _recentRows = new() { Spacing = 0 };
         private readonly TextBlock _recentEmpty;
-        private bool _rcvdAuto, _nameAuto;
+        private bool _rcvdAuto, _nameAuto, _qthAuto;
         // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
-        private string? _autoRcvd = "599", _autoName = "";
+        private string? _autoRcvd = "599", _autoName = "", _autoQth = "";
 
         /// <summary>Knopf „QRZ.com ↗“ oder Rechtsklick auf das Rufzeichen: Seite des Rufzeichens im Browser öffnen.</summary>
         public event Action<string>? OpenQrz;
@@ -45,15 +45,20 @@ namespace HfSunSdr.App
         private readonly Button _qrzButton;
         private readonly TextBlock _thirdLabel = new() { FontSize = 10, Foreground = Muted };
         private readonly Border _dupe;
+        private readonly Grid _fields = new();
+        private readonly List<StackPanel> _fieldPanels = new();
         private bool _contest;
 
         public TextBox RstSent { get; }
         public TextBox RstRcvd { get; }
         public TextBox OpName { get; }
+        /// <summary>QTH der Gegenstation fürs Log (ADIF-Feld QTH).</summary>
+        public TextBox OpQth { get; }
 
-        /// <summary>Die Felder Rapport empfangen oder Name wurden von Hand geändert (dann nicht mehr automatisch füllen).</summary>
+        /// <summary>Die Felder Rapport empfangen, Name oder QTH wurden von Hand geändert (dann nicht mehr automatisch füllen).</summary>
         public bool RcvdManual { get; private set; }
         public bool NameManual { get; private set; }
+        public bool QthManual { get; private set; }
 
         public QsoAssistant()
         {
@@ -98,26 +103,22 @@ namespace HfSunSdr.App
             Cell(Lang.T("Distanza · direzione", "Distance · bearing", "Entfernung · Richtung"), _dist, 1, 1);
             _grid.FontFamily = Ui.DaMono; _dist.FontFamily = Ui.DaMono;
 
-            RstSent = Box("599"); RstRcvd = Box("599"); OpName = Box("");
+            RstSent = Box("599"); RstRcvd = Box("599"); OpName = Box(""); OpQth = Box("");
             // TextChanged kommt in Avalonia erst nach dem Setzen: von Hand ist nur, was vom automatischen Wert abweicht
             RstRcvd.TextChanged += (_, _) => { if (RstRcvd.Text != _autoRcvd) { RcvdManual = true; _rcvdAuto = false; Mark(); } };
             OpName.TextChanged += (_, _) => { if (OpName.Text != _autoName) { NameManual = true; _nameAuto = false; Mark(); } };
-            var fields = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") };
-            void Field(string label, TextBox tb, int c)
-            {
-                var p = new StackPanel { Spacing = 3, Margin = new Thickness(c == 0 ? 0 : 4, 0, c == 2 ? 0 : 4, 0) };
-                if (c == 2) { _thirdLabel.Text = label; p.Children.Add(_thirdLabel); }
-                else p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
-                p.Children.Add(tb);
-                Grid.SetColumn(p, c);
-                fields.Children.Add(p);
-            }
-            Field(Lang.T("RST dato", "RST sent", "RST gesendet"), RstSent, 0);
-            Field(Lang.T("RST ricevuto", "RST rcvd", "RST erhalten"), RstRcvd, 1);
-            Field(Lang.T("Nome", "Name", "Name"), OpName, 2);
+            OpQth.TextChanged += (_, _) => { if (OpQth.Text != _autoQth) { QthManual = true; _qthAuto = false; Mark(); } };
+            // normal zwei Zeilen: oben die Rapporte, darunter Name und QTH nebeneinander;
+            // im Contest eine Zeile wie bisher: RST gesendet · RST erhalten · Austausch, kein QTH
+            Field(Lang.T("RST dato", "RST sent", "RST gesendet"), RstSent);
+            Field(Lang.T("RST ricevuto", "RST rcvd", "RST erhalten"), RstRcvd);
+            Field(Lang.T("Nome", "Name", "Name"), OpName);
+            Field("QTH", OpQth);
+            LayoutFields();
+            ToolTip.SetTip(OpQth, Lang.T("QTH della stazione, va nel log (campo ADIF QTH)", "Station's QTH, goes into the log (ADIF field QTH)", "QTH der Gegenstation, geht ins Log (ADIF-Feld QTH)"));
             ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)"));
 
-            _details.Children.AddRange(new Control[] { callRow, _badges, grid, fields, _hint, _qrzStatus });
+            _details.Children.AddRange(new Control[] { callRow, _badges, grid, _fields, _hint, _qrzStatus });
             var top = new StackPanel { Spacing = 10 };
             top.Children.Add(_title);
             top.Children.Add(_details);
@@ -143,6 +144,34 @@ namespace HfSunSdr.App
             _contest = on;
             _thirdLabel.Text = on ? Lang.T("Ricevuto", "Received", "Erhalten") : Lang.T("Nome", "Name", "Name");
             ToolTip.SetTip(OpName, on ? Lang.T("Scambio ricevuto (numero, DOK …), preso dal testo", "Received exchange (number, DOK …), taken from the text", "Erhaltener Austausch (Nummer, DOK …), aus dem Text übernommen") : null);
+            LayoutFields();
+        }
+
+        private void Field(string label, TextBox tb)
+        {
+            var p = new StackPanel { Spacing = 3 };
+            if (tb == OpName) { _thirdLabel.Text = label; p.Children.Add(_thirdLabel); }
+            else p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
+            p.Children.Add(tb);
+            _fieldPanels.Add(p);
+            _fields.Children.Add(p);
+        }
+
+        /// <summary>Felder anordnen: normal 2 × 2 (Rapporte; Name und QTH), im Contest 3 in einer Zeile ohne QTH.</summary>
+        private void LayoutFields()
+        {
+            if (_fieldPanels.Count < 4) return;
+            int cols = _contest ? 3 : 2;
+            _fields.ColumnDefinitions = new ColumnDefinitions(_contest ? "*,*,*" : "*,*");
+            _fields.RowDefinitions = new RowDefinitions(_contest ? "Auto" : "Auto,Auto");
+            for (int i = 0; i < 4; i++)
+            {
+                var p = _fieldPanels[i];
+                int r = _contest ? 0 : i / 2, c = _contest ? i : i % 2;
+                p.IsVisible = !(_contest && i == 3);
+                Grid.SetRow(p, r); Grid.SetColumn(p, Math.Min(c, cols - 1));
+                p.Margin = new Thickness(c == 0 ? 0 : 4, r == 0 ? 0 : 8, c == cols - 1 ? 0 : 4, 0);
+            }
         }
 
         /// <summary>Warnung „doppelt“ (Station schon im Contest-Log auf diesem Band).</summary>
@@ -173,7 +202,8 @@ namespace HfSunSdr.App
         {
             RstRcvd.BorderBrush = _rcvdAuto ? AutoLine : FieldLine;
             OpName.BorderBrush = _nameAuto ? AutoLine : FieldLine;
-            _hint.IsVisible = _rcvdAuto || _nameAuto;
+            OpQth.BorderBrush = _qthAuto ? AutoLine : FieldLine;
+            _hint.IsVisible = _rcvdAuto || _nameAuto || _qthAuto;
             _hint.Text = Lang.T("Bordo verde: preso dal testo decodificato", "Green border: taken from the decoded text", "Grün umrandet: aus dem dekodierten Text übernommen");
         }
 
@@ -189,10 +219,10 @@ namespace HfSunSdr.App
             _entityBox.IsVisible = false;
             _badges.Children.Clear();
             _name.Text = _qth.Text = _grid.Text = _dist.Text = "—";
-            _autoRcvd = "599"; _autoName = "";
-            RstRcvd.Text = "599"; OpName.Text = "";
-            RcvdManual = NameManual = false;
-            _rcvdAuto = _nameAuto = false;
+            _autoRcvd = "599"; _autoName = ""; _autoQth = "";
+            RstRcvd.Text = "599"; OpName.Text = ""; OpQth.Text = "";
+            RcvdManual = NameManual = QthManual = false;
+            _rcvdAuto = _nameAuto = _qthAuto = false;
             Mark();
             _hint.IsVisible = true;
             _hint.Text = Lang.T("Scrivi o scegli un nominativo: qui compaiono nome, QTH, distanza e i QSO già fatti", "Type or pick a callsign: name, QTH, distance and earlier QSOs appear here", "Rufzeichen eingeben oder übernehmen: hier erscheinen Name, QTH, Entfernung und frühere QSOs");
@@ -239,11 +269,12 @@ namespace HfSunSdr.App
             _dist.Text = string.IsNullOrWhiteSpace(dist) ? "—" : dist;
         }
 
-        /// <summary>Rapport bzw. Name aus dem Text übernehmen, solange das Feld nicht von Hand geändert wurde.</summary>
-        public void AutoFill(string? rst, string? name)
+        /// <summary>Rapport, Name bzw. QTH aus dem Text übernehmen, solange das Feld nicht von Hand geändert wurde.</summary>
+        public void AutoFill(string? rst, string? name, string? qth = null)
         {
             if (rst != null && !RcvdManual && RstRcvd.Text != rst) { _autoRcvd = rst; RstRcvd.Text = rst; _rcvdAuto = true; }
             if (name != null && !NameManual && OpName.Text != name) { _autoName = name; OpName.Text = name; _nameAuto = true; }
+            if (qth != null && !_contest && !QthManual && OpQth.Text != qth) { _autoQth = qth; OpQth.Text = qth; _qthAuto = true; }
             Mark();
         }
 

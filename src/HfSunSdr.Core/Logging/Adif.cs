@@ -25,6 +25,8 @@ namespace HfSunSdr.Logging
         public string RstSent { get; set; } = "599";
         public string RstRcvd { get; set; } = "599";
         public string Name { get; set; } = "";
+        /// <summary>QTH der Gegenstation (ADIF-Feld QTH).</summary>
+        public string Qth { get; set; } = "";
         public string Comment { get; set; } = "";
         public string StationCall { get; set; } = "";
         public string SerialSent { get; set; } = "";
@@ -90,6 +92,7 @@ namespace HfSunSdr.Logging
             Field(sb, "RST_RCVD", q.RstRcvd);
             Field(sb, "STX_STRING", q.SerialSent);
             Field(sb, "NAME", q.Name);
+            Field(sb, "QTH", q.Qth);
             Field(sb, "COMMENT", q.Comment);
             Field(sb, "STATION_CALLSIGN", q.StationCall.ToUpperInvariant());
             Field(sb, "OPERATOR", q.StationCall.ToUpperInvariant());
