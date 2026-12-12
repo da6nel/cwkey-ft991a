@@ -2,6 +2,12 @@
 
 Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-991A**, mit deutscher Oberfläche.
 
+### ▶ CWKey in Anwendung
+
+[![CWKey FT-991A Edition in Anwendung – Video auf YouTube](https://img.youtube.com/vi/eui4fboAjKc/hqdefault.jpg)](https://www.youtube.com/watch?v=eui4fboAjKc)
+
+*Klick aufs Bild öffnet das Video auf YouTube.*
+
 📘 **[Deutsches Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – alle Weiterentwicklungen mit Bedienung.
 
 ![Hauptfenster](docs/vorschau/hauptfenster.png)

@@ -17,6 +17,7 @@
 </details>
 
 ### Neu in 0.9.1
+- ▶ **Video: [CWKey in Anwendung](https://www.youtube.com/watch?v=eui4fboAjKc)**
 - **Neuer Decoder-Motor aus CWK 1.4** von Ivan IZ0JNY („CWK Core“):
   - **QRN-Bereinigung vor DeepCW**: breitbandige Störungen (Prasseln, Klicks einer starken Nachbarstation) werden gedämpft, bevor das neuronale Netz liest – beim Dekodieren und im Skimmer.
   - **Rufzeichen-Nachlesen**: unsichere Rufzeichen werden mit den DeepCW-Wahrscheinlichkeiten gegen die Rufzeichen-Datenbank geprüft; Wiederholungen der Station zählen zusammen. Wirkt im Dekodierfenster, bei den Rufzeichen-Chips (das nachgelesene Call steht vorn und ersetzt die verlesene Schreibweise), im QSO-Assistenten, im Wasserfall und im Skimmer.
