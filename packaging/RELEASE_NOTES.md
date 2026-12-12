@@ -6,6 +6,7 @@
 <details><summary>Weitere Bilder: Senden, Contest, Einstellungen, Logbuch, Infoleiste</summary>
 
 ![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
+![CQ-Automatik](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-cq.png)
 ![Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-contest.png)
 ![Contest-Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/contest-logbuch.png)
 ![Einstellungen Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-contest.png)

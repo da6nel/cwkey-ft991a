@@ -30,6 +30,7 @@ namespace HfSunSdr.App
         private Grid _cqTrack = null!;
         private TextBlock _cqTitle = null!, _cqText = null!, _cqHelp = null!;
         private Button _cqStop = null!;
+        private Path _cqIcon = null!;
         private DateTime _cqBarUntil;
 
         private static readonly Color CqGreen = Color.FromRgb(0x3F, 0xB9, 0x50);
@@ -62,7 +63,7 @@ namespace HfSunSdr.App
             Hint(_cqToggle, Lang.T("CQ automatico: ripete F1 con una pausa d'ascolto (Maiusc + F1). Esc ferma", "CQ automatic: repeats F1 with a listening pause (Shift + F1). Esc stops", "CQ-Automatik: wiederholt F1 mit Hörpause (Umschalt + F1). Esc stoppt"));
             _cqToggle.Click += (_, _) => ToggleCq();
             _cqProgress = new Border { Height = 3, Width = 0, HorizontalAlignment = HorizontalAlignment.Left, Background = CqGreenBrush, CornerRadius = new CornerRadius(0, 0, 0, 3) };
-            _cqTrack = new Grid { Height = 3, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(5, 0, 5, 0), IsVisible = false, ClipToBounds = true };
+            _cqTrack = new Grid { Height = 3, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 10, 3), IsVisible = false, ClipToBounds = true };
             _cqTrack.Children.Add(_cqProgress);
             var slot = new Grid();
             slot.Children.Add(f1);
@@ -82,7 +83,7 @@ namespace HfSunSdr.App
             _cqHelp = new TextBlock { FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 10, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             _cqStop = new Button { Content = Lang.T("Stop", "Stop", "Stopp"), FontSize = 12, FontWeight = FontWeight.SemiBold, Padding = new Thickness(10, 2), Background = Ui.B(Ui.BadFill), Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
             _cqStop.Click += (_, _) => { if (_cq.Active) _cq.Stop(CqRepeat.StopReason.User); else HideCqBar(); };
-            var icon = LoopIcon(CqGreenBrush, 14);
+            var icon = _cqIcon = (Path)LoopIcon(CqGreenBrush, 14);
             var dock = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(icon, Dock.Left); DockPanel.SetDock(_cqTitle, Dock.Left);
             DockPanel.SetDock(_cqStop, Dock.Right); DockPanel.SetDock(_cqHelp, Dock.Right);
@@ -208,6 +209,7 @@ namespace HfSunSdr.App
         {
             _cqTitle.Text = title;
             _cqTitle.Foreground = amber ? CqAmber : CqGreenBrush;
+            _cqIcon.Stroke = amber ? CqAmber : CqGreenBrush;
             _cqText.Text = text;
             _cqHelp.Text = help;
             _cqBar.Background = amber ? CqAmberBg : CqBg;
