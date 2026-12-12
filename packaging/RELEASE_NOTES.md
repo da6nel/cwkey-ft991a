@@ -17,6 +17,11 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.9.4
+- **Wiederholungsknopf ↻** im F1-Knopf ist jetzt nur noch ein kleines Zeichen ohne Kasten: grau = aus, grün = an.
+- **Dekodiert und Letzte QSOs** enden auf gleicher Höhe; der Rollbalken der Letzten QSOs überdeckt die Bandangabe nicht mehr.
+- **Eigenes Rufzeichen ausgefiltert:** Beim Senden liest der Decoder das eigene Signal mit. Verlesene Formen des eigenen Rufzeichens (z. B. DA6NED statt DA6NEL) erscheinen nicht mehr als Vorschlag und gelten für die CQ-Automatik nicht als Antwort.
+
 ### Neu in 0.9.3
 - **CQ-Automatik auf F1** (Wunsch von Rien, PA7RA): ↻ im F1-Knopf oder Umschalt + F1 wiederholt den CQ-Ruf mit einer Hörpause. Eine grüne Leiste zeigt Ruf, Restzeit und einen Stopp-Knopf, ein Balken im F1-Knopf die Pause. Schluss bei Esc, Tippen, anderem Makro, Log QSO, Abstimmen, zu hohem SWR – und wahlweise, sobald jemand antwortet (das Rufzeichen kommt dann ins Feld). Einstellbar unter ⚙ › Makros: Pause, höchstens Rufe, höchstens Minuten. Die Obergrenze gilt immer: Hilfe beim CQ-Rufen, kein unbeaufsichtigter Betrieb.
 - **Letzte QSOs zweispaltig** mit kleinerer Schrift: 10 QSOs auf einen Blick, ein Punkt zeigt das Upload-Ergebnis (Einzelheiten beim Überfahren).

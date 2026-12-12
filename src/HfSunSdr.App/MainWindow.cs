@@ -338,9 +338,10 @@ namespace HfSunSdr.App
             var chipBar = BuildChips();
             Grid.SetRow(chipBar, 2);
             rxGrid.Children.Add(chipBar);
-            var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 4), ClipToBounds = true };
+            var rxCard = new Border { Child = rxGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0), ClipToBounds = true };
             // Text links, QSO-Assistent und letzte QSOs rechts
-            var rxRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ClipToBounds = true };
+            // beide Karten enden auf derselben Linie, mit gleichem Abstand zur Makro-Leiste
+            var rxRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ClipToBounds = true, Margin = new Thickness(0, 0, 0, 4) };
             var assist = BuildAssistant();
             Grid.SetColumn(assist, 1);
             rxRow.Children.Add(rxCard); rxRow.Children.Add(assist);

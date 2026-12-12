@@ -52,18 +52,25 @@ namespace HfSunSdr.App
         /// <summary>F1-Platz: der Makro-Knopf, rechts darin ↻, unten der Balken der Pause.</summary>
         private Control BuildCqSlot(Button f1)
         {
-            f1.Padding = new Thickness(8, 6, 34, 6);
+            f1.Padding = new Thickness(8, 6, 26, 6);
+            // nur ein kleines Zeichen ohne Kasten: grau = aus, grün = an
             _cqToggle = new ToggleButton
             {
-                Width = 24, Height = 22, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), CornerRadius = new CornerRadius(5),
-                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0),
+                Width = 16, Height = 16, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), CornerRadius = new CornerRadius(3),
+                Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
-                Content = LoopIcon(Ui.B(Ui.Muted)),
+                Content = LoopIcon(Ui.B(Ui.Muted), 11),
             };
+            // die Standardfarben des Umschalters (blau gefüllt) abschalten
+            foreach (var k in new[] { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed", "ToggleButtonBackgroundPointerOver", "ToggleButtonBackgroundPressed" })
+                _cqToggle.Resources[k] = Brushes.Transparent;
+            foreach (var k in new[] { "ToggleButtonBorderBrushChecked", "ToggleButtonBorderBrushCheckedPointerOver", "ToggleButtonBorderBrushPointerOver" })
+                _cqToggle.Resources[k] = Brushes.Transparent;
             Hint(_cqToggle, Lang.T("CQ automatico: ripete F1 con una pausa d'ascolto (Maiusc + F1). Esc ferma", "CQ automatic: repeats F1 with a listening pause (Shift + F1). Esc stops", "CQ-Automatik: wiederholt F1 mit Hörpause (Umschalt + F1). Esc stoppt"));
             _cqToggle.Click += (_, _) => ToggleCq();
             _cqProgress = new Border { Height = 3, Width = 0, HorizontalAlignment = HorizontalAlignment.Left, Background = CqGreenBrush, CornerRadius = new CornerRadius(0, 0, 0, 3) };
-            _cqTrack = new Grid { Height = 3, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 10, 3), IsVisible = false, ClipToBounds = true };
+            _cqTrack = new Grid { Height = 3, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(12, 0, 12, 3), IsVisible = false, ClipToBounds = true };
             _cqTrack.Children.Add(_cqProgress);
             var slot = new Grid();
             slot.Children.Add(f1);
@@ -159,7 +166,8 @@ namespace HfSunSdr.App
                 if (_cq.Current == CqRepeat.Phase.Waiting && _cqHeard.Length > 0)
                 {
                     var cty = _engine.Cty;
-                    _cq.Heard(_cqHeard.ToString(), now, text => cty == null ? null : QsoText.Calls(text, w => cty.Check(w).Valid, _s.MyCall, 1).FirstOrDefault());
+                    // das eigene, beim Senden mitgelesene Rufzeichen (auch verlesen, z. B. DA6NED) ist keine Antwort
+                    _cq.Heard(_cqHeard.ToString(), now, text => cty == null ? null : QsoText.Calls(text, w => cty.Check(w).Valid && !Near(w, _s.MyCall), _s.MyCall, 1).FirstOrDefault());
                     if (!_cq.Active) return;
                 }
                 _cq.Tick(now);
@@ -230,8 +238,7 @@ namespace HfSunSdr.App
             bool on = _cq.Active;
             _cqToggle.IsChecked = on;
             _cqToggle.IsVisible = CqAllowedHere;
-            _cqToggle.Background = on ? new SolidColorBrush(Color.FromRgb(0x23, 0x86, 0x36)) : Ui.B(Ui.Btn);
-            _cqToggle.Content = LoopIcon(on ? Brushes.White : Ui.B(Ui.Muted));
+            _cqToggle.Content = LoopIcon(on ? CqGreenBrush : Ui.B(Ui.Muted), 11);
             var f1 = _macroButtons[0];
             if (on)
             {
