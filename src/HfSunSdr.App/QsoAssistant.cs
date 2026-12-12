@@ -34,7 +34,7 @@ namespace HfSunSdr.App
         private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
         private readonly StackPanel _details = new() { Spacing = 10 };
         // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren
-        private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*") };
+        private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*"), Margin = new Thickness(0, 0, 10, 0) };   // rechts Platz für den Rollbalken
         private readonly TextBlock _recentEmpty;
         private bool _rcvdAuto, _nameAuto, _qthAuto;
         // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert

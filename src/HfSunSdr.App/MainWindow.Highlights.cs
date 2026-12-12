@@ -398,10 +398,11 @@ namespace HfSunSdr.App
             var db = _engine.Calls;
             int n = Math.Min(_rxText.Length, 500);
             string recent = _rxText.ToString(_rxText.Length - n, n);
-            var calls = cty == null ? new List<string>() : QsoText.Calls(recent, w => cty.Check(w).Valid, _s.MyCall, 4);
+            // eigenes Rufzeichen, auch verlesen (DA6NED, DA6NEN beim Mitlesen des eigenen Signals), nicht vorschlagen
+            var calls = cty == null ? new List<string>() : QsoText.Calls(recent, w => cty.Check(w).Valid && !(_s.MyCall.Length > 2 && Near(w, _s.MyCall)), _s.MyCall, 4);
             // neuer Motor (CWK 1.4): das aus den DeepCW-Wahrscheinlichkeiten nachgelesene Rufzeichen kommt nach vorn
             // und ersetzt die verlesene Schreibweise aus dem Text (DL1EBC → DL1ABC)
-            if (_engine.MainCall(recent) is { } read && !string.Equals(read, _s.MyCall, StringComparison.OrdinalIgnoreCase))
+            if (_engine.MainCall(recent) is { } read && !(_s.MyCall.Length > 2 && Near(read, _s.MyCall)))
             {
                 calls.RemoveAll(c => c != read && Near(c, read));
                 calls.Remove(read);
