@@ -176,9 +176,9 @@ namespace HfSunSdr.App
         private Control BuildUtcCell()
         {
             // UTC im LCD-Stil wie die Frequenz: dünne Ziffern, blasse 8 dahinter
-            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 28, Mask = "88:88:88", GhostOpacity = 0.07 };
+            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 24, Mask = "88:88:88", GhostOpacity = 0.07 };
             _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
-            var p = new StackPanel { Spacing = 1, Margin = new Thickness(16, 6, 16, 6), VerticalAlignment = VerticalAlignment.Center };
+            var p = new StackPanel { Spacing = 1, Margin = new Thickness(12, 6, 12, 6), VerticalAlignment = VerticalAlignment.Center };
             p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
