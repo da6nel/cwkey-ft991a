@@ -409,7 +409,8 @@ namespace HfSunSdr.App
                 b.PointerExited += (_, _) => ShowHint(null);
                 _macroButtons[i] = b;
                 // F1: mit ↻ für die CQ-Automatik und dem Balken der Pause
-                macros.Children.Add(i == 0 ? BuildCqSlot(b) : b);
+                // jede Taste mit kleinem Stift zum Bearbeiten (Makro-Schnellbearbeitung)
+                macros.Children.Add(BuildMacroSlot(idx, b, i == 0 ? BuildCqSlot(b) : b));
             }
             _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Text zum Senden (Enter)"), FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
             // Tippen im Sendefeld beendet die CQ-Automatik
@@ -720,6 +721,7 @@ namespace HfSunSdr.App
                 if (string.IsNullOrWhiteSpace(_s.TextFont)) b.ClearValue(Button.FontFamilyProperty); else b.FontFamily = f;
             }
             UpdateCqLook();   // Wiederholungszeichen an die Makro-Schrift anpassen
+            UpdatePenLook();  // Stifte ebenso
         }
 
         private void RefreshMacros()

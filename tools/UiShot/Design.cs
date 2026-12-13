@@ -124,6 +124,14 @@ public static class Design
         Save(w, dir, "main-cq-antwort");
         typeof(MainWindow).GetMethod("StopTx", bf)!.Invoke(w, null);
         Run(0.5);
+        // Makro-Schnellbearbeitung: Stift in F5 (Antwort), Fenster über der Taste
+        ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
+        Run(0.5);
+        typeof(MainWindow).GetMethod("OpenMacroEditor", bf)!.Invoke(w, new object[] { 4 });
+        Run(1);
+        Save(w, dir, "main-makro-stift");
+        typeof(MainWindow).GetMethod("CloseMacroEditor", bf)!.Invoke(w, null);
+        Run(0.5);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
         s.ContestFile = Path.Combine(Path.GetTempPath(), $"cwkey-contest-{Guid.NewGuid():N}.adi");
