@@ -91,6 +91,9 @@ public static class Design
         var engine = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w)!;
         engine.RxText.Enqueue("CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n");
         Run(1.5);
+        // gelbe Leiste nach der Antwort ausblenden (die 20 s laufen im Testlauf nicht ab)
+        typeof(MainWindow).GetField("_cqBarUntil", bf)!.SetValue(w, DateTime.MinValue);
+        typeof(MainWindow).GetMethod("HideCqBar", bf)!.Invoke(w, null);
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
         // volle Liste „Letzte QSOs“ (zweispaltig, 10 Einträge): der untere Rand der Karten bleibt sichtbar
         var recent = (System.Collections.IList)typeof(MainWindow).GetField("_recent", bf)!.GetValue(w)!;
@@ -109,6 +112,14 @@ public static class Design
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-settings");
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        // Makro-Schnellbearbeitung: Stift in F5 (Antwort), Fenster über der Taste
+        ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
+        Run(0.5);
+        typeof(MainWindow).GetMethod("OpenMacroEditor", bf)!.Invoke(w, new object[] { 4 });
+        Run(1);
+        Save(w, dir, "main-makro-stift");
+        typeof(MainWindow).GetMethod("CloseMacroEditor", bf)!.Invoke(w, null);
+        Run(0.5);
         // CQ-Automatik auf F1: senden, Pause mit Balken, Antwort
         s.CqStopOnAnswer = false; s.CqPauseS = 8;
         typeof(MainWindow).GetMethod("StartCq", bf)!.Invoke(w, null);

@@ -241,6 +241,7 @@ namespace HfSunSdr.App
             bool on = _cq.Active;
             _cqToggle.IsChecked = on;
             _cqToggle.IsVisible = CqAllowedHere;
+            UpdatePenLook();   // Platz für Stift und ↻ in F1 anpassen
             // so hoch wie die Großbuchstaben der Makro-Schrift (wächst mit Schrift und Zoom), dünner Strich
             _cqToggle.Width = _cqToggle.Height = CqIconSize + 6;
             _cqToggle.Content = LoopIcon(on ? CqGreenBrush : Ui.B(Ui.Muted), CqIconSize, 1.3);

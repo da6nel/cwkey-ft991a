@@ -7,6 +7,7 @@
 
 ![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
 ![CQ-Automatik](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-cq.png)
+![Makro bearbeiten](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-makro-stift.png)
 ![Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-contest.png)
 ![Contest-Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/contest-logbuch.png)
 ![Einstellungen Contest](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-contest.png)
@@ -16,6 +17,11 @@
 ![Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-log.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
+
+### Neu in 0.9.6
+- **Makros direkt in der Leiste bearbeiten:** Ein kleiner Stift in jeder Makrotaste (so groß wie das ↻, wächst mit der Makro-Schrift) öffnet ein Fenster direkt über der Taste: Name, Text, Platzhalter zum Anklicken und eine Vorschau, was gesendet würde. Enter speichert, Esc verwirft. Rechtsklick auf die Taste öffnet dasselbe. Es gilt die gerade aktive Ebene; „Alle Makros …“ führt zu ⚙ › Makros.
+- **QSO-Assistent übernimmt keine eigenen Angaben mehr:** Beim Senden liest der Decoder über den Mithörton das eigene Signal mit. Was während der eigenen Sendung (und 1,5 s danach) dekodiert wird, steht weiter im Fenster, wird aber nicht mehr für Rapport, Name und QTH ausgewertet. Zusätzlich werden der eigene Name, das eigene QTH, das eigene Rufzeichen und der Locator nie übernommen, auch nicht mit einem falsch dekodierten Zeichen.
+- **CQ-Zone, ITU-Zone und Kontinent** stimmen jetzt auch bei Präfixen und Rufzeichen mit Sonderangaben in der cty.dat (z. B. einzelne Zonen in USA, Kanada, Russland). Aus CWK PRO 1.4 von Ivan IZ0JNY.
 
 ### Neu in 0.9.5
 - **Wiederholungszeichen ↻** im F1-Knopf ist jetzt genau so hoch wie die Großbuchstaben der Makro-Beschriftung (z. B. „CQ“) und hat einen dünneren Strich. Es wächst mit, wenn die Makro-Schrift oder der Zoom geändert wird.

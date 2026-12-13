@@ -49,5 +49,21 @@ namespace HfSunSdr.Tests
         [InlineData("E+K")]
         [InlineData("")]
         public void Non_nominativi(string text) => Assert.False(Cty.Check(text).Valid);
+    
+        [Fact]
+        public void Sonderangaben_fuer_Zone_und_Kontinent()
+        {
+            // wie in der echten cty.dat: Land in Zone 5, einzelne Präfixe und Rufzeichen mit eigener Zone / eigenem Kontinent
+            const string dat = "United States:            05:  08:  NA:   37.53:    91.67:     5.0:  K:\n" +
+                               "    K,W,W6(3)[6],=KH6XX(31)[61]{OC};\n";
+            var c = CtyDat.Parse(new System.IO.StringReader(dat), "test");
+            Assert.Equal(5, c.Lookup("W1AW")!.CqZone);
+            Assert.Equal(3, c.Lookup("W6ABC")!.CqZone);
+            Assert.Equal(6, c.Lookup("W6ABC")!.ItuZone);
+            var x = c.Lookup("KH6XX")!;
+            Assert.Equal(31, x.CqZone);
+            Assert.Equal("OC", x.Continent);
+            Assert.Equal("NA", c.Lookup("K1ABC")!.Continent);
+        }
     }
 }

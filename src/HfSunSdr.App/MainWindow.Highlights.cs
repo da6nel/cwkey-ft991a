@@ -88,6 +88,15 @@ namespace HfSunSdr.App
         private Border _chipBar = null!;
         private bool _chipsDirty;
         private readonly StringBuilder _qsoText = new();
+        /// <summary>Empfangener Text ohne das, was während der eigenen Sendung dekodiert wurde: Grundlage für den QSO-Assistenten.</summary>
+        private readonly StringBuilder _rxHeard = new();
+        /// <summary>Nachlauf nach dem Senden: so lange gilt Dekodiertes noch als eigene Sendung (Mithörton, Decoder-Verzögerung).</summary>
+        private DateTime _txQuietUntil;
+        private static readonly TimeSpan TxTail = TimeSpan.FromSeconds(1.5);
+        /// <summary>Gerade wird gesendet (oder eben erst aufgehört): Dekodiertes ist die eigene Sendung.</summary>
+        private bool TxQuiet => _txPlan.Length > 0 || _engine.Tci?.Trx == true || DateTime.UtcNow < _txQuietUntil;
+        /// <summary>Eigene Angaben, die der Assistent nie als Name oder QTH der Gegenstation übernimmt.</summary>
+        private string[] OwnWords => new[] { _s.Name, _s.MyQth, _s.MyCall, _s.MyLocator };
         private QsoAssistant _assist = null!;
         private readonly QrzXml _qrz = new();
         private AdifLog _adif = new();
@@ -251,6 +260,9 @@ namespace HfSunSdr.App
             if (_txPlan.Length > 0) _txPlan.Append(' ');
             _txPlan.Append(text.ToUpperInvariant().Replace("|", ""));
             _txActive = DateTime.UtcNow;
+            // eigene Sendung beginnt: Zeilenende, damit sie nicht an den Empfang davor angehängt wird
+            if (_rxHeard.Length > 0 && _rxHeard[^1] != '\n') _rxHeard.Append('\n');
+            if (_qsoText.Length > 0 && _qsoText[^1] != '\n') _qsoText.Append('\n');
             RenderTx();
         }
 
@@ -266,6 +278,7 @@ namespace HfSunSdr.App
 
         private void EndTx()
         {
+            _txQuietUntil = DateTime.UtcNow + TxTail;
             _txPlan.Clear(); _txDone = 0;
             _txPanel.IsVisible = false;
             _echo.IsVisible = true;
@@ -491,8 +504,8 @@ namespace HfSunSdr.App
                 // der Rapport kam oft schon vor dem Rufzeichen: ab der Zeile, in der das Rufzeichen zuletzt
                 // vorkam, gehört der Text zu diesem QSO (nicht der Rest vom QSO davor)
                 _qsoText.Clear();
-                int n = Math.Min(_rxText.Length, 600);
-                string recent = _rxText.ToString(_rxText.Length - n, n);
+                int n = Math.Min(_rxHeard.Length, 600);
+                string recent = _rxHeard.ToString(_rxHeard.Length - n, n);
                 string c = (_s.Call ?? "").Trim().ToUpperInvariant();
                 int at = c.Length >= 3 ? recent.LastIndexOf(c, StringComparison.OrdinalIgnoreCase) : -1;
                 if (at >= 0)
@@ -555,9 +568,9 @@ namespace HfSunSdr.App
                 : info.Lat != 0 || info.Lon != 0 ? Dist(info.Lat, info.Lon, false) : dist;
             _assist.SetDetails(info.Name, info.Qth.Length > 0 ? info.Qth : ent?.Name, info.Grid, d2);
             string first = QrzXml.FirstName(info.Name);
-            if (!_s.ContestMode && first.Length > 0 && QsoText.Name(_qsoText.ToString()) == null) _assist.AutoFill(null, first);
+            if (!_s.ContestMode && first.Length > 0 && QsoText.Name(_qsoText.ToString(), OwnWords) == null) _assist.AutoFill(null, first);
             // QTH von QRZ.com nur, wenn die Station selbst keins gegeben hat (nicht das Land als Ersatz)
-            if (!_s.ContestMode && info.Qth.Length > 0 && QsoText.Qth(_qsoText.ToString()) == null) _assist.AutoFill(null, null, info.Qth.Trim());
+            if (!_s.ContestMode && info.Qth.Length > 0 && QsoText.Qth(_qsoText.ToString(), OwnWords) == null) _assist.AutoFill(null, null, info.Qth.Trim());
         }
 
         /// <summary>Entfernung und Richtung vom eigenen Locator; null ohne eigenen Locator.</summary>
@@ -575,7 +588,7 @@ namespace HfSunSdr.App
             if (_s.ContestMode)
                 _assist.AutoFill(QsoText.ExchangeRst(t), QsoText.Exchange(t, ContestPreset.Find(_s.ContestPreset).RcvdFields));
             else
-                _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t), QsoText.Qth(t));
+                _assist.AutoFill(QsoText.Rst(t), QsoText.Name(t, OwnWords), QsoText.Qth(t, OwnWords));
         }
 
         /// <summary>Nach dem Loggen: in die Liste der letzten QSOs und ins „schon gearbeitet“.</summary>
