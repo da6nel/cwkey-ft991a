@@ -162,7 +162,7 @@ namespace HfSunSdr.App
             _mpKey.Text = $"F{i + 1}";
             _mpKeyBox.BorderBrush = new SolidColorBrush(accent);
             _mpKeyBox.Background = new SolidColorBrush(Color.FromArgb(0x30, accent.R, accent.G, accent.B));
-            _mpBank.Text = "● " + Lang.T($"Livello {bank + 1}", $"Level {bank + 1}", $"Ebene {bank + 1}") + " · " + BankName(bank);
+            _mpBank.Text = "● " + BankName(bank);
             _mpBank.Foreground = new SolidColorBrush(accent);
             _mpName.Text = m.Name;
             _mpText.Text = m.Text;
@@ -175,7 +175,8 @@ namespace HfSunSdr.App
             _macroCard.Measure(Size.Infinity);
             var at = slot.TranslatePoint(new Point(0, 0), _macroLayer) ?? new Point(0, 0);
             double w = _macroCard.DesiredSize.Width, h = _macroCard.DesiredSize.Height;
-            double left = Math.Clamp(at.X + slot.Bounds.Width / 2 - 104, 4, Math.Max(4, _macroLayer.Bounds.Width - w - 4));
+            double room = _macroLayer.Bounds.Width > 0 ? _macroLayer.Bounds.Width : Bounds.Width;   // Overlay beim ersten Öffnen evtl. noch ohne Größe
+            double left = Math.Clamp(at.X + slot.Bounds.Width / 2 - 104, 4, Math.Max(4, room - w - 4));
             Canvas.SetLeft(_macroCard, left);
             Canvas.SetTop(_macroCard, Math.Max(4, at.Y - h));
             _mpText.Focus();
