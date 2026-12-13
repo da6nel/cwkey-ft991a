@@ -67,16 +67,17 @@ namespace HfSunSdr.Morse
                 {
                     string p = Clean(raw);
                     if (p.Length == 0) continue;
+                    var ent = Override(raw, cur);   // Sonderangaben (CQ-Zone) [ITU-Zone] {Kontinent} dieses Präfixes
                     if (p[0] == '=')
                     {
                         string call = p[1..];
                         if (call.StartsWith("VER", StringComparison.Ordinal) && call.Length == 11 && cur.Name.Length > 0 && c.Version == "") c.Version = call;
                         if (call == "VERSION") continue;
-                        c._exact[call] = cur;
+                        c._exact[call] = ent;
                     }
                     else
                     {
-                        c._prefix.TryAdd(p, cur);
+                        c._prefix.TryAdd(p, ent);
                         c._maxPrefix = Math.Max(c._maxPrefix, p.Length);
                     }
                 }
@@ -89,6 +90,23 @@ namespace HfSunSdr.Morse
         }
 
         /// <summary>Toglie le correzioni di zona e continente: (cq) [itu] &lt;lat/lon&gt; {cont} ~fuso~.</summary>
+        /// <summary>Korrekturen eines Präfixes in der cty.dat: (CQ-Zone), [ITU-Zone], {Kontinent}; ohne Korrektur das Land unverändert. Aus CWK PRO 1.4.</summary>
+        private static CtyEntity Override(string raw, CtyEntity e)
+        {
+            static string? Inside(string s, char open, char close)
+            {
+                int a = s.IndexOf(open);
+                if (a < 0) return null;
+                int b = s.IndexOf(close, a + 1);
+                return b > a ? s.Substring(a + 1, b - a - 1).Trim() : null;
+            }
+            var r = e;
+            if (Inside(raw, '(', ')') is { } cq && int.TryParse(cq, out int z) && z > 0) r = r with { CqZone = z };
+            if (Inside(raw, '[', ']') is { } itu && int.TryParse(itu, out int iz) && iz > 0) r = r with { ItuZone = iz };
+            if (Inside(raw, '{', '}') is { } cont && cont.Length == 2) r = r with { Continent = cont.ToUpperInvariant() };
+            return r;
+        }
+
         private static string Clean(string s)
         {
             var sb = new StringBuilder(s.Length);
