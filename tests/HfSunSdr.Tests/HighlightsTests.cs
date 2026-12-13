@@ -110,6 +110,24 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void OwnNameAndQthAreNeverTaken()
+        {
+            var own = new[] { "Daniel", "Brand-Erbisdorf", "DA6NEL", "JO60PU" };
+            // nur die eigene Sendung (über den Mithörton mitgelesen): nichts übernehmen
+            Assert.Null(QsoText.Name("NAME DANIEL DANIEL = QTH BRAND-ERBISDORF", own));
+            Assert.Null(QsoText.Qth("NAME DANIEL DANIEL = QTH BRAND-ERBISDORF", own));
+            // auch mit einem falsch dekodierten Zeichen
+            Assert.Null(QsoText.Name("NAME DANIFL", own));
+            Assert.Null(QsoText.Qth("QTH BRANT", own));
+            // die Angaben der Gegenstation davor oder danach bleiben
+            Assert.Equal("PETER", QsoText.Name("NAME PETER QTH DRESDEN = NAME DANIEL QTH BRAND", own));
+            Assert.Equal("DRESDEN", QsoText.Qth("NAME PETER QTH DRESDEN = NAME DANIEL QTH BRAND", own));
+            Assert.Equal("ANNA", QsoText.Name("NAME DANIEL = NAME ANNA", own));
+            // ohne eigene Angaben wie bisher
+            Assert.Equal("DANIEL", QsoText.Name("NAME DANIEL"));
+        }
+
+        [Fact]
         public void CallsAreFoundNewestFirst()
         {
             var cty = CtyDat.Load();

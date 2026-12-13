@@ -62,22 +62,61 @@ namespace HfSunSdr.Morse
         private static readonly Regex QthRe = new(@"\bQTH(?:\s+(?:IS|HR))*\s+([A-Z]{2,20})\b", RegexOptions.Compiled);
         private static readonly HashSet<string> NotQth = new(StringComparer.Ordinal) { "HR", "IS", "ES", "DE", "NR", "NAME", "OP", "RST", "UR", "TNX", "FER", "HW", "BK", "KN", "K", "LOC", "QRA", "IN" };
 
-        /// <summary>Das zuletzt genannte QTH, null wenn keins im Text steht.</summary>
-        public static string? Qth(string text)
+        /// <summary>
+        /// Das zuletzt genannte QTH, null wenn keins im Text steht. Wörter aus <paramref name="own"/> (eigenes QTH, Name,
+        /// Rufzeichen, Locator) werden nie übernommen, auch mit einem falsch dekodierten Zeichen: die eigene Sendung,
+        /// die der Decoder über den Mithörton mitliest, ist nicht die Angabe der Gegenstation.
+        /// </summary>
+        public static string? Qth(string text, IEnumerable<string>? own = null)
         {
+            var mine = OwnWords(own);
             string? last = null;
             foreach (Match m in QthRe.Matches((text ?? "").ToUpperInvariant()))
-                if (!NotQth.Contains(m.Groups[1].Value)) last = m.Groups[1].Value;
+                if (!NotQth.Contains(m.Groups[1].Value) && !IsOwn(m.Groups[1].Value, mine)) last = m.Groups[1].Value;
             return last;
         }
 
-        /// <summary>Der zuletzt genannte Name, null wenn keiner im Text steht.</summary>
-        public static string? Name(string text)
+        /// <summary>Der zuletzt genannte Name, null wenn keiner im Text steht. Eigene Angaben wie bei <see cref="Qth"/> nie.</summary>
+        public static string? Name(string text, IEnumerable<string>? own = null)
         {
+            var mine = OwnWords(own);
             string? last = null;
             foreach (Match m in NameRe.Matches((text ?? "").ToUpperInvariant()))
-                if (!NotNames.Contains(m.Groups[1].Value)) last = m.Groups[1].Value;
+                if (!NotNames.Contains(m.Groups[1].Value) && !IsOwn(m.Groups[1].Value, mine)) last = m.Groups[1].Value;
             return last;
+        }
+
+        /// <summary>Eigene Angaben in einzelne Wörter zerlegt («Brand-Erbisdorf» → BRAND, ERBISDORF), in Großbuchstaben.</summary>
+        private static List<string> OwnWords(IEnumerable<string>? own)
+        {
+            var list = new List<string>();
+            if (own == null) return list;
+            foreach (var o in own)
+                foreach (var w in Regex.Split((o ?? "").ToUpperInvariant(), "[^A-Z0-9]+"))
+                    if (w.Length >= 2 && !list.Contains(w)) list.Add(w);
+            return list;
+        }
+
+        /// <summary>Gleich einem eigenen Wort; ab 4 Buchstaben auch mit einem Zeichen Unterschied (DANIFL für DANIEL).</summary>
+        private static bool IsOwn(string w, List<string> mine)
+        {
+            foreach (var o in mine)
+                if (w == o || (o.Length >= 4 && w.Length >= 4 && Near(w, o))) return true;
+            return false;
+        }
+
+        /// <summary>Zwei Wörter, die sich in höchstens einem Zeichen unterscheiden (vertauscht, mehr oder weniger).</summary>
+        public static bool Near(string a, string b)
+        {
+            if (Math.Abs(a.Length - b.Length) > 1) return false;
+            int i = 0, j = 0, diff = 0;
+            while (i < a.Length && j < b.Length)
+            {
+                if (a[i] == b[j]) { i++; j++; continue; }
+                if (++diff > 1) return false;
+                if (a.Length > b.Length) i++; else if (b.Length > a.Length) j++; else { i++; j++; }
+            }
+            return diff + (a.Length - i) + (b.Length - j) <= 1;
         }
 
         /// <summary>

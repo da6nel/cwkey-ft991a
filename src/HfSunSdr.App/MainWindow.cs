@@ -627,6 +627,8 @@ namespace HfSunSdr.App
             string head = Lang.T($"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} dallo skimmer]", $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} from the skimmer]", $"[{Qrg(hz)}{(string.IsNullOrEmpty(call) ? "" : " " + call)} vom Skimmer]");
             if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
             _rxText.Append(head).Append(' ').Append(text.Trim()).Append('\n');
+            if (_rxHeard.Length > 0 && _rxHeard[^1] != '\n') _rxHeard.Append('\n');
+            _rxHeard.Append(text.Trim()).Append('\n');
             _rxPending.Text = "";
             RenderRx();
             _wf.ClearChars();
@@ -1196,7 +1198,7 @@ namespace HfSunSdr.App
 
         private void ClearDecode()
         {
-            _rxText.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars();
+            _rxText.Clear(); _rxHeard.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars();
             // das Nachlesen der Rufzeichen beginnt nach dem Leeren neu
             if (_engine.Receiver.Deep is { } d) _engine.MainFromFrame = HfSunSdr.Morse.CallReader.LastFrame(d) + 1;
         }
@@ -1223,13 +1225,16 @@ namespace HfSunSdr.App
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
 
             bool txt = false;
-            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); _qsoText.Append(t); CqHeardText(t); txt = true; }
+            // was während der eigenen Sendung dekodiert wird (Mithörton), steht im Fenster, aber der QSO-Assistent wertet es nicht aus
+            bool quiet = TxQuiet;
+            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true; }
             if (txt)
             {
                 if (_qsoText.Length > 3000) _qsoText.Remove(0, _qsoText.Length - 2000);
                 _chipsDirty = true;
                 AutoFillFromText();
                 if (_rxText.Length > 6000) _rxText.Remove(0, _rxText.Length - 5000);
+                if (_rxHeard.Length > 6000) _rxHeard.Remove(0, _rxHeard.Length - 5000);
                 RenderRx();
             }
             var pend = _engine.Pending;
