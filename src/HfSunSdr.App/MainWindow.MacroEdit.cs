@@ -13,6 +13,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using HfSunSdr.Settings;
 
 namespace HfSunSdr.App
@@ -21,7 +22,8 @@ namespace HfSunSdr.App
     {
         private readonly Button[] _penButtons = new Button[8];
         private readonly Grid[] _macroSlots = new Grid[8];
-        private Popup? _macroPop;
+        private Border? _macroCard;
+        private OverlayLayer? _macroLayer;
         private TextBox _mpName = null!, _mpText = null!;
         private TextBlock _mpKey = null!, _mpBank = null!, _mpPreview = null!;
         private Border _mpKeyBox = null!;
@@ -144,11 +146,16 @@ namespace HfSunSdr.App
             if (i < 0 || i > 7 || _macroSlots[i] == null) return;
             int bank = Math.Clamp(_s.MacroBank, 0, AppSettings.BankCount - 1);
             var m = _s.Macros[bank * 8 + i];
-            if (_macroPop == null)
+            if (_macroCard == null)
             {
-                _macroPop = new Popup { Child = BuildMacroEditor(), Placement = PlacementMode.Top, IsLightDismissEnabled = true, ShouldUseOverlayLayer = true };
-                _macroPop.Closed += (_, _) => _mpIndex = -1;
-                _macroSlots[0].Children.Add(_macroPop);   // im Baum des Fensters, nimmt keinen Platz ein
+                _macroCard = (Border)BuildMacroEditor();
+                // Klick daneben verwirft (wie ein Popup), ohne den Klick selbst zu schlucken
+                AddHandler(PointerPressedEvent, (_, e) =>
+                {
+                    if (_macroCard?.Parent == null) return;
+                    if (e.Source is Visual v && (v == _macroCard || _macroCard.IsVisualAncestorOf(v))) return;
+                    CloseMacroEditor();
+                }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
             }
             _mpIndex = bank * 8 + i;
             var accent = BankColor(bank);
@@ -160,13 +167,26 @@ namespace HfSunSdr.App
             _mpName.Text = m.Name;
             _mpText.Text = m.Text;
             UpdateMacroPreview();
-            _macroPop.PlacementTarget = _macroSlots[i];
-            _macroPop.IsOpen = true;
+            // im Fenster über allem (Overlay), direkt über der Taste, nicht über den Fensterrand hinaus
+            var slot = _macroSlots[i];
+            _macroLayer = OverlayLayer.GetOverlayLayer(slot);
+            if (_macroLayer == null) return;
+            if (_macroCard.Parent == null) _macroLayer.Children.Add(_macroCard);
+            _macroCard.Measure(Size.Infinity);
+            var at = slot.TranslatePoint(new Point(0, 0), _macroLayer) ?? new Point(0, 0);
+            double w = _macroCard.DesiredSize.Width, h = _macroCard.DesiredSize.Height;
+            double left = Math.Clamp(at.X + slot.Bounds.Width / 2 - 104, 4, Math.Max(4, _macroLayer.Bounds.Width - w - 4));
+            Canvas.SetLeft(_macroCard, left);
+            Canvas.SetTop(_macroCard, Math.Max(4, at.Y - h));
             _mpText.Focus();
             _mpText.CaretIndex = (_mpText.Text ?? "").Length;
         }
 
-        private void CloseMacroEditor() { if (_macroPop != null) _macroPop.IsOpen = false; }
+        private void CloseMacroEditor()
+        {
+            if (_macroCard?.Parent is Panel p) p.Children.Remove(_macroCard);
+            _mpIndex = -1;
+        }
 
         private void SaveMacroEditor()
         {
