@@ -20,16 +20,21 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core fonts-noto-color-emoji > /dev/null
       - run: dotnet run -c Release --project tools/UiShot -- design shots
         timeout-minutes: 10
+      - name: Dieselben Bilder auf Englisch (für das englische Handbuch)
+        run: dotnet run -c Release --project tools/UiShot -- design shots/en
+        env:
+          UISHOT_LANG: en
+        timeout-minutes: 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screens
-          path: shots/*.png
+          path: shots/**/*.png
       - name: Bilder in den Zweig „screens“ legen (zum Ansehen ohne Artefakt-Download)
         if: always()
         run: |
           cd shots
           git init -q -b screens
           git config user.name "screens"; git config user.email "screens@localhost"
-          git add *.png && git commit -q -m "Bildschirmfotos ${GITHUB_SHA::7}"
+          git add -A && git commit -q -m "Bildschirmfotos ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" screens

@@ -14,6 +14,8 @@ using HfSunSdr.Tci;
 
 public static class Design
 {
+    /// <summary>UISHOT_LANG=en: dieselben Bilder mit englischer Oberfläche (für das englische Handbuch).</summary>
+    private static readonly bool English = Environment.GetEnvironmentVariable("UISHOT_LANG") == "en";
     private static void Run(double seconds)
     {
         using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(seconds));
@@ -36,13 +38,13 @@ public static class Design
     {
         Radio = "ft991", YaesuLink = 0, YaesuCatPort = "COM5", YaesuBaud = 38400, YaesuKeying = 3, YaesuAutoCw = 2,
         MyCall = "DA6NEL", Name = "DANIEL", QrzOn = true, ClubLogOn = true, ClubLogEmail = "da6nel@example.org", ClubLogCall = "DA6NEL",
-        CheckUpdates = false, UiScale = 1, Language = "de",
+        CheckUpdates = false, UiScale = 1, Language = English ? "en" : "de",
     };
 
     public static void Make(string dir)
     {
         Directory.CreateDirectory(dir);
-        Lang.German = true; Lang.English = true;
+        Lang.German = !English; Lang.English = true;
         AppBuilder.Configure<App>().UseSkia().WithInterFont().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
 
         // Einstellungen: jeder Bereich für sich
@@ -79,7 +81,7 @@ public static class Design
         int port = 40779;
         using var sim = new TciSimulator(port) { Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
         sim.Start();
-        var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = "de" };
+        var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
         s.LocalizeMacroNames();
         var w = new MainWindow(s);
         w.Show();

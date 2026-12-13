@@ -19,6 +19,7 @@
 </details>
 
 ### Neu in 0.9.6
+- **Handbuch auch auf Englisch:** `CWKey-FT991A-Manual-EN.pdf` (unten bei den Dateien), mit Bildern der englischen Oberfläche.
 - **Makros direkt in der Leiste bearbeiten:** Ein kleiner Stift in jeder Makrotaste (so groß wie das ↻, wächst mit der Makro-Schrift) öffnet ein Fenster direkt über der Taste: Name, Text, Platzhalter zum Anklicken und eine Vorschau, was gesendet würde. Enter speichert, Esc verwirft. Rechtsklick auf die Taste öffnet dasselbe. Es gilt die gerade aktive Ebene; „Alle Makros …“ führt zu ⚙ › Makros.
 - **QSO-Assistent übernimmt keine eigenen Angaben mehr:** Beim Senden liest der Decoder über den Mithörton das eigene Signal mit. Was während der eigenen Sendung (und 1,5 s danach) dekodiert wird, steht weiter im Fenster, wird aber nicht mehr für Rapport, Name und QTH ausgewertet. Zusätzlich werden der eigene Name, das eigene QTH, das eigene Rufzeichen und der Locator nie übernommen, auch nicht mit einem falsch dekodierten Zeichen.
 - **CQ-Zone, ITU-Zone und Kontinent** stimmen jetzt auch bei Präfixen und Rufzeichen mit Sonderangaben in der cty.dat (z. B. einzelne Zonen in USA, Kanada, Russland). Aus CWK PRO 1.4 von Ivan IZ0JNY.
