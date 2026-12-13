@@ -8,7 +8,8 @@ Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-99
 
 *Klick aufs Bild öffnet das Video auf YouTube.*
 
-📘 **[Deutsches Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – alle Weiterentwicklungen mit Bedienung.
+📘 **[Deutsches Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – alle Weiterentwicklungen mit Bedienung.  
+📗 **[English manual (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.
 
 ![Hauptfenster](docs/vorschau/hauptfenster.png)
 
