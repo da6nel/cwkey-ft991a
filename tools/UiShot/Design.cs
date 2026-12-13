@@ -142,6 +142,7 @@ public static class Design
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
         // der DARC 10m-Contest läuft auf 10 m: auf 28,040 MHz (CW, auch mit Klasse E erlaubt)
         _ = engine.Tci!.SetFreqAAsync(28_040_000);
+        sim.PitchHz += 28_040_000 - 3_540_000;   // das simulierte Signal bleibt auf dem Pitch
         Run(1.5);
         s.ContestFile = Path.Combine(Path.GetTempPath(), $"cwkey-contest-{Guid.NewGuid():N}.adi");
         s.MyDok = "S55"; s.ContestNr = 41; s.ContestBand = "10M";
