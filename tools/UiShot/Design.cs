@@ -102,7 +102,7 @@ public static class Design
         var recent = (System.Collections.IList)typeof(MainWindow).GetField("_recent", bf)!.GetValue(w)!;
         var calls = new[] { "IN3GYO", "DF2IC", "G3PDH", "DF4DJ", "DJ1PQ", "OK1RR", "SP9KDA", "DL1ABC", "PA7RA", "IZ0JNY" };
         for (int i = 0; i < calls.Length; i++)
-            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "40 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
+            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
         Save(w, dir, "main");
