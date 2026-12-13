@@ -79,7 +79,8 @@ public static class Design
 
         // Hauptfenster mit simulierter Radio, dann mit offener Seitenleiste
         int port = 40779;
-        using var sim = new TciSimulator(port) { Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
+        // 80 m (3,540 MHz, CW-Bereich): eine Frequenz, die auch mit Klasse E erlaubt ist
+        using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
         sim.Start();
         var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
         s.LocalizeMacroNames();
