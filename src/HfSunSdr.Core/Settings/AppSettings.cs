@@ -80,6 +80,23 @@ namespace HfSunSdr.Settings
         public double SwrLimit { get; set; } = 2.0;
         /// <summary>Letzte Frequenz je Band für die Bandauswahl („40 m“ → Hz).</summary>
         public Dictionary<string, long> BandFreqs { get; set; } = new();
+        /// <summary>Filterbreite (Hz) und Sendeleistung (W) je Band, beim Bandwechsel wiederhergestellt (0.9.7).</summary>
+        public Dictionary<string, int> BandFilter { get; set; } = new();
+        public Dictionary<string, int> BandPower { get; set; } = new();
+        /// <summary>Zeugnisklasse für den Lizenzwächter: "A", "E", "N" oder leer (nicht gewählt, nichts wird geprüft).</summary>
+        public string LicenseClass { get; set; } = "";
+        /// <summary>Außerhalb der Freigabe: 0 = nur anzeigen, 1 = warnen (Senden auf Nachfrage), 2 = Senden sperren.</summary>
+        public int LicenseMode { get; set; } = 2;
+        /// <summary>Beim Bandwechsel die Leistung auf das für die Klasse Erlaubte begrenzen.</summary>
+        public bool LicenseLimitPower { get; set; } = true;
+        /// <summary>Geräteleiste unter den Kopffeldern (Filter, NB, DNR, Notch, ATT, IPO, Leistung, TUNE).</summary>
+        public bool RigBarOn { get; set; } = true;
+        /// <summary>HRDLog.net: jedes QSO sofort hochladen (Rufzeichen des Logbuchs und Upload-Code aus dem Profil).</summary>
+        public bool HrdLogOn { get; set; }
+        public string HrdLogCall { get; set; } = "";
+        public string HrdLogCode { get; set; } = "";
+        /// <summary>Beim Beenden eine Sicherung anlegen (Dokumente › CWKey › Sicherungen, die letzten 10).</summary>
+        public bool AutoBackup { get; set; } = true;
         /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
         public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw, YaesuAudioOut, YaesuToneLevel, YaesuEdgeMs);
 
@@ -431,8 +448,13 @@ namespace HfSunSdr.Settings
             return s;
         }
 
+        /// <summary>Nach dem Wiederherstellen einer Sicherung: nichts mehr speichern, bis das Programm neu gestartet ist.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool Frozen { get; set; }
+
         public void Save(string? path = null)
         {
+            if (Frozen && path == null) return;
             path ??= Path.Combine(Folder, "settings.json");
             try { File.WriteAllText(path, JsonSerializer.Serialize(this, Json)); } catch { }
         }

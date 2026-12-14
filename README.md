@@ -11,6 +11,8 @@ Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-99
 📘 **[Deutsches Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – alle Weiterentwicklungen mit Bedienung.  
 📗 **[English manual (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.
 
+Neu in 0.9.7: Lizenzwächter (Klasse A/E/N), Geräteleiste mit Filter, NB, DNR, NOTCH, ATT, Vorverstärker, Leistung und ⚡ TUNE, Logbuch zum Bearbeiten, HRDLog.net, Sichern und übertragen.
+
 ![Hauptfenster](docs/vorschau/hauptfenster.png)
 
 Beim Senden (ON AIR, Leistung/SWR/ALC, Sendefortschritt):
@@ -30,8 +32,13 @@ Contest (Makro-Ebene 3) und Contest-Logbuch mit Cabrillo-Export:
 | Einstellungen als Seitenleiste | Funkgerät |
 |---|---|
 | ![Hauptfenster mit Einstellungen](docs/vorschau/hauptfenster-einstellungen.png) | ![Einstellungen Funkgerät](docs/vorschau/einstellungen-radio.png) |
-| **Logbuch (QRZ.com, Club Log)** | **Makros** |
+| **Logbuch (QRZ.com, Club Log, HRDLog, Verbindung prüfen)** | **Makros** |
 | ![Einstellungen Logbuch](docs/vorschau/einstellungen-log.png) | ![Einstellungen Makros](docs/vorschau/einstellungen-macro.png) |
+
+Logbuch (Buch-Symbol oder Strg + L) und Prüfen vor dem Export – neu in 0.9.7:
+
+![Logbuch](docs/vorschau/logbuch.png)
+![Export prüfen](docs/vorschau/export-pruefen.png)
 
 Infoleiste nach dem Loggen:
 

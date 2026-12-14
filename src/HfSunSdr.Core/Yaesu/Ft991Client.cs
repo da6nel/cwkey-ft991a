@@ -18,7 +18,7 @@ namespace HfSunSdr.Yaesu
     /// CAT RATE, hier Standard 38400 Baud, 8N2 wie in Hamlib), Abfrage alle 200 ms. CW über den Textspeicher (KM/KY) oder DTR/RTS.
     /// Die COM-Schnittstelle gehört dann dem Programm allein; zum Teilen mit anderen Programmen <see cref="RigctldClient"/> nehmen.
     /// </summary>
-    public sealed class Ft991Client : ClassicRadio, Rig.ITxMeters
+    public sealed class Ft991Client : ClassicRadio, Rig.ITxMeters, Rig.IRigControls
     {
         private readonly string _catPort;
         private readonly int _baud;
@@ -42,6 +42,22 @@ namespace HfSunSdr.Yaesu
             _baud = baud <= 0 ? 38400 : baud;
             _memorySlot = Math.Clamp(memorySlot, 1, 5);
         }
+
+        // ---- Geräteleiste (0.9.7): Filter, Störunterdrückung, Leistung, Tuner
+        private int _shIndex = -1;
+        private bool _narrow;
+        public int FilterHz => _shIndex < 0 ? 0 : YaesuCat.WidthHz(_shIndex, IsCw || DataMode, _narrow);
+        public bool NoiseBlanker { get; private set; }
+        public bool NoiseReduction { get; private set; }
+        public bool AutoNotch { get; private set; }
+        public bool Attenuator { get; private set; }
+        public int Preamp { get; private set; }
+        public int PowerW { get; private set; } = -1;
+        public int MaxPowerW => YaesuCat.MaxPowerW(FreqA);
+        public bool Tuning { get; private set; }
+        public double LastTuneSwr { get; private set; } = double.NaN;
+        private DateTime _tuneStart, _tuneTxSeen;
+        private bool _tuneTx;
 
         public double TxPowerW { get; private set; } = double.NaN;
         public double TxSwr { get; private set; } = double.NaN;
@@ -157,6 +173,9 @@ namespace HfSunSdr.Yaesu
                     // beim Senden: ALC, Leistung und SWR für die Anzeige im Hauptfenster
                     if (Trx) q += "RM4;RM5;RM6;";
                     if (tick % 5 == 0) q += "FB;FT;KS;KP;BI;XT;";
+                    // Geräteleiste: Filter, NB, DNR, Notch, ATT, Vorverstärker, Leistung (jede Sekunde, versetzt)
+                    if (tick % 5 == 2 && !Trx) q += "SH0;NA0;NB0;NR0;BC0;RA0;PA0;PC;";
+                    if (Tuning) { q += "AC;"; TuneWatch(); }
                     if (!Ready && tick % 10 == 0) q += "ID;";
                     if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen"));
                     if ((DateTime.UtcNow - _lastAnswer).TotalSeconds > 3)
@@ -212,6 +231,8 @@ namespace HfSunSdr.Yaesu
                     {
                         bool tx = arg[0] != '0';
                         if (tx != Trx) { Trx = tx; changed = true; }
+                        if (tx && Tuning) { _tuneTx = true; _tuneTxSeen = DateTime.UtcNow; }
+                        if (!tx && Tuning && _tuneTx) EndTune();
                         if (!tx) TxPowerW = TxSwr = TxAlc = double.NaN;
                     }
                     break;
@@ -236,8 +257,36 @@ namespace HfSunSdr.Yaesu
                     {
                         if (arg[0] == '4') TxAlc = YaesuCat.Alc(rm);
                         else if (arg[0] == '5') TxPowerW = YaesuCat.PowerW(rm);
-                        else if (arg[0] == '6') TxSwr = YaesuCat.Swr(rm);
+                        else if (arg[0] == '6') { TxSwr = YaesuCat.Swr(rm); if (Tuning) LastTuneSwr = TxSwr; }
                     }
+                    break;
+                case "SH":
+                    if (arg.Length >= 3 && YaesuCat.TryInt(arg.Substring(1, 2), out int sh) && sh != _shIndex) { _shIndex = sh; changed = true; }
+                    break;
+                case "NA":
+                    if (arg.Length >= 2) { bool na = arg[1] == '1'; if (na != _narrow) { _narrow = na; changed = true; } }
+                    break;
+                case "NB":
+                    if (arg.Length >= 2) { bool v = arg[1] == '1'; if (v != NoiseBlanker) { NoiseBlanker = v; changed = true; } }
+                    break;
+                case "NR":
+                    if (arg.Length >= 2) { bool v = arg[1] == '1'; if (v != NoiseReduction) { NoiseReduction = v; changed = true; } }
+                    break;
+                case "BC":
+                    if (arg.Length >= 2) { bool v = arg[1] == '1'; if (v != AutoNotch) { AutoNotch = v; changed = true; } }
+                    break;
+                case "RA":
+                    if (arg.Length >= 2) { bool v = arg[1] != '0'; if (v != Attenuator) { Attenuator = v; changed = true; } }
+                    break;
+                case "PA":
+                    if (arg.Length >= 2 && arg[1] >= '0' && arg[1] <= '2') { int v = arg[1] - '0'; if (v != Preamp) { Preamp = v; changed = true; } }
+                    break;
+                case "PC":
+                    if (YaesuCat.TryInt(arg, out int pc) && pc != PowerW) { PowerW = pc; changed = true; }
+                    break;
+                case "AC":
+                    // AC000 aus, AC001 an, AC002 stimmt ab (je nach Firmware)
+                    if (Tuning && arg.Length >= 3 && arg[2] != '2' && (DateTime.UtcNow - _tuneStart).TotalSeconds > 2 && !Trx) EndTune();
                     break;
                 case "SM":
                     if (arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1), out int sm)) RxDbm = YaesuCat.SMeterDbm(sm);
@@ -305,6 +354,63 @@ namespace HfSunSdr.Yaesu
             wpm = Math.Clamp(wpm, 4, 60);
             CwMacrosSpeed = wpm;
             return Do("KS" + wpm.ToString("D3", CultureInfo.InvariantCulture) + ";");
+        }
+
+        // ================================================================ Geräteleiste
+
+        public Task<bool> SetFilterAsync(int hz)
+        {
+            bool cw = IsCw || DataMode;
+            int idx = YaesuCat.WidthIndex(hz, cw);
+            bool narrow = cw ? YaesuCat.CwWidths[idx] <= 500 : YaesuCat.SsbWidths[idx] <= 1800;
+            _shIndex = idx; _narrow = narrow;
+            Changed();
+            // NARROW zuerst, sonst setzt das Gerät die Breite zurück (Hamlib newcat)
+            return Do((narrow ? "NA01;" : "NA00;") + "SH0" + idx.ToString("D2", CultureInfo.InvariantCulture) + ";");
+        }
+
+        public Task<bool> SetNoiseBlankerAsync(bool on) { NoiseBlanker = on; Changed(); return Do(on ? "NB01;" : "NB00;"); }
+        public Task<bool> SetNoiseReductionAsync(bool on) { NoiseReduction = on; Changed(); return Do(on ? "NR01;" : "NR00;"); }
+        public Task<bool> SetAutoNotchAsync(bool on) { AutoNotch = on; Changed(); return Do(on ? "BC01;" : "BC00;"); }
+        public Task<bool> SetAttenuatorAsync(bool on) { Attenuator = on; Changed(); return Do(on ? "RA01;" : "RA00;"); }
+
+        public Task<bool> SetPreampAsync(int level)
+        {
+            level = Math.Clamp(level, 0, 2);
+            Preamp = level; Changed();
+            return Do("PA0" + level.ToString(CultureInfo.InvariantCulture) + ";");
+        }
+
+        public Task<bool> SetPowerAsync(int watt)
+        {
+            PowerW = Math.Clamp(watt, 5, MaxPowerW);
+            Changed();
+            return Do(YaesuCat.SetPower(watt, FreqA));
+        }
+
+        /// <summary>Tuner einschalten (AC001) und abstimmen (AC002). Ende: Senden fällt ab oder AC meldet „fertig“, spätestens nach 20 s.</summary>
+        public Task<bool> StartTuneAsync()
+        {
+            if (Trx || Tuning) return Task.FromResult(false);
+            Tuning = true; _tuneTx = false; LastTuneSwr = double.NaN; _tuneStart = DateTime.UtcNow;
+            Changed();
+            Write(Lang.T("Accordatore: accordo…", "Tuner: tuning…", "Tuner: stimmt ab …"));
+            return Do("AC001;AC002;");
+        }
+
+        private void TuneWatch()
+        {
+            if (Tuning && (DateTime.UtcNow - _tuneStart).TotalSeconds > 20) EndTune();
+        }
+
+        private void EndTune()
+        {
+            if (!Tuning) return;
+            Tuning = false;
+            Write(double.IsNaN(LastTuneSwr)
+                ? Lang.T("Accordatore: fatto", "Tuner: done", "Tuner: fertig")
+                : Lang.T($"Accordatore: fatto, SWR {LastTuneSwr:0.0}", $"Tuner: done, SWR {LastTuneSwr:0.0}", $"Tuner: fertig, SWR {LastTuneSwr:0.0}"));
+            Changed();
         }
 
         /// <summary>Text in Stücken zu höchstens 49 Zeichen in den Textspeicher schreiben, abspielen und das Echo mitlaufen lassen.</summary>

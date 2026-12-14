@@ -46,7 +46,7 @@ a { color: #1f6feb; text-decoration: none; }
   <div class="t2">User manual for the edition by DA6NEL</div>
   <img src="img/main.png" alt="Main window of CWKey FT-991A Edition">
   <div class="meta">
-    Version 0.9.6 · December 2026<br>
+    Version 0.9.7 · December 2026<br>
     Daniel Gappel, DA6NEL · DOK S55 · JO60PU · da6nel@darc.de<br>
     Website: <a href="https://da6nel.darc.de">da6nel.darc.de</a> · QRZ.com: <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a><br>
     Video “CWKey in use”: <a href="https://www.youtube.com/watch?v=eui4fboAjKc">youtube.com/watch?v=eui4fboAjKc</a><br>
@@ -98,6 +98,11 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Macros</td><td>Small pencil in every macro key: edit name and text right in the bar</td><td>0.9.6</td></tr>
 <tr><td>QSO assistant</td><td>Takes nothing from your own transmission, never your own name, QTH, callsign or locator</td><td>0.9.6</td></tr>
 <tr><td>Countries</td><td>CQ zone, ITU zone and continent also correct for prefixes and callsigns with exceptions in cty.dat</td><td>0.9.6</td></tr>
+<tr><td>Licence</td><td>Licence guard: German licence class A, E or N, locked bands, sending outside the privileges blocked, power limited</td><td>0.9.7</td></tr>
+<tr><td>Radio</td><td>Radio bar in the header: filter, NB, DNR, NOTCH, ATT, preamp, power and TUNE; filter and power remembered per band</td><td>0.9.7</td></tr>
+<tr><td>Log</td><td>Logbook window: view, search, edit, add, delete; check before export; upload to HRDLog.net; “Check connection”</td><td>0.9.7</td></tr>
+<tr><td>System</td><td>Back up and transfer (.cwkbak), automatic backup on exit</td><td>0.9.7</td></tr>
+<tr><td>Recent QSOs</td><td>Fixed tile with the last 4 QSOs, “all in the logbook ›”</td><td>0.9.7</td></tr>
 </table>
 
 <h1>2 · Installation and updates</h1>
@@ -150,17 +155,39 @@ a { color: #1f6feb; text-decoration: none; }
 <p>CWKey always starts in <strong>Decode</strong> <span class="new">0.7</span>. A skimmer that is switched on keeps running in the background and is reached with “Skimmer”.</p>
 
 <h2>Header</h2>
-<figure><img src="img/kopf.png" alt="Header"><figcaption>Frequency · band · readings · UTC clock</figcaption></figure>
+<figure><img src="img/kopf.png" alt="Header"><figcaption>Frequency · band with licence line · readings · UTC clock · below it the radio bar (here at 1400 pixels width in its own row)</figcaption></figure>
 <h3>LCD display <span class="new">0.9.1</span></h3>
 <p>Frequency and UTC clock look like an LCD: thin white digits in the DA6NEL Mono Light font, with a faint 8 behind every digit – also in front of the number, up to 999 MHz for 2 m and 70 cm. Frequency, band, readings, clock and waterfall each have their own rounded frame.</p>
 <h3>Tuning with the mouse wheel <span class="new">0.7</span></h3>
 <p>Hold the mouse over a digit of the frequency – it is underlined in blue – and turn the wheel: exactly that digit changes. Over the thousands digit you tune in 1 kHz steps, over the hundreds digit in 100 Hz steps. This also works over the faint 8s in front of the number (10 MHz, 100 MHz). Tuning is locked while transmitting.</p>
 <h3>Band list <span class="new">0.7</span></h3>
-<p>The <strong>BAND</strong> list holds all bands of the FT-991A from 160 m to 70 cm. On a change the radio goes to the last frequency used on that band, the first time to the start of the CW segment. The bar below shows the band: blue the CW segment of the IARU Region 1 band plan, the white line the current frequency. The note below turns yellow outside the CW segment and red outside the amateur bands.</p>
+<p>The <strong>BAND</strong> list holds all bands of the FT-991A from 160 m to 70 cm. On a change the radio goes to the last frequency used on that band, the first time to the start of the CW segment. The bar below shows the band: blue the CW segment of the IARU Region 1 band plan, the white line the current frequency. The note below turns yellow outside the CW segment (short “⚠ No CW · 3.500–3.570”, the full sentence on hover) and red outside the amateur bands. On a band change CWKey also restores the <strong>filter and power</strong> last used on that band <span class="new">0.9.7</span>.</p>
 <h3>UTC clock <span class="new">0.7</span></h3>
 <p>The clock shows UTC for the log, below it local time and your own locator (⚙ › Operator › My locator).</p>
 <h3>Narrow windows</h3>
-<p>When the window is narrow, CWKey hides one after the other the clock (below about 1300 pixels), the band list (below about 1040 pixels) and the QSO assistant (below about 980 pixels), so that frequency and buttons have room.</p>
+<p>The radio bar sits on the right of the header when it fits there completely (for example at 1920 × 1080), otherwise in its own row below. When the window is narrow, CWKey hides one after the other the clock (below about 1300 pixels), the band list (below about 1040 pixels) and the QSO assistant (below about 980 pixels), so that frequency and buttons have room.</p>
+
+<h2>Licence guard <span class="new">0.9.7</span></h2>
+<p>Under ⚙ › Operator › Licence choose your German <strong>licence class</strong> (A, E or N, per AFuV annex 1, as of 2024). The band field then shows a line such as <strong>“CLASS E ✓ · max. 100 W PEP”</strong>. Bands the class may not use are greyed in the band list and marked “class A only”.</p>
+<table>
+<tr><th style="width:30%">Setting</th><th>Effect</th></tr>
+<tr><td>Outside the permitted frequencies</td><td><em>Only show</em>, <em>Warn, send on confirmation</em> or <em>Block sending</em> (recommended). Applies to macros, text input, automatic CQ and TUNE; the transmit frequency counts, split too.</td></tr>
+<tr><td>Power</td><td>On a band change the power is limited to what is permitted (FT-991A via CAT). If it is higher, the band field shows “→ 75 W” to click.</td></tr>
+</table>
+<p>If sending is blocked, a window explains why and offers to go straight to a permitted band (for example 80 m). With no class chosen CWKey checks nothing.</p>
+<div class="box warn">The licence guard is an aid, not a replacement for your own responsibility. The licence rules and the band plan remain what counts.</div>
+
+<h2>Radio bar <span class="new">0.9.7</span></h2>
+<p>With the FT-991A (CAT or rigctld) CWKey shows a bar with the radio's most important controls. It reads the state from the radio all the time, so it also shows what is pressed on the radio itself.</p>
+<table>
+<tr><th style="width:28%">Control</th><th>Effect</th></tr>
+<tr><td><strong>FILTER 3000 ⌄</strong></td><td>Receive filter (CAT SH/NA): click opens the choice 3000 / 1200 / 500 / 300 / 200 Hz, the mouse wheel goes narrower or wider. The skimmer only sees what passes the filter.</td></tr>
+<tr><td><strong>NB · DNR · NOTCH · ATT</strong></td><td>Noise blanker, digital noise reduction, automatic notch (careful in CW), 12 dB attenuator. Blue = on.</td></tr>
+<tr><td><strong>IPO / AMP1 / AMP2</strong></td><td>Preamp: every click moves on.</td></tr>
+<tr><td><strong>Power slider</strong></td><td>5–100 W (at most 50 W on 2 m and 70 cm), also with the mouse wheel in 5 W steps. With a licence class chosen it is limited to what is permitted.</td></tr>
+<tr><td><strong>⚡ TUNE</strong></td><td>Starts the built-in tuner (also <span class="k">Ctrl</span> + <span class="k">T</span>). The key shows “Tuning …” and then for a few seconds “✓ SWR 1.2”. On a blocked frequency: “🔒 TUNE”.</td></tr>
+</table>
+<p>The bar can be hidden under ⚙ › Appearance › Radio bar. While transmitting the buttons are locked.</p>
 
 <h2>Taking over recognised callsigns <span class="new">0.7</span></h2>
 <figure><img src="img/rufzeichen.png" alt="Callsign buttons"><figcaption>Row under the decoded text</figcaption></figure>
@@ -207,8 +234,8 @@ a { color: #1f6feb; text-decoration: none; }
 </ol>
 <p>The <strong>status line</strong> at the bottom of the assistant shows in green “Name, QTH and locator loaded”, or in yellow the reason why not: look-up off, credentials missing, login refused, no name delivered (XML subscription?).</p>
 <p>The <strong>“QRZ.com ↗”</strong> button next to the callsign and a <strong>right-click on the callsign</strong> open the station's page on qrz.com in the browser.</p>
-<h2>Recent QSOs <span class="new">0.9.3</span></h2>
-<p>Below are the last 10 QSOs in two columns – on the left the newer, on the right the older ones – with time, callsign and band. A dot after the band shows the result of the uploads: green = all uploaded, orange = something failed. The details (for example “QRZ ✓ CL ✗”) appear when the mouse is on the dot. At start CWKey fills the list from the ADIF file. The list takes only the room left under the QSO assistant; if that is too small, it scrolls.</p>
+<h2>Recent QSOs <span class="new">0.9.3 / 0.9.7</span></h2>
+<p>Below are the <strong>last 4 QSOs</strong> in two columns – on the left the newer, on the right the older ones – with time, callsign and band. The tile has a fixed height and never disappears; “all in the logbook ›” opens the logbook (chapter 8). A dot after the band shows the result of the uploads: green = all uploaded, orange = something failed. The details (for example “QRZ ✓ CL ✗”) appear when the mouse is on the dot. At start CWKey fills the list from the ADIF file. When room gets short, the QSO assistant above it scrolls.</p>
 
 <h1>6 · Transmitting</h1>
 <p>You transmit with the macro keys F1–F8 or with the text input (type the text, Enter). The speed is in the <strong>WPM</strong> field (mouse wheel or arrow keys). <span class="k">Esc</span> or <strong>Stop</strong> stops transmitting.</p>
@@ -315,7 +342,31 @@ a { color: #1f6feb; text-decoration: none; }
 <li><strong>Log4OM</strong> over UDP, if switched on.</li>
 <li><strong>QRZ.com logbook</strong> – ⚙ › Log › QRZ.com: switch on the upload and enter the <strong>QRZ API key</strong> (QRZ.com › My Logbook › Settings › API Key). Needs a QRZ subscription at level “XML” or higher.</li>
 <li><strong>Club Log</strong> – the account's e-mail, an <strong>app password</strong> (Club Log › Settings › App Passwords), the log's callsign and an <strong>API key</strong>, which you request by e-mail from the Club Log helpdesk. Until you have the key, leave the upload off: otherwise Club Log blocks the IP address after repeatedly refused requests. If Log4OM uploads to Club Log anyway, you do not need the upload in CWKey.</li>
+<li><strong>HRDLog.net</strong> <span class="new">0.9.7</span> – ⚙ › Log › HRDLog.net: switch on the upload, enter the logbook's callsign and the <strong>upload code</strong> (HRDLog.net › log in › profile; not the password).</li>
 </ul>
+<h2>Check connection <span class="new">0.9.7</span></h2>
+<p>Under each service in ⚙ › Log there is a <strong>“Check connection”</strong> button. It checks the details as they currently stand in the fields (also before saving) and uploads <strong>no QSO</strong>:</p>
+<ul>
+<li><strong>QRZ.com:</strong> the logbook API key (answer for example “Logbook DA6NEL · 1284 QSOs”) and, if filled in, the login for look-ups with the subscription end.</li>
+<li><strong>Club Log:</strong> login with e-mail, app password, callsign and API key through a read-only query.</li>
+<li><strong>HRDLog.net:</strong> HRDLog has no pure check. CWKey sends an entry without a QSO; if HRDLog names the callsign or code as wrong, a red ✕ appears, otherwise yellow “server reachable” – the upload code is then confirmed with the first real QSO.</li>
+</ul>
+<p>Green ✓ = fine, red ✕ = refused with the reason (wrong key, no subscription, no internet …). Log4OM gets no button: UDP sends without an answer.</p>
+<figure class="narrow"><img src="img/settings-log.png" alt="Log settings"><figcaption>⚙ › Log with “Check connection”</figcaption></figure>
+
+<h2>The logbook <span class="new">0.9.7</span></h2>
+<p>The book icon at the top right (or <span class="k">Ctrl</span> + <span class="k">L</span>, or “all in the logbook ›”) opens all QSOs of the ADIF file:</p>
+<figure><img src="img/logbuch.png" alt="Logbook"><figcaption>Logbook with search, band and period filters and the upload status of every QSO</figcaption></figure>
+<ul>
+<li><strong>Search</strong> by callsign, name or QTH; filter by band and period.</li>
+<li><strong>Edit:</strong> double-click or the pencil; <strong>Add QSO</strong> for forgotten QSOs; the bin deletes after asking.</li>
+<li><strong>Uploaded:</strong> for every QSO QRZ / CL / HRD with ✓ (uploaded), ✕ (failed, reason on hover), ↻ (change being sent) or – (not set up). Changes are passed on to QRZ.com and Club Log; the retry button sends failed uploads again.</li>
+<li>A <strong>red dot</strong> on the book icon shows that uploads have failed.</li>
+<li>Before every change CWKey makes a backup of the file (<code>.bak</code>). “Contest …” opens the contest log (chapter 9).</li>
+</ul>
+<h2>Check and export <span class="new">0.9.7</span></h2>
+<p>“Check and export …” goes through the QSOs of the current view before a file is written: uncertain or invalid callsigns, missing RST, duplicate QSOs within 10 minutes, frequency not matching the band, frequency outside your licence. “Edit” jumps straight to the QSO. Export as ADIF or CSV. The export in the contest log checks first, too.</p>
+<figure class="half"><img src="img/export-pruefen.png" alt="Check before export"><figcaption>Two notes before the export</figcaption></figure>
 <h2>Info bar</h2>
 <p>After logging a bar above the input line shows which targets worked:</p>
 <figure><img src="img/infobar-ok.png" alt="Info bar OK"></figure>
@@ -395,9 +446,18 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Contest</td><td>contest, exchange, number, log, Cabrillo details</td><td>chapter 9</td></tr>
 <tr><td>Log · QRZ.com</td><td>upload, API key, look up callsigns (XML), user name, password</td><td>logbook upload and data in the assistant</td></tr>
 <tr><td>Log · Club Log</td><td>e-mail, app password, callsign, API key</td><td>upload to Club Log</td></tr>
-<tr><td>Appearance</td><td>Hover hints</td><td>floating explanations on/off</td></tr>
+<tr><td>Operator · Licence</td><td>licence class, outside the permitted frequencies, power</td><td>licence guard (chapter 4)</td></tr>
+<tr><td>Log · HRDLog.net</td><td>upload, callsign, upload code</td><td>upload to HRDLog.net</td></tr>
+<tr><td>Log</td><td>Check connection</td><td>test login details without a QSO (chapter 8)</td></tr>
+<tr><td>Appearance</td><td>Hover hints, radio bar</td><td>floating explanations on/off; radio bar on/off</td></tr>
 <tr><td>System</td><td>Check for updates</td><td>green ⬆ button for a new version</td></tr>
+<tr><td>System</td><td>Back up and transfer, automatic backup</td><td>see below</td></tr>
 </table>
+<p>While the settings are open, the main area on the left is dimmed <span class="new">0.9.7</span>. Decoding and the waterfall keep running underneath; you can click there again once the settings are closed.</p>
+<h2>Back up and transfer <span class="new">0.9.7</span></h2>
+<p>Under ⚙ › System › Back up and transfer, <strong>“Back up …”</strong> saves everything to one file ending in <code>.cwkbak</code>: settings and macros, the logbook with upload status and the contest logs. Login details (QRZ, Club Log, HRDLog) are only included when explicitly ticked.</p>
+<p><strong>“Restore …”</strong> reads such a file – on the same or a new PC. First CWKey backs up the current state to Documents › CWKey › Sicherungen. The log can be <em>merged</em> (new QSOs added) or <em>replaced</em>. Then restart CWKey.</p>
+<p>The <strong>automatic backup</strong> saves a backup to Documents › CWKey › Sicherungen on exit and keeps the last 10.</p>
 <figure class="narrow"><img src="img/settings-op.png" alt="Operator settings"><figcaption>⚙ › Operator with SWR limit, QSO assistant and locator</figcaption></figure>
 
 <h1>11 · Keyboard shortcuts</h1>
@@ -416,6 +476,9 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Mouse wheel over a frequency digit</td><td>tune that digit</td></tr>
 <tr><td>Right-click on the callsign in the assistant</td><td>open its page on qrz.com</td></tr>
 <tr><td>Right-click on a macro key (or ✎ in the key)</td><td>edit the macro right there</td></tr>
+<tr><td><span class="k">Ctrl</span> + <span class="k">T</span></td><td>start the FT-991A tuner (TUNE)</td></tr>
+<tr><td><span class="k">Ctrl</span> + <span class="k">L</span></td><td>open the logbook</td></tr>
+<tr><td>Mouse wheel over FILTER / power slider</td><td>filter narrower/wider · power ±5 W</td></tr>
 </table>
 
 <h1>12 · Limits, tips, help</h1>

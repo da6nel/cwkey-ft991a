@@ -113,13 +113,16 @@ namespace HfSunSdr.App
         {
             _bandCombo = new ComboBox
             {
-                ItemsSource = BandPlan.Bands.Select(b => b.Name).ToArray(), PlaceholderText = "—", FontFamily = Ui.DaMono, FontSize = 17,
+                PlaceholderText = "—", FontFamily = Ui.DaMono, FontSize = 17,
                 HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 30, Padding = new Thickness(10, 2),
+                ItemTemplate = BandItemTemplate(), SelectionBoxItemTemplate = BandBoxTemplate(),
             };
+            RefreshBandItems();
             ToolTip.SetTip(_bandCombo, Lang.T("Banda: l'apparato va all'ultima frequenza usata su quella banda (la prima volta all'inizio del segmento CW)", "Band: the radio goes to the last frequency used on that band (the first time to the start of the CW segment)", "Band: das Gerät geht auf die zuletzt benutzte Frequenz in diesem Band (beim ersten Mal an den Anfang des CW-Bereichs)"));
             _bandCombo.SelectionChanged += async (_, _) =>
             {
-                if (_bandUpdating || _bandCombo.SelectedItem is not string name) return;
+                if (_bandUpdating || _bandCombo.SelectedItem is not BandItem bi) return;
+                string name = bi.Name;
                 var t = _engine.Tci;
                 var b = BandPlan.ByName(name);
                 if (b == null || t == null || !t.Ready || t.Trx) return;
@@ -139,6 +142,7 @@ namespace HfSunSdr.App
             box.Children.Add(_bandCombo);
             box.Children.Add(_bandCanvas);
             box.Children.Add(_bandCaption);
+            box.Children.Add(BuildLicenseLine());
             _bandBox = box;
             _meterBox = BuildMeters();
             _meterBox.IsVisible = false;
@@ -158,10 +162,12 @@ namespace HfSunSdr.App
             {
                 _bandShown = key;
                 _bandUpdating = true;
-                _bandCombo.SelectedItem = b?.Name;
+                _bandCombo.SelectedItem = _bandItems.FirstOrDefault(x => x.Name == b?.Name);
                 if (b == null) _bandCombo.SelectedIndex = -1;
                 _bandUpdating = false;
+                if (b != null) OnBandChanged(b);
             }
+            ShowLicense(hz);
             if (b == null)
             {
                 _bandCw.Width = 0; _bandMark.IsVisible = false;
@@ -174,9 +180,12 @@ namespace HfSunSdr.App
             Canvas.SetLeft(_bandMark, Math.Clamp(BandPlan.Position(b, hz) * BandBarWidth - 1, 0, BandBarWidth - 2));
             _bandMark.IsVisible = true;
             bool cw = b.InCw(hz);
+            string seg = $"{BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)}";
+            // außerhalb kurz, damit es ins Feld passt; der ganze Satz steht im Hinweis beim Überfahren
             _bandCaption.Text = cw
-                ? Lang.T($"Nel segmento CW ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"In the CW segment ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Im CW-Bereich ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})")
-                : Lang.T($"Fuori dal segmento CW ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Outside the CW segment ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Außerhalb des CW-Bereichs ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})");
+                ? Lang.T($"Nel segmento CW ({seg})", $"In the CW segment ({seg})", $"Im CW-Bereich ({seg})")
+                : Lang.T($"⚠ No CW · {seg}", $"⚠ No CW · {seg}", $"⚠ Kein CW · {seg}");
+            ToolTip.SetTip(_bandCaption, cw ? null : Lang.T($"Fuori dal segmento CW del band plan IARU ({seg} MHz)", $"Outside the CW segment of the IARU band plan ({seg} MHz)", $"Außerhalb des CW-Bereichs im IARU-Bandplan ({seg} MHz)"));
             _bandCaption.Foreground = cw ? Ui.B(Ui.Muted) : WarnFg;
         }
 
@@ -185,9 +194,9 @@ namespace HfSunSdr.App
         private Control BuildUtcCell()
         {
             // UTC im LCD-Stil wie die Frequenz: dünne Ziffern, blasse 8 dahinter
-            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 24, Mask = "88:88:88", GhostOpacity = 0.07 };
+            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 21, Mask = "88:88:88", GhostOpacity = 0.07 };
             _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
-            var p = new StackPanel { Spacing = 1, Margin = new Thickness(12, 6, 12, 6), VerticalAlignment = VerticalAlignment.Center };
+            var p = new StackPanel { Spacing = 1, Margin = new Thickness(10, 6, 10, 6), VerticalAlignment = VerticalAlignment.Center };
             p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
@@ -468,6 +477,7 @@ namespace HfSunSdr.App
             _assist = new QsoAssistant { Margin = new Thickness(10, 2, 0, 0), IsVisible = _s.QsoAssistOn };
             _assist.RstSent.Text = _s.Rst;
             _assist.OpenQrz += OpenQrzPage;
+            _assist.OpenLog += OpenLogbook;
             _assist.SetContestMode(_s.ContestMode);
             _assist.OpName.TextChanged += (_, _) => { if (!_s.ContestMode) _s.OpName = (_assist.OpName.Text ?? "").Trim(); };
             _assist.RstSent.TextChanged += (_, _) =>
@@ -494,7 +504,7 @@ namespace HfSunSdr.App
 
         private bool QrzActive => _s.QrzLookupOn && _qrz.HasLogin;
 
-        private void ShowRecent() => _assist.SetRecent(_recent.Take(10));
+        private void ShowRecent() => _assist.SetRecent(_recent.Take(QsoAssistant.RecentMax));
 
         /// <summary>Rufzeichen geändert: nach kurzer Pause Assistent füllen (beim Tippen nicht bei jedem Buchstaben).</summary>
         private void CallEdited(bool fresh)

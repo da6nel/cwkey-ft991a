@@ -79,12 +79,18 @@ public static class Design
 
         // Hauptfenster mit simulierter Radio, dann mit offener Seitenleiste
         int port = 40779;
-        using var sim = new TciSimulator(port) { Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
+        // 80 m (3,540 MHz, CW-Bereich): eine Frequenz, die auch mit Klasse E erlaubt ist
+        using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
         sim.Start();
         var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
         s.LocalizeMacroNames();
+        // 0.9.7: Zeugnisklasse E (Lizenzzeile im Band-Feld) und ein kleines Logbuch für Logbuch- und Prüfen-Fenster
+        s.LicenseClass = "E";
+        s.LogFile = WriteSampleLog();
         var w = new MainWindow(s);
         w.Show();
+        // Geräteleiste mit Beispielwerten (im Testlauf ist kein FT-991A angeschlossen)
+        typeof(MainWindow).GetField("RigPreview", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(w, true);
         Run(12);
         Save(w, dir, "main-empfang");
         // Rufzeichen übernehmen: QSO-Assistent füllt sich (ohne QRZ-Zugang: Land und Entfernung aus cty.dat)
@@ -101,10 +107,21 @@ public static class Design
         var recent = (System.Collections.IList)typeof(MainWindow).GetField("_recent", bf)!.GetValue(w)!;
         var calls = new[] { "IN3GYO", "DF2IC", "G3PDH", "DF4DJ", "DJ1PQ", "OK1RR", "SP9KDA", "DL1ABC", "PA7RA", "IZ0JNY" };
         for (int i = 0; i < calls.Length; i++)
-            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "40 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
+            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
         Save(w, dir, "main");
+        // 0.9.7: Geräteleiste in der Kopfzeile (Full HD) und in eigener Zeile (schmaler)
+        typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, true);
+        typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
+        w.Width = 1920; w.Height = 1040;
+        Run(1);
+        Save(w, dir, "v097-1920");
+        w.Width = 1400; w.Height = 820;
+        Run(1);
+        Save(w, dir, "v097-1400");
+        typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, false);
+        typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
         // Senden: Makro F6 (Rapport), Bild mitten im Text
         typeof(MainWindow).GetMethod("SendMacro", bf)!.Invoke(w, new object[] { 5 });
         Run(3.5);
@@ -139,6 +156,10 @@ public static class Design
         Run(0.5);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
+        // der DARC 10m-Contest läuft auf 10 m: auf 28,040 MHz (CW, auch mit Klasse E erlaubt)
+        _ = engine.Tci!.SetFreqAAsync(28_040_000);
+        sim.PitchHz += 28_040_000 - 3_540_000;   // das simulierte Signal bleibt auf dem Pitch
+        Run(1.5);
         s.ContestFile = Path.Combine(Path.GetTempPath(), $"cwkey-contest-{Guid.NewGuid():N}.adi");
         s.MyDok = "S55"; s.ContestNr = 41; s.ContestBand = "10M";
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
@@ -176,5 +197,46 @@ public static class Design
         w.Width = 900; w.Height = 600;
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-schmal");
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+
+        // 0.9.7: Logbuch-Fenster und „Export prüfen“
+        var lw = new LogbookWindow(s, s.LogFile, () => { }, _ => { });
+        lw.Show();
+        Save(lw, dir, "logbuch");
+        var book = HfSunSdr.Logging.LogBook.Load(s.LogFile);
+        var ew = new ExportCheckWindow(s, book.Entries, s.LogFile, lw);
+        ew.Show();
+        Save(ew, dir, "export-pruefen");
+        ew.Close(); lw.Close();
+        // Einstellungen offen: Hauptbereich abgedunkelt (volle Breite)
+        w.Width = 1400; w.Height = 820;
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        Save(w, dir, "main-settings-097");
+    }
+
+    /// <summary>Kleines ADIF-Logbuch auf 80 m und 10 m, eins davon mit Fehlern (für „Export prüfen“).</summary>
+    private static string WriteSampleLog()
+    {
+        string p = Path.Combine(Path.GetTempPath(), $"cwkey-design-{Guid.NewGuid():N}.adi");
+        var day = DateTime.UtcNow.Date;
+        var rows = new (string call, int h, int m, string band, string f, string rs, string rr, string name, string qth)[]
+        {
+            ("OE5CSP", 18, 5, "80m", "3.540", "599", "589", "CHRIS", "SALZBURG"),
+            ("OK1DOY", 16, 50, "80m", "3.552", "579", "599", "JIRI", ""),
+            ("IU2QBW", 16, 59, "80m", "3.538", "599", "599", "MARCO", "MILANO"),
+            ("DL4LE", 16, 29, "80m", "3.545", "599", "579", "UWE", "LEIPZIG"),
+            ("DF4BV", 16, 7, "80m", "3.549", "599", "", "", ""),
+            ("SM6CVX", 15, 9, "10m", "28.040", "599", "599", "LARS", ""),
+            ("DL1AB?", 14, 40, "80m", "3.541", "599", "559", "", ""),
+            ("PA7RA", 13, 20, "10m", "28.036", "599", "599", "RIEN", ""),
+        };
+        var sb = new System.Text.StringBuilder("CWKey design sample\n<EOH>\n");
+        string F(string k, string v) => v.Length == 0 ? "" : $"<{k}:{v.Length}>{v} ";
+        foreach (var r in rows)
+            sb.Append(F("CALL", r.call)).Append(F("QSO_DATE", day.ToString("yyyyMMdd"))).Append(F("TIME_ON", $"{r.h:00}{r.m:00}00"))
+              .Append(F("BAND", r.band)).Append(F("FREQ", r.f)).Append(F("MODE", "CW")).Append(F("RST_SENT", r.rs)).Append(F("RST_RCVD", r.rr))
+              .Append(F("NAME", r.name)).Append(F("QTH", r.qth)).Append("<EOR>\n");
+        File.WriteAllText(p, sb.ToString());
+        return p;
     }
 }

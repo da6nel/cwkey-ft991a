@@ -21,7 +21,7 @@ namespace HfSunSdr.Yaesu
     /// nutzen. Befehle im „erweiterten“ Format (<c>+\get_freq</c>), Antwort endet mit «RPRT n». CW über <c>send_morse</c>
     /// (Hamlib schreibt dafür Textspeicher 1 mit KM1 und spielt ihn mit KY6) oder DTR/RTS.
     /// </summary>
-    public sealed class RigctldClient : ClassicRadio
+    public sealed class RigctldClient : ClassicRadio, Rig.IRigControls
     {
         private readonly string _host;
         private readonly int _port;
@@ -40,6 +40,18 @@ namespace HfSunSdr.Yaesu
             _host = string.IsNullOrWhiteSpace(host) ? "127.0.0.1" : host.Trim();
             _port = port <= 0 ? 4532 : port;
         }
+
+        // ---- Geräteleiste über Hamlib (set_func/set_level, Passband von set_mode, vfo_op TUNE)
+        public int FilterHz { get; private set; }
+        public bool NoiseBlanker { get; private set; }
+        public bool NoiseReduction { get; private set; }
+        public bool AutoNotch { get; private set; }
+        public bool Attenuator { get; private set; }
+        public int Preamp { get; private set; }
+        public int PowerW { get; private set; } = -1;
+        public int MaxPowerW => YaesuCat.MaxPowerW(FreqA);
+        public bool Tuning { get; private set; }
+        public double LastTuneSwr { get; private set; } = double.NaN;
 
         public override string LinkName => "rigctld";
         public override string Endpoint => $"{_host}:{_port}";
@@ -204,6 +216,7 @@ namespace HfSunSdr.Yaesu
                     bool data = Keying == YaesuKeying.Audio && raw is "PKTLSB" or "PKTUSB";
                     if (data) name = "cw";
                     if (name != Modulation || lower != LowerSideband || data != DataMode) { Modulation = name; LowerSideband = lower; DataMode = data; changed = true; }
+                    if (TryNum(Field(m.lines, "Passband"), out double pb) && (int)pb != FilterHz) { FilterHz = (int)pb; changed = true; }
                 }
                 var p = await CmdAsync("get_ptt");
                 if (p.ok) { bool tx = Field(p.lines, "PTT") is not ("0" or ""); if (tx != Trx) { Trx = tx; changed = true; } }
@@ -226,6 +239,19 @@ namespace HfSunSdr.Yaesu
                     var cp = await CmdAsync("get_level CWPITCH");
                     if (cp.ok && TryNum(First(cp.lines), out double ph) && (int)ph != CwPitchHz) { CwPitchHz = (int)ph; changed = true; }
                 }
+                if (tick % 5 == 3 && !Trx)
+                {
+                    // Geräteleiste: Störunterdrückung, ATT, Vorverstärker, Leistung (Hamlib: RFPOWER 0…1 der Höchstleistung)
+                    async Task<bool?> GetFunc(string f) { var r = await CmdAsync("get_func " + f); return r.ok ? First(r.lines) == "1" : null; }
+                    async Task<double?> GetLevel(string l) { var r = await CmdAsync("get_level " + l); return r.ok && TryNum(First(r.lines), out double v) ? v : null; }
+                    if (await GetFunc("NB") is bool nb && nb != NoiseBlanker) { NoiseBlanker = nb; changed = true; }
+                    if (await GetFunc("NR") is bool nr && nr != NoiseReduction) { NoiseReduction = nr; changed = true; }
+                    if (await GetFunc("ANF") is bool anf && anf != AutoNotch) { AutoNotch = anf; changed = true; }
+                    if (await GetLevel("ATT") is double att && (att > 0) != Attenuator) { Attenuator = att > 0; changed = true; }
+                    if (await GetLevel("PREAMP") is double pre) { int pa = pre <= 0 ? 0 : pre <= 10 ? 1 : 2; if (pa != Preamp) { Preamp = pa; changed = true; } }
+                    if (await GetLevel("RFPOWER") is double rf) { int w = (int)Math.Round(rf * MaxPowerW); if (w != PowerW) { PowerW = w; changed = true; } }
+                }
+                if (Tuning && (DateTime.UtcNow - _tuneStart).TotalSeconds > 2 && !Trx) { Tuning = false; changed = true; Write(Lang.T("Accordatore: fatto", "Tuner: done", "Tuner: fertig")); }
                 if (!f.ok && !Ready) throw new IOException(Lang.T("rigctld non legge la frequenza", "rigctld returns no frequency – is the radio connected to rigctld?", "rigctld liefert keine Frequenz – hängt das Funkgerät an rigctld?"));
                 if (!Ready && FreqA > 0 && Modulation.Length > 0)
                 {
@@ -248,6 +274,44 @@ namespace HfSunSdr.Yaesu
         }
 
         private static string I(long v) => v.ToString(CultureInfo.InvariantCulture);
+
+        // ================================================================ Geräteleiste
+
+        private DateTime _tuneStart;
+
+        public async Task<bool> SetFilterAsync(int hz)
+        {
+            FilterHz = hz; Changed();
+            string? mode = HamlibMode(Modulation, IsCwLower);
+            if (DataMode) mode = LowerSideband ? "PKTLSB" : "PKTUSB";
+            return mode != null && await Ok($"set_mode {mode} {I(hz)}");
+        }
+
+        public Task<bool> SetNoiseBlankerAsync(bool on) { NoiseBlanker = on; Changed(); return Ok("set_func NB " + (on ? "1" : "0")); }
+        public Task<bool> SetNoiseReductionAsync(bool on) { NoiseReduction = on; Changed(); return Ok("set_func NR " + (on ? "1" : "0")); }
+        public Task<bool> SetAutoNotchAsync(bool on) { AutoNotch = on; Changed(); return Ok("set_func ANF " + (on ? "1" : "0")); }
+        public Task<bool> SetAttenuatorAsync(bool on) { Attenuator = on; Changed(); return Ok("set_level ATT " + (on ? "12" : "0")); }
+
+        public Task<bool> SetPreampAsync(int level)
+        {
+            Preamp = Math.Clamp(level, 0, 2); Changed();
+            return Ok("set_level PREAMP " + (Preamp == 0 ? "0" : Preamp == 1 ? "10" : "20"));
+        }
+
+        public Task<bool> SetPowerAsync(int watt)
+        {
+            PowerW = Math.Clamp(watt, 5, MaxPowerW); Changed();
+            return Ok("set_level RFPOWER " + (PowerW / (double)MaxPowerW).ToString("0.00", CultureInfo.InvariantCulture));
+        }
+
+        public async Task<bool> StartTuneAsync()
+        {
+            if (Trx || Tuning) return false;
+            Tuning = true; _tuneStart = DateTime.UtcNow; LastTuneSwr = double.NaN; Changed();
+            Write(Lang.T("Accordatore: accordo…", "Tuner: tuning…", "Tuner: stimmt ab …"));
+            await Ok("set_func TUNER 1");
+            return await Ok("vfo_op TUNE");
+        }
 
         public override Task<bool> SetFreqAAsync(long hz)
         {
