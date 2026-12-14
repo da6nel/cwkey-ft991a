@@ -473,7 +473,7 @@ namespace HfSunSdr.App
             var swrLim = Add(Lang.T("Limite SWR", "SWR limit", "SWR-Grenze"), Num(s.SwrLimit, 0, 5, 0.1, "0.0"));
             Desc(swrLim, Lang.T("Sopra questo valore la trasmissione si ferma (0 = mai). Serve una radio che dia l'SWR (FT-991A via CAT, ExpertSDR3 via TCI)", "Above this value transmitting stops (0 = never). Needs a radio that reports SWR (FT-991A via CAT, ExpertSDR3 via TCI)", "Darüber bricht CWKey das Senden ab (0 = nie). Braucht ein Gerät, das das SWR meldet (FT-991A über CAT, ExpertSDR3 über TCI)"));
             Head(Lang.T("Licenza", "Licence", "Lizenz"));
-            var licClass = Add(Lang.T("Classe della licenza", "Licence class", "Zeugnisklasse"), new ComboBox { ItemsSource = new[] { Lang.T("— non scelta (nessun controllo) —", "— not chosen (no check) —", "— nicht gewählt (keine Prüfung) —"), "A", "E", "N" }, SelectedIndex = Math.Max(0, Array.IndexOf(new[] { "", "A", "E", "N" }, HfSunSdr.Rig.License.Normalize(s.LicenseClass))) });
+            var licClass = Add(Lang.T("Classe della licenza", "Licence class", "Zeugnisklasse"), new ComboBox { ItemsSource = new[] { Lang.T("— non scelta —", "— not chosen —", "— nicht gewählt —"), "A", "E", "N" }, SelectedIndex = Math.Max(0, Array.IndexOf(new[] { "", "A", "E", "N" }, HfSunSdr.Rig.License.Normalize(s.LicenseClass))) });
             Desc(licClass, Lang.T("Bande e potenze secondo AFuV allegato 1 (2024): la classe E ha 160, 80, 15, 10 m, 2 m e 70 cm", "Bands and power per AFuV annex 1 (2024): class E has 160, 80, 15, 10 m, 2 m and 70 cm", "Bänder und Leistungen nach AFuV Anlage 1 (Stand 2024): Klasse E darf 160 m, 80 m, 15 m, 10 m, 2 m und 70 cm"));
             var licMode = Add(Lang.T("Fuori dalle frequenze consentite", "Outside the permitted frequencies", "Außerhalb der Freigabe"), new ComboBox { ItemsSource = new[] { Lang.T("Solo mostrare", "Only show", "Nur anzeigen"), Lang.T("Avvisare, trasmettere su conferma", "Warn, send on confirmation", "Warnen, Senden auf Nachfrage"), Lang.T("Bloccare la trasmissione (consigliato)", "Block sending (recommended)", "Senden sperren (empfohlen)") }, SelectedIndex = Math.Clamp(s.LicenseMode, 0, 2) });
             Desc(licMode, Lang.T("Vale per macro, testo, CQ automatico e TUNE; conta la frequenza di trasmissione (anche in split)", "Applies to macros, text, automatic CQ and TUNE; the transmit frequency counts (split too)", "Gilt für Makros, Texteingabe, CQ-Automatik und TUNE; entscheidend ist die Sendefrequenz (auch bei Split)"));
@@ -694,12 +694,18 @@ namespace HfSunSdr.App
             var bkStatus = new TextBlock { FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap };
             var bkSave = new Button { Content = Lang.T("💾 Salva …", "💾 Back up …", "💾 Sichern …"), Padding = new Thickness(10, 3), Background = Ui.B(Ui.Accent), Foreground = Brushes.White };
             var bkLoad = new Button { Content = Lang.T("📂 Ripristina …", "📂 Restore …", "📂 Wiederherstellen …"), Padding = new Thickness(10, 3) };
-            var bkBtns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            bkSave.HorizontalAlignment = HorizontalAlignment.Stretch; bkLoad.HorizontalAlignment = HorizontalAlignment.Stretch;
+            var bkBtns = new StackPanel { Spacing = 6 };
             bkBtns.Children.AddRange(new Control[] { bkSave, bkLoad });
             Add(Lang.T("File di backup", "Backup file", "Sicherungsdatei"), bkBtns);
-            var bkConfirm = new StackPanel { Spacing = 6, IsVisible = false };
+            var bkConfirm = new StackPanel { Spacing = 6 };
             Add("", bkConfirm);
+            Grid.SetColumn(bkConfirm, 0); Grid.SetColumnSpan(bkConfirm, 2);
+            SetRowVisible(bkConfirm, false);
             Add("", bkStatus);
+            Grid.SetColumn(bkStatus, 0); Grid.SetColumnSpan(bkStatus, 2);
+            SetRowVisible(bkStatus, false);
+            bkStatus.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) SetRowVisible(bkStatus, !string.IsNullOrEmpty(bkStatus.Text)); };
             HfSunSdr.Settings.BackupParts Parts() => new() { Settings = bkSet.IsChecked == true, Log = bkLog.IsChecked == true, Contest = bkCon.IsChecked == true, Credentials = bkCred.IsChecked == true };
             bkSave.Click += async (_, _) =>
             {
@@ -751,8 +757,8 @@ namespace HfSunSdr.App
                     var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
                     row.Children.AddRange(new Control[] { merge, no, go });
                     bkConfirm.Children.Add(row);
-                    bkConfirm.IsVisible = true;
-                    no.Click += (_, _) => { bkConfirm.IsVisible = false; };
+                    SetRowVisible(bkConfirm, true);
+                    no.Click += (_, _) => SetRowVisible(bkConfirm, false);
                     go.Click += (_, _) =>
                     {
                         try
