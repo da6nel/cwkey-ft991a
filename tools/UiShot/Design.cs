@@ -79,7 +79,8 @@ public static class Design
 
         // Hauptfenster mit simulierter Radio, dann mit offener Seitenleiste
         int port = 40779;
-        using var sim = new TciSimulator(port) { Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
+        // 80 m (3,540 MHz, CW-Bereich): eine Frequenz, die auch mit Klasse E erlaubt ist
+        using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
         sim.Start();
         var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
         s.LocalizeMacroNames();
@@ -101,7 +102,7 @@ public static class Design
         var recent = (System.Collections.IList)typeof(MainWindow).GetField("_recent", bf)!.GetValue(w)!;
         var calls = new[] { "IN3GYO", "DF2IC", "G3PDH", "DF4DJ", "DJ1PQ", "OK1RR", "SP9KDA", "DL1ABC", "PA7RA", "IZ0JNY" };
         for (int i = 0; i < calls.Length; i++)
-            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "40 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
+            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
         Save(w, dir, "main");
@@ -150,6 +151,10 @@ public static class Design
         Run(0.5);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
+        // der DARC 10m-Contest läuft auf 10 m: auf 28,040 MHz (CW, auch mit Klasse E erlaubt)
+        _ = engine.Tci!.SetFreqAAsync(28_040_000);
+        sim.PitchHz += 28_040_000 - 3_540_000;   // das simulierte Signal bleibt auf dem Pitch
+        Run(1.5);
         s.ContestFile = Path.Combine(Path.GetTempPath(), $"cwkey-contest-{Guid.NewGuid():N}.adi");
         s.MyDok = "S55"; s.ContestNr = 41; s.ContestBand = "10M";
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
