@@ -18,6 +18,19 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.9.7
+- **Lizenzwächter (⚙ › Operator › Lizenz):** Zeugnisklasse A, E oder N wählen (AFuV Anlage 1, Stand 2024). Im Band-Feld steht dann z. B. „KLASSE E ✓ · max. 100 W PEP“, nicht freigegebene Bänder sind in der Bandauswahl gesperrt. Senden auf einer gesperrten Frequenz geht nicht raus (oder fragt nach, je nach Einstellung); gilt für Makros, Texteingabe, CQ-Automatik und TUNE. Ist die Leistung höher als erlaubt, erscheint „→ 75 W“ zum Anklicken.
+- **Geräteleiste in der Kopfzeile** (FT-991A über CAT oder rigctld): „FILTER 3000 ⌄“ (Auswahl 3000 / 1200 / 500 / 300 / 200 Hz, Mausrad schaltet weiter), NB, DNR, NOTCH, ATT, Vorverstärker als ein Knopf (IPO → AMP1 → AMP2), kleiner Leistungsregler (auch mit Mausrad ±5 W) und **⚡ TUNE** (Strg + T) für den eingebauten Tuner, danach „✓ SWR …“. Bei schmalem Fenster rutscht die Leiste in eine eigene Zeile. Ausblenden: ⚙ › Anzeige.
+- **Speicher je Band:** Zur Frequenz merkt sich CWKey jetzt auch Filter und Leistung je Band.
+- **Logbuch (Buch-Symbol oben rechts oder Strg + L):** alle QSOs mit Suche, Band und Zeitraum; Doppelklick bearbeitet, QSOs nachtragen und löschen. Je QSO der Upload-Status (QRZ / CL / HRD); Änderungen gehen an QRZ.com und Club Log weiter. Ein roter Punkt am Symbol zeigt fehlgeschlagene Uploads.
+- **Prüfen und exportieren:** Vor dem Export (normal und Contest) Hinweise zu unsicheren Rufzeichen, fehlenden RST, Doppel-QSOs, falschem Band und Frequenzen außerhalb der Lizenz; Export als ADIF oder CSV.
+- **HRDLog.net (⚙ › Logbuch):** jedes QSO sofort hochladen, mit Rufzeichen und Upload-Code.
+- **Verbindung prüfen (⚙ › Logbuch):** je ein Knopf für QRZ.com, Club Log und HRDLog. Geprüft wird, was gerade in den Feldern steht, ohne ein QSO hochzuladen.
+- **Sichern und übertragen (⚙ › System):** alles in eine Datei (.cwkbak) sichern und auf demselben oder einem anderen PC wiederherstellen; automatische Sicherung beim Beenden (Dokumente › CWKey › Sicherungen, die letzten 10). Zugangsdaten nur, wenn ausdrücklich angehakt.
+- **Mehr Platz in der Mitte:** UTC-Feld schmaler, QSO-Assistent kompakter, „Letzte QSOs“ zeigt immer die 4 letzten und verschwindet nicht mehr („alle im Logbuch ›“ öffnet das Logbuch). Außerhalb des CW-Bereichs steht im Band-Feld kurz „⚠ Kein CW · 3.500–3.570“.
+- **Einstellungen deutlicher:** Solange die Einstellungen offen sind, ist der Hauptbereich abgedunkelt; Dekodierung und Wasserfall laufen weiter.
+- **Bilder** in Vorschau und Handbuch jetzt auf 80 m (Klasse E).
+
 ### Neu in 0.9.6
 - **Handbuch auch auf Englisch:** `CWKey-FT991A-Manual-EN.pdf` (unten bei den Dateien), mit Bildern der englischen Oberfläche.
 - **Makros direkt in der Leiste bearbeiten:** Ein kleiner Stift in jeder Makrotaste (so groß wie das ↻, wächst mit der Makro-Schrift) öffnet ein Fenster direkt über der Taste: Name, Text, Platzhalter zum Anklicken und eine Vorschau, was gesendet würde. Enter speichert, Esc verwirft. Rechtsklick auf die Taste öffnet dasselbe. Es gilt die gerade aktive Ebene; „Alle Makros …“ führt zu ⚙ › Makros.
