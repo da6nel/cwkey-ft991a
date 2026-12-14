@@ -84,8 +84,13 @@ public static class Design
         sim.Start();
         var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
         s.LocalizeMacroNames();
+        // 0.9.7: Zeugnisklasse E (Lizenzzeile im Band-Feld) und ein kleines Logbuch für Logbuch- und Prüfen-Fenster
+        s.LicenseClass = "E";
+        s.LogFile = WriteSampleLog();
         var w = new MainWindow(s);
         w.Show();
+        // Geräteleiste mit Beispielwerten (im Testlauf ist kein FT-991A angeschlossen)
+        typeof(MainWindow).GetField("RigPreview", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(w, true);
         Run(12);
         Save(w, dir, "main-empfang");
         // Rufzeichen übernehmen: QSO-Assistent füllt sich (ohne QRZ-Zugang: Land und Entfernung aus cty.dat)
@@ -192,5 +197,46 @@ public static class Design
         w.Width = 900; w.Height = 600;
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-schmal");
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+
+        // 0.9.7: Logbuch-Fenster und „Export prüfen“
+        var lw = new LogbookWindow(s, s.LogFile, () => { }, _ => { });
+        lw.Show();
+        Save(lw, dir, "logbuch");
+        var book = HfSunSdr.Logging.LogBook.Load(s.LogFile);
+        var ew = new ExportCheckWindow(s, book.Entries, s.LogFile, lw);
+        ew.Show();
+        Save(ew, dir, "export-pruefen");
+        ew.Close(); lw.Close();
+        // Einstellungen offen: Hauptbereich abgedunkelt (volle Breite)
+        w.Width = 1400; w.Height = 820;
+        typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        Save(w, dir, "main-settings-097");
+    }
+
+    /// <summary>Kleines ADIF-Logbuch auf 80 m und 10 m, eins davon mit Fehlern (für „Export prüfen“).</summary>
+    private static string WriteSampleLog()
+    {
+        string p = Path.Combine(Path.GetTempPath(), $"cwkey-design-{Guid.NewGuid():N}.adi");
+        var day = DateTime.UtcNow.Date;
+        var rows = new (string call, int h, int m, string band, string f, string rs, string rr, string name, string qth)[]
+        {
+            ("OE5CSP", 18, 5, "80m", "3.540", "599", "589", "CHRIS", "SALZBURG"),
+            ("OK1DOY", 16, 50, "80m", "3.552", "579", "599", "JIRI", ""),
+            ("IU2QBW", 16, 59, "80m", "3.538", "599", "599", "MARCO", "MILANO"),
+            ("DL4LE", 16, 29, "80m", "3.545", "599", "579", "UWE", "LEIPZIG"),
+            ("DF4BV", 16, 7, "80m", "3.549", "599", "", "", ""),
+            ("SM6CVX", 15, 9, "10m", "28.040", "599", "599", "LARS", ""),
+            ("DL1AB?", 14, 40, "80m", "3.541", "599", "559", "", ""),
+            ("PA7RA", 13, 20, "10m", "28.036", "599", "599", "RIEN", ""),
+        };
+        var sb = new System.Text.StringBuilder("CWKey design sample\n<EOH>\n");
+        string F(string k, string v) => v.Length == 0 ? "" : $"<{k}:{v.Length}>{v} ";
+        foreach (var r in rows)
+            sb.Append(F("CALL", r.call)).Append(F("QSO_DATE", day.ToString("yyyyMMdd"))).Append(F("TIME_ON", $"{r.h:00}{r.m:00}00"))
+              .Append(F("BAND", r.band)).Append(F("FREQ", r.f)).Append(F("MODE", "CW")).Append(F("RST_SENT", r.rs)).Append(F("RST_RCVD", r.rr))
+              .Append(F("NAME", r.name)).Append(F("QTH", r.qth)).Append("<EOR>\n");
+        File.WriteAllText(p, sb.ToString());
+        return p;
     }
 }
