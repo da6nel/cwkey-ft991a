@@ -219,6 +219,9 @@ namespace HfSunSdr.App
         private static readonly IBrush CardBg = Ui.B(Ui.Card);
         private static readonly IBrush Line = Ui.B(Ui.Line);
         private static readonly IBrush Muted = Ui.B(Ui.Muted);
+        private static readonly IBrush OkText = Ui.B(Ui.Good);
+        private static readonly IBrush BadText = new SolidColorBrush(Color.FromRgb(0xF8, 0x51, 0x49));
+        private static readonly IBrush WarnText = new SolidColorBrush(Color.FromRgb(0xE3, 0xB3, 0x41));
         private static readonly IBrush Accent = Ui.B(Ui.Accent);
         private static readonly IBrush AccentText = Ui.B(Ui.AccentText);
         private Action<string>? _show;
@@ -327,6 +330,41 @@ namespace HfSunSdr.App
             {
                 if (!descs.TryGetValue(c, out var d)) return;
                 d.Text = text; d.IsVisible = text.Length > 0;
+            }
+            // Knopf „Verbindung prüfen“: prüft die Daten, wie sie gerade in den Feldern stehen, ohne ein QSO hochzuladen;
+            // das Ergebnis steht farbig unter dem Knopf
+            Button CheckRow(Func<System.Threading.Tasks.Task<IReadOnlyList<(HfSunSdr.Logging.CheckState state, string message)>>> run)
+            {
+                var b = new Button { Content = Lang.T("Verifica connessione", "Check connection", "Verbindung prüfen"), HorizontalAlignment = HorizontalAlignment.Left };
+                Add("", b);
+                b.HorizontalAlignment = HorizontalAlignment.Left;
+                var d = descs[b];
+                d.FontSize = 12;
+                b.Click += async (_, _) =>
+                {
+                    b.IsEnabled = false;
+                    b.Content = Lang.T("Verifica …", "Checking …", "Prüft …");
+                    d.IsVisible = true; d.Foreground = WarnText; d.Text = "● " + Lang.T("Verifica in corso …", "Checking …", "Verbindung wird geprüft …");
+                    try
+                    {
+                        var res = await run();
+                        var ic = new Avalonia.Controls.Documents.InlineCollection();
+                        for (int i = 0; i < res.Count; i++)
+                        {
+                            var (st, msg) = res[i];
+                            if (i > 0) ic.Add(new Avalonia.Controls.Documents.LineBreak());
+                            ic.Add(new Avalonia.Controls.Documents.Run((st == HfSunSdr.Logging.CheckState.Ok ? "✓ " : st == HfSunSdr.Logging.CheckState.Failed ? "✕ " : "● ") + msg)
+                            {
+                                Foreground = st == HfSunSdr.Logging.CheckState.Ok ? OkText : st == HfSunSdr.Logging.CheckState.Failed ? BadText : WarnText,
+                            });
+                        }
+                        d.Text = null;
+                        d.Inlines = ic;
+                    }
+                    catch (Exception ex) { d.Text = "✕ " + ex.Message; d.Foreground = BadText; }
+                    finally { b.IsEnabled = true; b.Content = Lang.T("Verifica connessione", "Check connection", "Verbindung prüfen"); }
+                };
+                return b;
             }
             // Zeilen, die nur bei einem Funkgerätetyp oder einer Sendeart gelten
             void SetRowVisible(Control c, bool v)
@@ -502,12 +540,23 @@ namespace HfSunSdr.App
             Desc(qrzLook, Lang.T("Nome, QTH e locator nell'assistente QSO; serve un abbonamento QRZ XML", "Name, QTH and locator in the QSO assistant; needs a QRZ XML subscription", "Name, QTH und Locator im QSO-Assistenten; braucht ein QRZ-XML-Abo"));
             var qrzUser = Add(Lang.T("Utente QRZ", "QRZ user", "QRZ-Benutzername"), new TextBox { Text = s.QrzUser, Watermark = s.MyCall });
             var qrzPass = Add(Lang.T("Password QRZ", "QRZ password", "QRZ-Passwort"), new TextBox { Text = s.QrzPassword, PasswordChar = '•' });
+            CheckRow(async () =>
+            {
+                var list = new List<(HfSunSdr.Logging.CheckState, string)>();
+                string key = (qrzKey.Text ?? "").Trim(), user = (qrzUser.Text ?? "").Trim(), pw = qrzPass.Text ?? "";
+                if (key.Length == 0 && (user.Length == 0 || pw.Length == 0))
+                    return new[] { (HfSunSdr.Logging.CheckState.Failed, Lang.T("Inserisci la chiave API o utente e password", "Enter the API key or user and password", "API-Schlüssel oder Benutzername und Passwort eintragen")) };
+                if (key.Length > 0) { var r = await HfSunSdr.Logging.ConnectionCheck.QrzLogbookAsync(key); list.Add((r.state, Lang.T("Upload: ", "Upload: ", "Hochladen: ") + r.message)); }
+                if (user.Length > 0 && pw.Length > 0) { var r = await HfSunSdr.Logging.ConnectionCheck.QrzXmlAsync(user, pw); list.Add((r.state, Lang.T("Ricerca: ", "Lookup: ", "Nachschlagen: ") + r.message)); }
+                return list;
+            });
             Head("Club Log");
             var clubOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.ClubLogOn));
             var clubEmail = Add("E-Mail", new TextBox { Text = s.ClubLogEmail });
             var clubPass = Add(Lang.T("Password app", "App password", "App-Passwort"), new TextBox { Text = s.ClubLogPassword, PasswordChar = '•' });
             var clubCall = Add(Lang.T("Nominativo", "Callsign", "Rufzeichen"), new TextBox { Text = s.ClubLogCall, Watermark = s.MyCall });
             var clubKey = Add(Lang.T("Chiave API", "API key", "API-Schlüssel"), new TextBox { Text = s.ClubLogApiKey, PasswordChar = '•' });
+            CheckRow(async () => new[] { await HfSunSdr.Logging.ConnectionCheck.ClubLogAsync(clubEmail.Text ?? "", clubPass.Text ?? "", string.IsNullOrWhiteSpace(clubCall.Text) ? s.MyCall : clubCall.Text!, clubKey.Text ?? "") });
             Head("HRDLog.net");
             var hrdOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.HrdLogOn));
             Desc(hrdOn, Lang.T("Carica ogni QSO subito nel log di HRDLog.net", "Uploads every QSO right away to the HRDLog.net logbook", "Lädt jedes QSO sofort ins HRDLog-Logbuch"));
@@ -515,6 +564,7 @@ namespace HfSunSdr.App
             Desc(hrdCall, Lang.T("Il log su HRDLog.net in cui caricare", "The HRDLog.net logbook to upload to", "Das Logbuch auf HRDLog.net, in das hochgeladen wird"));
             var hrdCode = Add(Lang.T("Codice di upload", "Upload code", "Upload-Code"), new TextBox { Text = s.HrdLogCode, PasswordChar = '•' });
             Desc(hrdCode, Lang.T("HRDLog.net › accesso › profilo (Upload Code), non la password", "HRDLog.net › log in › profile (Upload Code), not the password", "HRDLog.net › Anmelden › Profil (Upload Code), nicht das Passwort"));
+            CheckRow(async () => new[] { await HfSunSdr.Logging.ConnectionCheck.HrdLogAsync(string.IsNullOrWhiteSpace(hrdCall.Text) ? s.MyCall : hrdCall.Text!, hrdCode.Text ?? "") });
             Head(Lang.T("Conferma", "Feedback", "Rückmeldung"));
             var infoOn = Add(Lang.T("Riepilogo dopo il log", "Summary after logging", "Infoleiste nach dem Loggen"), Sw(s.LogInfoOn));
             ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive", "Jedes QSO wird auch an diese Datei angehängt: jedes Logprogramm kann sie importieren, falls das UDP-Senden nicht ankam"));

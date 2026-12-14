@@ -180,9 +180,12 @@ namespace HfSunSdr.App
             Canvas.SetLeft(_bandMark, Math.Clamp(BandPlan.Position(b, hz) * BandBarWidth - 1, 0, BandBarWidth - 2));
             _bandMark.IsVisible = true;
             bool cw = b.InCw(hz);
+            string seg = $"{BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)}";
+            // außerhalb kurz, damit es ins Feld passt; der ganze Satz steht im Hinweis beim Überfahren
             _bandCaption.Text = cw
-                ? Lang.T($"Nel segmento CW ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"In the CW segment ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Im CW-Bereich ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})")
-                : Lang.T($"Fuori dal segmento CW ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Outside the CW segment ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})", $"Außerhalb des CW-Bereichs ({BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)})");
+                ? Lang.T($"Nel segmento CW ({seg})", $"In the CW segment ({seg})", $"Im CW-Bereich ({seg})")
+                : Lang.T($"⚠ No CW · {seg}", $"⚠ No CW · {seg}", $"⚠ Kein CW · {seg}");
+            ToolTip.SetTip(_bandCaption, cw ? null : Lang.T($"Fuori dal segmento CW del band plan IARU ({seg} MHz)", $"Outside the CW segment of the IARU band plan ({seg} MHz)", $"Außerhalb des CW-Bereichs im IARU-Bandplan ({seg} MHz)"));
             _bandCaption.Foreground = cw ? Ui.B(Ui.Muted) : WarnFg;
         }
 

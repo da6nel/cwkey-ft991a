@@ -33,9 +33,9 @@ namespace HfSunSdr.App
         private readonly TextBlock _name = Value(), _qth = Value(), _grid = Value(), _dist = Value();
         private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
         private readonly StackPanel _details = new() { Spacing = 7 };
-        // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren; immer drei Zeilen (6 QSOs), mehr im Logbuch
-        public const int RecentMax = 6;
-        private const int RecentRows = 3;
+        // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren; immer zwei Zeilen (4 QSOs), mehr im Logbuch
+        public const int RecentMax = 4;
+        private const int RecentRows = 2;
         private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*") };
         private readonly TextBlock _recentEmpty;
         private bool _rcvdAuto, _nameAuto, _qthAuto;
@@ -233,6 +233,7 @@ namespace HfSunSdr.App
             OpQth.BorderBrush = _qthAuto ? AutoLine : FieldLine;
             _hint.IsVisible = _rcvdAuto || _nameAuto || _qthAuto;
             _hint.Text = Lang.T("Bordo verde: preso dal testo decodificato", "Green border: taken from the decoded text", "Grün umrandet: aus dem dekodierten Text übernommen");
+            ToolTip.SetTip(_hint, null);
         }
 
         /// <summary>Kein Rufzeichen: leere Karte mit Hinweis.</summary>
@@ -253,7 +254,8 @@ namespace HfSunSdr.App
             _rcvdAuto = _nameAuto = _qthAuto = false;
             Mark();
             _hint.IsVisible = true;
-            _hint.Text = Lang.T("Scrivi o scegli un nominativo: qui compaiono nome, QTH, distanza e i QSO già fatti", "Type or pick a callsign: name, QTH, distance and earlier QSOs appear here", "Rufzeichen eingeben oder übernehmen: hier erscheinen Name, QTH, Entfernung und frühere QSOs");
+            _hint.Text = Lang.T("Nominativo → nome, QTH, QSO precedenti", "Callsign → name, QTH, earlier QSOs", "Rufzeichen eingeben → Name, QTH, frühere QSOs");
+            ToolTip.SetTip(_hint, Lang.T("Scrivi o scegli un nominativo: qui compaiono nome, QTH, distanza e i QSO già fatti", "Type or pick a callsign: name, QTH, distance and earlier QSOs appear here", "Rufzeichen eingeben oder übernehmen: hier erscheinen Name, QTH, Entfernung und frühere QSOs"));
         }
 
         /// <summary>Neues Rufzeichen: Land aus cty.dat, frühere QSOs; die QRZ-Daten kommen mit <see cref="SetDetails"/>.</summary>
