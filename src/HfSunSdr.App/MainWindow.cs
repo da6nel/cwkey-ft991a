@@ -489,6 +489,12 @@ namespace HfSunSdr.App
             var outer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             Grid.SetColumn(_settingsHost, 1);
             outer.Children.Add(root);
+            // bei offenen Einstellungen: Hauptbereich auf 25 % Helligkeit abgedunkelt; alles läuft darunter weiter,
+            // lässt sich aber nicht anklicken, bis die Einstellungen geschlossen sind
+            var dim = new Border { Background = new SolidColorBrush(Color.FromArgb(0xBF, 0, 0, 0)), IsVisible = false };
+            ToolTip.SetTip(dim, Lang.T("Impostazioni aperte: chiudi con ✕, Annulla o Salva", "Settings are open: close with ✕, Cancel or Save", "Einstellungen offen: schließen mit ✕, Abbrechen oder Speichern"));
+            _settingsHost.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) dim.IsVisible = _settingsHost.IsVisible; };
+            outer.Children.Add(dim);
             outer.Children.Add(_settingsHost);
             _zoomHost = new LayoutTransformControl { Child = outer };
             Content = _zoomHost;
