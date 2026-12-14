@@ -26,15 +26,17 @@ namespace HfSunSdr.App
         private static readonly IBrush NewFg = new SolidColorBrush(Color.FromRgb(0xFF, 0xA6, 0x57));
 
         private readonly TextBlock _title = new() { FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 };
-        private readonly TextBlock _call = new() { FontFamily = Ui.DaMono, FontSize = 28, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
+        private readonly TextBlock _call = new() { FontFamily = Ui.DaMono, FontSize = 25, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
         private readonly TextBlock _entity = new() { FontSize = 11, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
         private readonly Border _entityBox;
         private readonly WrapPanel _badges = new() { Orientation = Orientation.Horizontal };
         private readonly TextBlock _name = Value(), _qth = Value(), _grid = Value(), _dist = Value();
         private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
-        private readonly StackPanel _details = new() { Spacing = 10 };
-        // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren
-        private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*"), Margin = new Thickness(0, 0, 10, 0) };   // rechts Platz für den Rollbalken
+        private readonly StackPanel _details = new() { Spacing = 7 };
+        // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren; immer drei Zeilen (6 QSOs), mehr im Logbuch
+        public const int RecentMax = 6;
+        private const int RecentRows = 3;
+        private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*") };
         private readonly TextBlock _recentEmpty;
         private bool _rcvdAuto, _nameAuto, _qthAuto;
         // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
@@ -42,6 +44,8 @@ namespace HfSunSdr.App
 
         /// <summary>Knopf „QRZ.com ↗“ oder Rechtsklick auf das Rufzeichen: Seite des Rufzeichens im Browser öffnen.</summary>
         public event Action<string>? OpenQrz;
+        /// <summary>„alle im Logbuch ›“: Logbuch öffnen.</summary>
+        public event Action? OpenLog;
         private readonly TextBlock _qrzStatus = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false };
         private readonly Button _qrzButton;
         private readonly TextBlock _thirdLabel = new() { FontSize = 10, Foreground = Muted };
@@ -63,9 +67,9 @@ namespace HfSunSdr.App
 
         public QsoAssistant()
         {
-            // oben der Assistent (so hoch wie nötig), darunter die letzten QSOs mit dem Platz, der übrig bleibt:
-            // so drückt eine volle Liste den Bereich nicht über die Makro-Leiste hinaus
-            RowDefinitions = new RowDefinitions("Auto,*");
+            // oben der Assistent mit dem Platz, der übrig bleibt (bei Bedarf zum Rollen), darunter immer die letzten QSOs
+            // in fester Höhe: so verschwindet die Liste nie, auch nicht bei niedrigen Fenstern
+            RowDefinitions = new RowDefinitions("*,Auto");
             Width = 300;
 
             _entityBox = new Border { Child = _entity, Background = Ui.B(Ui.Btn), BorderBrush = FieldLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), IsVisible = false };
@@ -94,7 +98,7 @@ namespace HfSunSdr.App
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto") };
             void Cell(string label, TextBlock v, int r, int c)
             {
-                var p = new StackPanel { Spacing = 1, Margin = new Thickness(0, 0, 8, 8) };
+                var p = new StackPanel { Spacing = 1, Margin = new Thickness(0, 0, 8, 5) };
                 p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Muted });
                 p.Children.Add(v);
                 Grid.SetRow(p, r); Grid.SetColumn(p, c);
@@ -122,23 +126,36 @@ namespace HfSunSdr.App
             ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)"));
 
             _details.Children.AddRange(new Control[] { callRow, _badges, grid, _fields, _hint, _qrzStatus });
-            var top = new StackPanel { Spacing = 10 };
+            var top = new StackPanel { Spacing = 7 };
             top.Children.Add(_title);
             top.Children.Add(_details);
-            Children.Add(Card(top));
+            var topCard = Card(new ScrollViewer { Content = top, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
+            topCard.Padding = new Thickness(14, 10);
+            Children.Add(topCard);
 
             _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt"), FontSize = 11, Foreground = Muted };
-            var bottom = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
-            var recentTitle = new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8, Margin = new Thickness(0, 0, 0, 6) };
-            bottom.Children.Add(recentTitle);
-            Grid.SetRow(_recentEmpty, 1);
-            bottom.Children.Add(_recentEmpty);
-            // nimmt nur die übrige Höhe, der Rest lässt sich rollen
-            var scroll = new ScrollViewer { Content = _recentRows, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
-            Grid.SetRow(scroll, 2);
-            bottom.Children.Add(scroll);
+            var bottom = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto") };
+            var recentTitle = new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8, VerticalAlignment = VerticalAlignment.Center };
+            var allLink = new Button
+            {
+                Content = Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›"), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,
+                Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center,
+            };
+            ToolTip.SetTip(allLink, Lang.T("Apre il log: tutti i QSO, modificare, controllare, esportare (Ctrl + L)", "Opens the logbook: all QSOs, edit, check, export (Ctrl + L)", "Öffnet das Logbuch: alle QSOs, bearbeiten, prüfen, exportieren (Strg + L)"));
+            allLink.Click += (_, _) => OpenLog?.Invoke();
+            var recentHead = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            DockPanel.SetDock(allLink, Dock.Right);
+            recentHead.Children.Add(allLink); recentHead.Children.Add(recentTitle);
+            bottom.Children.Add(recentHead);
+            // feste Höhe für drei Zeilen; ohne QSOs steht der Hinweis darin
+            var listBox = new Panel { Height = RecentRows * 21 };
+            listBox.Children.Add(_recentRows);
+            listBox.Children.Add(_recentEmpty);
+            _recentEmpty.VerticalAlignment = VerticalAlignment.Top;
+            Grid.SetRow(listBox, 1);
+            bottom.Children.Add(listBox);
             var bottomCard = Card(bottom);
-            bottomCard.Margin = new Thickness(0, 10, 0, 0);
+            bottomCard.Margin = new Thickness(0, 8, 0, 0);
             bottomCard.Padding = new Thickness(14, 10, 14, 8);
             Grid.SetRow(bottomCard, 1);
             Children.Add(bottomCard);
@@ -181,7 +198,7 @@ namespace HfSunSdr.App
                 int r = _contest ? 0 : i / 2, c = _contest ? i : i % 2;
                 p.IsVisible = !(_contest && i == 3);
                 Grid.SetRow(p, r); Grid.SetColumn(p, Math.Min(c, cols - 1));
-                p.Margin = new Thickness(c == 0 ? 0 : 4, r == 0 ? 0 : 8, c == cols - 1 ? 0 : 4, 0);
+                p.Margin = new Thickness(c == 0 ? 0 : 4, r == 0 ? 0 : 6, c == cols - 1 ? 0 : 4, 0);
             }
         }
 
@@ -295,13 +312,13 @@ namespace HfSunSdr.App
         {
             _recentRows.Children.Clear();
             _recentRows.RowDefinitions.Clear();
-            var list = rows.ToList();
-            int half = (list.Count + 1) / 2;
-            for (int r = 0; r < half; r++) _recentRows.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            var list = rows.Take(RecentMax).ToList();
+            const int half = RecentRows;
+            for (int r = 0; r < half; r++) _recentRows.RowDefinitions.Add(new RowDefinition(new GridLength(21)));
             for (int i = 0; i < list.Count; i++)
             {
                 var (utc, call, band, status, ok) = list[i];
-                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("32,*,Auto,Auto"), Margin = new Thickness(0, 2) };
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("32,*,Auto,Auto"), VerticalAlignment = VerticalAlignment.Center };
                 var t = new TextBlock { Text = utc == DateTime.MinValue ? "" : utc.ToString("HH:mm", CultureInfo.InvariantCulture), FontFamily = Ui.DaMono, FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
                 var c = new TextBlock { Text = call, FontFamily = Ui.DaMono, FontSize = 11, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
                 var b = new TextBlock { Text = band.Replace(" ", ""), FontFamily = Ui.DaMono, FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };

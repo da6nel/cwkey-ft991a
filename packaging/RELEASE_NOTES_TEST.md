@@ -4,7 +4,8 @@ Installation: `CWKey-0.9.7-Test-Setup.exe` herunterladen und über die vorhanden
 
 ### Neu zum Testen
 - **Lizenzwächter (⚙ › Operator › Lizenz):** Zeugnisklasse A, E oder N wählen. Im Band-Feld steht dann z. B. „KLASSE E ✓ · max. 100 W PEP“. Nicht freigegebene Bänder sind in der Bandauswahl blass mit Schloss. Senden auf einer gesperrten Frequenz geht nicht raus (oder fragt nach, je nach Einstellung). Ist die Leistung höher als erlaubt, erscheint „→ 75 W“ zum Anklicken.
-- **Geräteleiste unter den Kopffeldern** (FT-991A über CAT oder rigctld): Filter 3000 / 1200 / 500 / 300 / 200 Hz (Mausrad schaltet weiter), NB, DNR, NOTCH, ATT, IPO / AMP1 / AMP2, Leistungsregler und **⚡ TUNE** (Strg + T). Ausblenden: ⚙ › Anzeige › Geräteleiste.
+- **Geräteleiste rechts in der Kopfzeile** (FT-991A über CAT oder rigctld): Knopf „FILTER 3000 ⌄“ (Klick öffnet die Auswahl 3000 / 1200 / 500 / 300 / 200 Hz, Mausrad schaltet weiter), NB, DNR, NOTCH, ATT, ein Knopf für den Vorverstärker (jeder Klick: IPO → AMP1 → AMP2), kleiner Leistungsregler (auch mit Mausrad, ±5 W) und **⚡ TUNE** (Strg + T). Ist das Fenster zu schmal, rutscht die Leiste in eine eigene Zeile darunter. Ausblenden: ⚙ › Anzeige › Geräteleiste.
+- **Mehr Platz in der Mitte:** UTC-Feld schmaler, QSO-Assistent kompakter. „Letzte QSOs“ zeigt immer drei Zeilen (6 QSOs) und verschwindet nicht mehr; „alle im Logbuch ›“ öffnet das Logbuch.
 - **Speicher je Band:** Zur Frequenz merkt sich CWKey jetzt auch Filter und Leistung je Band.
 - **Logbuch (Buch-Symbol oben rechts oder Strg + L):** alle QSOs, Suche, Band und Zeitraum, Doppelklick bearbeitet, QSO nachtragen, löschen. Je QSO der Upload-Status (QRZ / CL / HRD). Änderungen gehen an QRZ.com und Club Log weiter. Ein roter Punkt am Symbol zeigt fehlgeschlagene Uploads.
 - **Prüfen und exportieren:** vor dem Export Hinweise zu unsicheren Rufzeichen, fehlenden RST, Doppel-QSOs, falschem Band und Frequenzen außerhalb der Lizenz; Export als ADIF oder CSV. Auch der Contest-Export prüft vorher.
@@ -12,8 +13,9 @@ Installation: `CWKey-0.9.7-Test-Setup.exe` herunterladen und über die vorhanden
 - **Sichern und übertragen (⚙ › System):** alles in eine Datei (.cwkbak) sichern und wiederherstellen; automatische Sicherung beim Beenden (Dokumente › CWKey › Sicherungen, die letzten 10).
 
 ### Bitte besonders testen
-1. Filterknöpfe, NB, DNR, NOTCH, ATT, IPO: stellt das FT-991A um, und zeigt die Leiste es auch an, wenn am Gerät gedrückt wird?
-2. Leistungsregler und TUNE (Tuner stimmt ab, danach „✓ SWR …“).
-3. Klasse E wählen, auf 40 m gehen und ein Makro senden: darf nicht rausgehen.
-4. Ein QSO loggen, im Logbuch ändern: kommt die Änderung bei QRZ.com / Club Log an?
-5. Sichern und auf einem anderen PC (oder nach Neuinstallation) wiederherstellen.
+1. Kopfzeile bei 1920 × 1080: Steht die Geräteleiste rechts oben, und ist „Letzte QSOs“ ganz sichtbar?
+2. Filterauswahl, NB, DNR, NOTCH, ATT, Vorverstärker: stellt das FT-991A um, und zeigt die Leiste es auch an, wenn am Gerät gedrückt wird?
+3. Leistungsregler und TUNE (Tuner stimmt ab, danach „✓ SWR …“).
+4. Klasse E wählen, auf 40 m gehen und ein Makro senden: darf nicht rausgehen.
+5. Ein QSO loggen, im Logbuch ändern: kommt die Änderung bei QRZ.com / Club Log an?
+6. Sichern und auf einem anderen PC (oder nach Neuinstallation) wiederherstellen.

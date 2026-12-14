@@ -1,5 +1,5 @@
-// CWKey FT-991A Edition (DA6NEL) — Geräteleiste unter den Kopffeldern: Filter, NB, DNR, Notch, ATT, IPO/AMP,
-// Sendeleistung und TUNE; dazu der Knopf „Logbuch“ oben rechts
+// CWKey FT-991A Edition (DA6NEL) — Geräteleiste rechts in der Kopfzeile (bei schmalem Fenster darunter): Filter, NB, DNR,
+// Notch, ATT, Vorverstärker, Sendeleistung und TUNE; dazu der Knopf „Logbuch“ oben rechts
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
@@ -17,27 +17,30 @@ namespace HfSunSdr.App
 {
     public sealed partial class MainWindow
     {
-        private Border _rigBar = null!;
+        // die Leiste selbst (_rigStrip) steht rechts in der Kopfzeile (_rigHead), wenn dort Platz ist,
+        // sonst in einer eigenen Zeile darunter (_rigBar)
+        private Border _rigBar = null!, _rigHead = null!;
+        private StackPanel _rigStrip = null!;
+        private Control? _rigHeadCol;
+        private bool _rigInHead;
+        /// <summary>Nur für Bildschirmfotos: Leiste ohne Gerät zeigen.</summary>
+        internal bool RigPreview;
         private static readonly int[] FilterSteps = { 3000, 1200, 500, 300, 200 };
-        private Button[] _fltBtns = Array.Empty<Button>(), _preBtns = Array.Empty<Button>();
+        private Button _fltBtn = null!, _preBtn = null!;
+        private TextBlock _fltText = null!;
+        private MenuItem[] _fltItems = Array.Empty<MenuItem>();
         private Button _nbBtn = null!, _dnrBtn = null!, _notchBtn = null!, _attBtn = null!, _tuneBtn = null!;
         private Slider _pwr = null!;
         private TextBlock _pwrText = null!, _pwrMax = null!;
-        private Control _fltGroup = null!, _preGroup = null!;
         private DateTime _pwrUserAt = DateTime.MinValue, _tuneDoneUntil = DateTime.MinValue;
         private bool _rigUpdating, _wasTuning;
         private double _lastTuneSwr = double.NaN;
         private DispatcherTimer? _pwrTimer;
 
-        private static readonly IBrush SegOnBg = Ui.B(Ui.Accent);
         private static readonly IBrush TogOnBg = new SolidColorBrush(Color.FromArgb(0x2E, 0x2F, 0x81, 0xF7));
         private static readonly IBrush TogOnLine = new SolidColorBrush(Color.FromRgb(0x2F, 0x81, 0xF7));
         private static readonly IBrush TogOnFg = new SolidColorBrush(Color.FromRgb(0x79, 0xC0, 0xFF));
         private static readonly IBrush TuneBusyBg = new SolidColorBrush(Color.FromRgb(0x9E, 0x6A, 0x03));
-
-        private static TextBlock BarLabel(string t) => new() { Text = t, FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
-
-        private static Border BarSep() => new() { Width = 1, Height = 22, Background = Ui.B(Ui.Line), Margin = new Thickness(6, 0), VerticalAlignment = VerticalAlignment.Center };
 
         private static Button BarButton(string text, bool mono) => new()
         {
@@ -45,25 +48,6 @@ namespace HfSunSdr.App
             Padding = new Thickness(9, 3), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center,
             Background = Ui.B(Ui.Btn), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
         };
-
-        /// <summary>Gruppe aneinanderliegender Knöpfe mit gemeinsamer Einfassung.</summary>
-        private static Border SegGroup(Button[] items)
-        {
-            var p = new StackPanel { Orientation = Orientation.Horizontal };
-            for (int i = 0; i < items.Length; i++)
-            {
-                items[i].CornerRadius = new CornerRadius(0);
-                items[i].BorderThickness = new Thickness(0, 0, i < items.Length - 1 ? 1 : 0, 0);
-                p.Children.Add(items[i]);
-            }
-            return new Border { Child = p, BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center };
-        }
-
-        private static void SetSeg(Button b, bool on)
-        {
-            b.Background = on ? SegOnBg : Ui.B(Ui.Btn);
-            b.Foreground = on ? Brushes.White : Ui.B(Ui.Muted);
-        }
 
         private static void SetTog(Button b, bool on)
         {
@@ -74,25 +58,34 @@ namespace HfSunSdr.App
 
         private Control BuildRigBar()
         {
-            _fltBtns = new Button[FilterSteps.Length];
+            // Filter: ein Knopf „FILTER 3000 ⌄“, Klick öffnet die Auswahl, Mausrad schmaler/breiter
+            _fltText = new TextBlock { Text = "—", FontFamily = Ui.DaMono, Foreground = TogOnFg, VerticalAlignment = VerticalAlignment.Center };
+            var fltContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            fltContent.Children.Add(new TextBlock { Text = Lang.T("FILTRO", "FILTER", "FILTER"), VerticalAlignment = VerticalAlignment.Center });
+            fltContent.Children.Add(_fltText);
+            fltContent.Children.Add(new TextBlock { Text = "⌄", FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) });
+            _fltBtn = BarButton("", false);
+            _fltBtn.Content = fltContent;
+            var menu = new MenuFlyout();
+            _fltItems = new MenuItem[FilterSteps.Length];
             for (int i = 0; i < FilterSteps.Length; i++)
             {
                 int hz = FilterSteps[i];
-                var b = BarButton(hz.ToString(CultureInfo.InvariantCulture), true);
-                b.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetFilterAsync(hz); UpdateRigBar(); };
-                _fltBtns[i] = b;
+                var mi = new MenuItem { Header = $"{hz} Hz", FontFamily = Ui.DaMono };
+                mi.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetFilterAsync(hz); UpdateRigBar(); };
+                _fltItems[i] = mi;
+                menu.Items.Add(mi);
             }
-            var flt = SegGroup(_fltBtns);
-            _fltGroup = flt;
-            ToolTip.SetTip(flt, Lang.T("Filtro di ricezione (CAT SH/NA). Rotella: più stretto/largo. Lo skimmer lavora sull'audio: con 500 Hz vede solo quei 500 Hz",
-                "Receive filter (CAT SH/NA). Wheel: narrower/wider. The skimmer works on the audio: with 500 Hz it only sees those 500 Hz",
-                "Empfangsfilter (CAT SH/NA). Mausrad: schmaler/breiter. Der Skimmer arbeitet auf dem Empfangsaudio: bei 500 Hz sieht er nur diese 500 Hz"));
-            flt.PointerWheelChanged += async (_, e) =>
+            _fltBtn.Flyout = menu;
+            ToolTip.SetTip(_fltBtn, Lang.T("Filtro di ricezione (CAT SH/NA): clic per scegliere, rotella più stretto/largo. Lo skimmer lavora sull'audio: con 500 Hz vede solo quei 500 Hz",
+                "Receive filter (CAT SH/NA): click to choose, wheel narrower/wider. The skimmer works on the audio: with 500 Hz it only sees those 500 Hz",
+                "Empfangsfilter (CAT SH/NA): Klick zum Auswählen, Mausrad schmaler/breiter. Der Skimmer arbeitet auf dem Empfangsaudio: bei 500 Hz sieht er nur diese 500 Hz"));
+            _fltBtn.PointerWheelChanged += async (_, e) =>
             {
-                if (_engine.Tci is not IRigControls rc) return;
+                e.Handled = true;
+                if (_engine.Tci is not IRigControls rc || _engine.Tci is { Trx: true }) return;
                 int cur = Array.IndexOf(FilterSteps, Nearest(rc.FilterHz));
                 int next = Math.Clamp(cur + (e.Delta.Y < 0 ? 1 : -1), 0, FilterSteps.Length - 1);
-                e.Handled = true;
                 if (next != cur) { await rc.SetFilterAsync(FilterSteps[next]); UpdateRigBar(); }
             };
 
@@ -109,22 +102,17 @@ namespace HfSunSdr.App
             _notchBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetAutoNotchAsync(!rc.AutoNotch); UpdateRigBar(); };
             _attBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetAttenuatorAsync(!rc.Attenuator); UpdateRigBar(); };
 
-            string[] pre = { "IPO", "AMP1", "AMP2" };
-            _preBtns = new Button[3];
-            for (int i = 0; i < 3; i++)
-            {
-                int lvl = i;
-                var b = BarButton(pre[i], true);
-                b.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetPreampAsync(lvl); UpdateRigBar(); };
-                _preBtns[i] = b;
-            }
-            _preGroup = SegGroup(_preBtns);
-            ToolTip.SetTip(_preGroup, Lang.T("IPO = senza preamplificatore, AMP1/AMP2 = preamplificatore", "IPO = no preamp, AMP1/AMP2 = preamp", "IPO = ohne Vorverstärker, AMP1/AMP2 = Vorverstärker"));
+            // Vorverstärker: ein Knopf, jeder Klick schaltet weiter IPO → AMP1 → AMP2 → IPO
+            _preBtn = BarButton("IPO", true);
+            _preBtn.MinWidth = 58;
+            _preBtn.HorizontalContentAlignment = HorizontalAlignment.Center;
+            ToolTip.SetTip(_preBtn, Lang.T("Preamplificatore, ogni clic passa al successivo: IPO (senza) → AMP1 → AMP2", "Preamp, each click moves on: IPO (none) → AMP1 → AMP2", "Vorverstärker, jeder Klick schaltet weiter: IPO (ohne) → AMP1 → AMP2"));
+            _preBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetPreampAsync((rc.Preamp + 1) % 3); UpdateRigBar(); };
 
-            _pwr = new Slider { Minimum = 5, Maximum = 100, TickFrequency = 5, IsSnapToTickEnabled = true, Width = 120, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -6) };
-            _pwrText = new TextBlock { Text = "— W", FontFamily = Ui.DaMono, FontSize = 13, Width = 46, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-            _pwrMax = new TextBlock { FontSize = 10, Foreground = WarnFg, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 0, 0) };
-            ToolTip.SetTip(_pwr, Lang.T("Potenza di trasmissione (CAT PC), 5–100 W, su 2 m e 70 cm al massimo 50 W", "Transmit power (CAT PC), 5–100 W, at most 50 W on 2 m and 70 cm", "Sendeleistung (CAT PC), 5–100 W, auf 2 m und 70 cm höchstens 50 W. Gelb: Höchstwert deiner Klasse auf dieser Frequenz"));
+            _pwr = new Slider { Minimum = 5, Maximum = 100, Value = 100, TickFrequency = 5, IsSnapToTickEnabled = true, Width = 84, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -8) };
+            _pwrText = new TextBlock { Text = "— W", FontFamily = Ui.DaMono, FontSize = 13, Width = 46, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+            _pwrMax = new TextBlock { FontSize = 10, Foreground = WarnFg, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+            ToolTip.SetTip(_pwr, Lang.T("Potenza di trasmissione (CAT PC), 5–100 W, su 2 m e 70 cm al massimo 50 W. Rotella ±5 W", "Transmit power (CAT PC), 5–100 W, at most 50 W on 2 m and 70 cm. Wheel ±5 W", "Sendeleistung (CAT PC), 5–100 W, auf 2 m und 70 cm höchstens 50 W. Mausrad ±5 W. Gelb: Höchstwert deiner Klasse auf dieser Frequenz"));
             _pwr.PropertyChanged += (_, e) =>
             {
                 if (e.Property != Slider.ValueProperty || _rigUpdating) return;
@@ -133,27 +121,60 @@ namespace HfSunSdr.App
                 _pwrTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(350), DispatcherPriority.Background, (_, _) => { _pwrTimer!.Stop(); SendPower(); });
                 _pwrTimer.Stop(); _pwrTimer.Start();
             };
+            _pwr.PointerWheelChanged += (_, e) =>
+            {
+                e.Handled = true;
+                _pwr.Value = Math.Clamp(_pwr.Value + (e.Delta.Y > 0 ? 5 : -5), _pwr.Minimum, _pwr.Maximum);
+            };
+            var pwrBox = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+            pwrBox.Children.AddRange(new Control[] { _pwr, _pwrText, _pwrMax });
 
             _tuneBtn = BarButton("⚡ TUNE", false);
             _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = TogOnLine;
             ToolTip.SetTip(_tuneBtn, Lang.T("Avvia l'accordatore interno (Ctrl + T)", "Start the internal tuner (Ctrl + T)", "Eingebauten Tuner starten (Strg + T)"));
             _tuneBtn.Click += (_, _) => StartTune();
 
-            var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-            left.Children.AddRange(new Control[] { BarLabel(Lang.T("FILTRO", "FILTER", "FILTER")), flt, BarSep(), _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preGroup });
-            var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-            right.Children.AddRange(new Control[] { BarLabel(Lang.T("POTENZA", "POWER", "LEISTUNG")), _pwr, _pwrText, _pwrMax, BarSep(), _tuneBtn });
-            var dock = new DockPanel { LastChildFill = false };
-            DockPanel.SetDock(right, Dock.Right);
-            DockPanel.SetDock(left, Dock.Left);
-            dock.Children.Add(right); dock.Children.Add(left);
+            _rigStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+            _rigStrip.Children.AddRange(new Control[] { _fltBtn, _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn, pwrBox, _tuneBtn });
+            _rigHead = new Border { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
             _rigBar = new Border
             {
-                Child = dock, Background = Ui.B(Ui.Box), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
+                Background = Ui.B(Ui.Box), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(8, 4), Margin = new Thickness(8, 0, 8, 6), IsVisible = false, ClipToBounds = true,
             };
+            _rigBar.Child = _rigStrip;
             return _rigBar;
         }
+
+        /// <summary>Kopfzeile rechts: Platz für die Leiste (Zeile zwischen Kennzeichnung und Knöpfen).</summary>
+        private void AttachRigHead(Grid rightCol)
+        {
+            _rigHeadCol = rightCol;
+            Grid.SetRow(_rigHead, 1);
+            rightCol.Children.Add(_rigHead);
+            rightCol.SizeChanged += (_, _) => PlaceRigBar();
+        }
+
+        /// <summary>Leiste in die Kopfzeile, wenn sie dort ganz hineinpasst, sonst in die eigene Zeile darunter.</summary>
+        private void PlaceRigBar()
+        {
+            if (_rigStrip == null || _rigHeadCol == null) return;
+            _rigStrip.Measure(Size.Infinity);
+            double need = _rigStrip.DesiredSize.Width;
+            double have = _rigHeadCol.Bounds.Width - 8;
+            bool head = have > 0 && need > 0 && need <= have;
+            if (head != _rigInHead || (_rigHead.Child == null && _rigBar.Child == null))
+            {
+                _rigInHead = head;
+                _rigHead.Child = null; _rigBar.Child = null;
+                if (head) _rigHead.Child = _rigStrip; else _rigBar.Child = _rigStrip;
+            }
+            bool show = RigShown();
+            _rigHead.IsVisible = show && _rigInHead;
+            _rigBar.IsVisible = show && !_rigInHead;
+        }
+
+        private bool RigShown() => RigPreview || (_s.RigBarOn && _engine.Tci is IRigControls && _engine.Tci is { Ready: true });
 
         private static int Nearest(int hz)
         {
@@ -191,15 +212,20 @@ namespace HfSunSdr.App
             if (_rigBar == null) return;
             var t = _engine.Tci;
             var rc = t as IRigControls;
-            bool show = _s.RigBarOn && rc != null && t != null && t.Ready;
-            if (_rigBar.IsVisible != show) _rigBar.IsVisible = show;
-            if (!show) return;
-            bool tx = t!.Trx;
-            int fw = rc!.FilterHz;
-            for (int i = 0; i < FilterSteps.Length; i++) { SetSeg(_fltBtns[i], fw > 0 && Nearest(fw) == FilterSteps[i] && Math.Abs(fw - FilterSteps[i]) <= FilterSteps[i] / 4); _fltBtns[i].IsEnabled = !tx; }
+            bool show = RigShown();
+            if (_rigHead.IsVisible != (show && _rigInHead) || _rigBar.IsVisible != (show && !_rigInHead)) PlaceRigBar();
+            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetTog(_dnrBtn, true); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); } return; }
+            bool tx = t.Trx;
+            int fw = rc.FilterHz;
+            _fltText.Text = fw > 0 ? fw.ToString(CultureInfo.InvariantCulture) : "—";
+            for (int i = 0; i < FilterSteps.Length; i++)
+                _fltItems[i].Header = (fw > 0 && Nearest(fw) == FilterSteps[i] ? "✓ " : "   ") + $"{FilterSteps[i]} Hz";
+            _fltBtn.IsEnabled = !tx;
             SetTog(_nbBtn, rc.NoiseBlanker); SetTog(_dnrBtn, rc.NoiseReduction); SetTog(_notchBtn, rc.AutoNotch); SetTog(_attBtn, rc.Attenuator);
-            foreach (var b in new[] { _nbBtn, _dnrBtn, _notchBtn, _attBtn }) b.IsEnabled = !tx;
-            for (int i = 0; i < 3; i++) { SetSeg(_preBtns[i], rc.Preamp == i); _preBtns[i].IsEnabled = !tx; }
+            foreach (var b in new[] { _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn }) b.IsEnabled = !tx;
+            int pre = Math.Clamp(rc.Preamp, 0, 2);
+            _preBtn.Content = pre == 0 ? "IPO" : pre == 1 ? "AMP1" : "AMP2";
+            SetTog(_preBtn, pre > 0);
 
             // Leistung: nicht überschreiben, solange der Regler gerade bewegt wird
             _rigUpdating = true;
@@ -212,6 +238,7 @@ namespace HfSunSdr.App
             _rigUpdating = false;
             var c = License.Check(_s.LicenseClass, t.FreqA);
             _pwrMax.Text = !c.Unset && c.Allowed && c.MaxW > 0 && c.MaxW < rc.MaxPowerW ? Lang.T($"max {c.MaxW}", $"max {c.MaxW}", $"max. {c.MaxW}") : "";
+            _pwrMax.IsVisible = _pwrMax.Text.Length > 0;
 
             // TUNE: bereit → stimmt ab → SWR für 4 s
             if (rc.Tuning)

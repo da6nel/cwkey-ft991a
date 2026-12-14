@@ -191,9 +191,9 @@ namespace HfSunSdr.App
         private Control BuildUtcCell()
         {
             // UTC im LCD-Stil wie die Frequenz: dünne Ziffern, blasse 8 dahinter
-            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 24, Mask = "88:88:88", GhostOpacity = 0.07 };
+            _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 21, Mask = "88:88:88", GhostOpacity = 0.07 };
             _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
-            var p = new StackPanel { Spacing = 1, Margin = new Thickness(12, 6, 12, 6), VerticalAlignment = VerticalAlignment.Center };
+            var p = new StackPanel { Spacing = 1, Margin = new Thickness(10, 6, 10, 6), VerticalAlignment = VerticalAlignment.Center };
             p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
@@ -474,6 +474,7 @@ namespace HfSunSdr.App
             _assist = new QsoAssistant { Margin = new Thickness(10, 2, 0, 0), IsVisible = _s.QsoAssistOn };
             _assist.RstSent.Text = _s.Rst;
             _assist.OpenQrz += OpenQrzPage;
+            _assist.OpenLog += OpenLogbook;
             _assist.SetContestMode(_s.ContestMode);
             _assist.OpName.TextChanged += (_, _) => { if (!_s.ContestMode) _s.OpName = (_assist.OpName.Text ?? "").Trim(); };
             _assist.RstSent.TextChanged += (_, _) =>
@@ -500,7 +501,7 @@ namespace HfSunSdr.App
 
         private bool QrzActive => _s.QrzLookupOn && _qrz.HasLogin;
 
-        private void ShowRecent() => _assist.SetRecent(_recent.Take(10));
+        private void ShowRecent() => _assist.SetRecent(_recent.Take(QsoAssistant.RecentMax));
 
         /// <summary>Rufzeichen geändert: nach kurzer Pause Assistent füllen (beim Tippen nicht bei jedem Buchstaben).</summary>
         private void CallEdited(bool fresh)

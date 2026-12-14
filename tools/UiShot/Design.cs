@@ -105,6 +105,17 @@ public static class Design
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
         Save(w, dir, "main");
+        // 0.9.7: Geräteleiste in der Kopfzeile (Full HD) und in eigener Zeile (schmaler)
+        typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, true);
+        typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
+        w.Width = 1920; w.Height = 1040;
+        Run(1);
+        Save(w, dir, "v097-1920");
+        w.Width = 1400; w.Height = 820;
+        Run(1);
+        Save(w, dir, "v097-1400");
+        typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, false);
+        typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
         // Senden: Makro F6 (Rapport), Bild mitten im Text
         typeof(MainWindow).GetMethod("SendMacro", bf)!.Invoke(w, new object[] { 5 });
         Run(3.5);

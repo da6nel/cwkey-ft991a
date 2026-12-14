@@ -245,6 +245,9 @@ namespace HfSunSdr.App
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
             Grid.SetRow(rightTop, 0); Grid.SetRow(right, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(right);
+            // Geräteleiste (FT-991A): in der Kopfzeile zwischen Kennzeichnung und Knöpfen, wenn Platz ist
+            var rigRow = BuildRigBar();
+            AttachRigHead(rightCol);
             var bandCell = HeadBox(BuildBandCell()); bandCell.Width = 204;
             var utcCell = HeadBox(BuildUtcCell());
             _bandCell = bandCell; _utcCellRef = utcCell;
@@ -474,7 +477,7 @@ namespace HfSunSdr.App
             var root = new DockPanel { Background = _rootBrush };
             var topStack = new StackPanel();
             topStack.Children.Add(top);
-            topStack.Children.Add(BuildRigBar());
+            topStack.Children.Add(rigRow);
             var topBox = new Border { Child = topStack, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
