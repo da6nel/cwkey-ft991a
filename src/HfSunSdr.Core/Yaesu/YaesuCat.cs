@@ -303,5 +303,34 @@ namespace HfSunSdr.Yaesu
             foreach (int e in Elements(text)) sum += Math.Abs(e);
             return sum * dot;
         }
+
+        // ================================================================ Filter, Leistung (0.9.7)
+
+        /// <summary>Breiten zum Befehl SH (Index 00…17) in CW/RTTY/DATA beim FT-991A (wie Hamlib ft991_cw_widths).</summary>
+        public static readonly int[] CwWidths = { 0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 800, 1200, 1400, 1700, 2000, 2400, 3000 };
+        /// <summary>Breiten zum Befehl SH (Index 00…21) in SSB beim FT-991A.</summary>
+        public static readonly int[] SsbWidths = { 0, 200, 400, 600, 850, 1100, 1350, 1500, 1650, 1800, 1950, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3200 };
+
+        /// <summary>Kleinster Index, dessen Breite mindestens <paramref name="hz"/> ist (1…Ende).</summary>
+        public static int WidthIndex(int hz, bool cw)
+        {
+            var t = cw ? CwWidths : SsbWidths;
+            for (int i = 1; i < t.Length; i++) if (hz <= t[i]) return i;
+            return t.Length - 1;
+        }
+
+        /// <summary>Breite zum Index; 0 = Grundeinstellung des Geräts (CW: 500 Hz schmal, 2400 Hz breit).</summary>
+        public static int WidthHz(int index, bool cw, bool narrow)
+        {
+            var t = cw ? CwWidths : SsbWidths;
+            if (index > 0 && index < t.Length) return t[index];
+            return cw ? (narrow ? 500 : 2400) : (narrow ? 1800 : 3000);
+        }
+
+        /// <summary>Höchstleistung des FT-991A: 100 W auf Kurzwelle und 6 m, 50 W auf 2 m und 70 cm.</summary>
+        public static int MaxPowerW(long hz) => hz >= 100_000_000 ? 50 : 100;
+
+        /// <summary>«PC050;» – Leistung 5…100 W (auf 2 m/70 cm höchstens 50 W).</summary>
+        public static string SetPower(int watt, long hz) => "PC" + Math.Clamp(watt, 5, MaxPowerW(hz)).ToString("D3", CultureInfo.InvariantCulture) + ";";
     }
 }

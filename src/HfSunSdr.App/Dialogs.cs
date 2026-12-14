@@ -11,6 +11,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using HfSunSdr.Settings;
 
 namespace HfSunSdr.App
@@ -247,11 +248,11 @@ namespace HfSunSdr.App
                 ("op", "user", Lang.T("Operatore", "Operator", "Operator"), Lang.T("Nominativo e dati per le macro", "Callsign and macro data", "Rufzeichen und Angaben für Makros")),
                 ("macro", "keyboard", Lang.T("Macro", "Macros", "Makros"), Lang.T("Tasti F1–F8 nei livelli 1 · 2 · 3", "Keys F1–F8 in levels 1 · 2 · 3", "Tasten F1–F8 in den Ebenen 1 · 2 · 3")),
                 ("contest", "trophy", "Contest", Lang.T("Livello 3: scambio, numero progressivo, log e Cabrillo", "Level 3: exchange, serial number, log and Cabrillo", "Ebene 3: Austausch, laufende Nummer, Logbuch und Cabrillo")),
-                ("log", "notebook", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log", "ADIF, Log4OM, QRZ.com, Club Log")),
+                ("log", "notebook", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, Club Log, HRDLog", "ADIF, Log4OM, QRZ.com, Club Log, HRDLog", "ADIF, Log4OM, QRZ.com, Club Log, HRDLog")),
                 ("dec", "wave-sine", Lang.T("Decodificatore", "Decoder", "Decoder"), Lang.T("Riconoscimento e sintonia", "Recognition and tuning", "Erkennung und Abstimmung")),
                 ("view", "palette", Lang.T("Aspetto", "Appearance", "Anzeige"), Lang.T("Lingua, testo e cascata", "Language, text and waterfall", "Sprache, Schrift und Wasserfall")),
                 ("sk", "radar-2", "Skimmer", Lang.T("Skimmer, spot e cluster", "Skimmer, spots and cluster", "Skimmer, Spots und Cluster")),
-                ("sys", "tool", Lang.T("Sistema", "System", "System"), Lang.T("Aggiornamenti e registro", "Updates and log", "Updates und Protokoll")),
+                ("sys", "tool", Lang.T("Sistema", "System", "System"), Lang.T("Aggiornamenti, registro, backup", "Updates, log, backup", "Updates, Protokoll, Sicherung")),
             };
             var pages = new Dictionary<string, StackPanel>();
             var navButtons = new Dictionary<string, Button>();
@@ -341,6 +342,8 @@ namespace HfSunSdr.App
             Head(Lang.T("Generale", "General", "Allgemein"));
             var lang = Add("Lingua / Language / Sprache", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automatisch", "Italiano", "English", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "de" => 3, _ => 0 } });
             var tips = Add(Lang.T("Suggerimenti al passaggio del mouse", "Hover hints", "Hinweise beim Überfahren"), Sw(s.TooltipsOn));
+            var rigBar = Add(Lang.T("Barra dell'apparato", "Radio bar", "Geräteleiste"), Sw(s.RigBarOn));
+            Desc(rigBar, Lang.T("Sotto i campi in alto: filtro, NB, DNR, notch, ATT, IPO, potenza e TUNE (FT-991A via CAT o rigctld)", "Below the top fields: filter, NB, DNR, notch, ATT, IPO, power and TUNE (FT-991A via CAT or rigctld)", "Unter den Kopffeldern: Filter, NB, DNR, Notch, ATT, IPO, Leistung und TUNE (FT-991A über CAT oder rigctld)"));
             Desc(tips, Lang.T("Spiegazioni sotto il mouse; la riga in basso (macro, Log QSO, Stop) le mostra sempre nella riga di stato", "Explanations under the mouse; the bottom row (macros, Log QSO, Stop) always shows them in the status line", "Erklärungen unter der Maus; die untere Leiste (Makros, Log QSO, Stop) zeigt sie immer in der Statuszeile"));
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
 
@@ -469,6 +472,13 @@ namespace HfSunSdr.App
             var ptt = Add(Lang.T("Ritardo PTT → CW (ms)", "PTT → CW delay (ms)", "Verzögerung PTT → CW (ms)"), Num(s.PttDelayMs, 0, 1000, 5));
             var swrLim = Add(Lang.T("Limite SWR", "SWR limit", "SWR-Grenze"), Num(s.SwrLimit, 0, 5, 0.1, "0.0"));
             Desc(swrLim, Lang.T("Sopra questo valore la trasmissione si ferma (0 = mai). Serve una radio che dia l'SWR (FT-991A via CAT, ExpertSDR3 via TCI)", "Above this value transmitting stops (0 = never). Needs a radio that reports SWR (FT-991A via CAT, ExpertSDR3 via TCI)", "Darüber bricht CWKey das Senden ab (0 = nie). Braucht ein Gerät, das das SWR meldet (FT-991A über CAT, ExpertSDR3 über TCI)"));
+            Head(Lang.T("Licenza", "Licence", "Lizenz"));
+            var licClass = Add(Lang.T("Classe della licenza", "Licence class", "Zeugnisklasse"), new ComboBox { ItemsSource = new[] { Lang.T("— non scelta (nessun controllo) —", "— not chosen (no check) —", "— nicht gewählt (keine Prüfung) —"), "A", "E", "N" }, SelectedIndex = Math.Max(0, Array.IndexOf(new[] { "", "A", "E", "N" }, HfSunSdr.Rig.License.Normalize(s.LicenseClass))) });
+            Desc(licClass, Lang.T("Bande e potenze secondo AFuV allegato 1 (2024): la classe E ha 160, 80, 15, 10 m, 2 m e 70 cm", "Bands and power per AFuV annex 1 (2024): class E has 160, 80, 15, 10 m, 2 m and 70 cm", "Bänder und Leistungen nach AFuV Anlage 1 (Stand 2024): Klasse E darf 160 m, 80 m, 15 m, 10 m, 2 m und 70 cm"));
+            var licMode = Add(Lang.T("Fuori dalle frequenze consentite", "Outside the permitted frequencies", "Außerhalb der Freigabe"), new ComboBox { ItemsSource = new[] { Lang.T("Solo mostrare", "Only show", "Nur anzeigen"), Lang.T("Avvisare, trasmettere su conferma", "Warn, send on confirmation", "Warnen, Senden auf Nachfrage"), Lang.T("Bloccare la trasmissione (consigliato)", "Block sending (recommended)", "Senden sperren (empfohlen)") }, SelectedIndex = Math.Clamp(s.LicenseMode, 0, 2) });
+            Desc(licMode, Lang.T("Vale per macro, testo, CQ automatico e TUNE; conta la frequenza di trasmissione (anche in split)", "Applies to macros, text, automatic CQ and TUNE; the transmit frequency counts (split too)", "Gilt für Makros, Texteingabe, CQ-Automatik und TUNE; entscheidend ist die Sendefrequenz (auch bei Split)"));
+            var licPower = Add(Lang.T("Potenza", "Power", "Leistung"), Sw(s.LicenseLimitPower));
+            Desc(licPower, Lang.T("Al cambio di banda limita la potenza a quella consentita (FT-991A via CAT)", "On band change limit the power to what is permitted (FT-991A via CAT)", "Beim Bandwechsel auf das Erlaubte begrenzen (FT-991A über CAT)"));
             Head(Lang.T("Assistente QSO", "QSO assistant", "QSO-Assistent"));
             var assistOn = Add(Lang.T("Assistente QSO", "QSO assistant", "QSO-Assistent"), Sw(s.QsoAssistOn));
             Desc(assistOn, Lang.T("Accanto al testo: dati della stazione, QSO già fatti, rapporto e nome per il log, ultimi QSO", "Next to the text: station details, earlier QSOs, report and name for the log, recent QSOs", "Neben dem Text: Daten der Gegenstation, frühere QSOs, Rapport und Name fürs Log, letzte QSOs"));
@@ -498,6 +508,13 @@ namespace HfSunSdr.App
             var clubPass = Add(Lang.T("Password app", "App password", "App-Passwort"), new TextBox { Text = s.ClubLogPassword, PasswordChar = '•' });
             var clubCall = Add(Lang.T("Nominativo", "Callsign", "Rufzeichen"), new TextBox { Text = s.ClubLogCall, Watermark = s.MyCall });
             var clubKey = Add(Lang.T("Chiave API", "API key", "API-Schlüssel"), new TextBox { Text = s.ClubLogApiKey, PasswordChar = '•' });
+            Head("HRDLog.net");
+            var hrdOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.HrdLogOn));
+            Desc(hrdOn, Lang.T("Carica ogni QSO subito nel log di HRDLog.net", "Uploads every QSO right away to the HRDLog.net logbook", "Lädt jedes QSO sofort ins HRDLog-Logbuch"));
+            var hrdCall = Add(Lang.T("Nominativo", "Callsign", "Rufzeichen"), new TextBox { Text = s.HrdLogCall, Watermark = s.MyCall });
+            Desc(hrdCall, Lang.T("Il log su HRDLog.net in cui caricare", "The HRDLog.net logbook to upload to", "Das Logbuch auf HRDLog.net, in das hochgeladen wird"));
+            var hrdCode = Add(Lang.T("Codice di upload", "Upload code", "Upload-Code"), new TextBox { Text = s.HrdLogCode, PasswordChar = '•' });
+            Desc(hrdCode, Lang.T("HRDLog.net › accesso › profilo (Upload Code), non la password", "HRDLog.net › log in › profile (Upload Code), not the password", "HRDLog.net › Anmelden › Profil (Upload Code), nicht das Passwort"));
             Head(Lang.T("Conferma", "Feedback", "Rückmeldung"));
             var infoOn = Add(Lang.T("Riepilogo dopo il log", "Summary after logging", "Infoleiste nach dem Loggen"), Sw(s.LogInfoOn));
             ToolTip.SetTip(logFile, Lang.T("Ogni QSO si aggiunge anche a questo file: si importa in qualunque log se l'invio UDP non è arrivato", "Every QSO is also appended to this file: any logger can import it if the UDP send did not arrive", "Jedes QSO wird auch an diese Datei angehängt: jedes Logprogramm kann sie importieren, falls das UDP-Senden nicht ankam"));
@@ -664,6 +681,98 @@ namespace HfSunSdr.App
                 catch { }
             };
             Add(Lang.T("Registro per lo sviluppatore", "Log for the developer", "Protokoll für den Entwickler"), logBtn);
+            Head(Lang.T("Salvare e trasferire", "Back up and transfer", "Sichern und übertragen"));
+            string logPath = string.IsNullOrWhiteSpace(s.LogFile) ? MainWindow.DefaultLogFile() : s.LogFile;
+            var bkSet = new CheckBox { Content = Lang.T("Impostazioni e macro", "Settings and macros", "Einstellungen und Makros"), IsChecked = true };
+            var bkLog = new CheckBox { Content = Lang.T("Log (ADIF) e stato degli upload", "Logbook (ADIF) and upload status", "Logbuch (ADIF) und Upload-Status"), IsChecked = true };
+            var bkCon = new CheckBox { Content = Lang.T("Log dei contest", "Contest logs", "Contest-Logbücher"), IsChecked = true };
+            var bkCred = new CheckBox { Content = Lang.T("Dati di accesso (QRZ, Club Log, HRDLog)", "Login details (QRZ, Club Log, HRDLog)", "Zugangsdaten (QRZ, Club Log, HRDLog)"), IsChecked = false };
+            ToolTip.SetTip(bkCred, Lang.T("Solo se vuoi portarli con te: allora il file va trattato come una password", "Only if you want to take them along: then treat the file like a password", "Nur wenn du sie bewusst mitnehmen willst: die Datei ist dann wie ein Passwort zu behandeln"));
+            var bkParts = new StackPanel { Spacing = 2 };
+            bkParts.Children.AddRange(new Control[] { bkSet, bkLog, bkCon, bkCred });
+            Add(Lang.T("Nel file di backup", "In the backup file", "In die Sicherungsdatei"), bkParts);
+            var bkStatus = new TextBlock { FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap };
+            var bkSave = new Button { Content = Lang.T("💾 Salva …", "💾 Back up …", "💾 Sichern …"), Padding = new Thickness(10, 3), Background = Ui.B(Ui.Accent), Foreground = Brushes.White };
+            var bkLoad = new Button { Content = Lang.T("📂 Ripristina …", "📂 Restore …", "📂 Wiederherstellen …"), Padding = new Thickness(10, 3) };
+            var bkBtns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            bkBtns.Children.AddRange(new Control[] { bkSave, bkLoad });
+            Add(Lang.T("File di backup", "Backup file", "Sicherungsdatei"), bkBtns);
+            var bkConfirm = new StackPanel { Spacing = 6, IsVisible = false };
+            Add("", bkConfirm);
+            Add("", bkStatus);
+            HfSunSdr.Settings.BackupParts Parts() => new() { Settings = bkSet.IsChecked == true, Log = bkLog.IsChecked == true, Contest = bkCon.IsChecked == true, Credentials = bkCred.IsChecked == true };
+            bkSave.Click += async (_, _) =>
+            {
+                try
+                {
+                    var top = TopLevel.GetTopLevel(this);
+                    if (top == null) return;
+                    var f = await top.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+                    {
+                        Title = Lang.T("Salva il backup", "Save backup", "Sicherung speichern"),
+                        SuggestedFileName = HfSunSdr.Settings.Backup.SuggestedName(DateTime.Now),
+                        DefaultExtension = HfSunSdr.Settings.Backup.Extension,
+                        FileTypeChoices = new[] { new Avalonia.Platform.Storage.FilePickerFileType(Lang.T("Backup CWKey", "CWKey backup", "CWKey-Sicherung")) { Patterns = new[] { "*." + HfSunSdr.Settings.Backup.Extension } } },
+                    });
+                    string? path = f?.TryGetLocalPath();
+                    if (path == null) return;
+                    s.Save();
+                    HfSunSdr.Settings.Backup.Create(path, s, logPath, Parts(), CreditsWindow.AppVersion.ToString(3));
+                    bkStatus.Text = Lang.T($"Salvato: {path}", $"Saved: {path}", $"Gespeichert: {path}");
+                }
+                catch (Exception ex) { bkStatus.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+            };
+            bkLoad.Click += async (_, _) =>
+            {
+                try
+                {
+                    var top = TopLevel.GetTopLevel(this);
+                    if (top == null) return;
+                    var files = await top.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+                    {
+                        Title = Lang.T("Scegli il backup", "Choose the backup", "Sicherung auswählen"), AllowMultiple = false,
+                        FileTypeFilter = new[] { new Avalonia.Platform.Storage.FilePickerFileType(Lang.T("Backup CWKey", "CWKey backup", "CWKey-Sicherung")) { Patterns = new[] { "*." + HfSunSdr.Settings.Backup.Extension, "*.zip" } } },
+                    });
+                    string? path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+                    if (path == null) return;
+                    var info = HfSunSdr.Settings.Backup.ReadInfo(path);
+                    bkConfirm.Children.Clear();
+                    bkConfirm.Children.Add(new TextBlock { Text = Lang.T($"Backup del {info.CreatedUtc.ToLocalTime():dd.MM.yyyy HH:mm}", $"Backup of {info.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm}", $"Sicherung vom {info.CreatedUtc.ToLocalTime():dd.MM.yyyy · HH:mm}") + $" · CWKey {info.Version}", FontWeight = FontWeight.SemiBold, Foreground = Brushes.White });
+                    bkConfirm.Children.Add(new TextBlock
+                    {
+                        Text = (info.HasSettings ? Lang.T($"Impostazioni · {info.Macros} macro", $"Settings · {info.Macros} macros", $"Einstellungen · {info.Macros} Makros") : Lang.T("nessuna impostazione", "no settings", "keine Einstellungen"))
+                            + Lang.T($" · log {info.LogQsos} QSO · contest {info.ContestFiles} file", $" · log {info.LogQsos} QSOs · contest {info.ContestFiles} files", $" · Logbuch {info.LogQsos} QSOs · Contest {info.ContestFiles} Dateien")
+                            + (info.HasCredentials ? Lang.T(" · con dati di accesso", " · with login details", " · mit Zugangsdaten") : Lang.T(" · senza dati di accesso", " · without login details", " · ohne Zugangsdaten")),
+                        FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap,
+                    });
+                    var merge = new ComboBox { ItemsSource = new[] { Lang.T("Log: unire (senza doppioni)", "Log: merge (no duplicates)", "Logbuch: zusammenführen (Doppelte fallen weg)"), Lang.T("Log: sostituire", "Log: replace", "Logbuch: ersetzen") }, SelectedIndex = 0 };
+                    var go = new Button { Content = Lang.T("Ripristina", "Restore", "Wiederherstellen"), Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White, Padding = new Thickness(10, 3) };
+                    var no = new Button { Content = Lang.T("Annulla", "Cancel", "Abbrechen"), Padding = new Thickness(10, 3) };
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    row.Children.AddRange(new Control[] { merge, no, go });
+                    bkConfirm.Children.Add(row);
+                    bkConfirm.IsVisible = true;
+                    no.Click += (_, _) => { bkConfirm.IsVisible = false; };
+                    go.Click += (_, _) =>
+                    {
+                        try
+                        {
+                            s.Save();
+                            var restored = HfSunSdr.Settings.Backup.Restore(path, s, logPath, Parts(), merge.SelectedIndex == 0, CreditsWindow.AppVersion.ToString(3));
+                            if (restored != null) { restored.Save(); s.Frozen = true; }
+                            bkConfirm.Children.Clear();
+                            var quit = new Button { Content = Lang.T("Chiudi CWKey ora", "Close CWKey now", "CWKey jetzt beenden"), Background = Ui.B(Ui.Accent), Foreground = Brushes.White, Padding = new Thickness(10, 3) };
+                            quit.Click += (_, _) => (TopLevel.GetTopLevel(this) as Window)?.Close();
+                            bkConfirm.Children.Add(new TextBlock { Text = restored != null ? Lang.T("Ripristinato. Riavvia CWKey per usare le impostazioni ripristinate.", "Restored. Restart CWKey to use the restored settings.", "Wiederhergestellt. Bitte CWKey neu starten, damit die Einstellungen gelten. Der vorige Stand liegt in Dokumente › CWKey › Sicherungen.") : Lang.T("Ripristinato.", "Restored.", "Wiederhergestellt. Der vorige Stand liegt in Dokumente › CWKey › Sicherungen."), Foreground = new SolidColorBrush(Color.FromRgb(0x3F, 0xB9, 0x50)), TextWrapping = TextWrapping.Wrap });
+                            if (restored != null) bkConfirm.Children.Add(quit);
+                        }
+                        catch (Exception ex) { bkStatus.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+                    };
+                }
+                catch (Exception ex) { bkStatus.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+            };
+            var autoBk = Add(Lang.T("Backup alla chiusura", "Back up on exit", "Beim Beenden sichern"), Sw(s.AutoBackup));
+            Desc(autoBk, Lang.T("Documenti › CWKey › Sicherungen, restano gli ultimi 10 (senza dati di accesso)", "Documents › CWKey › Sicherungen, the last 10 are kept (without login details)", "Dokumente › CWKey › Sicherungen, die letzten 10 bleiben (ohne Zugangsdaten)"));
             Page("sk");
             Head(Lang.T("Database nominativi", "Callsign database", "Rufzeichen-Datenbank"));
             var scp = Add(Lang.T("Database nominativi", "Callsign database", "Rufzeichen-Datenbank"), new TextBox { Text = s.ScpPath, Watermark = Lang.T("SCP.DB o MASTER.SCP (vuoto: accanto al programma)", "SCP.DB or MASTER.SCP (empty: next to the program)", "SCP.DB oder MASTER.SCP (leer: neben dem Programm)") });
@@ -884,6 +993,14 @@ namespace HfSunSdr.App
                 s.ClubLogPassword = (clubPass.Text ?? "").Trim();
                 s.ClubLogCall = (clubCall.Text ?? "").Trim().ToUpperInvariant();
                 s.ClubLogApiKey = (clubKey.Text ?? "").Trim();
+                s.HrdLogOn = hrdOn.IsChecked == true;
+                s.HrdLogCall = (hrdCall.Text ?? "").Trim().ToUpperInvariant();
+                s.HrdLogCode = (hrdCode.Text ?? "").Trim();
+                s.LicenseClass = new[] { "", "A", "E", "N" }[Math.Clamp(licClass.SelectedIndex, 0, 3)];
+                s.LicenseMode = Math.Clamp(licMode.SelectedIndex, 0, 2);
+                s.LicenseLimitPower = licPower.IsChecked == true;
+                s.RigBarOn = rigBar.IsChecked == true;
+                s.AutoBackup = autoBk.IsChecked == true;
                 s.LogInfoOn = infoOn.IsChecked == true;
                 s.PitchHz = (double)(pitch.Value ?? 600);
                 s.UseDeep = deep.IsChecked == true;

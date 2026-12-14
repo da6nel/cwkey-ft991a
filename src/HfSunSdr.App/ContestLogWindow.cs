@@ -288,8 +288,39 @@ namespace HfSunSdr.App
             _preview.Text = Cabrillo();
         }
 
+        private bool _checked;
+
+        /// <summary>Prüfung vor dem Export: unsichere Rufzeichen, Doppelte, fehlender Austausch. Erst nach Bestätigung wird exportiert.</summary>
+        private List<string> CheckContest()
+        {
+            var notes = new List<string>();
+            var q = _log.Qsos;
+            foreach (var x in q)
+            {
+                if (x.Call.Contains('?') || !LogCheck.CallLooksValid(x.Call)) notes.Add(Lang.T($"{x.Call}: nominativo incerto", $"{x.Call}: uncertain callsign", $"{x.Call}: Rufzeichen unsicher"));
+                if (string.IsNullOrWhiteSpace(x.ExchRcvd)) notes.Add(Lang.T($"{x.Call}: scambio ricevuto mancante", $"{x.Call}: received exchange missing", $"{x.Call}: erhaltener Austausch fehlt"));
+            }
+            foreach (var d in q.GroupBy(y => AdifLog.Base(y.Call) + "|" + y.Band).Where(gr => gr.Count() > 1))
+                notes.Add(Lang.T($"{d.First().Call}: doppio su {d.First().Band}", $"{d.First().Call}: duplicate on {d.First().Band}", $"{d.First().Call}: doppelt auf {d.First().Band}"));
+            int outside = Outside().Count;
+            if (outside > 0) notes.Add(Lang.T($"{outside} QSO fuori periodo", $"{outside} QSOs outside the period", $"{outside} QSOs außerhalb des Zeitraums"));
+            return notes;
+        }
+
         private async System.Threading.Tasks.Task ExportAsync(bool cabrillo)
         {
+            if (!_checked)
+            {
+                var notes = CheckContest();
+                if (notes.Count > 0)
+                {
+                    _checked = true;
+                    _path.Text = Lang.T($"Controllo: {notes.Count} avvisi – ", $"Check: {notes.Count} notes – ", $"Prüfung: {notes.Count} Hinweise – ") + string.Join(" · ", notes.Take(6)) + (notes.Count > 6 ? " …" : "")
+                        + Lang.T(" · Clicca di nuovo per esportare comunque", " · Click again to export anyway", " · Nochmal klicken zum Exportieren");
+                    return;
+                }
+            }
+            _checked = false;
             try
             {
                 string id = string.IsNullOrWhiteSpace(_s.ContestId) ? "contest" : _s.ContestId;

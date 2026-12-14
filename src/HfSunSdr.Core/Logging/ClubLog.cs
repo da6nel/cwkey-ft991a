@@ -71,6 +71,51 @@ namespace HfSunSdr.Logging
             }
         }
 
+        public const string DeleteEndpoint = "https://clublog.org/delete.php";
+
+        /// <summary>Club-Log-Bandnummer (160, 80 … 10, 6, 2, 70 für 70 cm).</summary>
+        public static string BandId(string adifBand)
+        {
+            string b = (adifBand ?? "").Trim().ToLowerInvariant();
+            if (b == "70cm") return "70";
+            if (b == "23cm") return "23";
+            return b.EndsWith('m') ? b[..^1] : b;
+        }
+
+        /// <summary>
+        /// Ein QSO in Echtzeit löschen (delete.php): dxcall, datetime «yyyy-MM-dd HH:mm:ss», bandid. Antwort 200 mit „QSO OK“
+        /// (gelöscht) oder „QSO Not Deleted“ (nicht gefunden).
+        /// </summary>
+        public static async Task<(bool ok, string message)> DeleteAsync(string email, string password, string call, string api, string dxCall, DateTime utc, string adifBand, CancellationToken ct = default)
+        {
+            email = (email ?? "").Trim(); password = (password ?? "").Trim(); call = (call ?? "").Trim().ToUpperInvariant(); api = (api ?? "").Trim();
+            if (email.Length == 0 || password.Length == 0 || call.Length == 0 || api.Length == 0)
+                return (false, Lang.T("dati di accesso incompleti", "login details incomplete", "Zugangsdaten unvollständig"));
+            if (IsBlocked(email, password, call, api))
+                return (false, Lang.T("in pausa: accesso rifiutato", "paused: login refused", "pausiert: Anmeldung abgelehnt"));
+            using var content = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("email", email),
+                new KeyValuePair<string, string>("password", password),
+                new KeyValuePair<string, string>("callsign", call),
+                new KeyValuePair<string, string>("dxcall", (dxCall ?? "").Trim().ToUpperInvariant()),
+                new KeyValuePair<string, string>("datetime", utc.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)),
+                new KeyValuePair<string, string>("bandid", BandId(adifBand)),
+                new KeyValuePair<string, string>("api", api),
+            });
+            using var resp = await Http.PostAsync(DeleteEndpoint, content, ct);
+            string body = (await resp.Content.ReadAsStringAsync(ct)).Trim();
+            if (body.Length > 160) body = body[..160];
+            if (resp.StatusCode == HttpStatusCode.Forbidden || resp.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                _blocked = Key(email, password, call, api);
+                return (false, Lang.T("accesso rifiutato", "login refused", "Anmeldung abgelehnt"));
+            }
+            if (resp.StatusCode != HttpStatusCode.OK) return (false, $"HTTP {(int)resp.StatusCode}");
+            bool notDeleted = body.IndexOf("Not Deleted", StringComparison.OrdinalIgnoreCase) >= 0;
+            return (true, notDeleted ? Lang.T("non trovato", "not found", "nicht gefunden") : "OK");
+        }
+
         /// <summary>Grund von QRZ.com kurz und verständlich.</summary>
         public static string QrzReason(string reason)
         {

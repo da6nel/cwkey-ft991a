@@ -235,7 +235,7 @@ namespace HfSunSdr.App
             // die Makros stehen jetzt in den Einstellungen (⚙ › Makros)
             _tabMacro.IsVisible = false;
             _link.Padding = new Thickness(10, 4); _link.FontSize = 12; _link.Margin = new Thickness(0);
-            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro, _opacity, _pin, credits, gear });
+            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro, BuildLogButton(), _opacity, _pin, credits, gear });
             // Statuszeile (Meldungen, Fehler, Gerät) links neben der Kennzeichnung
             _status.FontFamily = FontFamily.Default; _status.FontSize = 11; _status.Foreground = Ui.B(Ui.Muted);
             _status.Margin = new Thickness(0, 0, 10, 0);
@@ -472,7 +472,10 @@ namespace HfSunSdr.App
             center.Children.Add(_macroPanel);
 
             var root = new DockPanel { Background = _rootBrush };
-            var topBox = new Border { Child = top, Background = Ui.B(Ui.Panel) };
+            var topStack = new StackPanel();
+            topStack.Children.Add(top);
+            topStack.Children.Add(BuildRigBar());
+            var topBox = new Border { Child = topStack, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(topBox);
@@ -515,6 +518,8 @@ namespace HfSunSdr.App
             {
                 _s.WinX = Position.X; _s.WinY = Position.Y; _s.WinW = Width; _s.WinH = Height;
                 _s.Save();
+                if (_s.AutoBackup && !_s.Frozen)
+                    try { HfSunSdr.Settings.Backup.Auto(_s, string.IsNullOrWhiteSpace(_s.LogFile) ? DefaultLogFile() : _s.LogFile, CreditsWindow.AppVersion.ToString(3)); } catch (Exception ex) { Log("Sicherung: " + ex.Message); }
                 _engine.Dispose();
             };
         }
@@ -766,6 +771,8 @@ namespace HfSunSdr.App
                 e.Handled = true;
             }
             else if (e.Key == Key.Escape) { StopTx(); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.T) { StartTune(); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.L) { OpenLogbook(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Enter) { LogQso(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Delete) { ClearDecode(); e.Handled = true; }
             else if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0 && e.Key is Key.OemPlus or Key.Add) { StepZoom(1); e.Handled = true; }
@@ -821,6 +828,7 @@ namespace HfSunSdr.App
             text = text.Trim();
             if (t == null || text.Length == 0) return;
             if (!t.Ready) { Log(Lang.T("Radio non collegata: niente trasmissione", "Radio not connected: nothing sent", "Funkgerät nicht verbunden: nichts gesendet")); return; }
+            if (!await LicenseGateAsync(text.Length > 24 ? text[..24] + "…" : text)) return;
             BeginTx(text);
             if (_sentWpm != _s.TxWpm || t.CwMacrosSpeed != _s.TxWpm)
             {
@@ -898,6 +906,7 @@ namespace HfSunSdr.App
                 _settingsHost.IsVisible = false;
                 if (!saved) return;
                 ApplySettings();
+                RefreshBandItems();
                 _macroPanel.Reload();
                 ApplySpotPlaces();
                 if (old != (_s.Radio, _s.TciHost, _s.TciPort, _s.Receiver, _s.FlexHost, _s.FlexPort, _s.FlexSlice, _s.DaxChannel, _s.YaesuSignature())) { if (_engine.Tci != null) _engine.Connect(); }
@@ -959,11 +968,17 @@ namespace HfSunSdr.App
                     else await HfSunSdr.Logging.WsjtxUdp.SendAsync(q, _s.LogUdpHost, _s.LogUdpPort, qsoLoggedMessage: _s.LogFormat == 1);
                     return (true, Lang.T("inviato", "sent", "gesendet") + $" (UDP {_s.LogUdpPort})");
                 }));
+            // Upload-Status je QSO (für das Logbuch-Fenster): Schlüssel Rufzeichen|Datum|Zeit|Band
+            string upKey = $"{q.Call.ToUpperInvariant()}|{q.StartUtc:yyyyMMdd}|{q.StartUtc:HHmmss}|{HfSunSdr.Logging.Adif.Band(txHz)}";
+            var upState = HfSunSdr.Logging.UploadState.Load(file);
+            var up = upState.Get(upKey);
             if (_s.QrzOn)
                 jobs.Add(("QRZ.com", async () =>
                 {
                     var (ok, msg) = await HfSunSdr.Logging.QrzLogbook.InsertAsync(_s.QrzApiKey, rec);
                     Log("QRZ.com: " + (ok ? msg : Lang.T("rifiutato: ", "refused: ", "abgelehnt: ") + msg));
+                    up.Qrz = ok ? "ok" : "fail"; up.QrzMsg = ok ? "" : HfSunSdr.Logging.ClubLog.QrzReason(msg);
+                    if (ok && msg.StartsWith("LOGID ", StringComparison.Ordinal)) up.QrzId = msg[6..].Trim();
                     return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") : HfSunSdr.Logging.ClubLog.QrzReason(msg));
                 }));
             if (_s.ClubLogOn)
@@ -973,6 +988,16 @@ namespace HfSunSdr.App
                     var (ok, msg, auth) = await HfSunSdr.Logging.ClubLog.UploadAsync(_s.ClubLogEmail, _s.ClubLogPassword, call, _s.ClubLogApiKey, rec);
                     Log("Club Log: " + msg);
                     if (auth) msg += Lang.T(" – controlla i dati in ⚙", " – check the details in ⚙", " – Zugangsdaten in ⚙ prüfen");
+                    up.Cl = ok ? "ok" : "fail"; up.ClMsg = ok ? "" : msg;
+                    return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") + (msg == "OK" ? "" : $" ({msg})") : msg);
+                }));
+            if (_s.HrdLogOn)
+                jobs.Add(("HRDLog", async () =>
+                {
+                    string call = string.IsNullOrWhiteSpace(_s.HrdLogCall) ? _s.MyCall : _s.HrdLogCall;
+                    var (ok, msg) = await HfSunSdr.Logging.HrdLog.UploadAsync(call, _s.HrdLogCode, rec);
+                    Log("HRDLog: " + msg);
+                    up.Hrd = ok ? "ok" : "fail"; up.HrdMsg = ok ? "" : msg;
                     return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") + (msg == "OK" ? "" : $" ({msg})") : msg);
                 }));
             var tasks = new List<Task<bool>>();
@@ -983,6 +1008,8 @@ namespace HfSunSdr.App
             }
             bar?.Finish();
             var results = await Task.WhenAll(tasks);
+            upState.Save();
+            UpdateLogDot();
             for (int i = 0; i < jobs.Count; i++) if (results[i]) parts.Add(jobs[i].name);
             AddRecent(q, jobs.Select((j, i) => (j.name, results[i])).ToList());
             _flash = parts.Count > 0 ? Lang.T($"QSO con {q.Call} registrato: {string.Join(" e ", parts)}", $"QSO with {q.Call} logged: {string.Join(" and ", parts)}", $"QSO mit {q.Call} geloggt: {string.Join(" und ", parts)}") : Lang.T($"QSO con {q.Call} NON registrato", $"QSO with {q.Call} NOT logged", $"QSO mit {q.Call} NICHT geloggt");
@@ -1082,7 +1109,7 @@ namespace HfSunSdr.App
         }
 
         /// <summary>Documenti › CWKey › cwkey.adi; il log delle versioni con i vecchi nomi (SunKey, HF-Sun-CW) continua dov'era.</summary>
-        private static string DefaultLogFile()
+        internal static string DefaultLogFile()
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             string now = System.IO.Path.Combine(docs, HfSunSdr.Brand.DocsFolder, HfSunSdr.Brand.AdiFile), old = System.IO.Path.Combine(docs, "HF-Sun-CW", "hfsun-cw.adi");
@@ -1222,6 +1249,9 @@ namespace HfSunSdr.App
             if (_ticks % 3 == 0) { UpdateTx(); CqTick(); }
             Pulse();
             if (_ticks % 12 == 0) UpdateClock();
+            if (_ticks % 5 == 4) UpdateRigBar();
+            if (_ticks % 50 == 7) RememberBandSettings();
+            if (_ticks % 250 == 11) UpdateLogDot();
             if (_ticks % 5 == 2) CheckCallLookup();
             if (_ticks % 12 == 6 && _chipsDirty) UpdateChips();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();

@@ -49,15 +49,21 @@ namespace HfSunSdr.Logging
         /// Ein QSO (ADIF-Record mit &lt;EOR&gt;) ins Logbuch. Zurück: ob es geklappt hat und eine kurze Meldung
         /// (LOGID oder Grund). Ein Duplikat meldet QRZ als Fehler mit Grund „duplicate“.
         /// </summary>
-        public static async Task<(bool ok, string message)> InsertAsync(string apiKey, string adifRecord, CancellationToken ct = default)
+        public static async Task<(bool ok, string message)> InsertAsync(string apiKey, string adifRecord, CancellationToken ct = default) =>
+            await InsertAsync(apiKey, adifRecord, false, ct);
+
+        /// <summary>Wie oben; <paramref name="replace"/> ersetzt ein gleiches QSO (OPTION=REPLACE) statt es als Duplikat abzulehnen.</summary>
+        public static async Task<(bool ok, string message)> InsertAsync(string apiKey, string adifRecord, bool replace, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt"));
-            using var content = new FormUrlEncodedContent(new[]
+            var form = new List<KeyValuePair<string, string>>
             {
-                new KeyValuePair<string, string>("KEY", apiKey.Trim()),
-                new KeyValuePair<string, string>("ACTION", "INSERT"),
-                new KeyValuePair<string, string>("ADIF", adifRecord.Trim()),
-            });
+                new("KEY", apiKey.Trim()),
+                new("ACTION", "INSERT"),
+                new("ADIF", adifRecord.Trim()),
+            };
+            if (replace) form.Add(new("OPTION", "REPLACE"));
+            using var content = new FormUrlEncodedContent(form);
             using var resp = await Http.PostAsync(Endpoint, content, ct);
             string body = await resp.Content.ReadAsStringAsync(ct);
             if (!resp.IsSuccessStatusCode) return (false, $"HTTP {(int)resp.StatusCode}");
@@ -68,6 +74,27 @@ namespace HfSunSdr.Logging
             string reason = a.TryGetValue("REASON", out var r) && r.Length > 0 ? r : body.Trim();
             if (reason.Length > 160) reason = reason.Substring(0, 160);
             return (false, reason);
+        }
+
+        /// <summary>Ein QSO über seine LOGID löschen (ACTION=DELETE).</summary>
+        public static async Task<(bool ok, string message)> DeleteAsync(string apiKey, string logId, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt"));
+            if (string.IsNullOrWhiteSpace(logId)) return (false, "LOGID?");
+            using var content = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("KEY", apiKey.Trim()),
+                new KeyValuePair<string, string>("ACTION", "DELETE"),
+                new KeyValuePair<string, string>("LOGIDS", logId.Trim()),
+            });
+            using var resp = await Http.PostAsync(Endpoint, content, ct);
+            string body = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode) return (false, $"HTTP {(int)resp.StatusCode}");
+            var a = ParseAnswer(body);
+            a.TryGetValue("RESULT", out string? result);
+            if (string.Equals(result, "OK", StringComparison.OrdinalIgnoreCase)) return (true, "OK");
+            string reason = a.TryGetValue("REASON", out var r) && r.Length > 0 ? r : body.Trim();
+            return (false, reason.Length > 160 ? reason[..160] : reason);
         }
     }
 }

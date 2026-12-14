@@ -113,13 +113,16 @@ namespace HfSunSdr.App
         {
             _bandCombo = new ComboBox
             {
-                ItemsSource = BandPlan.Bands.Select(b => b.Name).ToArray(), PlaceholderText = "—", FontFamily = Ui.DaMono, FontSize = 17,
+                PlaceholderText = "—", FontFamily = Ui.DaMono, FontSize = 17,
                 HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 30, Padding = new Thickness(10, 2),
+                ItemTemplate = BandItemTemplate(), SelectionBoxItemTemplate = BandBoxTemplate(),
             };
+            RefreshBandItems();
             ToolTip.SetTip(_bandCombo, Lang.T("Banda: l'apparato va all'ultima frequenza usata su quella banda (la prima volta all'inizio del segmento CW)", "Band: the radio goes to the last frequency used on that band (the first time to the start of the CW segment)", "Band: das Gerät geht auf die zuletzt benutzte Frequenz in diesem Band (beim ersten Mal an den Anfang des CW-Bereichs)"));
             _bandCombo.SelectionChanged += async (_, _) =>
             {
-                if (_bandUpdating || _bandCombo.SelectedItem is not string name) return;
+                if (_bandUpdating || _bandCombo.SelectedItem is not BandItem bi) return;
+                string name = bi.Name;
                 var t = _engine.Tci;
                 var b = BandPlan.ByName(name);
                 if (b == null || t == null || !t.Ready || t.Trx) return;
@@ -139,6 +142,7 @@ namespace HfSunSdr.App
             box.Children.Add(_bandCombo);
             box.Children.Add(_bandCanvas);
             box.Children.Add(_bandCaption);
+            box.Children.Add(BuildLicenseLine());
             _bandBox = box;
             _meterBox = BuildMeters();
             _meterBox.IsVisible = false;
@@ -158,10 +162,12 @@ namespace HfSunSdr.App
             {
                 _bandShown = key;
                 _bandUpdating = true;
-                _bandCombo.SelectedItem = b?.Name;
+                _bandCombo.SelectedItem = _bandItems.FirstOrDefault(x => x.Name == b?.Name);
                 if (b == null) _bandCombo.SelectedIndex = -1;
                 _bandUpdating = false;
+                if (b != null) OnBandChanged(b);
             }
+            ShowLicense(hz);
             if (b == null)
             {
                 _bandCw.Width = 0; _bandMark.IsVisible = false;
