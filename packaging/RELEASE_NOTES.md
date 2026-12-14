@@ -14,7 +14,10 @@
 ![Operator](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-op.png)
 ![Einstellungen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-einstellungen.png)
 ![Funkgerät](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-radio.png)
-![Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-log.png)
+![Logbuch-Fenster](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/logbuch.png)
+![Export prüfen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/export-pruefen.png)
+![Einstellungen Logbuch](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-log.png)
+![System: Sichern und übertragen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-system.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 

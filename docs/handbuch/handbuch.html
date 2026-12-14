@@ -46,7 +46,7 @@ a { color: #1f6feb; text-decoration: none; }
   <div class="t2">Handbuch für die Weiterentwicklung von DA6NEL</div>
   <img src="img/main.png" alt="Hauptfenster von CWKey FT-991A Edition">
   <div class="meta">
-    Version 0.9.6 · Dezember 2026<br>
+    Version 0.9.7 · Dezember 2026<br>
     Daniel Gappel, DA6NEL · DOK S55 · JO60PU · da6nel@darc.de<br>
     Webseite: <a href="https://da6nel.darc.de">da6nel.darc.de</a> · QRZ.com: <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a><br>
     Video „CWKey in Anwendung“: <a href="https://www.youtube.com/watch?v=eui4fboAjKc">youtube.com/watch?v=eui4fboAjKc</a><br>
@@ -97,6 +97,11 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Letzte QSOs</td><td>Zweispaltig, kleinere Schrift, 10 QSOs auf einen Blick</td><td>0.9.3</td></tr>
 <tr><td>Makros</td><td>Kleiner Stift in jeder Makrotaste: Name und Text direkt in der Leiste bearbeiten</td><td>0.9.6</td></tr>
 <tr><td>QSO-Assistent</td><td>Übernimmt nichts aus der eigenen Sendung, nie den eigenen Namen, das eigene QTH, Rufzeichen oder Locator</td><td>0.9.6</td></tr>
+<tr><td>Lizenz</td><td>Lizenzwächter: Zeugnisklasse A, E oder N, gesperrte Bänder, Senden außerhalb der Freigabe gesperrt, Leistung begrenzt</td><td>0.9.7</td></tr>
+<tr><td>Funkgerät</td><td>Geräteleiste in der Kopfzeile: Filter, NB, DNR, NOTCH, ATT, Vorverstärker, Leistung und TUNE; Filter und Leistung je Band gemerkt</td><td>0.9.7</td></tr>
+<tr><td>Logbuch</td><td>Logbuch-Fenster: ansehen, suchen, bearbeiten, nachtragen, löschen; Prüfen vor dem Export; Upload zu HRDLog.net; „Verbindung prüfen“</td><td>0.9.7</td></tr>
+<tr><td>System</td><td>Sichern und übertragen (.cwkbak), automatische Sicherung beim Beenden</td><td>0.9.7</td></tr>
+<tr><td>Letzte QSOs</td><td>Feste Kachel mit den 4 letzten QSOs, „alle im Logbuch ›“</td><td>0.9.7</td></tr>
 </table>
 
 <h1>2 · Installation und Update</h1>
@@ -149,17 +154,39 @@ a { color: #1f6feb; text-decoration: none; }
 <p>CWKey startet immer im <strong>Dekodieren</strong> <span class="new">0.7</span>. Ein eingeschalteter Skimmer läuft im Hintergrund weiter und ist über „Skimmer“ erreichbar.</p>
 
 <h2>Kopfzeile</h2>
-<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · Band · Messwerte · UTC-Uhr</figcaption></figure>
+<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · Band mit Lizenzzeile · Messwerte · UTC-Uhr · darunter die Geräteleiste (hier bei 1400 Pixel Breite in eigener Zeile)</figcaption></figure>
 <h3>LCD-Anzeige <span class="new">0.9.1</span></h3>
 <p>Frequenz und UTC-Uhr erscheinen wie auf einer LCD-Anzeige: dünne weiße Ziffern in der Schrift DA6NEL Mono Light, hinter jeder Stelle steht blass eine 8 – auch vor der Zahl, bis 999 MHz für 2 m und 70 cm. Frequenz, Band, Messwerte, Uhr und Wasserfall haben je eine eigene runde Einfassung.</p>
 <h3>Abstimmen per Mausrad <span class="new">0.7</span></h3>
 <p>Die Maus über eine Ziffer der Frequenz halten – sie wird blau unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es also in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Das geht auch über den blassen 8ern vor der Zahl (10 MHz, 100 MHz). Beim Senden ist das Abstimmen gesperrt.</p>
 <h3>Bandauswahl <span class="new">0.7</span></h3>
-<p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Bei einem Wechsel geht das Gerät auf die zuletzt benutzte Frequenz in diesem Band, beim ersten Mal an den Anfang des CW-Bereichs. Der Balken darunter zeigt das Band: blau der CW-Bereich nach IARU-Region-1-Bandplan, der weiße Strich die aktuelle Frequenz. Der Hinweis darunter wird gelb, wenn man außerhalb des CW-Bereichs ist, und rot außerhalb der Amateurfunkbänder.</p>
+<p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Bei einem Wechsel geht das Gerät auf die zuletzt benutzte Frequenz in diesem Band, beim ersten Mal an den Anfang des CW-Bereichs. Der Balken darunter zeigt das Band: blau der CW-Bereich nach IARU-Region-1-Bandplan, der weiße Strich die aktuelle Frequenz. Der Hinweis darunter wird gelb, wenn man außerhalb des CW-Bereichs ist (kurz „⚠ Kein CW · 3.500–3.570“, der ganze Satz beim Überfahren mit der Maus), und rot außerhalb der Amateurfunkbänder. Beim Bandwechsel stellt CWKey auch <strong>Filter und Leistung</strong> wieder ein, die zuletzt auf diesem Band benutzt wurden <span class="new">0.9.7</span>.</p>
 <h3>UTC-Uhr <span class="new">0.7</span></h3>
 <p>Die Uhr zeigt die UTC-Zeit fürs Log, darunter Ortszeit und den eigenen Locator (⚙ › Operator › Mein Locator).</p>
 <h3>Schmale Fenster</h3>
-<p>Ist das Fenster schmal, blendet CWKey nacheinander die Uhr (unter etwa 1300 Pixel), die Bandauswahl (unter etwa 1040 Pixel) und den QSO-Assistenten (unter etwa 980 Pixel) aus, damit Frequenz und Knöpfe Platz haben.</p>
+<p>Die Geräteleiste steht rechts in der Kopfzeile, wenn sie dort ganz hineinpasst (z. B. bei 1920 × 1080), sonst in einer eigenen Zeile darunter. Ist das Fenster schmal, blendet CWKey nacheinander die Uhr (unter etwa 1300 Pixel), die Bandauswahl (unter etwa 1040 Pixel) und den QSO-Assistenten (unter etwa 980 Pixel) aus, damit Frequenz und Knöpfe Platz haben.</p>
+
+<h2>Lizenzwächter <span class="new">0.9.7</span></h2>
+<p>Unter ⚙ › Operator › Lizenz die <strong>Zeugnisklasse</strong> wählen (A, E oder N, nach AFuV Anlage 1, Stand 2024). Im Band-Feld steht dann eine Zeile wie <strong>„KLASSE E ✓ · max. 100 W PEP“</strong>. Bänder, die die Klasse nicht darf, sind in der Bandauswahl blass und mit „nur Klasse A“ gekennzeichnet.</p>
+<table>
+<tr><th style="width:30%">Einstellung</th><th>Wirkung</th></tr>
+<tr><td>Außerhalb der Freigabe</td><td><em>Nur anzeigen</em>, <em>Warnen, Senden auf Nachfrage</em> oder <em>Senden sperren</em> (empfohlen). Gilt für Makros, Texteingabe, CQ-Automatik und TUNE; entscheidend ist die Sendefrequenz, auch bei Split.</td></tr>
+<tr><td>Leistung</td><td>Beim Bandwechsel wird die Leistung auf das Erlaubte begrenzt (FT-991A über CAT). Ist sie höher, erscheint im Band-Feld „→ 75 W“ zum Anklicken.</td></tr>
+</table>
+<p>Ist Senden gesperrt, öffnet sich ein Fenster mit dem Grund; daraus geht es direkt auf ein erlaubtes Band (z. B. 80 m). Ohne gewählte Klasse prüft CWKey nichts.</p>
+<div class="box warn">Der Lizenzwächter ist eine Hilfe, kein Ersatz für die eigene Verantwortung. Maßgeblich bleiben AFuV und Bandplan.</div>
+
+<h2>Geräteleiste <span class="new">0.9.7</span></h2>
+<p>Mit dem FT-991A (CAT oder rigctld) zeigt CWKey eine Leiste mit den wichtigsten Bedienelementen des Geräts. Sie liest den Zustand laufend aus dem Gerät, zeigt also auch an, was am Gerät selbst gedrückt wird.</p>
+<table>
+<tr><th style="width:28%">Element</th><th>Wirkung</th></tr>
+<tr><td><strong>FILTER 3000 ⌄</strong></td><td>Empfangsfilter (CAT SH/NA): Klick öffnet die Auswahl 3000 / 1200 / 500 / 300 / 200 Hz, das Mausrad schaltet schmaler oder breiter. Der Skimmer sieht nur, was durch das Filter kommt.</td></tr>
+<tr><td><strong>NB · DNR · NOTCH · ATT</strong></td><td>Störaustaster, digitale Rauschminderung, automatisches Notch (in CW mit Vorsicht), Abschwächer 12 dB. Blau = an.</td></tr>
+<tr><td><strong>IPO / AMP1 / AMP2</strong></td><td>Vorverstärker: jeder Klick schaltet weiter.</td></tr>
+<tr><td><strong>Leistungsregler</strong></td><td>5–100 W (auf 2 m und 70 cm höchstens 50 W), auch mit dem Mausrad in 5-W-Schritten. Mit gewählter Klasse begrenzt auf das Erlaubte.</td></tr>
+<tr><td><strong>⚡ TUNE</strong></td><td>Startet den eingebauten Tuner (auch <span class="k">Strg</span> + <span class="k">T</span>). Die Taste zeigt „Stimmt ab …“ und danach einige Sekunden „✓ SWR 1,2“. Auf einer gesperrten Frequenz: „🔒 TUNE“.</td></tr>
+</table>
+<p>Ausblenden lässt sich die Leiste unter ⚙ › Anzeige › Geräteleiste. Beim Senden sind die Knöpfe gesperrt.</p>
 
 <h2>Erkannte Rufzeichen übernehmen <span class="new">0.7</span></h2>
 <figure><img src="img/rufzeichen.png" alt="Rufzeichen-Knöpfe"><figcaption>Leiste unter dem dekodierten Text</figcaption></figure>
@@ -206,8 +233,8 @@ a { color: #1f6feb; text-decoration: none; }
 </ol>
 <p>Die <strong>Statuszeile</strong> unten im Assistenten zeigt grün „Name, QTH und Locator geladen“ oder gelb den Grund, warum nicht: Nachschlagen aus, Zugangsdaten fehlen, Anmeldung abgelehnt, kein Name geliefert (XML-Abo?).</p>
 <p>Der Knopf <strong>„QRZ.com ↗“</strong> neben dem Rufzeichen und ein <strong>Rechtsklick auf das Rufzeichen</strong> öffnen die Seite der Station auf qrz.com im Browser.</p>
-<h2>Letzte QSOs <span class="new">0.9.3</span></h2>
-<p>Darunter stehen die letzten 10 QSOs in zwei Spalten – links die neueren, rechts die älteren – mit Uhrzeit, Rufzeichen und Band. Ein Punkt hinter dem Band zeigt das Ergebnis der Uploads: grün = alles hochgeladen, orange = etwas ist fehlgeschlagen. Die Einzelheiten (z. B. „QRZ ✓ CL ✗“) erscheinen, wenn die Maus auf dem Punkt steht. Beim Start füllt CWKey die Liste aus der ADIF-Datei. Die Liste nimmt nur den Platz, der unter dem QSO-Assistenten übrig ist; ist er zu klein, lässt sie sich rollen.</p>
+<h2>Letzte QSOs <span class="new">0.9.3 / 0.9.7</span></h2>
+<p>Darunter stehen die <strong>4 letzten QSOs</strong> in zwei Spalten – links die neueren, rechts die älteren – mit Uhrzeit, Rufzeichen und Band. Die Kachel hat eine feste Höhe und verschwindet nie; „alle im Logbuch ›“ öffnet das Logbuch (Kapitel 8). Ein Punkt hinter dem Band zeigt das Ergebnis der Uploads: grün = alles hochgeladen, orange = etwas ist fehlgeschlagen. Die Einzelheiten (z. B. „QRZ ✓ CL ✗“) erscheinen, wenn die Maus auf dem Punkt steht. Beim Start füllt CWKey die Liste aus der ADIF-Datei. Wird der Platz knapp, lässt sich der QSO-Assistent darüber rollen.</p>
 
 <h1>6 · Senden</h1>
 <p>Gesendet wird mit den Makrotasten F1–F8 oder mit der Texteingabe (Text eintippen, Enter). Das Tempo steht im Feld <strong>WPM</strong> (Mausrad oder Pfeiltasten). <span class="k">Esc</span> oder <strong>Stop</strong> bricht das Senden ab.</p>
@@ -314,7 +341,31 @@ a { color: #1f6feb; text-decoration: none; }
 <li><strong>Log4OM</strong> per UDP, wenn eingeschaltet.</li>
 <li><strong>QRZ.com-Logbuch</strong> – ⚙ › Logbuch › QRZ.com: Upload einschalten und den <strong>QRZ-API-Schlüssel</strong> eintragen (QRZ.com › My Logbook › Settings › API Key). Braucht ein QRZ-Abo ab Stufe „XML“.</li>
 <li><strong>Club Log</strong> – E-Mail des Kontos, ein <strong>App-Passwort</strong> (Club Log › Settings › App Passwords), das Rufzeichen des Logs und ein <strong>API-Schlüssel</strong>, den man per E-Mail beim Club-Log-Helpdesk anfordert. Bis der Schlüssel da ist, den Upload ausgeschaltet lassen: Club Log sperrt sonst nach wiederholt abgelehnten Anfragen die IP-Adresse. Lädt Log4OM ohnehin zu Club Log hoch, braucht man den Upload in CWKey nicht.</li>
+<li><strong>HRDLog.net</strong> <span class="new">0.9.7</span> – ⚙ › Logbuch › HRDLog.net: Upload einschalten, Rufzeichen des Logbuchs und den <strong>Upload-Code</strong> eintragen (HRDLog.net › Anmelden › Profil; nicht das Passwort).</li>
 </ul>
+<h2>Verbindung prüfen <span class="new">0.9.7</span></h2>
+<p>Unter jedem Dienst in ⚙ › Logbuch steht ein Knopf <strong>„Verbindung prüfen“</strong>. Er prüft die Angaben, wie sie gerade in den Feldern stehen (auch vor dem Speichern), und lädt dabei <strong>kein QSO</strong> hoch:</p>
+<ul>
+<li><strong>QRZ.com:</strong> API-Schlüssel des Logbuchs (Antwort z. B. „Logbuch DA6NEL · 1284 QSOs“) und, falls eingetragen, die Anmeldung fürs Nachschlagen mit Abo-Ende.</li>
+<li><strong>Club Log:</strong> Anmeldung mit E-Mail, App-Passwort, Rufzeichen und API-Schlüssel über eine reine Abfrage.</li>
+<li><strong>HRDLog.net:</strong> HRDLog kennt keine reine Prüfung. CWKey schickt einen Eintrag ohne QSO; nennt HRDLog Rufzeichen oder Code als falsch, erscheint ein rotes ✕, sonst gelb „Server erreichbar“ – der Upload-Code wird dann beim ersten echten QSO bestätigt.</li>
+</ul>
+<p>Grün ✓ = in Ordnung, rot ✕ = abgelehnt mit Grund (falscher Schlüssel, kein Abo, keine Internetverbindung …). Log4OM bekommt keinen Knopf: UDP sendet ohne Antwort.</p>
+<figure class="narrow"><img src="img/settings-log.png" alt="Einstellungen Logbuch"><figcaption>⚙ › Logbuch mit „Verbindung prüfen“</figcaption></figure>
+
+<h2>Das Logbuch <span class="new">0.9.7</span></h2>
+<p>Das Buch-Symbol oben rechts (oder <span class="k">Strg</span> + <span class="k">L</span>, oder „alle im Logbuch ›“) öffnet alle QSOs der ADIF-Datei:</p>
+<figure><img src="img/logbuch.png" alt="Logbuch"><figcaption>Logbuch mit Suche, Band- und Zeitraumfilter und dem Upload-Status je QSO</figcaption></figure>
+<ul>
+<li><strong>Suchen</strong> nach Rufzeichen, Name oder QTH; Filter nach Band und Zeitraum.</li>
+<li><strong>Bearbeiten:</strong> Doppelklick oder Stift; <strong>QSO nachtragen</strong> für vergessene QSOs; Papierkorb löscht nach Rückfrage.</li>
+<li><strong>Hochgeladen:</strong> je QSO QRZ / CL / HRD mit ✓ (hochgeladen), ✕ (fehlgeschlagen, Grund beim Überfahren), ↻ (Änderung wird übertragen) oder – (nicht eingerichtet). Änderungen gehen an QRZ.com und Club Log weiter; „Fehlgeschlagene erneut hochladen“ versucht es noch einmal.</li>
+<li>Ein <strong>roter Punkt</strong> am Buch-Symbol zeigt, dass Uploads fehlgeschlagen sind.</li>
+<li>Vor jeder Änderung legt CWKey eine Sicherung der Datei an (<code>.bak</code>). „Contest …“ öffnet das Contest-Logbuch (Kapitel 9).</li>
+</ul>
+<h2>Prüfen und exportieren <span class="new">0.9.7</span></h2>
+<p>„Prüfen und exportieren …“ sieht die QSOs der aktuellen Ansicht durch, bevor eine Datei entsteht: unsichere oder ungültige Rufzeichen, fehlende RST, Doppel-QSOs innerhalb von 10 Minuten, Frequenz passt nicht zum Band, Frequenz außerhalb der eigenen Lizenz. „Bearbeiten“ springt direkt zum QSO. Exportiert wird als ADIF oder CSV. Auch der Export im Contest-Logbuch prüft vorher.</p>
+<figure class="half"><img src="img/export-pruefen.png" alt="Export prüfen"><figcaption>Zwei Hinweise vor dem Export</figcaption></figure>
 <h2>Infoleiste</h2>
 <p>Nach dem Loggen zeigt eine Leiste über der Eingabezeile, welche Ziele geklappt haben:</p>
 <figure><img src="img/infobar-ok.png" alt="Infoleiste OK"></figure>
@@ -394,9 +445,18 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Contest</td><td>Contest, Austausch, Nummer, Logbuch, Cabrillo-Angaben</td><td>Kapitel 9</td></tr>
 <tr><td>Logbuch · QRZ.com</td><td>Upload, API-Schlüssel, Rufzeichen nachschlagen (XML), Benutzername, Passwort</td><td>Logbuch-Upload und Daten im Assistenten</td></tr>
 <tr><td>Logbuch · Club Log</td><td>E-Mail, App-Passwort, Rufzeichen, API-Schlüssel</td><td>Upload zu Club Log</td></tr>
-<tr><td>Anzeige</td><td>Hinweise beim Überfahren</td><td>schwebende Erklärungen ein/aus</td></tr>
+<tr><td>Operator · Lizenz</td><td>Zeugnisklasse, Außerhalb der Freigabe, Leistung</td><td>Lizenzwächter (Kapitel 4)</td></tr>
+<tr><td>Logbuch · HRDLog.net</td><td>Upload, Rufzeichen, Upload-Code</td><td>Upload zu HRDLog.net</td></tr>
+<tr><td>Logbuch</td><td>Verbindung prüfen</td><td>Zugangsdaten testen, ohne QSO (Kapitel 8)</td></tr>
+<tr><td>Anzeige</td><td>Hinweise beim Überfahren, Geräteleiste</td><td>schwebende Erklärungen ein/aus; Geräteleiste ein/aus</td></tr>
 <tr><td>System</td><td>Nach Updates suchen</td><td>grüner ⬆-Knopf bei neuer Version</td></tr>
+<tr><td>System</td><td>Sichern und übertragen, automatische Sicherung</td><td>siehe unten</td></tr>
 </table>
+<p>Solange die Einstellungen offen sind, ist der Hauptbereich links abgedunkelt <span class="new">0.9.7</span>. Dekodierung und Wasserfall laufen darunter weiter; anklicken lässt sich dort erst nach dem Schließen wieder etwas.</p>
+<h2>Sichern und übertragen <span class="new">0.9.7</span></h2>
+<p>Unter ⚙ › System › Sichern und übertragen speichert <strong>„Sichern …“</strong> alles in eine Datei mit der Endung <code>.cwkbak</code>: Einstellungen und Makros, das Logbuch mit Upload-Status und die Contest-Logs. Zugangsdaten (QRZ, Club Log, HRDLog) kommen nur hinein, wenn das ausdrücklich angehakt ist.</p>
+<p><strong>„Wiederherstellen …“</strong> liest so eine Datei – auf demselben oder einem neuen PC. Vorher sichert CWKey den aktuellen Stand nach Dokumente › CWKey › Sicherungen. Das Logbuch lässt sich <em>zusammenführen</em> (neue QSOs dazu) oder <em>ersetzen</em>. Danach CWKey neu starten.</p>
+<p>Die <strong>automatische Sicherung</strong> legt beim Beenden eine Sicherung in Dokumente › CWKey › Sicherungen an und behält die letzten 10.</p>
 <figure class="narrow"><img src="img/settings-op.png" alt="Einstellungen Operator"><figcaption>⚙ › Operator mit SWR-Grenze, QSO-Assistent und Locator</figcaption></figure>
 
 <h1>11 · Tastenkürzel</h1>
@@ -415,6 +475,9 @@ a { color: #1f6feb; text-decoration: none; }
 <tr><td>Mausrad über einer Frequenzziffer</td><td>in dieser Stelle abstimmen</td></tr>
 <tr><td>Rechtsklick auf das Rufzeichen im Assistenten</td><td>Seite auf qrz.com öffnen</td></tr>
 <tr><td>Rechtsklick auf eine Makrotaste (oder ✎ in der Taste)</td><td>Makro direkt bearbeiten</td></tr>
+<tr><td><span class="k">Strg</span> + <span class="k">T</span></td><td>Tuner des FT-991A starten (TUNE)</td></tr>
+<tr><td><span class="k">Strg</span> + <span class="k">L</span></td><td>Logbuch öffnen</td></tr>
+<tr><td>Mausrad über FILTER / Leistungsregler</td><td>Filter schmaler/breiter · Leistung ±5 W</td></tr>
 </table>
 
 <h1>12 · Grenzen, Tipps, Hilfe</h1>
