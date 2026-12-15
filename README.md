@@ -8,8 +8,9 @@ Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-99
 
 *Klick aufs Bild öffnet das Video auf YouTube.*
 
-📘 **[Deutsches Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – alle Weiterentwicklungen mit Bedienung.  
-📗 **[English manual (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.
+📘 **[Deutsches Handbuch 0.9.7 (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – Bedienung, Einrichtung, Fehlerhilfe und Links.  
+📗 **[English manual 0.9.7 (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.  
+🎬 **[Neues Video auf YouTube](https://www.youtube.com/watch?v=FGOFZBx3_7g)**
 
 Neu in 0.9.7: Lizenzwächter (Klasse A/E/N), Geräteleiste mit Filter, NB, DNR, NOTCH, ATT, Vorverstärker, Leistung und ⚡ TUNE, Logbuch zum Bearbeiten, HRDLog.net, Sichern und übertragen.
 
