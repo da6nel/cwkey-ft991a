@@ -407,7 +407,7 @@ namespace HfSunSdr.App
 
             // ---- Yaesu FT-991A: CAT direkt (COM, z. B. COM5 mit 38400 Baud) oder über Hamlib rigctld
             var ftHead = Head(Lang.T("Yaesu FT-991A – collegamento", "Yaesu FT-991A – connection", "Yaesu FT-991A – Verbindung"));
-            var ftLink = Add(Lang.T("Collegamento", "Connection", "Verbindung"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)", "CAT direkt (COM-Schnittstelle)"), "Hamlib rigctld (TCP)" }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 1) });
+            var ftLink = Add(Lang.T("Collegamento", "Connection", "Verbindung"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)", "CAT direkt (COM-Schnittstelle)"), "Hamlib rigctld (TCP)", Lang.T("Solo audio (senza CAT, non trasmette)", "Audio only (no CAT, never transmits)", "Nur Audio (ohne CAT, sendet nicht)") }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 2) });
             ToolTip.SetTip(ftLink, Lang.T("Diretto: la porta COM è solo di questo programma. rigctld: la radio si condivide con WSJT-X, Log4OM ecc. (rigctld -m 1035 -r COM5 -s 38400)",
                 "Direct: the COM port belongs to this program alone. rigctld: the radio is shared with WSJT-X, Log4OM etc. (rigctld -m 1035 -r COM5 -s 38400)", "Direkt: die COM-Schnittstelle gehört nur diesem Programm. rigctld: das Gerät wird mit WSJT-X, Log4OM usw. geteilt (rigctld -m 1035 -r COM5 -s 38400)"));
             var comPorts = new System.Collections.Generic.List<string>();
@@ -427,6 +427,11 @@ namespace HfSunSdr.App
             if (!string.IsNullOrWhiteSpace(s.YaesuAudio) && !audioNames.Exists(a => a.Contains(s.YaesuAudio, StringComparison.OrdinalIgnoreCase))) audioNames.Insert(0, s.YaesuAudio);
             var ftAudio = Add(Lang.T("Ingresso audio", "Audio input", "Audio-Eingang"), new ComboBox { ItemsSource = audioNames.ToArray(), SelectedItem = audioNames.Find(a => a.Contains(s.YaesuAudio ?? "", StringComparison.OrdinalIgnoreCase)) ?? (audioNames.Count > 0 ? audioNames[0] : null) });
             ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\"", "Das Empfangsaudio des Geräts: „USB Audio CODEC“"));
+            var n1mmOn = Add(Lang.T("Frequenza da N1MM", "Frequency from N1MM", "Frequenz von N1MM übernehmen"), Sw(s.N1mmUdp));
+            ToolTip.SetTip(n1mmOn, Lang.T("N1MM Logger+ › Config › Configure Ports… › Broadcast Data › «Radio» acceso, indirizzo 127.0.0.1:12060. CWKey legge solo frequenza, modo e TX",
+                "N1MM Logger+ › Config › Configure Ports… › Broadcast Data › \"Radio\" on, address 127.0.0.1:12060. CWKey only reads frequency, mode and TX",
+                "N1MM Logger+ › Config › Configure Ports… › Broadcast Data › „Radio“ an, Adresse 127.0.0.1:12060. CWKey liest nur Frequenz, Mode und Senden mit"));
+            var n1mmPort = Add(Lang.T("Porta UDP N1MM", "N1MM UDP port", "UDP-Port N1MM"), Num(Math.Clamp(s.N1mmPort, 1, 65535), 1, 65535, 1));
             var ftCwHead = Head(Lang.T("Trasmissione CW", "CW sending", "CW senden"));
             var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending", "CW senden"), new ComboBox
             {
@@ -465,19 +470,28 @@ namespace HfSunSdr.App
                 foreach (var c in flexRows) SetRowVisible(c, r == 1);
                 foreach (var c in ftRows) SetRowVisible(c, r == 2);
                 bool rig = ftLink.SelectedIndex == 1;
-                SetRowVisible(ftPort, r == 2 && !rig);
-                SetRowVisible(ftBaud, r == 2 && !rig);
-                SetRowVisible(ftMem, r == 2 && !rig && ftKeying.SelectedIndex == 0);
+                bool audio = ftLink.SelectedIndex == 2;
+                bool cat = !rig && !audio;
+                SetRowVisible(ftPort, r == 2 && cat);
+                SetRowVisible(ftBaud, r == 2 && cat);
+                SetRowVisible(ftMem, r == 2 && cat && ftKeying.SelectedIndex == 0);
                 SetRowVisible(rigHost, r == 2 && rig);
                 SetRowVisible(rigPort, r == 2 && rig);
-                SetRowVisible(ftKeyPort, r == 2 && ftKeying.SelectedIndex is 1 or 2);
-                SetRowVisible(ftOut, r == 2 && ftKeying.SelectedIndex == 3);
-                SetRowVisible(ftLevel, r == 2 && ftKeying.SelectedIndex == 3);
-                SetRowVisible(ftEdge, r == 2 && ftKeying.SelectedIndex == 3);
+                SetRowVisible(n1mmOn, r == 2 && audio);
+                SetRowVisible(n1mmPort, r == 2 && audio && n1mmOn.IsChecked == true);
+                // „Nur Audio“: CWKey sendet nicht – alles zum Senden und Umschalten ausblenden
+                SetRowVisible(ftCwHead, r == 2 && !audio);
+                SetRowVisible(ftKeying, r == 2 && !audio);
+                SetRowVisible(ftAutoCw, r == 2 && !audio);
+                SetRowVisible(ftKeyPort, r == 2 && !audio && ftKeying.SelectedIndex is 1 or 2);
+                SetRowVisible(ftOut, r == 2 && !audio && ftKeying.SelectedIndex == 3);
+                SetRowVisible(ftLevel, r == 2 && !audio && ftKeying.SelectedIndex == 3);
+                SetRowVisible(ftEdge, r == 2 && !audio && ftKeying.SelectedIndex == 3);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             ftLink.SelectionChanged += (_, _) => ShowRadio();
             ftKeying.SelectionChanged += (_, _) => ShowRadio();
+            n1mmOn.IsCheckedChanged += (_, _) => ShowRadio();
             ShowRadio();
 
 #if MB1
@@ -901,7 +915,8 @@ namespace HfSunSdr.App
             Desc(flexPort, Lang.T("Porta dell'API di SmartSDR (4992)", "SmartSDR API port (4992)", "Port der SmartSDR-API (4992)"));
             Desc(slice, Lang.T("La slice che si ascolta e accorda", "The slice that is heard and tuned", "Die Slice, die gehört und abgestimmt wird"));
             Desc(dax, Lang.T("Canale per audio e IQ dello skimmer", "Channel for audio and skimmer IQ", "Kanal für Audio und Skimmer-IQ"));
-            Desc(ftLink, Lang.T("Diretto: porta solo per noi. rigctld: radio condivisa con altri programmi", "Direct: port for us only. rigctld: radio shared with other programs", "Direkt: Schnittstelle nur für CWKey. rigctld: Gerät mit anderen Programmen teilen"));
+            Desc(ftLink, Lang.T("Diretto: porta solo per noi. rigctld: radio condivisa con altri programmi. Solo audio: decodifica accanto a N1MM & co., senza porta COM", "Direct: port for us only. rigctld: radio shared with other programs. Audio only: decodes next to N1MM & co., no COM port", "Direkt: Schnittstelle nur für CWKey. rigctld: Gerät mit anderen Programmen teilen. Nur Audio: dekodiert neben N1MM & Co. mit, ohne COM-Schnittstelle"));
+            Desc(n1mmOn, Lang.T("N1MM › Config › Broadcast Data › Radio (127.0.0.1:12060)", "N1MM › Config › Broadcast Data › Radio (127.0.0.1:12060)", "N1MM › Config › Broadcast Data › Radio (127.0.0.1:12060). Ohne: Frequenz von Hand über Band und Mausrad"));
             Desc(ftPort, Lang.T("«Enhanced COM Port» della radio", "The radio's \"Enhanced COM Port\"", "„Enhanced COM Port“ des Geräts für die Steuerung"));
             Desc(ftBaud, Lang.T("Deve essere uguale al menu 031 CAT RATE", "Must match menu 031 CAT RATE", "Muss zu Menü 031 CAT RATE passen"));
             Desc(rigHost, Lang.T("PC su cui gira rigctld", "PC running rigctld", "PC, auf dem rigctld läuft"));
@@ -975,6 +990,8 @@ namespace HfSunSdr.App
             {
                 s.Radio = radio.SelectedIndex switch { 1 => "flex", 2 => "ft991", _ => "sunsdr" };
                 s.YaesuLink = Math.Max(0, ftLink.SelectedIndex);
+                s.N1mmUdp = n1mmOn.IsChecked == true;
+                s.N1mmPort = (int)(n1mmPort.Value ?? 12060);
                 if (ftPort.SelectedItem is string fp) s.YaesuCatPort = fp;
                 s.YaesuBaud = ftBaud.SelectedItem is int fb ? fb : 38400;
                 s.RigctldHost = string.IsNullOrWhiteSpace(rigHost.Text) ? "127.0.0.1" : rigHost.Text.Trim();

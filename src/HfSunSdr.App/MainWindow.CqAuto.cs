@@ -118,6 +118,7 @@ namespace HfSunSdr.App
             if (!CqAllowedHere) { Flash(Lang.T("CQ automatico solo al livello 1 (⚙ › Macro)", "CQ automatic only on level 1 (⚙ › Macros)", "CQ-Automatik nur auf Ebene 1 (⚙ › Makros)"), 5); UpdateCqLook(); return; }
             if (string.IsNullOrWhiteSpace(_s.Macros[idx].Text)) { UpdateCqLook(); return; }
             if (t == null || !t.Ready) { Flash(Lang.T("Radio non collegata", "Radio not connected", "Funkgerät nicht verbunden"), 5, error: true); UpdateCqLook(); return; }
+            if (_s.AudioOnly) { Flash(Lang.T("Solo audio: CWKey non trasmette", "Audio only: CWKey does not transmit", "Nur Audio: CWKey sendet nicht"), 5); UpdateCqLook(); return; }
             _cqMacro = idx;
             _cqFreq = t.FreqA;
             _cqHeard.Clear();

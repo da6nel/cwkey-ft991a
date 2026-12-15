@@ -464,7 +464,10 @@ namespace HfSunSdr.App
             var contestKeys = BuildContestKeys();
             DockPanel.SetDock(contestKeys, Dock.Right);
             macroRow.Children.Add(bankSel); macroRow.Children.Add(contestKeys); macroRow.Children.Add(macros);
-            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo });
+            _audioOnlyBar = BuildAudioOnlyBar();
+            _sendRows = new Control[] { macroRow, txRow, _echo };
+            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo, _audioOnlyBar });
+            ApplyAudioOnly();
 
             var editor = new MacroEditor(_s) { IsVisible = false };
             editor.Changed += () => { RefreshMacros(); _dirty = true; };
@@ -674,8 +677,43 @@ namespace HfSunSdr.App
 
         private bool _dirty;
 
+        private Control _audioOnlyBar = null!;
+        private Control[] _sendRows = Array.Empty<Control>();
+
+        /// <summary>„Nur Audio“: blaue Leiste statt Makros, Texteingabe und Log QSO – CWKey dekodiert nur mit.</summary>
+        private Control BuildAudioOnlyBar()
+        {
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, VerticalAlignment = VerticalAlignment.Center };
+            line.Children.Add(new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(0x33, 0x1F, 0x6F, 0xEB)), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1),
+                Child = new TextBlock { Text = Lang.T("SOLO AUDIO", "AUDIO ONLY", "NUR AUDIO"), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x79, 0xC0, 0xFF)) },
+            });
+            line.Children.Add(new TextBlock
+            {
+                Text = Lang.T("CWKey decodifica soltanto. Trasmissione e log nell'altro programma (es. N1MM).", "CWKey only decodes. Sending and logging in the other program (e.g. N1MM).", "CWKey dekodiert nur mit. Senden und Loggen im anderen Programm (z. B. N1MM)."),
+                FontSize = 13, VerticalAlignment = VerticalAlignment.Center,
+            });
+            var b = new Border
+            {
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x81, 0xF7)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
+                Background = new SolidColorBrush(Color.FromArgb(0x14, 0x1F, 0x6F, 0xEB)), Padding = new Thickness(12, 8), Margin = new Thickness(0, 4, 0, 0),
+                Child = line, IsVisible = false,
+            };
+            ToolTip.SetTip(b, Lang.T("⚙ › Radio › Collegamento: «CAT diretto» o «rigctld» per trasmettere con CWKey", "⚙ › Radio › Connection: \"Direct CAT\" or \"rigctld\" to transmit with CWKey", "⚙ › Funkgerät › Verbindung: „CAT direkt“ oder „rigctld“, um mit CWKey zu senden"));
+            return b;
+        }
+
+        private void ApplyAudioOnly()
+        {
+            bool a = _s.AudioOnly;
+            if (_audioOnlyBar != null) _audioOnlyBar.IsVisible = a;
+            foreach (var c in _sendRows) c.IsVisible = !a;
+        }
+
         private void ApplySettings()
         {
+            ApplyAudioOnly();
             var rx = _engine.Receiver;
             rx.AutoTrack = _s.AutoTrack;
             rx.UseDeep = _s.UseDeep;
@@ -837,6 +875,7 @@ namespace HfSunSdr.App
             text = text.Trim();
             if (t == null || text.Length == 0) return;
             if (!t.Ready) { Log(Lang.T("Radio non collegata: niente trasmissione", "Radio not connected: nothing sent", "Funkgerät nicht verbunden: nichts gesendet")); return; }
+            if (_s.AudioOnly) { Log(Lang.T("Solo audio: CWKey non trasmette", "Audio only: CWKey does not transmit", "Nur Audio: CWKey sendet nicht – Senden im anderen Programm")); return; }
             if (!await LicenseGateAsync(text.Length > 24 ? text[..24] + "…" : text)) return;
             BeginTx(text);
             if (_sentWpm != _s.TxWpm || t.CwMacrosSpeed != _s.TxWpm)

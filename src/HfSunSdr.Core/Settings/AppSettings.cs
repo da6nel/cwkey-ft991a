@@ -25,8 +25,14 @@ namespace HfSunSdr.Settings
         /// <summary>Yaesu FT-991A (CAT direkt über COM oder über rigctld, Audio vom USB Audio CODEC).</summary>
         public bool IsYaesu => string.Equals(Radio, "ft991", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>FT-991A: 0 = CAT direkt über die COM-Schnittstelle, 1 = über Hamlib rigctld.</summary>
+        /// <summary>FT-991A: 0 = CAT direkt über die COM-Schnittstelle, 1 = über Hamlib rigctld, 2 = Nur Audio (kein CAT, kein Senden).</summary>
         public int YaesuLink { get; set; }
+        /// <summary>Nur Audio: RadioInfo von N1MM Logger+ per UDP mitlesen (Frequenz, Mode, sendet gerade).</summary>
+        public bool N1mmUdp { get; set; }
+        /// <summary>UDP-Port der N1MM-Rundsendung (Standard 12060).</summary>
+        public int N1mmPort { get; set; } = 12060;
+        /// <summary>Verbindungsart „Nur Audio“: CWKey dekodiert nur mit.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public bool AudioOnly => IsYaesu && YaesuLink == 2;
         /// <summary>FT-991A: COM-Schnittstelle für CAT («Enhanced COM Port») und Baudrate (Menü 031 CAT RATE).</summary>
         public string YaesuCatPort { get; set; } = "COM5";
         public int YaesuBaud { get; set; } = 38400;
@@ -98,7 +104,7 @@ namespace HfSunSdr.Settings
         /// <summary>Beim Beenden eine Sicherung anlegen (Dokumente › CWKey › Sicherungen, die letzten 10).</summary>
         public bool AutoBackup { get; set; } = true;
         /// <summary>Alle FT-991A-Einstellungen in einer Zeichenkette: ändert sie sich, wird neu verbunden.</summary>
-        public string YaesuSignature() => string.Join("|", YaesuLink, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw, YaesuAudioOut, YaesuToneLevel, YaesuEdgeMs);
+        public string YaesuSignature() => string.Join("|", YaesuLink, N1mmUdp, N1mmPort, YaesuCatPort, YaesuBaud, RigctldHost, RigctldPort, YaesuKeying, YaesuKeyPort, YaesuMemory, YaesuAudio, YaesuCwDirectFreq, YaesuAutoCw, YaesuAudioOut, YaesuToneLevel, YaesuEdgeMs);
 
         public string TciHost { get; set; } = "127.0.0.1";
         public int TciPort { get; set; } = 40001;
