@@ -306,13 +306,19 @@ namespace HfSunSdr.App
             _cluster = new ToggleButton { Content = "Cluster", IsChecked = s.ClusterOn, Padding = new Thickness(8, 2), FontSize = 11 };
             ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙", "Cluster an/aus: DX-Cluster-Rufzeichen (über Log4OM) hellblau ◆ auf dem Wasserfall, neben den dekodierten in Grün. Adresse und Port in ⚙"));
             _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
+            // Punkt/Strich unter den Buchstaben im Wasserfall (0.9.8)
+            _wf.ShowMorse = s.MorseBarsOn;
+            var morse = new ToggleButton { Content = "·–", IsChecked = s.MorseBarsOn, Padding = new Thickness(8, 2), FontSize = 11, FontFamily = Ui.DaMono };
+            ToolTip.SetTip(morse, Lang.T("Punto e linea sotto le lettere della cascata: barra corta = punto, lunga = linea. Così si vede quello che si sente",
+                "Dot and dash under the letters in the waterfall: short bar = dot, long bar = dash. So you see what you hear",
+                "Punkt und Strich unter den Buchstaben im Wasserfall: kurzer Balken = Punkt, langer = Strich. So siehst du, was du hörst"));
             var rec = new Button { Content = "● Rec", Padding = new Thickness(8, 2), FontSize = 11, Foreground = Brushes.IndianRed };
             ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well", $"Speichert die letzte Minute Audio als WAV-Datei (Dokumente › {HfSunSdr.Brand.Name}): schick sie, wenn etwas schlecht dekodiert wird"));
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
             var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
-            tools.Children.AddRange(new Control[] { whiteLabel, _white, _cluster, _afc, rec, clear });
+            tools.Children.AddRange(new Control[] { whiteLabel, _white, morse, _cluster, _afc, rec, clear });
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = Brushes.Transparent, MinHeight = 5, Cursor = new Cursor(StandardCursorType.SizeNorthSouth) };
@@ -325,6 +331,19 @@ namespace HfSunSdr.App
             dp.RowDefinitions[0].MinHeight = 60;
             dp.RowDefinitions[3].MinHeight = 40;
             split.DragCompleted += (_, _) => { _s.WaterfallHeight = Math.Round(dp.RowDefinitions[0].ActualHeight); _dirty = true; };
+            // Balken an/aus: die Buchstabenzeile wird 12 px höher bzw. niedriger, der Wasserfall selbst bleibt gleich groß
+            morse.Click += (_, _) =>
+            {
+                bool on = morse.IsChecked == true;
+                if (on == _s.MorseBarsOn) return;
+                _s.MorseBarsOn = on; _wf.ShowMorse = on;
+                double cur = dp.RowDefinitions[0].ActualHeight > 0 ? dp.RowDefinitions[0].ActualHeight : _s.WaterfallHeight;
+                double next = Math.Max(60, cur + (on ? 12 : -12));
+                dp.RowDefinitions[0].Height = new GridLength(next);
+                _s.WaterfallHeight = Math.Round(next);
+                _dirty = true;
+                _wf.InvalidateVisual();
+            };
             // pulsanti su un rigo loro, sopra il testo: non lo coprono più
             // dekodierter Text als Karte: Kopfzeile mit Titel und Werkzeugen, darunter der Text
             var rxGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
@@ -422,7 +441,8 @@ namespace HfSunSdr.App
             _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
             Hint(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Sendetempo in WPM (Mausrad oder Pfeiltasten)"));
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
-            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign", "Rufzeichen"), Text = s.Call, Width = 86, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign", "Rufzeichen"), Text = s.Call, Width = 102, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _call.InnerRightContent = BuildCallClear();
             _call.TextChanged += (_, _) =>
             {
                 string c = (_call.Text ?? "").Trim().ToUpperInvariant();
@@ -432,9 +452,10 @@ namespace HfSunSdr.App
                 _s.Call = c;
                 CallEdited(fresh);
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
+                if (_callClear != null) _callClear.IsVisible = c.Length > 0;
             };
             var log = new Button { Content = KeyLabel("Log QSO", Lang.T("Ctrl ↵", "Ctrl ↵", "Strg ↵"), Color.FromRgb(0x1A, 0x6A, 0x2F)), Padding = new Thickness(10, 2), Background = Ui.B(Ui.GoodFill), BorderBrush = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
-            Hint(log, Lang.T("Log QSO: ADIF a Log4OM (UDP), file .adi, QRZ e Club Log se accesi · Ctrl + Invio", "Log QSO: ADIF to Log4OM (UDP), .adi file, QRZ and Club Log if enabled · Ctrl + Enter", "Log QSO: ADIF an Log4OM (UDP), .adi-Datei, QRZ und Club Log, falls eingeschaltet · Strg + Enter"));
+            Hint(log, Lang.T("Log QSO: ADIF a Log4OM (UDP), file .adi, QRZ e HRDLog se accesi · Ctrl + Invio", "Log QSO: ADIF to Log4OM (UDP), .adi file, QRZ and HRDLog if enabled · Ctrl + Enter", "Log QSO: ADIF an Log4OM (UDP), .adi-Datei, QRZ und HRDLog, falls eingeschaltet · Strg + Enter"));
             log.Click += (_, _) => LogQso();
             var stop = new Button { Content = KeyLabel("Stop", "Esc", Color.FromRgb(0x8E, 0x2A, 0x2D)), Padding = new Thickness(10, 2), Background = Ui.B(Ui.BadFill), BorderBrush = Ui.B(Ui.BadFill), Foreground = Brushes.White };
             Hint(stop, Lang.T("Ferma la trasmissione · Esc", "Stops transmitting · Esc", "Senden abbrechen · Esc"));
@@ -1025,19 +1046,9 @@ namespace HfSunSdr.App
                 {
                     var (ok, msg) = await HfSunSdr.Logging.QrzLogbook.InsertAsync(_s.QrzApiKey, rec);
                     Log("QRZ.com: " + (ok ? msg : Lang.T("rifiutato: ", "refused: ", "abgelehnt: ") + msg));
-                    up.Qrz = ok ? "ok" : "fail"; up.QrzMsg = ok ? "" : HfSunSdr.Logging.ClubLog.QrzReason(msg);
+                    up.Qrz = ok ? "ok" : "fail"; up.QrzMsg = ok ? "" : HfSunSdr.Logging.QrzLogbook.QrzReason(msg);
                     if (ok && msg.StartsWith("LOGID ", StringComparison.Ordinal)) up.QrzId = msg[6..].Trim();
-                    return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") : HfSunSdr.Logging.ClubLog.QrzReason(msg));
-                }));
-            if (_s.ClubLogOn)
-                jobs.Add(("Club Log", async () =>
-                {
-                    string call = string.IsNullOrWhiteSpace(_s.ClubLogCall) ? _s.MyCall : _s.ClubLogCall;
-                    var (ok, msg, auth) = await HfSunSdr.Logging.ClubLog.UploadAsync(_s.ClubLogEmail, _s.ClubLogPassword, call, _s.ClubLogApiKey, rec);
-                    Log("Club Log: " + msg);
-                    if (auth) msg += Lang.T(" – controlla i dati in ⚙", " – check the details in ⚙", " – Zugangsdaten in ⚙ prüfen");
-                    up.Cl = ok ? "ok" : "fail"; up.ClMsg = ok ? "" : msg;
-                    return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") + (msg == "OK" ? "" : $" ({msg})") : msg);
+                    return (ok, ok ? Lang.T("caricato", "uploaded", "hochgeladen") : HfSunSdr.Logging.QrzLogbook.QrzReason(msg));
                 }));
             if (_s.HrdLogOn)
                 jobs.Add(("HRDLog", async () =>

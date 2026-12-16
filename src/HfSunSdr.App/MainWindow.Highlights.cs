@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HfSunSdr.Logging;
@@ -507,6 +508,40 @@ namespace HfSunSdr.App
         private void ShowRecent() => _assist.SetRecent(_recent.Take(QsoAssistant.RecentMax));
 
         /// <summary>Rufzeichen geändert: nach kurzer Pause Assistent füllen (beim Tippen nicht bei jedem Buchstaben).</summary>
+        // ✕ im Rufzeichenfeld (0.9.8): leert das Feld und setzt den QSO-Assistenten zurück
+        private Border? _callClear;
+        private static readonly IBrush ClearBg = new SolidColorBrush(Color.FromRgb(0x30, 0x36, 0x3D));
+        private static readonly IBrush ClearHot = new SolidColorBrush(Color.FromRgb(0xDA, 0x36, 0x33));
+
+        private Control BuildCallClear()
+        {
+            var x = new TextBlock { Text = "✕", FontSize = 10, Foreground = Ui.B(Ui.Text), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            _callClear = new Border
+            {
+                Width = 16, Height = 16, CornerRadius = new CornerRadius(8), Background = ClearBg, Child = x,
+                Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand),
+                IsVisible = !string.IsNullOrWhiteSpace(_s.Call),
+            };
+            ToolTip.SetTip(_callClear, Lang.T("Svuota nominativo e assistente QSO", "Clear callsign and QSO assistant", "Rufzeichen und QSO-Assistent leeren"));
+            _callClear.PointerEntered += (_, _) => { _callClear.Background = ClearHot; x.Foreground = Brushes.White; };
+            _callClear.PointerExited += (_, _) => { _callClear.Background = ClearBg; x.Foreground = Ui.B(Ui.Text); };
+            _callClear.PointerPressed += (_, e) => { e.Handled = true; ClearCallAndAssistant(); };
+            return _callClear;
+        }
+
+        private void ClearCallAndAssistant()
+        {
+            _call.Text = "";
+            _s.Call = "";
+            _qsoText.Clear();
+            _assistCall = "";
+            _callLookupAt = DateTime.MaxValue;
+            _assist.Clear(QrzActive);
+            _chipsDirty = true;
+            if (_callClear != null) { _callClear.IsVisible = false; _callClear.Background = ClearBg; }
+            _call.Focus();
+        }
+
         private void CallEdited(bool fresh)
         {
             if (fresh)
@@ -607,7 +642,7 @@ namespace HfSunSdr.App
             long hz = q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz;
             string band = Adif.Band(hz);
             _adif.Add(new LoggedQso(q.Call, band, q.StartUtc, q.Name));
-            static string Short(string n) => n switch { "QRZ.com" => "QRZ", "Club Log" => "CL", "Log4OM" => "L4OM", _ => n };
+            static string Short(string n) => n switch { "QRZ.com" => "QRZ", "Log4OM" => "L4OM", _ => n };
             string status = results.Count == 0 ? Lang.T("file ✓", "file ✓", "Datei ✓") : string.Join(" ", results.Select(r => Short(r.name) + (r.ok ? " ✓" : " ✗")));
             _recent.Insert(0, (q.StartUtc, q.Call, PrettyBand(band), status, results.All(r => r.ok)));
             if (_recent.Count > 20) _recent.RemoveAt(_recent.Count - 1);

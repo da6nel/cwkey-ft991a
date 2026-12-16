@@ -54,6 +54,7 @@ namespace HfSunSdr.Yaesu
         public int Preamp { get; private set; }
         public int PowerW { get; private set; } = -1;
         public int MaxPowerW => YaesuCat.MaxPowerW(FreqA);
+        public int RfGain { get; private set; } = -1;
         public bool Tuning { get; private set; }
         public double LastTuneSwr { get; private set; } = double.NaN;
         private DateTime _tuneStart, _tuneTxSeen;
@@ -174,7 +175,7 @@ namespace HfSunSdr.Yaesu
                     if (Trx) q += "RM4;RM5;RM6;";
                     if (tick % 5 == 0) q += "FB;FT;KS;KP;BI;XT;";
                     // Geräteleiste: Filter, NB, DNR, Notch, ATT, Vorverstärker, Leistung (jede Sekunde, versetzt)
-                    if (tick % 5 == 2 && !Trx) q += "SH0;NA0;NB0;NR0;BC0;RA0;PA0;PC;";
+                    if (tick % 5 == 2 && !Trx) q += "SH0;NA0;NB0;NR0;BC0;RA0;PA0;PC;RG0;";
                     if (Tuning) { q += "AC;"; TuneWatch(); }
                     if (!Ready && tick % 10 == 0) q += "ID;";
                     if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen"));
@@ -281,6 +282,10 @@ namespace HfSunSdr.Yaesu
                 case "PA":
                     if (arg.Length >= 2 && arg[1] >= '0' && arg[1] <= '2') { int v = arg[1] - '0'; if (v != Preamp) { Preamp = v; changed = true; } }
                     break;
+                case "RG":
+                    // RG0nnn: P1 fest 0, dann 000–255
+                    if (arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1), out int rg) && rg != RfGain) { RfGain = Math.Clamp(rg, 0, 255); changed = true; }
+                    break;
                 case "PC":
                     if (YaesuCat.TryInt(arg, out int pc) && pc != PowerW) { PowerW = pc; changed = true; }
                     break;
@@ -386,6 +391,13 @@ namespace HfSunSdr.Yaesu
             PowerW = Math.Clamp(watt, 5, MaxPowerW);
             Changed();
             return Do(YaesuCat.SetPower(watt, FreqA));
+        }
+
+        public Task<bool> SetRfGainAsync(int value)
+        {
+            RfGain = Math.Clamp(value, 0, 255);
+            Changed();
+            return Do(YaesuCat.SetRfGain(RfGain));
         }
 
         /// <summary>Tuner einschalten (AC001) und abstimmen (AC002). Ende: Senden fällt ab oder AC meldet „fertig“, spätestens nach 20 s.</summary>

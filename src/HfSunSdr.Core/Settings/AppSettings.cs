@@ -61,15 +61,6 @@ namespace HfSunSdr.Settings
         /// <summary>API-Schlüssel des QRZ.com-Logbuchs (Logbook › Settings).</summary>
         public string QrzApiKey { get; set; } = "";
 
-        /// <summary>Club Log: jedes geloggte QSO in Echtzeit hochladen (realtime.php).</summary>
-        public bool ClubLogOn { get; set; }
-        public string ClubLogEmail { get; set; } = "";
-        /// <summary>Anwendungspasswort von Club Log (nicht das Login-Passwort).</summary>
-        public string ClubLogPassword { get; set; } = "";
-        /// <summary>Rufzeichen des Club-Log-Logs; leer = eigenes Rufzeichen.</summary>
-        public string ClubLogCall { get; set; } = "";
-        /// <summary>API-Schlüssel der Anwendung (vom Club-Log-Helpdesk).</summary>
-        public string ClubLogApiKey { get; set; } = "";
         /// <summary>Nach dem Loggen eine Leiste mit dem Ergebnis der Uploads zeigen.</summary>
         public bool LogInfoOn { get; set; } = true;
         /// <summary>Rufzeichen über den XML-Dienst von QRZ.com nachschlagen (Name, QTH, Locator).</summary>
@@ -89,6 +80,8 @@ namespace HfSunSdr.Settings
         /// <summary>Filterbreite (Hz) und Sendeleistung (W) je Band, beim Bandwechsel wiederhergestellt (0.9.7).</summary>
         public Dictionary<string, int> BandFilter { get; set; } = new();
         public Dictionary<string, int> BandPower { get; set; } = new();
+        /// <summary>RF GAIN (0–255) je Band (0.9.8).</summary>
+        public Dictionary<string, int> BandRfGain { get; set; } = new();
         /// <summary>Zeugnisklasse für den Lizenzwächter: "A", "E", "N" oder leer (nicht gewählt, nichts wird geprüft).</summary>
         public string LicenseClass { get; set; } = "";
         /// <summary>Außerhalb der Freigabe: 0 = nur anzeigen, 1 = warnen (Senden auf Nachfrage), 2 = Senden sperren.</summary>
@@ -140,14 +133,14 @@ namespace HfSunSdr.Settings
         /// <summary>Bianco dei segnali forti nella cascata (0 = niente bianco, i picchi restano verdi; 100 = fino al bianco).</summary>
         public double WaterfallWhite { get; set; } = 40;
         /// <summary>Altezza della cascata in punti (si trascina il bordo sotto la cascata).</summary>
-        public double WaterfallHeight { get; set; } = 110;
+        public double WaterfallHeight { get; set; } = 122;
         /// <summary>Ingrandimento dell'interfaccia (1 = 100 %); 0 = automatico secondo lo schermo.</summary>
         public double UiScale { get; set; }
         /// <summary>Frequenza del flusso IQ per lo skimmer: 48000, 96000 o 192000.</summary>
         public int IqRate { get; set; } = 96000;
         public double SkimmerDetectDb { get; set; } = 5;
         /// <summary>Versione delle impostazioni salvate (per aggiornare i valori predefiniti cambiati).</summary>
-        public int SettingsVersion { get; set; } = 5;
+        public int SettingsVersion { get; set; } = 6;
         public bool SkimmerMirror { get; set; }
         /// <summary>Dove si vedono i nominativi decodificati: 0 solo SunKey, 1 solo ExpertSDR3 (SPOT), 2 entrambi.</summary>
         public int SpotsWhere { get; set; } = ShowBoth;
@@ -187,6 +180,8 @@ namespace HfSunSdr.Settings
         public bool XitOn { get; set; }
         /// <summary>Spot del DX cluster (di solito il server cluster interno di Log4OM) sulla cascata e sulla striscia.</summary>
         public bool ClusterOn { get; set; } = true;
+        /// <summary>Unter den Buchstaben im Wasserfall Punkt und Strich als kurze und lange Balken zeigen (0.9.8).</summary>
+        public bool MorseBarsOn { get; set; } = true;
         public string ClusterHost { get; set; } = "127.0.0.1";
         public int ClusterPort { get; set; } = 7373;
         /// <summary>All'avvio controlla su GitHub se c'è una versione nuova.</summary>
@@ -434,6 +429,12 @@ namespace HfSunSdr.Settings
                     s.Macros[8 + i] = def[8 + i];
                 }
                 s.SettingsVersion = 5;
+            }
+            if (s.SettingsVersion < 6)
+            {
+                // 0.9.8: Punkt/Strich-Balken unter den Buchstaben brauchen 12 px; der Wasserfall selbst bleibt gleich groß
+                if (s.MorseBarsOn) s.WaterfallHeight += 12;
+                s.SettingsVersion = 6;
             }
             s.MacroBank = Math.Clamp(s.MacroBank, 0, BankCount - 1);
             s.ContestNr = Math.Max(1, s.ContestNr);

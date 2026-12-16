@@ -331,6 +331,13 @@ namespace HfSunSdr.Yaesu
         public static int MaxPowerW(long hz) => hz >= 100_000_000 ? 50 : 100;
 
         /// <summary>«PC050;» – Leistung 5…100 W (auf 2 m/70 cm höchstens 50 W).</summary>
+        /// <summary>RF GAIN setzen: RG0 + 000–255.</summary>
+        public static string SetRfGain(int value) => "RG0" + Math.Clamp(value, 0, 255).ToString("D3", CultureInfo.InvariantCulture) + ";";
+
+        /// <summary>RF GAIN in Prozent (0–100) und zurück (0–255).</summary>
+        public static int RfPercent(int raw) => raw < 0 ? -1 : (int)Math.Round(Math.Clamp(raw, 0, 255) * 100 / 255.0);
+        public static int RfRaw(int percent) => (int)Math.Round(Math.Clamp(percent, 0, 100) * 255 / 100.0);
+
         public static string SetPower(int watt, long hz) => "PC" + Math.Clamp(watt, 5, MaxPowerW(hz)).ToString("D3", CultureInfo.InvariantCulture) + ";";
     }
 }

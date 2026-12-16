@@ -34,7 +34,7 @@ namespace HfSunSdr.Tests
             var s = AppSettings.Load(path);
             File.Delete(path);
             Assert.Equal(24, s.Macros.Count);
-            Assert.Equal(5, s.SettingsVersion);
+            Assert.Equal(6, s.SettingsVersion);
             Assert.Contains(s.LegacyShiftMacros, m => m.Text == "MEIN EIGENER TEXT");
             Assert.DoesNotContain(s.LegacyShiftMacros, m => m.Text == "TEST {MYCALL} {MYCALL}");
             Assert.Contains("{GM}", s.Macros[8].Text);

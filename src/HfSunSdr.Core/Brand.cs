@@ -26,7 +26,7 @@ namespace HfSunSdr
         public const string SettingsFolder = "HF-Sun-SDR";
         public const string AdiFile = "cwkey.adi";
 #endif
-        /// <summary>Weiterentwicklung dieser Fassung (FT-991A, QRZ.com, Club Log, deutsche Oberfläche): DA6NEL, 2026.</summary>
+        /// <summary>Weiterentwicklung dieser Fassung (FT-991A, QRZ.com, HRDLog, deutsche Oberfläche): DA6NEL, 2026.</summary>
         public const string Editor = "DA6NEL";
         public const string Edition = "FT-991A Edition";
         /// <summary>Cartella in Documenti (registrazioni, log ADIF, MASTER.SCP scaricato).</summary>

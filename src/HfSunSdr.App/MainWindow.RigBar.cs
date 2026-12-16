@@ -1,5 +1,5 @@
 // CWKey FT-991A Edition (DA6NEL) — Geräteleiste rechts in der Kopfzeile (bei schmalem Fenster darunter): Filter, NB, DNR,
-// Notch, ATT, Vorverstärker, Sendeleistung und TUNE; dazu der Knopf „Logbuch“ oben rechts
+// Notch, ATT, Vorverstärker, RF GAIN, Sendeleistung und TUNE; dazu der Knopf „Logbuch“ oben rechts
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
@@ -36,6 +36,13 @@ namespace HfSunSdr.App
         private bool _rigUpdating, _wasTuning;
         private double _lastTuneSwr = double.NaN;
         private DispatcherTimer? _pwrTimer;
+        // RF GAIN: Knopf „RF 80 % ⌄“, Klick öffnet einen kleinen Regler, Mausrad ±5 %
+        private Button _rfBtn = null!;
+        private TextBlock _rfText = null!, _rfValue = null!;
+        private Slider _rf = null!;
+        private DateTime _rfUserAt = DateTime.MinValue;
+        private DispatcherTimer? _rfTimer;
+        private static readonly IBrush RfFg = new SolidColorBrush(Color.FromRgb(0x7E, 0xE7, 0x87));
 
         private static readonly IBrush TogOnBg = new SolidColorBrush(Color.FromArgb(0x2E, 0x2F, 0x81, 0xF7));
         private static readonly IBrush TogOnLine = new SolidColorBrush(Color.FromRgb(0x2F, 0x81, 0xF7));
@@ -109,6 +116,8 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_preBtn, Lang.T("Preamplificatore, ogni clic passa al successivo: IPO (senza) → AMP1 → AMP2", "Preamp, each click moves on: IPO (none) → AMP1 → AMP2", "Vorverstärker, jeder Klick schaltet weiter: IPO (ohne) → AMP1 → AMP2"));
             _preBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetPreampAsync((rc.Preamp + 1) % 3); UpdateRigBar(); };
 
+            BuildRfButton();
+
             _pwr = new Slider { Minimum = 5, Maximum = 100, Value = 100, TickFrequency = 5, IsSnapToTickEnabled = true, Width = 84, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -8) };
             _pwrText = new TextBlock { Text = "— W", FontFamily = Ui.DaMono, FontSize = 13, Width = 46, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
             _pwrMax = new TextBlock { FontSize = 10, Foreground = WarnFg, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
@@ -135,7 +144,7 @@ namespace HfSunSdr.App
             _tuneBtn.Click += (_, _) => StartTune();
 
             _rigStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-            _rigStrip.Children.AddRange(new Control[] { _fltBtn, _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn, pwrBox, _tuneBtn });
+            _rigStrip.Children.AddRange(new Control[] { _fltBtn, _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn, _rfBtn, pwrBox, _tuneBtn });
             _rigHead = new Border { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
             _rigBar = new Border
             {
@@ -144,6 +153,69 @@ namespace HfSunSdr.App
             };
             _rigBar.Child = _rigStrip;
             return _rigBar;
+        }
+
+        /// <summary>RF GAIN: Knopf mit Prozentwert, Klick öffnet den Regler, Mausrad auf dem Knopf ±5 % (0.9.8).</summary>
+        private void BuildRfButton()
+        {
+            _rfText = new TextBlock { Text = "—", FontFamily = Ui.DaMono, Foreground = RfFg, VerticalAlignment = VerticalAlignment.Center };
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            content.Children.Add(new TextBlock { Text = "RF", VerticalAlignment = VerticalAlignment.Center });
+            content.Children.Add(_rfText);
+            content.Children.Add(new TextBlock { Text = "⌄", FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) });
+            _rfBtn = BarButton("", false);
+            _rfBtn.Content = content;
+            _rfBtn.Foreground = Ui.B(Ui.Text);
+            ToolTip.SetTip(_rfBtn, Lang.T("RF GAIN, guadagno del ricevitore (CAT RG): clic per il regolatore, rotella ±5 %. Con molto rumore abbassare un po'",
+                "RF GAIN, receiver gain (CAT RG): click for the slider, wheel ±5 %. Turn it down a little when there is a lot of noise",
+                "RF GAIN, Eingangsverstärkung des Empfängers (CAT RG): Klick öffnet den Regler, Mausrad ±5 %. Bei starkem Rauschen etwas zurücknehmen"));
+
+            _rf = new Slider { Minimum = 0, Maximum = 100, Value = 100, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 190, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -8) };
+            _rfValue = new TextBlock { Text = "— %", FontFamily = Ui.DaMono, FontSize = 16, Width = 52, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            _rf.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != Slider.ValueProperty || _rigUpdating) return;
+                SetRfShown((int)_rf.Value);
+                QueueRf();
+            };
+            var full = new Button { Content = Lang.T("Pieno (100 %)", "Full (100 %)", "Voll (100 %)"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0 };
+            full.Click += (_, _) => { _rf.Value = 100; };
+            var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            head.Children.Add(new TextBlock { Text = "RF GAIN", FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
+            head.Children.Add(new TextBlock { Text = Lang.T("Guadagno del ricevitore", "Receiver gain", "Eingangsverstärkung des Empfängers"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+            row.Children.Add(new TextBlock { Text = "0", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(_rf);
+            row.Children.Add(new TextBlock { Text = "100", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(_rfValue);
+            var panel = new StackPanel { Spacing = 10, Margin = new Thickness(4), Width = 330 };
+            panel.Children.AddRange(new Control[] { head, row, full });
+            _rfBtn.Flyout = new Flyout { Content = panel, Placement = PlacementMode.BottomEdgeAlignedRight };
+            _rfBtn.PointerWheelChanged += (_, e) =>
+            {
+                e.Handled = true;
+                if (_engine.Tci is not IRigControls || _engine.Tci is { Trx: true }) return;
+                _rf.Value = Math.Clamp(_rf.Value + (e.Delta.Y > 0 ? 5 : -5), 0, 100);
+            };
+        }
+
+        private void SetRfShown(int percent)
+        {
+            _rfText.Text = percent < 0 ? "—" : $"{percent} %";
+            _rfValue.Text = percent < 0 ? "— %" : $"{percent} %";
+        }
+
+        private void QueueRf()
+        {
+            _rfUserAt = DateTime.UtcNow;
+            _rfTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, async (_, _) =>
+            {
+                _rfTimer!.Stop();
+                if (_engine.Tci is not IRigControls rc || _engine.Tci is not { Ready: true }) return;
+                await rc.SetRfGainAsync(HfSunSdr.Yaesu.YaesuCat.RfRaw((int)_rf.Value));
+                _rfUserAt = DateTime.UtcNow;
+            });
+            _rfTimer.Stop(); _rfTimer.Start();
         }
 
         /// <summary>Kopfzeile rechts: Platz für die Leiste (Zeile zwischen Kennzeichnung und Knöpfen).</summary>
@@ -214,7 +286,7 @@ namespace HfSunSdr.App
             var rc = t as IRigControls;
             bool show = RigShown();
             if (_rigHead.IsVisible != (show && _rigInHead) || _rigBar.IsVisible != (show && !_rigInHead)) PlaceRigBar();
-            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetTog(_dnrBtn, true); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); } return; }
+            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); SetTog(_dnrBtn, true); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); } return; }
             bool tx = t.Trx;
             int fw = rc.FilterHz;
             _fltText.Text = fw > 0 ? fw.ToString(CultureInfo.InvariantCulture) : "—";
@@ -222,7 +294,7 @@ namespace HfSunSdr.App
                 _fltItems[i].Header = (fw > 0 && Nearest(fw) == FilterSteps[i] ? "✓ " : "   ") + $"{FilterSteps[i]} Hz";
             _fltBtn.IsEnabled = !tx;
             SetTog(_nbBtn, rc.NoiseBlanker); SetTog(_dnrBtn, rc.NoiseReduction); SetTog(_notchBtn, rc.AutoNotch); SetTog(_attBtn, rc.Attenuator);
-            foreach (var b in new[] { _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn }) b.IsEnabled = !tx;
+            foreach (var b in new[] { _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn, _rfBtn }) b.IsEnabled = !tx;
             int pre = Math.Clamp(rc.Preamp, 0, 2);
             _preBtn.Content = pre == 0 ? "IPO" : pre == 1 ? "AMP1" : "AMP2";
             SetTog(_preBtn, pre > 0);
@@ -234,6 +306,13 @@ namespace HfSunSdr.App
             {
                 _pwr.Value = Math.Clamp(rc.PowerW, 5, rc.MaxPowerW);
                 _pwrText.Text = $"{rc.PowerW} W";
+            }
+            // RF GAIN: ebenso nicht überschreiben, solange der Regler gerade bewegt wird
+            if ((DateTime.UtcNow - _rfUserAt).TotalSeconds > 2)
+            {
+                int pct = HfSunSdr.Yaesu.YaesuCat.RfPercent(rc.RfGain);
+                if (pct >= 0) _rf.Value = pct;
+                SetRfShown(pct);
             }
             _rigUpdating = false;
             var c = License.Check(_s.LicenseClass, t.FreqA);

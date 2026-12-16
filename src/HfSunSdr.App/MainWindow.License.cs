@@ -132,7 +132,7 @@ namespace HfSunSdr.App
             _licInfo.Foreground = Ui.B(Ui.Muted);
         }
 
-        /// <summary>Neues Band: gemerkte Filterbreite und Leistung wiederherstellen, Leistung auf das Erlaubte begrenzen.</summary>
+        /// <summary>Neues Band: gemerkte Filterbreite, Leistung und RF GAIN wiederherstellen, Leistung auf das Erlaubte begrenzen.</summary>
         private async void OnBandChanged(Band b)
         {
             _bandChangedAt = DateTime.UtcNow;
@@ -149,11 +149,12 @@ namespace HfSunSdr.App
                     if (now > c.MaxW) { want = c.MaxW; Flash(Lang.T($"{b.Name}: potenza limitata a {c.MaxW} W (classe {c.ClassName})", $"{b.Name}: power limited to {c.MaxW} W (class {c.ClassName})", $"{b.Name}: Leistung auf {c.MaxW} W begrenzt (Klasse {c.ClassName})"), 5); }
                 }
                 if (want > 0 && want != rc.PowerW) await rc.SetPowerAsync(want);
+                if (_s.BandRfGain.TryGetValue(b.Name, out int rg) && rg >= 0 && rg != rc.RfGain) await rc.SetRfGainAsync(rg);
             }
             catch (Exception ex) { Log("Band: " + ex.Message); }
         }
 
-        /// <summary>Filter und Leistung des aktuellen Bands merken (nicht kurz nach einem Bandwechsel: das Gerät meldet dann noch die alten Werte).</summary>
+        /// <summary>Filter, Leistung und RF GAIN des aktuellen Bands merken (nicht kurz nach einem Bandwechsel: das Gerät meldet dann noch die alten Werte).</summary>
         private void RememberBandSettings()
         {
             if (_engine.Tci is not IRigControls rc || _engine.Tci is not { Ready: true, Trx: false } t) return;
@@ -163,6 +164,7 @@ namespace HfSunSdr.App
             bool dirty = false;
             if (rc.FilterHz > 0 && t.IsCw && (!_s.BandFilter.TryGetValue(b.Name, out int f) || f != rc.FilterHz)) { _s.BandFilter[b.Name] = rc.FilterHz; dirty = true; }
             if (rc.PowerW > 0 && (!_s.BandPower.TryGetValue(b.Name, out int p) || p != rc.PowerW)) { _s.BandPower[b.Name] = rc.PowerW; dirty = true; }
+            if (rc.RfGain >= 0 && (!_s.BandRfGain.TryGetValue(b.Name, out int g) || g != rc.RfGain)) { _s.BandRfGain[b.Name] = rc.RfGain; dirty = true; }
             if (dirty) _dirty = true;
         }
 

@@ -26,14 +26,14 @@ namespace HfSunSdr.Settings
 
     /// <summary>
     /// Eine Sicherung ist eine ZIP-Datei (*.cwkbak) mit settings.json (Einstellungen und Makros), log/… (die ADIF-Datei und
-    /// ihr Upload-Status), contest/… (Contest-Logbücher) und info.json. Zugangsdaten (QRZ, Club Log, HRDLog) werden nur
+    /// ihr Upload-Status), contest/… (Contest-Logbücher) und info.json. Zugangsdaten (QRZ, HRDLog) werden nur
     /// mitgenommen, wenn das gewünscht ist; sonst sind die Felder in der Sicherung leer.
     /// </summary>
     public static class Backup
     {
         public const string Extension = "cwkbak";
         private static readonly JsonSerializerOptions Opts = new() { WriteIndented = true, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
-        private static readonly string[] Secrets = { "QrzApiKey", "QrzPassword", "ClubLogPassword", "ClubLogApiKey", "HrdLogCode" };
+        private static readonly string[] Secrets = { "QrzApiKey", "QrzPassword", "HrdLogCode" };
 
         public static string ContestFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Brand.DocsFolder, "Contest");
         public static string AutoFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Brand.DocsFolder, "Sicherungen");
@@ -114,8 +114,6 @@ namespace HfSunSdr.Settings
                 {
                     if (string.IsNullOrEmpty(restored.QrzApiKey)) restored.QrzApiKey = current.QrzApiKey;
                     if (string.IsNullOrEmpty(restored.QrzPassword)) restored.QrzPassword = current.QrzPassword;
-                    if (string.IsNullOrEmpty(restored.ClubLogPassword)) restored.ClubLogPassword = current.ClubLogPassword;
-                    if (string.IsNullOrEmpty(restored.ClubLogApiKey)) restored.ClubLogApiKey = current.ClubLogApiKey;
                     if (string.IsNullOrEmpty(restored.HrdLogCode)) restored.HrdLogCode = current.HrdLogCode;
                     // die Logdatei bleibt dort, wo sie auf diesem PC liegt
                     restored.LogFile = current.LogFile;
@@ -149,7 +147,7 @@ namespace HfSunSdr.Settings
                         try
                         {
                             var items = JsonSerializer.Deserialize<Dictionary<string, HfSunSdr.Logging.UploadInfo>>(ReadText(ue));
-                            if (items != null) foreach (var kv in items) if (!state.Has(kv.Key)) { var i = state.Get(kv.Key); i.Qrz = kv.Value.Qrz; i.QrzMsg = kv.Value.QrzMsg; i.QrzId = kv.Value.QrzId; i.Cl = kv.Value.Cl; i.ClMsg = kv.Value.ClMsg; i.Hrd = kv.Value.Hrd; i.HrdMsg = kv.Value.HrdMsg; }
+                            if (items != null) foreach (var kv in items) if (!state.Has(kv.Key)) { var i = state.Get(kv.Key); i.Qrz = kv.Value.Qrz; i.QrzMsg = kv.Value.QrzMsg; i.QrzId = kv.Value.QrzId; i.Hrd = kv.Value.Hrd; i.HrdMsg = kv.Value.HrdMsg; }
                         }
                         catch { }
                         state.Save();

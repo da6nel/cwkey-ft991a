@@ -50,6 +50,17 @@ namespace HfSunSdr.Morse
             ["SN"] = "...-.", ["KA"] = "-.-.-", ["HH"] = "........", ["BK"] = "-...-.-",
         };
 
+        /// <summary>Morsezeichen («.-») zu einem erkannten Buchstaben oder einer Abkürzung wie &lt;SK&gt;; leer, wenn unbekannt (0.9.8).</summary>
+        public static string SymbolsFor(string text)
+        {
+            string t = (text ?? "").Trim().ToUpperInvariant();
+            if (t.Length == 0) return "";
+            if (t.Length > 2 && t[0] == '<' && t[^1] == '>')
+                return Prosigns.TryGetValue(t[1..^1], out var p) ? p : "";
+            if (t.Length == 1 && Encode.TryGetValue(t[0], out var s)) return s;
+            return "";
+        }
+
         /// <summary>Testo → elementi Morse: «.» «-», « » tra i caratteri, « / » tra le parole. Accetta |SK| e &lt;SK&gt;.</summary>
         public static string ToSymbols(string text)
         {

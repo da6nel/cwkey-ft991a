@@ -37,7 +37,7 @@ public static class Design
     private static AppSettings Yaesu() => new()
     {
         Radio = "ft991", YaesuLink = 0, YaesuCatPort = "COM5", YaesuBaud = 38400, YaesuKeying = 3, YaesuAutoCw = 2,
-        MyCall = "DA6NEL", Name = "DANIEL", QrzOn = true, ClubLogOn = true, ClubLogEmail = "da6nel@example.org", ClubLogCall = "DA6NEL",
+        MyCall = "DA6NEL", Name = "DANIEL", QrzOn = true, HrdLogOn = true, HrdLogCall = "DA6NEL",
         CheckUpdates = false, UiScale = 1, Language = English ? "en" : "de",
     };
 
@@ -60,19 +60,30 @@ public static class Design
         }
         pw.Close();
 
+        // 0.9.8: Verbindungsart „Nur Audio“ (neben N1MM)
+        var sa = Yaesu();
+        sa.YaesuLink = 2; sa.N1mmUdp = true;
+        sa.LocalizeMacroNames();
+        var pa = new SettingsPanel(sa);
+        var paw = new Window { Width = 600, Height = 980, Content = pa };
+        paw.Show();
+        pa.SelectPage("radio");
+        Save(paw, dir, "settings-radio-nuraudio");
+        paw.Close();
+
         // Infoleiste: alles gut, Fehler, nur Datei
         var bar = new LogInfoBar();
         var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Ui.B(Ui.Bg), Padding = new Thickness(8), Child = bar } };
         bw.Show();
         bar.Start("OK2IT", "80 m · CW · 18:52 UTC");
         _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, "hochgeladen")));
-        _ = bar.RunAsync("Club Log", () => Task.FromResult((true, "hochgeladen")));
+        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, "hochgeladen")));
         bar.Finish();
         Save(bw, dir, "infobar-ok");
         bar.Start("VK2BJ", "80 m · CW · 19:05 UTC");
         _ = bar.RunAsync("Log4OM", () => Task.FromResult((true, "gesendet (UDP 2237)")));
         _ = bar.RunAsync("QRZ.com", () => Task.FromResult((false, "Duplikat")));
-        _ = bar.RunAsync("Club Log", () => Task.FromResult((false, "Anmeldung abgelehnt – Zugangsdaten in ⚙ prüfen")));
+        _ = bar.RunAsync("HRDLog", () => Task.FromResult((false, "Upload-Code abgelehnt – in ⚙ prüfen")));
         bar.Finish();
         Save(bw, dir, "infobar-error");
         bw.Close();
@@ -107,7 +118,7 @@ public static class Design
         var recent = (System.Collections.IList)typeof(MainWindow).GetField("_recent", bf)!.GetValue(w)!;
         var calls = new[] { "IN3GYO", "DF2IC", "G3PDH", "DF4DJ", "DJ1PQ", "OK1RR", "SP9KDA", "DL1ABC", "PA7RA", "IZ0JNY" };
         for (int i = 0; i < calls.Length; i++)
-            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ CL ✓" : "", true));
+            recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ HRD ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
         Save(w, dir, "main");
@@ -117,6 +128,17 @@ public static class Design
         w.Width = 1920; w.Height = 1040;
         Run(1);
         Save(w, dir, "v097-1920");
+        // 0.9.8: RF-GAIN-Regler aufgeklappt
+        try
+        {
+            var rfBtn = (Button)typeof(MainWindow).GetField("_rfBtn", bf)!.GetValue(w)!;
+            rfBtn.Flyout!.ShowAt(rfBtn);
+            Run(1);
+            Save(w, dir, "rf-gain");
+            rfBtn.Flyout.Hide();
+            Run(0.5);
+        }
+        catch (Exception ex) { Console.WriteLine("  rf-gain: " + ex.Message); }
         w.Width = 1400; w.Height = 820;
         Run(1);
         Save(w, dir, "v097-1400");

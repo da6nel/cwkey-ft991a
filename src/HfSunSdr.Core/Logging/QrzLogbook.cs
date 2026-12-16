@@ -19,6 +19,16 @@ namespace HfSunSdr.Logging
     public static class QrzLogbook
     {
         public const string Endpoint = "https://logbook.qrz.com/api";
+
+        /// <summary>Grund von QRZ.com kurz und verständlich.</summary>
+        public static string QrzReason(string reason)
+        {
+            string r = (reason ?? "").ToLowerInvariant();
+            if (r.Contains("duplicate")) return Lang.T("doppione", "duplicate", "Duplikat");
+            if (r.Contains("invalid api key") || r.Contains("access denied") || r.Contains("auth")) return Lang.T("chiave API non valida", "invalid API key", "API-Schlüssel ungültig");
+            if (r.Contains("subscription")) return Lang.T("serve un abbonamento QRZ", "QRZ subscription needed", "QRZ-Abo nötig");
+            return reason ?? "";
+        }
         private static readonly HttpClient Http = CreateClient();
 
         private static HttpClient CreateClient()
