@@ -286,7 +286,7 @@ namespace HfSunSdr.App
             var rc = t as IRigControls;
             bool show = RigShown();
             if (_rigHead.IsVisible != (show && _rigInHead) || _rigBar.IsVisible != (show && !_rigInHead)) PlaceRigBar();
-            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); SetTog(_dnrBtn, true); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); } return; }
+            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); _rigUpdating = true; _rf.Value = 80; _rigUpdating = false; SetTog(_dnrBtn, true); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); } return; }
             bool tx = t.Trx;
             int fw = rc.FilterHz;
             _fltText.Text = fw > 0 ? fw.ToString(CultureInfo.InvariantCulture) : "—";

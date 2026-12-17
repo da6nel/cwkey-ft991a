@@ -121,6 +121,9 @@ public static class Design
             recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ HRD ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
+        // 0.9.8: Buchstaben mit Punkt/Strich unter dem Wasserfall (der Decoder ist headless zu langsam, also vorgeben)
+        InjectLetters(w, "CQ CQ DE DL1ABC DL1ABC K");
+        Run(0.3);
         Save(w, dir, "main");
         // 0.9.7: Geräteleiste in der Kopfzeile (Full HD) und in eigener Zeile (schmaler)
         typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, true);
@@ -234,6 +237,23 @@ public static class Design
         w.Width = 1400; w.Height = 820;
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-settings-097");
+    }
+
+    /// <summary>Buchstaben gleichmäßig über die sichtbaren Sekunden des Wasserfalls verteilen.</summary>
+    private static void InjectLetters(MainWindow w, string text)
+    {
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var wf = (HWaterfall)typeof(MainWindow).GetField("_wf", bf)!.GetValue(w)!;
+        var times = (double[])typeof(HWaterfall).GetField("_times", bf)!.GetValue(wf)!;
+        int head = (int)typeof(HWaterfall).GetField("_head", bf)!.GetValue(wf)!;
+        double now = times[(head - 1 + times.Length) % times.Length];
+        double span = wf.Seconds * 0.92;
+        var list = new System.Collections.Generic.List<HfSunSdr.Dsp.DeepCwChar>();
+        for (int i = 0; i < text.Length; i++)
+            if (text[i] != ' ') list.Add(new HfSunSdr.Dsp.DeepCwChar(text[i].ToString(), now - span + span * (i + 0.5) / text.Length));
+        wf.ClearChars();
+        wf.AddChars(list);
+        wf.InvalidateVisual();
     }
 
     /// <summary>Kleines ADIF-Logbuch auf 80 m und 10 m, eins davon mit Fehlern (für „Export prüfen“).</summary>
