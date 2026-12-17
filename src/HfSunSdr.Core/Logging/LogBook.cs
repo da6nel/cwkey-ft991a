@@ -155,8 +155,6 @@ namespace HfSunSdr.Logging
         public string Qrz { get; set; } = "";
         public string QrzMsg { get; set; } = "";
         public string QrzId { get; set; } = "";
-        public string Cl { get; set; } = "";
-        public string ClMsg { get; set; } = "";
         public string Hrd { get; set; } = "";
         public string HrdMsg { get; set; } = "";
     }
@@ -208,7 +206,7 @@ namespace HfSunSdr.Logging
         }
 
         /// <summary>Wie viele QSOs bei mindestens einem Dienst fehlgeschlagen sind.</summary>
-        public int Failed() { lock (_lock) return Items.Values.Count(i => i.Qrz == "fail" || i.Cl == "fail" || i.Hrd == "fail"); }
+        public int Failed() { lock (_lock) return Items.Values.Count(i => i.Qrz == "fail" || i.Hrd == "fail"); }
     }
 
     /// <summary>Ein Hinweis aus der Prüfung vor dem Export.</summary>

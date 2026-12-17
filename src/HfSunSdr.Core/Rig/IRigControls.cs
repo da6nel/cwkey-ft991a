@@ -25,6 +25,8 @@ namespace HfSunSdr.Rig
         int PowerW { get; }
         /// <summary>Höchste Leistung des Geräts auf der aktuellen Frequenz (FT-991A: 100 W KW/6 m, 50 W 2 m/70 cm).</summary>
         int MaxPowerW { get; }
+        /// <summary>RF GAIN, Eingangsverstärkung des Empfängers: 0–255 (-1 = unbekannt). In CWKey als 0–100 % gezeigt.</summary>
+        int RfGain { get; }
         /// <summary>Der Antennentuner stimmt gerade ab.</summary>
         bool Tuning { get; }
         /// <summary>SWR am Ende der letzten Abstimmung (NaN = unbekannt).</summary>
@@ -37,6 +39,8 @@ namespace HfSunSdr.Rig
         Task<bool> SetAttenuatorAsync(bool on);
         Task<bool> SetPreampAsync(int level);
         Task<bool> SetPowerAsync(int watt);
+        /// <summary>RF GAIN setzen (0–255).</summary>
+        Task<bool> SetRfGainAsync(int value);
         /// <summary>Tuner einschalten und eine Abstimmung starten.</summary>
         Task<bool> StartTuneAsync();
     }

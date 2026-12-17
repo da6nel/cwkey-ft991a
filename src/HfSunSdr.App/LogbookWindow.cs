@@ -1,5 +1,5 @@
 // CWKey FT-991A Edition (DA6NEL) — Logbuch-Fenster: alle QSOs ansehen, bearbeiten, nachtragen, löschen, Upload-Status,
-// Änderungen an QRZ.com, Club Log und HRDLog weitergeben, vor dem Export prüfen
+// Änderungen an QRZ.com und HRDLog weitergeben, vor dem Export prüfen
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
@@ -55,7 +55,6 @@ namespace HfSunSdr.App
     /// <summary>Gibt Änderungen im Logbuch an die Online-Logbücher weiter.</summary>
     internal static class LogSync
     {
-        private static string ClubCall(AppSettings s) => string.IsNullOrWhiteSpace(s.ClubLogCall) ? s.MyCall : s.ClubLogCall;
         private static string HrdCall(AppSettings s) => string.IsNullOrWhiteSpace(s.HrdLogCall) ? s.MyCall : s.HrdLogCall;
 
         /// <summary>Neues oder (bei <paramref name="old"/>) geändertes QSO hochladen. Gibt eine kurze Meldung zurück.</summary>
@@ -69,23 +68,11 @@ namespace HfSunSdr.App
                 {
                     if (old != null && up.QrzId.Length > 0) await QrzLogbook.DeleteAsync(s.QrzApiKey, up.QrzId);
                     var (ok, msg) = await QrzLogbook.InsertAsync(s.QrzApiKey, rec, replace: true);
-                    up.Qrz = ok ? "ok" : "fail"; up.QrzMsg = ok ? "" : ClubLog.QrzReason(msg);
+                    up.Qrz = ok ? "ok" : "fail"; up.QrzMsg = ok ? "" : QrzLogbook.QrzReason(msg);
                     if (ok && msg.StartsWith("LOGID ", StringComparison.Ordinal)) up.QrzId = msg[6..].Trim();
                     parts.Add("QRZ " + (ok ? "✓" : "✕"));
                 }
                 catch (Exception ex) { up.Qrz = "fail"; up.QrzMsg = ex.Message; parts.Add("QRZ ✕"); }
-            }
-            if (s.ClubLogOn)
-            {
-                try
-                {
-                    if (old != null && up.Cl == "ok" && old.Key != e.Key)
-                        await ClubLog.DeleteAsync(s.ClubLogEmail, s.ClubLogPassword, ClubCall(s), s.ClubLogApiKey, old.Call, old.Utc, old.Band);
-                    var (ok, msg, _) = await ClubLog.UploadAsync(s.ClubLogEmail, s.ClubLogPassword, ClubCall(s), s.ClubLogApiKey, rec);
-                    up.Cl = ok ? "ok" : "fail"; up.ClMsg = ok ? "" : msg;
-                    parts.Add("CL " + (ok ? "✓" : "✕"));
-                }
-                catch (Exception ex) { up.Cl = "fail"; up.ClMsg = ex.Message; parts.Add("CL ✕"); }
             }
             if (s.HrdLogOn)
             {
@@ -108,10 +95,6 @@ namespace HfSunSdr.App
             if (s.QrzOn && up.QrzId.Length > 0)
             {
                 try { var (ok, _) = await QrzLogbook.DeleteAsync(s.QrzApiKey, up.QrzId); parts.Add("QRZ " + (ok ? "✓" : "✕")); } catch { parts.Add("QRZ ✕"); }
-            }
-            if (s.ClubLogOn && up.Cl == "ok")
-            {
-                try { var (ok, _) = await ClubLog.DeleteAsync(s.ClubLogEmail, s.ClubLogPassword, ClubCall(s), s.ClubLogApiKey, e.Call, e.Utc, e.Band); parts.Add("CL " + (ok ? "✓" : "✕")); } catch { parts.Add("CL ✕"); }
             }
             if (s.HrdLogOn && up.Hrd == "ok") parts.Add(Lang.T("HRDLog: cancellare a mano", "HRDLog: delete by hand", "HRDLog: bitte online löschen"));
             return string.Join(" · ", parts);
@@ -287,7 +270,6 @@ namespace HfSunSdr.App
             var info = _up.Has(e.Key) ? _up.Get(e.Key) : new UploadInfo();
             var chips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             chips.Children.Add(Chip("QRZ", _s.QrzOn || info.Qrz.Length > 0 ? info.Qrz : "", info.QrzMsg));
-            chips.Children.Add(Chip("CL", _s.ClubLogOn || info.Cl.Length > 0 ? info.Cl : "", info.ClMsg));
             chips.Children.Add(Chip("HRD", _s.HrdLogOn || info.Hrd.Length > 0 ? info.Hrd : "", info.HrdMsg));
             Grid.SetColumn(chips, 10);
             g.Children.Add(chips);
@@ -384,11 +366,10 @@ namespace HfSunSdr.App
                 _book.Save();
                 if (old != null) _up.Move(old.Key, now.Key);
                 var up = _up.Get(now.Key);
-                bool any = _s.QrzOn || _s.ClubLogOn || _s.HrdLogOn;
+                bool any = _s.QrzOn || _s.HrdLogOn;
                 if (any)
                 {
                     if (_s.QrzOn) up.Qrz = "pending";
-                    if (_s.ClubLogOn) up.Cl = "pending";
                     if (_s.HrdLogOn) up.Hrd = "pending";
                     Fill();
                     string r = await LogSync.UploadAsync(_s, up, now, old);
@@ -419,7 +400,7 @@ namespace HfSunSdr.App
 
         private async Task RetryFailedAsync()
         {
-            var failed = _book.Entries.Where(e => _up.Has(e.Key) && _up.Get(e.Key) is var u && (u.Qrz == "fail" || u.Cl == "fail" || u.Hrd == "fail")).ToList();
+            var failed = _book.Entries.Where(e => _up.Has(e.Key) && _up.Get(e.Key) is var u && (u.Qrz == "fail" || u.Hrd == "fail")).ToList();
             int done = 0;
             foreach (var e in failed)
             {
@@ -428,7 +409,7 @@ namespace HfSunSdr.App
                 var s2 = new AppSettings
                 {
                     QrzOn = _s.QrzOn && u.Qrz == "fail", QrzApiKey = _s.QrzApiKey,
-                    ClubLogOn = _s.ClubLogOn && u.Cl == "fail", ClubLogEmail = _s.ClubLogEmail, ClubLogPassword = _s.ClubLogPassword, ClubLogCall = _s.ClubLogCall, ClubLogApiKey = _s.ClubLogApiKey, MyCall = _s.MyCall,
+                    MyCall = _s.MyCall,
                     HrdLogOn = _s.HrdLogOn && u.Hrd == "fail", HrdLogCall = _s.HrdLogCall, HrdLogCode = _s.HrdLogCode,
                 };
                 await LogSync.UploadAsync(s2, u, e, null);
@@ -448,7 +429,7 @@ namespace HfSunSdr.App
             foreach (var e in vis.Take(1000))
                 _rows.Children.Add(_editing != null && ReferenceEquals(_editing, e) ? EditRow(e) : ViewRow(e));
             if (vis.Count > 1000) _rows.Children.Add(new TextBlock { Text = Lang.T($"… altri {vis.Count - 1000} (usa la ricerca)", $"… {vis.Count - 1000} more (use the search)", $"… {vis.Count - 1000} weitere (Suche benutzen)"), Foreground = Ui.B(Ui.Muted), Margin = new Thickness(12, 6) });
-            int failed = _book.Entries.Count(e => _up.Has(e.Key) && _up.Get(e.Key) is var u && (u.Qrz == "fail" || u.Cl == "fail" || u.Hrd == "fail"));
+            int failed = _book.Entries.Count(e => _up.Has(e.Key) && _up.Get(e.Key) is var u && (u.Qrz == "fail" || u.Hrd == "fail"));
             _retry.Content = Lang.T($"↻ Ricarica i falliti ({failed})", $"↻ Retry failed uploads ({failed})", $"↻ Fehlgeschlagene erneut hochladen ({failed})");
             _retry.IsEnabled = failed > 0;
             if (_status.Text is null or "") _status.Text = _file;

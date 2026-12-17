@@ -50,6 +50,7 @@ namespace HfSunSdr.Yaesu
         public int Preamp { get; private set; }
         public int PowerW { get; private set; } = -1;
         public int MaxPowerW => YaesuCat.MaxPowerW(FreqA);
+        public int RfGain { get; private set; } = -1;
         public bool Tuning { get; private set; }
         public double LastTuneSwr { get; private set; } = double.NaN;
 
@@ -249,6 +250,7 @@ namespace HfSunSdr.Yaesu
                     if (await GetFunc("ANF") is bool anf && anf != AutoNotch) { AutoNotch = anf; changed = true; }
                     if (await GetLevel("ATT") is double att && (att > 0) != Attenuator) { Attenuator = att > 0; changed = true; }
                     if (await GetLevel("PREAMP") is double pre) { int pa = pre <= 0 ? 0 : pre <= 10 ? 1 : 2; if (pa != Preamp) { Preamp = pa; changed = true; } }
+                    if (await GetLevel("RF") is double rg) { int v = (int)Math.Round(Math.Clamp(rg, 0, 1) * 255); if (v != RfGain) { RfGain = v; changed = true; } }
                     if (await GetLevel("RFPOWER") is double rf) { int w = (int)Math.Round(rf * MaxPowerW); if (w != PowerW) { PowerW = w; changed = true; } }
                 }
                 if (Tuning && (DateTime.UtcNow - _tuneStart).TotalSeconds > 2 && !Trx) { Tuning = false; changed = true; Write(Lang.T("Accordatore: fatto", "Tuner: done", "Tuner: fertig")); }
@@ -302,6 +304,12 @@ namespace HfSunSdr.Yaesu
         {
             PowerW = Math.Clamp(watt, 5, MaxPowerW); Changed();
             return Ok("set_level RFPOWER " + (PowerW / (double)MaxPowerW).ToString("0.00", CultureInfo.InvariantCulture));
+        }
+
+        public Task<bool> SetRfGainAsync(int value)
+        {
+            RfGain = Math.Clamp(value, 0, 255); Changed();
+            return Ok("set_level RF " + (RfGain / 255.0).ToString("0.00", CultureInfo.InvariantCulture));
         }
 
         public async Task<bool> StartTuneAsync()

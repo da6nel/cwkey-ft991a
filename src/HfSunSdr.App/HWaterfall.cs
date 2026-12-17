@@ -27,7 +27,11 @@ namespace HfSunSdr.App
     {
         public const double MinHz = 200, MaxHz = 1400;
         private const int Cap = 1000;              // colonne tenute (circa 21 s)
-        private const double LabelH = 20;
+        private const double LetterH = 20, BarsH = 12;
+        /// <summary>Unter jedem Buchstaben sein Morsezeichen als kurze (Punkt) und lange (Strich) Balken (0.9.8).</summary>
+        public bool ShowMorse { get; set; } = true;
+        private double LabelH => ShowMorse ? LetterH + BarsH : LetterH;
+        private static readonly IBrush BarBrush = new SolidColorBrush(Color.FromRgb(0x79, 0xC0, 0xFF));
         private readonly int _b0 = (int)(MinHz / Spectrum.BinHz), _b1 = (int)(MaxHz / Spectrum.BinHz);
         private int Bins => _b1 - _b0;
         private readonly float[] _db;              // colonna per colonna: [col * Bins + bin], dB sopra il rumore
@@ -252,7 +256,24 @@ namespace HfSunSdr.App
                     if (t < t0) continue;
                     double x = (t - t0) / Seconds * w;
                     var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, bold, 14, b);
-                    ctx.DrawText(ft, new Point(Math.Clamp(x - ft.Width / 2, 0, w - ft.Width), h + (LabelH - ft.Height) / 2));
+                    ctx.DrawText(ft, new Point(Math.Clamp(x - ft.Width / 2, 0, w - ft.Width), h + (LetterH - ft.Height) / 2));
+                    if (ShowMorse && ReferenceEquals(list, _chars)) Bars(text, x);
+                }
+            }
+            // Punkt = 3 px, Strich = 9 px (dreimal so lang, wie man es hört), 2 px Abstand
+            void Bars(string text, double x)
+            {
+                string sym = HfSunSdr.Morse.MorseCode.SymbolsFor(text);
+                if (sym.Length == 0) return;
+                double total = 0;
+                foreach (char c in sym) total += (c == '-' ? 9 : 3) + 2;
+                total -= 2;
+                double bx = Math.Clamp(x - total / 2, 0, Math.Max(0, w - total)), by = h + LetterH + 2;
+                foreach (char c in sym)
+                {
+                    double len = c == '-' ? 9 : 3;
+                    ctx.FillRectangle(BarBrush, new Rect(bx, by, len, 3), 1.5f);
+                    bx += len + 2;
                 }
             }
             Letters(_chars, white);

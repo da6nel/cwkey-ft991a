@@ -26,7 +26,7 @@ namespace HfSunSdr
         public const string SettingsFolder = "HF-Sun-SDR";
         public const string AdiFile = "cwkey.adi";
 #endif
-        /// <summary>Weiterentwicklung dieser Fassung (FT-991A, QRZ.com, Club Log, deutsche Oberfläche): DA6NEL, 2026.</summary>
+        /// <summary>Weiterentwicklung dieser Fassung (FT-991A, QRZ.com, HRDLog, deutsche Oberfläche): DA6NEL, 2026.</summary>
         public const string Editor = "DA6NEL";
         public const string Edition = "FT-991A Edition";
         /// <summary>Cartella in Documenti (registrazioni, log ADIF, MASTER.SCP scaricato).</summary>
@@ -50,9 +50,11 @@ namespace HfSunSdr
         public static volatile bool Yaesu;
         /// <summary>Bei Yaesu: Verbindung über rigctld statt direkt über die COM-Schnittstelle.</summary>
         public static volatile bool Rigctld;
+        /// <summary>Bei Yaesu: Verbindungsart „Nur Audio“ (kein CAT, kein Senden).</summary>
+        public static volatile bool AudioOnly;
         /// <summary>Il programma della radio su cui vanno gli spot: ExpertSDR3 o SmartSDR.</summary>
-        public static string RadioApp => Yaesu ? (Rigctld ? "rigctld" : "FT-991A") : Flex ? "SmartSDR" : "ExpertSDR3";
+        public static string RadioApp => Yaesu ? (AudioOnly ? "Audio" : Rigctld ? "rigctld" : "FT-991A") : Flex ? "SmartSDR" : "ExpertSDR3";
         /// <summary>Il collegamento con la radio: TCI o l'API di SmartSDR.</summary>
-        public static string Link => Yaesu ? (Rigctld ? "rigctld" : "CAT") : Flex ? "SmartSDR" : "TCI";
+        public static string Link => Yaesu ? (AudioOnly ? "AUDIO" : Rigctld ? "rigctld" : "CAT") : Flex ? "SmartSDR" : "TCI";
     }
 }

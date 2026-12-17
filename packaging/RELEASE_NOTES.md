@@ -21,6 +21,13 @@
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
 
+### Neu in 0.9.8
+- **Punkt und Strich unter den Buchstaben:** Unter jedem erkannten Buchstaben im Wasserfall steht sein Morsezeichen als kurze (Punkt) und lange (Strich) Balken, ein Strich dreimal so lang wie ein Punkt. So siehst du im Betrieb, was du hörst. Ein- und ausschalten mit dem Knopf **·–** in der Leiste „Dekodiert“.
+- **RF GAIN in der Geräteleiste:** Knopf **„RF 80 % ⌄“** öffnet einen Regler für die Eingangsverstärkung des Empfängers (CAT RG, 0–100 %), Mausrad auf dem Knopf ±5 %. Bei starkem Rauschen etwas zurücknehmen. Drehst du am Gerät, folgt die Anzeige; der Wert wird je Band gemerkt.
+- **✕ im Rufzeichenfeld:** leert das Rufzeichen und setzt den QSO-Assistenten zurück (Name, QTH, RST, frühere QSOs). Danach steht die Schreibmarke gleich wieder im Feld.
+- **Verbindungsart „Nur Audio“** (⚙ › Funkgerät › Verbindung) für den Betrieb neben N1MM Logger+ oder einem anderen Programm, das CAT und Tastung hält: CWKey öffnet keine COM-Schnittstelle und sendet nie, es dekodiert nur mit. Makros, Texteingabe und Log QSO sind dann ausgeblendet. Wahlweise übernimmt CWKey Frequenz, Mode und „sendet gerade“ aus der N1MM-Rundsendung (N1MM: *Broadcast Data › Radio*, `127.0.0.1:12060`).
+- **Club Log entfernt:** Der Upload zu Club Log und die zugehörigen Einstellungen sind nicht mehr enthalten. Gespeicherte Club-Log-Zugangsdaten werden beim ersten Speichern der Einstellungen gelöscht. QRZ.com, HRDLog.net, Log4OM und die ADIF-Datei bleiben wie bisher.
+
 ### Neu in 0.9.7
 - **Lizenzwächter (⚙ › Operator › Lizenz):** Zeugnisklasse A, E oder N wählen (AFuV Anlage 1, Stand 2024). Im Band-Feld steht dann z. B. „KLASSE E ✓ · max. 100 W PEP“, nicht freigegebene Bänder sind in der Bandauswahl gesperrt. Senden auf einer gesperrten Frequenz geht nicht raus (oder fragt nach, je nach Einstellung); gilt für Makros, Texteingabe, CQ-Automatik und TUNE. Ist die Leistung höher als erlaubt, erscheint „→ 75 W“ zum Anklicken.
 - **Geräteleiste in der Kopfzeile** (FT-991A über CAT oder rigctld): „FILTER 3000 ⌄“ (Auswahl 3000 / 1200 / 500 / 300 / 200 Hz, Mausrad schaltet weiter), NB, DNR, NOTCH, ATT, Vorverstärker als ein Knopf (IPO → AMP1 → AMP2), kleiner Leistungsregler (auch mit Mausrad ±5 W) und **⚡ TUNE** (Strg + T) für den eingebauten Tuner, danach „✓ SWR …“. Bei schmalem Fenster rutscht die Leiste in eine eigene Zeile. Ausblenden: ⚙ › Anzeige.

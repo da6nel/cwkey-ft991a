@@ -1,4 +1,4 @@
-// CWKey FT-991A Edition (DA6NEL) — Knopf „Verbindung prüfen“ in ⚙ › Logbuch: Zugangsdaten für QRZ.com, Club Log und
+// CWKey FT-991A Edition (DA6NEL) — Knopf „Verbindung prüfen“ in ⚙ › Logbuch: Zugangsdaten für QRZ.com und
 // HRDLog.net prüfen, ohne ein QSO hochzuladen
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -19,7 +19,7 @@ namespace HfSunSdr.Logging
 
     /// <summary>
     /// Prüft Zugangsdaten mit Abfragen, die im Logbuch nichts ändern:
-    /// QRZ-Logbuch ACTION=STATUS, QRZ-XML Anmeldung, Club Log getmatches.php (nur lesen).
+    /// QRZ-Logbuch ACTION=STATUS, QRZ-XML Anmeldung.
     /// HRDLog kennt keine reine Prüfung: dort wird ein leerer Eintrag geschickt, der nichts anlegt, und die Antwort gedeutet.
     /// </summary>
     public static class ConnectionCheck
@@ -111,33 +111,6 @@ namespace HfSunSdr.Logging
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) { return (CheckState.Failed, NetError(ex)); }
         }
 
-        /// <summary>Club Log: Anmeldung über getmatches.php prüfen (liest nur, ändert nichts).</summary>
-        public static async Task<(CheckState state, string message)> ClubLogAsync(string email, string password, string call, string api, CancellationToken ct = default)
-        {
-            email = (email ?? "").Trim(); password = (password ?? "").Trim(); call = (call ?? "").Trim().ToUpperInvariant(); api = (api ?? "").Trim();
-            if (email.Length == 0 || password.Length == 0 || call.Length == 0 || api.Length == 0)
-                return (CheckState.Failed, Lang.T("dati di accesso incompleti", "login details incomplete", "Zugangsdaten unvollständig (E-Mail, App-Passwort, Rufzeichen, API-Schlüssel)"));
-            try
-            {
-                string url = "https://clublog.org/getmatches.php?api=" + Uri.EscapeDataString(api) + "&email=" + Uri.EscapeDataString(email)
-                    + "&password=" + Uri.EscapeDataString(password) + "&callsign=" + Uri.EscapeDataString(call)
-                    + "&startyear=" + DateTime.UtcNow.Year + "&startmonth=" + DateTime.UtcNow.Month + "&startday=" + DateTime.UtcNow.Day;
-                using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-                string body = await ReadStartAsync(resp, ct);
-                switch (resp.StatusCode)
-                {
-                    case HttpStatusCode.OK:
-                        return (CheckState.Ok, Lang.T($"accesso ok · log {call}", $"login ok · logbook {call}", $"Anmeldung ok · Logbuch {call}"));
-                    case HttpStatusCode.Forbidden:
-                    case HttpStatusCode.Unauthorized:
-                        return (CheckState.Failed, Lang.T("accesso rifiutato – controlla e-mail, password app e nominativo", "login refused – check e-mail, app password and callsign", "Anmeldung abgelehnt – E-Mail, App-Passwort und Rufzeichen prüfen") + (body.Length > 0 ? " (" + Short(body) + ")" : ""));
-                    default:
-                        return (CheckState.Failed, $"HTTP {(int)resp.StatusCode}" + (body.Length > 0 ? " – " + Short(body) : ""));
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) { return (CheckState.Failed, NetError(ex)); }
-        }
-
         /// <summary>
         /// HRDLog.net: es gibt keine Abfrage nur zum Prüfen. Geschickt wird ein Eintrag ohne QSO (leeres ADIFData), der nichts
         /// anlegt. Nennt die Antwort Rufzeichen oder Code als falsch, ist die Prüfung rot; sonst ist der Server erreichbar und der
@@ -175,7 +148,7 @@ namespace HfSunSdr.Logging
                 + (e.Length > 0 ? " (" + e + ")" : ""));
         }
 
-        /// <summary>Höchstens die ersten 2 KB der Antwort lesen (Club Log liefert sonst womöglich viel).</summary>
+        /// <summary>Höchstens die ersten 2 KB der Antwort lesen (ein Server liefert sonst womöglich viel).</summary>
         private static async Task<string> ReadStartAsync(HttpResponseMessage resp, CancellationToken ct)
         {
             await using var st = await resp.Content.ReadAsStreamAsync(ct);

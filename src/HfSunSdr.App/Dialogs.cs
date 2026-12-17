@@ -110,7 +110,7 @@ namespace HfSunSdr.App
             p.Children.Add(T(Lang.T("Decodificatore, skimmer e keyer CW per SunSDR (TCI) e FlexRadio serie 6000 e 8000 (API SmartSDR)", "CW decoder, skimmer and keyer for SunSDR (TCI) and FlexRadio 6000 and 8000 series (SmartSDR API)", "CW-Decoder, Skimmer und Keyer für SunSDR (TCI), FlexRadio Serie 6000 und 8000 (SmartSDR-API) und Yaesu FT-991A (CAT / rigctld)")));
             p.Children.Add(T(Lang.T("Sviluppato da IZ0JNY, con IC8TEM (Costantino Cerrotta) come co-sviluppatore: collegamento TCI, decodificatore, cascata e macro vengono dal suo IP-TRX-CTRL.", "Developed by IZ0JNY, with IC8TEM (Costantino Cerrotta) as co-developer: TCI link, decoder, waterfall and macros come from his IP-TRX-CTRL.", "Entwickelt von IZ0JNY, mit IC8TEM (Costantino Cerrotta) als Mitentwickler: TCI-Anbindung, Decoder, Wasserfall und Makros stammen aus seinem IP-TRX-CTRL."), 12, FontWeight.SemiBold));
             p.Children.Add(new TextBlock { Text = $"{HfSunSdr.Brand.Edition} – " + Lang.T("sviluppata da", "developed by", "weiterentwickelt von") + $" {HfSunSdr.Brand.Editor}, 2026", FontWeight = FontWeight.SemiBold, Foreground = Ui.B(Ui.AccentText), TextWrapping = TextWrapping.Wrap });
-            p.Children.Add(new TextBlock { Text = Lang.T("Yaesu FT-991A (CAT, rigctld, CW come tono), QRZ.com, Club Log, interfaccia tedesca, nuove impostazioni. Basata su CWKey di IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, tone CW), QRZ.com, Club Log, German interface, new settings. Based on CWKey by IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, Ton-CW), QRZ.com, Club Log, deutsche Oberfläche, neue Einstellungen. Basiert auf CWKey von IZ0JNY."), FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            p.Children.Add(new TextBlock { Text = Lang.T("Yaesu FT-991A (CAT, rigctld, CW come tono), QRZ.com, HRDLog, interfaccia tedesca, nuove impostazioni. Basata su CWKey di IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, tone CW), QRZ.com, HRDLog, German interface, new settings. Based on CWKey by IZ0JNY.", "Yaesu FT-991A (CAT, rigctld, Ton-CW), QRZ.com, HRDLog, deutsche Oberfläche, neue Einstellungen. Basiert auf CWKey von IZ0JNY."), FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
             p.Children.Add(T(Lang.T("Software libero sotto licenza GNU General Public License 3.0 o successiva (GPL 3.0). Senza alcuna garanzia.\nCodice sorgente: https://github.com/IZ0JNY/HF-Sun-SDR", "Free software under the GNU General Public License 3.0 or later (GPL 3.0). No warranty.\nSource code: https://github.com/IZ0JNY/HF-Sun-SDR", "Freie Software unter der GNU General Public License 3.0 oder neuer (GPL 3.0). Keine Gewährleistung.\nQuellcode: https://github.com/IZ0JNY/HF-Sun-SDR")));
             p.Children.Add(T(Lang.T("Componenti di terzi", "Third-party components", "Komponenten Dritter"), 13, FontWeight.Bold));
             p.Children.Add(T("• IP-TRX-CTRL — IC8TEM: github.com/ic8tem/IP-TRX-CTRL\n" +
@@ -251,7 +251,7 @@ namespace HfSunSdr.App
                 ("op", "user", Lang.T("Operatore", "Operator", "Operator"), Lang.T("Nominativo e dati per le macro", "Callsign and macro data", "Rufzeichen und Angaben für Makros")),
                 ("macro", "keyboard", Lang.T("Macro", "Macros", "Makros"), Lang.T("Tasti F1–F8 nei livelli 1 · 2 · 3", "Keys F1–F8 in levels 1 · 2 · 3", "Tasten F1–F8 in den Ebenen 1 · 2 · 3")),
                 ("contest", "trophy", "Contest", Lang.T("Livello 3: scambio, numero progressivo, log e Cabrillo", "Level 3: exchange, serial number, log and Cabrillo", "Ebene 3: Austausch, laufende Nummer, Logbuch und Cabrillo")),
-                ("log", "notebook", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, Club Log, HRDLog", "ADIF, Log4OM, QRZ.com, Club Log, HRDLog", "ADIF, Log4OM, QRZ.com, Club Log, HRDLog")),
+                ("log", "notebook", Lang.T("Log", "Log", "Logbuch"), Lang.T("ADIF, Log4OM, QRZ.com, HRDLog", "ADIF, Log4OM, QRZ.com, HRDLog", "ADIF, Log4OM, QRZ.com, HRDLog")),
                 ("dec", "wave-sine", Lang.T("Decodificatore", "Decoder", "Decoder"), Lang.T("Riconoscimento e sintonia", "Recognition and tuning", "Erkennung und Abstimmung")),
                 ("view", "palette", Lang.T("Aspetto", "Appearance", "Anzeige"), Lang.T("Lingua, testo e cascata", "Language, text and waterfall", "Sprache, Schrift und Wasserfall")),
                 ("sk", "radar-2", "Skimmer", Lang.T("Skimmer, spot e cluster", "Skimmer, spots and cluster", "Skimmer, Spots und Cluster")),
@@ -407,7 +407,7 @@ namespace HfSunSdr.App
 
             // ---- Yaesu FT-991A: CAT direkt (COM, z. B. COM5 mit 38400 Baud) oder über Hamlib rigctld
             var ftHead = Head(Lang.T("Yaesu FT-991A – collegamento", "Yaesu FT-991A – connection", "Yaesu FT-991A – Verbindung"));
-            var ftLink = Add(Lang.T("Collegamento", "Connection", "Verbindung"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)", "CAT direkt (COM-Schnittstelle)"), "Hamlib rigctld (TCP)" }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 1) });
+            var ftLink = Add(Lang.T("Collegamento", "Connection", "Verbindung"), new ComboBox { ItemsSource = new[] { Lang.T("CAT diretto (porta COM)", "Direct CAT (COM port)", "CAT direkt (COM-Schnittstelle)"), "Hamlib rigctld (TCP)", Lang.T("Solo audio (senza CAT, non trasmette)", "Audio only (no CAT, never transmits)", "Nur Audio (ohne CAT, sendet nicht)") }, SelectedIndex = Math.Clamp(s.YaesuLink, 0, 2) });
             ToolTip.SetTip(ftLink, Lang.T("Diretto: la porta COM è solo di questo programma. rigctld: la radio si condivide con WSJT-X, Log4OM ecc. (rigctld -m 1035 -r COM5 -s 38400)",
                 "Direct: the COM port belongs to this program alone. rigctld: the radio is shared with WSJT-X, Log4OM etc. (rigctld -m 1035 -r COM5 -s 38400)", "Direkt: die COM-Schnittstelle gehört nur diesem Programm. rigctld: das Gerät wird mit WSJT-X, Log4OM usw. geteilt (rigctld -m 1035 -r COM5 -s 38400)"));
             var comPorts = new System.Collections.Generic.List<string>();
@@ -427,6 +427,11 @@ namespace HfSunSdr.App
             if (!string.IsNullOrWhiteSpace(s.YaesuAudio) && !audioNames.Exists(a => a.Contains(s.YaesuAudio, StringComparison.OrdinalIgnoreCase))) audioNames.Insert(0, s.YaesuAudio);
             var ftAudio = Add(Lang.T("Ingresso audio", "Audio input", "Audio-Eingang"), new ComboBox { ItemsSource = audioNames.ToArray(), SelectedItem = audioNames.Find(a => a.Contains(s.YaesuAudio ?? "", StringComparison.OrdinalIgnoreCase)) ?? (audioNames.Count > 0 ? audioNames[0] : null) });
             ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\"", "Das Empfangsaudio des Geräts: „USB Audio CODEC“"));
+            var n1mmOn = Add(Lang.T("Frequenza da N1MM", "Frequency from N1MM", "Frequenz von N1MM übernehmen"), Sw(s.N1mmUdp));
+            ToolTip.SetTip(n1mmOn, Lang.T("N1MM Logger+ › Config › Configure Ports… › Broadcast Data › «Radio» acceso, indirizzo 127.0.0.1:12060. CWKey legge solo frequenza, modo e TX",
+                "N1MM Logger+ › Config › Configure Ports… › Broadcast Data › \"Radio\" on, address 127.0.0.1:12060. CWKey only reads frequency, mode and TX",
+                "N1MM Logger+ › Config › Configure Ports… › Broadcast Data › „Radio“ an, Adresse 127.0.0.1:12060. CWKey liest nur Frequenz, Mode und Senden mit"));
+            var n1mmPort = Add(Lang.T("Porta UDP N1MM", "N1MM UDP port", "UDP-Port N1MM"), Num(Math.Clamp(s.N1mmPort, 1, 65535), 1, 65535, 1));
             var ftCwHead = Head(Lang.T("Trasmissione CW", "CW sending", "CW senden"));
             var ftKeying = Add(Lang.T("Trasmissione CW", "CW sending", "CW senden"), new ComboBox
             {
@@ -465,19 +470,28 @@ namespace HfSunSdr.App
                 foreach (var c in flexRows) SetRowVisible(c, r == 1);
                 foreach (var c in ftRows) SetRowVisible(c, r == 2);
                 bool rig = ftLink.SelectedIndex == 1;
-                SetRowVisible(ftPort, r == 2 && !rig);
-                SetRowVisible(ftBaud, r == 2 && !rig);
-                SetRowVisible(ftMem, r == 2 && !rig && ftKeying.SelectedIndex == 0);
+                bool audio = ftLink.SelectedIndex == 2;
+                bool cat = !rig && !audio;
+                SetRowVisible(ftPort, r == 2 && cat);
+                SetRowVisible(ftBaud, r == 2 && cat);
+                SetRowVisible(ftMem, r == 2 && cat && ftKeying.SelectedIndex == 0);
                 SetRowVisible(rigHost, r == 2 && rig);
                 SetRowVisible(rigPort, r == 2 && rig);
-                SetRowVisible(ftKeyPort, r == 2 && ftKeying.SelectedIndex is 1 or 2);
-                SetRowVisible(ftOut, r == 2 && ftKeying.SelectedIndex == 3);
-                SetRowVisible(ftLevel, r == 2 && ftKeying.SelectedIndex == 3);
-                SetRowVisible(ftEdge, r == 2 && ftKeying.SelectedIndex == 3);
+                SetRowVisible(n1mmOn, r == 2 && audio);
+                SetRowVisible(n1mmPort, r == 2 && audio && n1mmOn.IsChecked == true);
+                // „Nur Audio“: CWKey sendet nicht – alles zum Senden und Umschalten ausblenden
+                SetRowVisible(ftCwHead, r == 2 && !audio);
+                SetRowVisible(ftKeying, r == 2 && !audio);
+                SetRowVisible(ftAutoCw, r == 2 && !audio);
+                SetRowVisible(ftKeyPort, r == 2 && !audio && ftKeying.SelectedIndex is 1 or 2);
+                SetRowVisible(ftOut, r == 2 && !audio && ftKeying.SelectedIndex == 3);
+                SetRowVisible(ftLevel, r == 2 && !audio && ftKeying.SelectedIndex == 3);
+                SetRowVisible(ftEdge, r == 2 && !audio && ftKeying.SelectedIndex == 3);
             }
             radio.SelectionChanged += (_, _) => ShowRadio();
             ftLink.SelectionChanged += (_, _) => ShowRadio();
             ftKeying.SelectionChanged += (_, _) => ShowRadio();
+            n1mmOn.IsCheckedChanged += (_, _) => ShowRadio();
             ShowRadio();
 
 #if MB1
@@ -550,13 +564,6 @@ namespace HfSunSdr.App
                 if (user.Length > 0 && pw.Length > 0) { var r = await HfSunSdr.Logging.ConnectionCheck.QrzXmlAsync(user, pw); list.Add((r.state, Lang.T("Ricerca: ", "Lookup: ", "Nachschlagen: ") + r.message)); }
                 return list;
             });
-            Head("Club Log");
-            var clubOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.ClubLogOn));
-            var clubEmail = Add("E-Mail", new TextBox { Text = s.ClubLogEmail });
-            var clubPass = Add(Lang.T("Password app", "App password", "App-Passwort"), new TextBox { Text = s.ClubLogPassword, PasswordChar = '•' });
-            var clubCall = Add(Lang.T("Nominativo", "Callsign", "Rufzeichen"), new TextBox { Text = s.ClubLogCall, Watermark = s.MyCall });
-            var clubKey = Add(Lang.T("Chiave API", "API key", "API-Schlüssel"), new TextBox { Text = s.ClubLogApiKey, PasswordChar = '•' });
-            CheckRow(async () => new[] { await HfSunSdr.Logging.ConnectionCheck.ClubLogAsync(clubEmail.Text ?? "", clubPass.Text ?? "", string.IsNullOrWhiteSpace(clubCall.Text) ? s.MyCall : clubCall.Text!, clubKey.Text ?? "") });
             Head("HRDLog.net");
             var hrdOn = Add(Lang.T("Carica", "Upload", "Hochladen"), Sw(s.HrdLogOn));
             Desc(hrdOn, Lang.T("Carica ogni QSO subito nel log di HRDLog.net", "Uploads every QSO right away to the HRDLog.net logbook", "Lädt jedes QSO sofort ins HRDLog-Logbuch"));
@@ -601,7 +608,7 @@ namespace HfSunSdr.App
             Add(Lang.T("Anteprima", "Preview", "Vorschau"), cPrev);
             Head(Lang.T("Log", "Log", "Logbuch"));
             var cNormal = Add(Lang.T("Anche nel log normale", "Also in the normal log", "Auch ins normale Log"), Sw(s.ContestAlsoNormal));
-            Desc(cNormal, Lang.T("Oltre al log del contest: file .adi, Log4OM, QRZ, Club Log come sempre", "Besides the contest log: .adi file, Log4OM, QRZ, Club Log as usual", "Zusätzlich zum Contest-Log: .adi-Datei, Log4OM, QRZ, Club Log wie sonst"));
+            Desc(cNormal, Lang.T("Oltre al log del contest: file .adi, Log4OM, QRZ, HRDLog come sempre", "Besides the contest log: .adi file, Log4OM, QRZ, HRDLog as usual", "Zusätzlich zum Contest-Log: .adi-Datei, Log4OM, QRZ, HRDLog wie sonst"));
             var cDupe = Add(Lang.T("Segnala i doppi", "Warn about dupes", "Doppelte melden"), Sw(s.ContestDupeWarn));
             var cFull = Add(Lang.T("Nome e cognome (Cabrillo)", "Full name (Cabrillo)", "Vor- und Nachname (Cabrillo)"), new TextBox { Text = s.ContestFullName });
             var cMail = Add("E-Mail (Cabrillo)", new TextBox { Text = s.ContestEmail });
@@ -736,7 +743,7 @@ namespace HfSunSdr.App
             var bkSet = new CheckBox { Content = Lang.T("Impostazioni e macro", "Settings and macros", "Einstellungen und Makros"), IsChecked = true };
             var bkLog = new CheckBox { Content = Lang.T("Log (ADIF) e stato degli upload", "Logbook (ADIF) and upload status", "Logbuch (ADIF) und Upload-Status"), IsChecked = true };
             var bkCon = new CheckBox { Content = Lang.T("Log dei contest", "Contest logs", "Contest-Logbücher"), IsChecked = true };
-            var bkCred = new CheckBox { Content = Lang.T("Dati di accesso (QRZ, Club Log, HRDLog)", "Login details (QRZ, Club Log, HRDLog)", "Zugangsdaten (QRZ, Club Log, HRDLog)"), IsChecked = false };
+            var bkCred = new CheckBox { Content = Lang.T("Dati di accesso (QRZ, HRDLog)", "Login details (QRZ, HRDLog)", "Zugangsdaten (QRZ, HRDLog)"), IsChecked = false };
             ToolTip.SetTip(bkCred, Lang.T("Solo se vuoi portarli con te: allora il file va trattato come una password", "Only if you want to take them along: then treat the file like a password", "Nur wenn du sie bewusst mitnehmen willst: die Datei ist dann wie ein Passwort zu behandeln"));
             var bkParts = new StackPanel { Spacing = 2 };
             bkParts.Children.AddRange(new Control[] { bkSet, bkLog, bkCon, bkCred });
@@ -901,7 +908,8 @@ namespace HfSunSdr.App
             Desc(flexPort, Lang.T("Porta dell'API di SmartSDR (4992)", "SmartSDR API port (4992)", "Port der SmartSDR-API (4992)"));
             Desc(slice, Lang.T("La slice che si ascolta e accorda", "The slice that is heard and tuned", "Die Slice, die gehört und abgestimmt wird"));
             Desc(dax, Lang.T("Canale per audio e IQ dello skimmer", "Channel for audio and skimmer IQ", "Kanal für Audio und Skimmer-IQ"));
-            Desc(ftLink, Lang.T("Diretto: porta solo per noi. rigctld: radio condivisa con altri programmi", "Direct: port for us only. rigctld: radio shared with other programs", "Direkt: Schnittstelle nur für CWKey. rigctld: Gerät mit anderen Programmen teilen"));
+            Desc(ftLink, Lang.T("Diretto: porta solo per noi. rigctld: radio condivisa con altri programmi. Solo audio: decodifica accanto a N1MM & co., senza porta COM", "Direct: port for us only. rigctld: radio shared with other programs. Audio only: decodes next to N1MM & co., no COM port", "Direkt: Schnittstelle nur für CWKey. rigctld: Gerät mit anderen Programmen teilen. Nur Audio: dekodiert neben N1MM & Co. mit, ohne COM-Schnittstelle"));
+            Desc(n1mmOn, Lang.T("N1MM › Config › Broadcast Data › Radio (127.0.0.1:12060)", "N1MM › Config › Broadcast Data › Radio (127.0.0.1:12060)", "N1MM › Config › Broadcast Data › Radio (127.0.0.1:12060). Ohne: Frequenz von Hand über Band und Mausrad"));
             Desc(ftPort, Lang.T("«Enhanced COM Port» della radio", "The radio's \"Enhanced COM Port\"", "„Enhanced COM Port“ des Geräts für die Steuerung"));
             Desc(ftBaud, Lang.T("Deve essere uguale al menu 031 CAT RATE", "Must match menu 031 CAT RATE", "Muss zu Menü 031 CAT RATE passen"));
             Desc(rigHost, Lang.T("PC su cui gira rigctld", "PC running rigctld", "PC, auf dem rigctld läuft"));
@@ -927,12 +935,7 @@ namespace HfSunSdr.App
             Desc(logFile, Lang.T("Copia di sicurezza di ogni QSO, importabile ovunque", "Backup of every QSO, importable anywhere", "Sicherung jedes QSOs, überall importierbar"));
             Desc(qrzOn, Lang.T("Carica ogni QSO nel logbook QRZ.com (abbonamento XML)", "Uploads every QSO to the QRZ.com logbook (XML subscription)", "Lädt jedes QSO ins QRZ.com-Logbuch (Abo ab XML)"));
             Desc(qrzKey, Lang.T("QRZ.com › My Logbook › Settings › API Key", "QRZ.com › My Logbook › Settings › API Key", "QRZ.com › My Logbook › Settings › API Key"));
-            Desc(clubOn, Lang.T("Carica ogni QSO subito su Club Log", "Uploads every QSO to Club Log right away", "Lädt jedes QSO sofort zu Club Log"));
-            Desc(clubEmail, Lang.T("Email del tuo account Club Log", "Your Club Log account email", "E-Mail deines Club-Log-Kontos"));
-            Desc(clubPass, Lang.T("Password per applicazioni, non quella di accesso", "Application password, not your login password", "App-Passwort, nicht dein Login-Passwort"));
-            Desc(clubCall, Lang.T("Log in cui caricare; vuoto = il tuo nominativo", "Log to upload to; empty = your callsign", "Log, in das hochgeladen wird; leer = dein Rufzeichen"));
-            Desc(clubKey, Lang.T("Chiave del programma, dall'helpdesk di Club Log", "Program key, from the Club Log helpdesk", "Schlüssel für das Programm, vom Club-Log-Helpdesk"));
-            Desc(infoOn, Lang.T("Mostra se ADIF, Log4OM, QRZ.com e Club Log sono andati a buon fine", "Shows whether ADIF, Log4OM, QRZ.com and Club Log worked", "Zeigt, ob ADIF, Log4OM, QRZ.com und Club Log geklappt haben"));
+            Desc(infoOn, Lang.T("Mostra se ADIF, Log4OM, QRZ.com e HRDLog sono andati a buon fine", "Shows whether ADIF, Log4OM, QRZ.com and HRDLog worked", "Zeigt, ob ADIF, Log4OM, QRZ.com und HRDLog geklappt haben"));
             Desc(deep, Lang.T("Rete neurale: meno errori, testo ~2 s dopo", "Neural network: fewer errors, text ~2 s later", "Neuronales Netz: weniger Fehler, Text ~2 s später"));
             Desc(autoPitch, Lang.T("Prende il pitch dalla radio", "Takes the pitch from the radio", "Übernimmt den Pitch vom Funkgerät"));
             Desc(pitch, Lang.T("Tono a cui ascolti il CW, se non dalla radio", "Tone you hear CW at, if not from the radio", "Tonhöhe des CW, falls nicht vom Gerät"));
@@ -975,6 +978,8 @@ namespace HfSunSdr.App
             {
                 s.Radio = radio.SelectedIndex switch { 1 => "flex", 2 => "ft991", _ => "sunsdr" };
                 s.YaesuLink = Math.Max(0, ftLink.SelectedIndex);
+                s.N1mmUdp = n1mmOn.IsChecked == true;
+                s.N1mmPort = (int)(n1mmPort.Value ?? 12060);
                 if (ftPort.SelectedItem is string fp) s.YaesuCatPort = fp;
                 s.YaesuBaud = ftBaud.SelectedItem is int fb ? fb : 38400;
                 s.RigctldHost = string.IsNullOrWhiteSpace(rigHost.Text) ? "127.0.0.1" : rigHost.Text.Trim();
@@ -1044,11 +1049,6 @@ namespace HfSunSdr.App
                 s.QrzLookupOn = qrzLook.IsChecked == true;
                 s.QrzUser = (qrzUser.Text ?? "").Trim();
                 s.QrzPassword = qrzPass.Text ?? "";
-                s.ClubLogOn = clubOn.IsChecked == true;
-                s.ClubLogEmail = (clubEmail.Text ?? "").Trim();
-                s.ClubLogPassword = (clubPass.Text ?? "").Trim();
-                s.ClubLogCall = (clubCall.Text ?? "").Trim().ToUpperInvariant();
-                s.ClubLogApiKey = (clubKey.Text ?? "").Trim();
                 s.HrdLogOn = hrdOn.IsChecked == true;
                 s.HrdLogCall = (hrdCall.Text ?? "").Trim().ToUpperInvariant();
                 s.HrdLogCode = (hrdCode.Text ?? "").Trim();

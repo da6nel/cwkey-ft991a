@@ -17,7 +17,7 @@ namespace HfSunSdr.App
 {
     /// <summary>
     /// Schmale Leiste über der Eingabezeile: zeigt nach dem Loggen das QSO und für jedes eingeschaltete Ziel
-    /// (Log4OM, QRZ.com, Club Log; die ADIF-Datei nur bei einem Fehler), ob es geklappt hat. Klappt alles, verschwindet
+    /// (Log4OM, QRZ.com, HRDLog; die ADIF-Datei nur bei einem Fehler), ob es geklappt hat. Klappt alles, verschwindet
     /// sie nach 8 Sekunden; bei einem Fehler bleibt sie mit „Erneut senden“ stehen. Kein eigenes Fenster: nichts überlappt.
     /// </summary>
     public sealed class LogInfoBar : Border

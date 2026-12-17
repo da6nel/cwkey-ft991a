@@ -104,6 +104,7 @@ namespace HfSunSdr.App
             HfSunSdr.Brand.Flex = s.IsFlex;
             HfSunSdr.Brand.Yaesu = s.IsYaesu;
             HfSunSdr.Brand.Rigctld = s.IsYaesu && s.YaesuLink == 1;
+            HfSunSdr.Brand.AudioOnly = s.AudioOnly;
         }
 
         public string? ModelError { get; }
@@ -228,11 +229,13 @@ namespace HfSunSdr.App
             if (Settings.IsYaesu)
             {
                 var keying = (HfSunSdr.Yaesu.YaesuKeying)Math.Clamp(Settings.YaesuKeying, 0, 3);
-                HfSunSdr.Yaesu.ClassicRadio y = Settings.YaesuLink == 1
+                HfSunSdr.Yaesu.ClassicRadio y = Settings.YaesuLink == 2
+                    ? new HfSunSdr.Yaesu.AudioOnlyClient(Settings.YaesuAudio, Settings.N1mmUdp, Settings.N1mmPort, Settings.YaesuCwDirectFreq)
+                    : Settings.YaesuLink == 1
                     ? new HfSunSdr.Yaesu.RigctldClient(Settings.RigctldHost, Settings.RigctldPort, keying, Settings.YaesuKeyPort, Settings.YaesuAudio, Settings.YaesuCwDirectFreq)
                     : new HfSunSdr.Yaesu.Ft991Client(Settings.YaesuCatPort, Settings.YaesuBaud, keying, Settings.YaesuKeyPort, Settings.YaesuAudio, Settings.YaesuMemory, Settings.YaesuCwDirectFreq);
                 y.IqWanted = SkimmerOn ? Settings.IqRate : 0;
-                y.AutoCw = Math.Clamp(Settings.YaesuAutoCw, 0, 2);
+                y.AutoCw = Settings.AudioOnly ? 0 : Math.Clamp(Settings.YaesuAutoCw, 0, 2);
                 y.AudioOutDevice = Settings.YaesuAudioOut ?? "";
                 y.ToneLevel = Math.Clamp(Settings.YaesuToneLevel, 1, 100) / 100.0;
                 y.EdgeMs = Math.Clamp(Settings.YaesuEdgeMs, 1, 20);

@@ -117,8 +117,6 @@ namespace HfSunSdr.Tests
             var bad = HrdLog.ParseAnswer("<NewEntryResponse><error>Invalid token</error></NewEntryResponse>");
             Assert.False(bad.ok);
             Assert.Equal("Invalid token", bad.message);
-            Assert.Equal("80", ClubLog.BandId("80m"));
-            Assert.Equal("70", ClubLog.BandId("70cm"));
         }
     }
 }
