@@ -36,7 +36,7 @@ namespace HfSunSdr.App
         private TextBlock _vPo = null!, _vSwr = null!, _vAlc = null!, _swrNote = null!;
         private FreqDisplay _utc = null!;
         private TextBlock _utcSub = null!;
-        private Border _bandCell = null!, _utcCellRef = null!;
+        private Control _bandCell = null!, _utcCellRef = null!, _smeterCell = null!;
         private bool _bandUpdating;
         private string _bandShown = "?";
         private const double BandBarWidth = 200;
@@ -139,7 +139,6 @@ namespace HfSunSdr.App
             _bandCanvas.Children.AddRange(new Control[] { _bandBar, _bandCw, _bandMark });
             _bandCaption = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), Text = " " };
             var box = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
-            box.Children.Add(new TextBlock { Text = "BAND", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             box.Children.Add(_bandCombo);
             box.Children.Add(_bandCanvas);
             box.Children.Add(_bandCaption);
@@ -198,7 +197,6 @@ namespace HfSunSdr.App
             _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 21, Mask = "88:88:88", GhostOpacity = 0.07 };
             _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
             var p = new StackPanel { Spacing = 1, Margin = new Thickness(10, 6, 10, 6), VerticalAlignment = VerticalAlignment.Center };
-            p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
             ToolTip.SetTip(p, Lang.T("Ora UTC per il log; sotto l'ora locale e il tuo locator (⚙ › Operatore)", "UTC time for the log; below it local time and your locator (⚙ › Operator)", "UTC-Zeit fürs Log; darunter Ortszeit und dein Locator (⚙ › Operator)"));
@@ -222,6 +220,7 @@ namespace HfSunSdr.App
             double w = Bounds.Width / z;
             if (w <= 0) return;
             if (_utcCellRef != null) _utcCellRef.IsVisible = w >= 1300;
+            if (_smeterCell != null) _smeterCell.IsVisible = w >= 1360;
             if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }
@@ -446,9 +445,9 @@ namespace HfSunSdr.App
                 {
                     Content = kind == 2 ? call + " ?" : call, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
                     CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1),
-                    Background = cur ? Ui.B(Ui.Accent) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
+                    Background = cur ? new SolidColorBrush(Color.FromArgb(0x26, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
                     BorderBrush = cur ? Ui.B(Ui.Accent) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
-                    Foreground = cur ? Brushes.White : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
+                    Foreground = cur ? Ui.B(Ui.AccentText) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
                 };
                 string pick = call;
                 b.Click += (_, _) => { _call.Text = pick; _chipsDirty = true; };

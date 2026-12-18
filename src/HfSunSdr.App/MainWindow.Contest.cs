@@ -27,7 +27,7 @@ namespace HfSunSdr.App
         {
             1 => Color.FromRgb(0x3F, 0xB9, 0x50),
             2 => Color.FromRgb(0xA3, 0x71, 0xF7),
-            _ => Color.FromRgb(0x2F, 0x81, 0xF7),
+            _ => Ui.Accent,
         };
 
         private static string BankName(int bank) => bank switch

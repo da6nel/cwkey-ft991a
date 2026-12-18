@@ -239,7 +239,7 @@ namespace HfSunSdr.App
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 12, 0, 0) };
             if (targetBand != null)
             {
-                var sw = new Button { Content = Lang.T($"Passa a {targetBand}", $"Switch to {targetBand}", $"Zu {targetBand} wechseln"), Background = Ui.B(Ui.Accent), Foreground = Brushes.White, Padding = new Thickness(12, 5) };
+                var sw = new Button { Content = Lang.T($"Passa a {targetBand}", $"Switch to {targetBand}", $"Zu {targetBand} wechseln"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 5) };
                 sw.Click += (_, _) => Close(Choice.SwitchBand);
                 buttons.Children.Add(sw);
             }

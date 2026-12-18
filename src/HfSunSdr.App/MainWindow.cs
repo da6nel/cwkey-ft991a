@@ -78,6 +78,7 @@ namespace HfSunSdr.App
         private readonly Panel _decodePanel, _skimPanel;
         private readonly MacroEditor _macroPanel;
         private readonly BandStrip _strip = new() { Height = 64 };
+        private readonly SMeter _sMeter = new();
         private readonly List<(long hz, string call, DateTime utc)> _reports = new();
         private readonly Button[] _macroButtons = new Button[8];
         private readonly ObservableCollection<SkimmerRow> _rows = new();
@@ -135,7 +136,7 @@ namespace HfSunSdr.App
             _tabDecode.Click += (_, _) => ShowTab(0);
             _tabSkim.Click += (_, _) => ShowTab(1);
             _tabMacro.Click += (_, _) => ShowTab(2);
-            _pin = new ToggleButton { Content = Ui.Icon("pin", 14), IsChecked = s.Topmost, Padding = new Thickness(7, 4), FontSize = 11 };
+            _pin = new ToggleButton { Content = Ui.Icon("pin", 14), IsChecked = s.Topmost, Padding = new Thickness(8, 8, 8, 3), FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(_pin, Lang.T("Sempre in primo piano", "Always on top", "Immer im Vordergrund"));
             _pin.Click += (_, _) => { Topmost = _s.Topmost = _pin.IsChecked == true; };
             _opacity = new Button { Content = Ui.Icon("contrast", 14), Padding = new Thickness(7, 4), FontSize = 12 };
@@ -171,7 +172,7 @@ namespace HfSunSdr.App
             };
             // ---- Kopfbereich im Konsolenstil: große Frequenz, beschriftete Messfelder, rechts Kennzeichnung und Knöpfe
             var lineBrush = Ui.B(Ui.Line);
-            _freqLabel = new TextBlock { Text = "VFO A", FontFamily = Ui.DaMonoLight, FontSize = 11, Foreground = Ui.B(Ui.Muted), LetterSpacing = 1.3 };
+            _freqLabel = new TextBlock { Text = "VFO A" };   // gravierter Titel auf dem Rahmen (Ui.Titled)
             _freqBig = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 44, Mask = "888.888.888", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Bottom };
             _freqBig.Show(0, "-.---.---");
             _freqBig.Tune += async hz =>
@@ -184,8 +185,8 @@ namespace HfSunSdr.App
             var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMonoLight, FontSize = 14, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(8, 0, 0, 9), VerticalAlignment = VerticalAlignment.Bottom };
             var freqRow = new StackPanel { Orientation = Orientation.Horizontal };
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
-            var freqBox = new StackPanel { Margin = new Thickness(12, 6, 12, 4), VerticalAlignment = VerticalAlignment.Center };
-            freqBox.Children.Add(_freqLabel); freqBox.Children.Add(freqRow);
+            var freqBox = new StackPanel { Margin = new Thickness(12, 8, 12, 6), VerticalAlignment = VerticalAlignment.Center };
+            freqBox.Children.Add(freqRow);
             ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab (über der Tausenderstelle 1 kHz)"));
             var freqCell = _freqCell = HeadBox(freqBox);
 
@@ -212,7 +213,7 @@ namespace HfSunSdr.App
             };
             foreach (var (c, r, col) in cells)
             {
-                var cell = c == _xit ? (Control)new Border { Child = _xit } : new Border { Child = c, Padding = new Thickness(10, 5) };
+                var cell = c == _xit ? (Control)new Border { Child = _xit } : new Border { Child = c, Padding = new Thickness(10, r == 0 ? 9 : 5, 10, 5) };
                 if (c == _xit) _xit.Padding = new Thickness(10, 5);
                 ((Border)cell).BorderBrush = lineBrush;
                 ((Border)cell).BorderThickness = new Thickness(0, 0, col < 2 ? 1 : 0, r == 0 ? 1 : 0);
@@ -248,12 +249,19 @@ namespace HfSunSdr.App
             // Geräteleiste (FT-991A): in der Kopfzeile zwischen Kennzeichnung und Knöpfen, wenn Platz ist
             var rigRow = BuildRigBar();
             AttachRigHead(rightCol);
-            var bandCell = HeadBox(BuildBandCell()); bandCell.Width = 204;
-            var utcCell = HeadBox(BuildUtcCell());
-            _bandCell = bandCell; _utcCellRef = utcCell;
-            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel), Margin = new Thickness(8, 8, 2, 8) };
-            Grid.SetColumn(freqCell, 0); Grid.SetColumn(bandCell, 1); Grid.SetColumn(fieldsCell, 2); Grid.SetColumn(utcCell, 3); Grid.SetColumn(rightCol, 4);
-            top.Children.AddRange(new Control[] { freqCell, bandCell, fieldsCell, utcCell, rightCol });
+            var bandBox = HeadBox(BuildBandCell()); bandBox.Width = 204;
+            // Nachtthema: jede Gruppe mit graviertem Titel auf dem Rahmen, dazu das S-Meter mit Zeiger
+            var behind = Ui.B(Ui.Panel);
+            var meterBox = HeadBox(_sMeter);
+            var freqGroup = Ui.Titled(_freqLabel, freqCell, behind);
+            var meterGroup = Ui.Titled("S-METER", meterBox, behind);
+            var bandGroup = Ui.Titled("BAND", bandBox, behind);
+            var fieldsGroup = Ui.Titled(Lang.T("ESERCIZIO", "OPERATION", "BETRIEB"), fieldsCell, behind);
+            var utcGroup = Ui.Titled("UTC", HeadBox(BuildUtcCell()), behind);
+            _bandCell = bandGroup; _utcCellRef = utcGroup; _smeterCell = meterGroup;
+            var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*"), Background = Ui.B(Ui.Panel), Margin = new Thickness(8, 4, 2, 8) };
+            Grid.SetColumn(freqGroup, 0); Grid.SetColumn(meterGroup, 1); Grid.SetColumn(bandGroup, 2); Grid.SetColumn(fieldsGroup, 3); Grid.SetColumn(utcGroup, 4); Grid.SetColumn(rightCol, 5);
+            top.Children.AddRange(new Control[] { freqGroup, meterGroup, bandGroup, fieldsGroup, utcGroup, rightCol });
             _rxInfo.IsVisible = false;
 
             // ---- decodifica
@@ -277,7 +285,7 @@ namespace HfSunSdr.App
                 if (e.Property != RangeBase.ValueProperty || Math.Abs(_white.Value - _wf.White) < 0.5) return;
                 _wf.White = Math.Round(_white.Value); _s.WaterfallWhite = _wf.White; _dirty = true; _wf.InvalidateVisual();
             };
-            ToolTip.SetTip(_white, Lang.T("Bianco dei segnali forti nella cascata: a sinistra i picchi restano verdi e non abbagliano, a destra arrivano al bianco (anche Maiusc + rotella sulla cascata)", "White of strong signals in the waterfall: to the left peaks stay green and do not dazzle, to the right they reach white (also Shift + wheel on the waterfall)", "Weiß starker Signale im Wasserfall: links bleiben die Spitzen grün und blenden nicht, rechts werden sie weiß (auch Umschalt + Mausrad auf dem Wasserfall)"));
+            ToolTip.SetTip(_white, Lang.T("Bianco dei segnali forti nella cascata: a sinistra i picchi restano color ambra e non abbagliano, a destra arrivano al bianco (anche Maiusc + rotella sulla cascata)", "White of strong signals in the waterfall: to the left peaks stay amber and do not dazzle, to the right they reach white (also Shift + wheel on the waterfall)", "Weiß starker Signale im Wasserfall: links bleiben die Spitzen bernsteinfarben und blenden nicht, rechts werden sie weiß (auch Umschalt + Mausrad auf dem Wasserfall)"));
             _wf.FrequencyClicked += async hz =>
             {
                 var t = _engine.Tci;
@@ -297,22 +305,22 @@ namespace HfSunSdr.App
                 _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
             ToolTip.SetTip(_wf, Lang.T("Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità; Maiusc + rotella: bianco dei segnali forti. Il bordo sotto la cascata si trascina per allargarla. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)", "Click a trace: the radio goes to that signal and puts it on the pitch. Wheel: waterfall speed; Ctrl + wheel: intensity; Shift + wheel: white of strong signals. Drag the edge below the waterfall to enlarge it. Letters appear under the marks that produced them (grey until they are certain)", "Klick auf eine Spur: das Gerät geht auf dieses Signal und legt es auf den Pitch. Mausrad: Geschwindigkeit des Wasserfalls; Strg + Mausrad: Helligkeit; Umschalt + Mausrad: Weiß starker Signale. Den Rand unter dem Wasserfall ziehen, um ihn zu vergrößern. Unter den Zeichen stehen die Buchstaben, die daraus wurden (grau, bis sie sicher sind)"));
-            var clear = new Button { Content = Lang.T("✕ Pulisci", "✕ Clear", "✕ Leeren"), Padding = new Thickness(8, 2), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
+            var clear = new Button { Content = Lang.T("✕ Pulisci", "✕ Clear", "✕ Leeren"), Padding = new Thickness(9, 5), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             ToolTip.SetTip(clear, Lang.T("Pulisce lo schermo di decodifica: testo e lettere sotto la cascata (Ctrl + Canc)", "Clears the decode screen: text and letters under the waterfall (Ctrl + Del)", "Leert das Dekodierfenster: Text und Buchstaben unter dem Wasserfall (Strg + Entf)"));
             clear.Click += (_, _) => ClearDecode();
-            _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(8, 2), FontSize = 11 };
+            _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(_afc, Lang.T("Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch", "Auto-centering: the radio follows the decoded signal and keeps it on the pitch", "Automatische Mitte: das Gerät folgt dem dekodierten Signal und hält es auf dem Pitch"));
             _afc.Click += (_, _) => { _s.AutoCenter = _afc.IsChecked == true; _dirty = true; };
-            _cluster = new ToggleButton { Content = "Cluster", IsChecked = s.ClusterOn, Padding = new Thickness(8, 2), FontSize = 11 };
+            _cluster = new ToggleButton { Content = "Cluster", IsChecked = s.ClusterOn, Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙", "Cluster an/aus: DX-Cluster-Rufzeichen (über Log4OM) hellblau ◆ auf dem Wasserfall, neben den dekodierten in Grün. Adresse und Port in ⚙"));
             _cluster.Click += (_, _) => { _s.ClusterOn = _cluster.IsChecked == true; _dirty = true; _engine.StartCluster(); UpdateLabels(); };
             // Punkt/Strich unter den Buchstaben im Wasserfall (0.9.8)
             _wf.ShowMorse = s.MorseBarsOn;
-            var morse = new ToggleButton { Content = "·–", IsChecked = s.MorseBarsOn, Padding = new Thickness(8, 2), FontSize = 11, FontFamily = Ui.DaMono };
+            var morse = new ToggleButton { Content = "·–", IsChecked = s.MorseBarsOn, Padding = new Thickness(9, 8, 9, 2), FontSize = 11, FontFamily = Ui.DaMono, Classes = { "led" } };
             ToolTip.SetTip(morse, Lang.T("Punto e linea sotto le lettere della cascata: barra corta = punto, lunga = linea. Così si vede quello che si sente",
                 "Dot and dash under the letters in the waterfall: short bar = dot, long bar = dash. So you see what you hear",
                 "Punkt und Strich unter den Buchstaben im Wasserfall: kurzer Balken = Punkt, langer = Strich. So siehst du, was du hörst"));
-            var rec = new Button { Content = "● Rec", Padding = new Thickness(8, 2), FontSize = 11, Foreground = Brushes.IndianRed };
+            var rec = new Button { Content = "● Rec", Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Foreground = Brushes.IndianRed, Classes = { "led" } };
             ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well", $"Speichert die letzte Minute Audio als WAV-Datei (Dokumente › {HfSunSdr.Brand.Name}): schick sie, wenn etwas schlecht dekodiert wird"));
             rec.Click += (_, _) => SaveRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
@@ -325,7 +333,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(split, Lang.T("Trascina per allargare o stringere la cascata", "Drag to enlarge or shrink the waterfall", "Ziehen, um den Wasserfall zu vergrößern oder zu verkleinern"));
             Grid.SetRow(split, 1); Grid.SetRow(_level, 2);
             // Wasserfall in runder Einfassung wie die Felder oben
-            dp.Children.Add(new Border { Child = _wf, CornerRadius = new CornerRadius(8), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), ClipToBounds = true });
+            dp.Children.Add(Ui.Titled(Lang.T("CASCATA", "WATERFALL", "WASSERFALL"), new Border { Child = _wf, CornerRadius = new CornerRadius(8), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), ClipToBounds = true }, _rootBrush));
             dp.Children.Add(split);
             dp.Children.Add(_level);
             dp.RowDefinitions[0].MinHeight = 60;
@@ -348,7 +356,7 @@ namespace HfSunSdr.App
             // dekodierter Text als Karte: Kopfzeile mit Titel und Werkzeugen, darunter der Text
             var rxGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
             var cardHead = new DockPanel { Margin = new Thickness(12, 5, 8, 5) };
-            var cardTitle = new TextBlock { Text = Lang.T("DECODIFICATO", "DECODED", "DEKODIERT"), FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8, VerticalAlignment = VerticalAlignment.Center };
+            var cardTitle = Ui.Engraved(new TextBlock { Text = Lang.T("DECODIFICATO", "DECODED", "DEKODIERT"), VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(tools, Dock.Right);
             tools.Margin = new Thickness(0); tools.VerticalAlignment = VerticalAlignment.Center;
             cardHead.Children.Add(tools); cardHead.Children.Add(cardTitle);
@@ -597,7 +605,7 @@ namespace HfSunSdr.App
         private static StackPanel FieldStack(string label, Control value)
         {
             var p = new StackPanel { Spacing = 1 };
-            p.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
+            p.Children.Add(Ui.Engraved(new TextBlock { Text = label }, 1.6));
             p.Children.Add(value);
             return p;
         }
@@ -1309,6 +1317,7 @@ namespace HfSunSdr.App
             Pulse();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 4) UpdateRigBar();
+            if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; double dbm = rt != null && rt.Ready ? rt.RxDbm : double.NaN; if (RigPreview && double.IsNaN(dbm)) dbm = -63; _sMeter.Set(dbm, rt != null && rt.Trx); }
             if (_ticks % 50 == 7) RememberBandSettings();
             if (_ticks % 250 == 11) UpdateLogDot();
             if (_ticks % 5 == 2) CheckCallLookup();

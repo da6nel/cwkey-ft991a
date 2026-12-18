@@ -133,7 +133,7 @@ namespace HfSunSdr.App
             Background = Ui.B(Ui.Bg);
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-            var tabAll = new Button { Content = Lang.T("Generale", "General", "Allgemein"), Background = Ui.B(Ui.Accent), Foreground = Brushes.White, Padding = new Thickness(10, 3), FontWeight = FontWeight.SemiBold };
+            var tabAll = new Button { Content = Lang.T("Generale", "General", "Allgemein"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(10, 3), FontWeight = FontWeight.SemiBold };
             var tabContest = new Button { Content = Lang.T("Contest …", "Contest …", "Contest …"), Padding = new Thickness(10, 3) };
             ToolTip.SetTip(tabContest, Lang.T("Apre il log del contest (modifica, Cabrillo)", "Opens the contest log (edit, Cabrillo)", "Öffnet das Contest-Logbuch (bearbeiten, Cabrillo)"));
             tabContest.Click += (_, _) => openContest();
@@ -163,7 +163,7 @@ namespace HfSunSdr.App
             add.Click += (_, _) => { _adding = true; _editing = null; _confirmDelete = null; Fill(); };
             _retry = new Button { Padding = new Thickness(10, 4) };
             _retry.Click += async (_, _) => await RetryFailedAsync();
-            var check = new Button { Content = Lang.T("Controlla ed esporta …", "Check and export …", "Prüfen und exportieren …"), Background = Ui.B(Ui.Accent), Foreground = Brushes.White, Padding = new Thickness(12, 4) };
+            var check = new Button { Content = Lang.T("Controlla ed esporta …", "Check and export …", "Prüfen und exportieren …"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 4) };
             check.Click += async (_, _) => await new ExportCheckWindow(_s, Visible(), _file, this).ShowDialog(this);
             var leftButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             leftButtons.Children.AddRange(new Control[] { add, _retry, _status });

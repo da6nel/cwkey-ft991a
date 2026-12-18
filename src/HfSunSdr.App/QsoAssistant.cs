@@ -25,7 +25,7 @@ namespace HfSunSdr.App
         private static readonly IBrush NewBg = new SolidColorBrush(Color.FromRgb(0x3D, 0x2A, 0x14));
         private static readonly IBrush NewFg = new SolidColorBrush(Color.FromRgb(0xFF, 0xA6, 0x57));
 
-        private readonly TextBlock _title = new() { FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 };
+        private readonly TextBlock _title = Ui.Engraved(new TextBlock());
         private readonly TextBlock _call = new() { FontFamily = Ui.DaMono, FontSize = 25, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
         private readonly TextBlock _entity = new() { FontSize = 11, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
         private readonly Border _entityBox;
@@ -135,7 +135,7 @@ namespace HfSunSdr.App
 
             _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt"), FontSize = 11, Foreground = Muted };
             var bottom = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto") };
-            var recentTitle = new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8, VerticalAlignment = VerticalAlignment.Center };
+            var recentTitle = Ui.Engraved(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), VerticalAlignment = VerticalAlignment.Center });
             var allLink = new Button
             {
                 Content = Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›"), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,

@@ -32,6 +32,7 @@ namespace HfSunSdr.App
         {
             Styles.Add(Ui.CreateFluent());
             Ui.AddResources(Resources);
+            Ui.AddStyles(Styles);
             RequestedThemeVariant = ThemeVariant.Dark;
         }
 

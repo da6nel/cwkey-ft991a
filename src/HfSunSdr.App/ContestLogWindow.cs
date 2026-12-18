@@ -47,7 +47,7 @@ namespace HfSunSdr.App
             Background = Ui.B(Ui.Bg);
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-            var cab = new Button { Content = Lang.T("Esporta Cabrillo (.log)", "Export Cabrillo (.log)", "Export Cabrillo (.log)"), Background = Ui.B(Ui.Accent), Foreground = Brushes.White, Padding = new Thickness(12, 5) };
+            var cab = new Button { Content = Lang.T("Esporta Cabrillo (.log)", "Export Cabrillo (.log)", "Export Cabrillo (.log)"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 5) };
             var adi = new Button { Content = Lang.T("Esporta ADIF (.adi)", "Export ADIF (.adi)", "Export ADIF (.adi)"), Padding = new Thickness(12, 5) };
             var fresh = new Button { Content = Lang.T("Nuovo contest", "New contest", "Neuen Contest beginnen"), Padding = new Thickness(12, 5) };
             ToolTip.SetTip(fresh, Lang.T("Nuovo file di log e numero da capo (impostazioni in ⚙ › Contest)", "New log file and the number starts over (settings in ⚙ › Contest)", "Neue Logdatei, die Nummer beginnt von vorn (Einstellungen in ⚙ › Contest)"));
