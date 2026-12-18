@@ -295,18 +295,19 @@ namespace HfSunSdr.App
             // 3D: Schlagschatten 3 px tiefer, heller Glanzstrich oben innen, dunkle Kante unten innen
             var shadow = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(0xB0, 0, 0, 0)), Margin = new Thickness(0, 3, 0, -3), IsHitTestVisible = false,
+                Background = new SolidColorBrush(Color.FromArgb(0x90, 0, 0, 0)), Margin = new Thickness(1, 2, 1, -2), IsHitTestVisible = false,
                 [~Border.CornerRadiusProperty] = new TemplateBinding(TemplatedControl.CornerRadiusProperty),
             };
             var gloss = new Border
             {
-                Height = 1, Margin = new Thickness(3, 1, 3, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, IsHitTestVisible = false,
-                Background = new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)),
+                // Glanz und Kante enden vor der Rundung (Radius 6 px), damit oben und unten die Ecken gleich rund wirken
+                Height = 1, Margin = new Thickness(7, 1, 7, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, IsHitTestVisible = false,
+                Background = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)),
             };
             var lower = new Border
             {
-                Height = 1, Margin = new Thickness(3, 0, 3, 1), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, IsHitTestVisible = false,
-                Background = new SolidColorBrush(Color.FromArgb(0x70, 0, 0, 0)),
+                Height = 1, Margin = new Thickness(7, 0, 7, 1), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, IsHitTestVisible = false,
+                Background = new SolidColorBrush(Color.FromArgb(0x50, 0, 0, 0)),
             };
             return new Panel { Children = { shadow, cp, gloss, lower, led } };
         });
