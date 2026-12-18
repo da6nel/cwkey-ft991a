@@ -18,7 +18,7 @@ namespace HfSunSdr.Yaesu
     /// CAT RATE, hier Standard 38400 Baud, 8N2 wie in Hamlib), Abfrage alle 200 ms. CW über den Textspeicher (KM/KY) oder DTR/RTS.
     /// Die COM-Schnittstelle gehört dann dem Programm allein; zum Teilen mit anderen Programmen <see cref="RigctldClient"/> nehmen.
     /// </summary>
-    public sealed class Ft991Client : ClassicRadio, Rig.ITxMeters, Rig.IRigControls
+    public sealed class Ft991Client : ClassicRadio, Rig.ITxMeters, Rig.IRigControls, Rig.IRigFilters
     {
         private readonly string _catPort;
         private readonly int _baud;
@@ -55,6 +55,14 @@ namespace HfSunSdr.Yaesu
         public int PowerW { get; private set; } = -1;
         public int MaxPowerW => YaesuCat.MaxPowerW(FreqA);
         public int RfGain { get; private set; } = -1;
+        public int IfShift { get; private set; } = int.MinValue;
+        public bool Apf { get; private set; }
+        public int ApfOffset { get; private set; } = int.MinValue;
+        public int Agc { get; private set; } = -1;
+        public int NbLevel { get; private set; } = -1;
+        public int DnrLevel { get; private set; } = -1;
+        public bool ManualNotch { get; private set; }
+        public int NotchHz { get; private set; } = -1;
         public bool Tuning { get; private set; }
         public double LastTuneSwr { get; private set; } = double.NaN;
         private DateTime _tuneStart, _tuneTxSeen;
@@ -175,7 +183,7 @@ namespace HfSunSdr.Yaesu
                     if (Trx) q += "RM4;RM5;RM6;";
                     if (tick % 5 == 0) q += "FB;FT;KS;KP;BI;XT;";
                     // Geräteleiste: Filter, NB, DNR, Notch, ATT, Vorverstärker, Leistung (jede Sekunde, versetzt)
-                    if (tick % 5 == 2 && !Trx) q += "SH0;NA0;NB0;NR0;BC0;RA0;PA0;PC;RG0;";
+                    if (tick % 5 == 2 && !Trx) q += "SH0;NA0;NB0;NR0;BC0;RA0;PA0;PC;RG0;IS0;CO02;CO03;GT0;NL0;RL0;BP00;BP01;";
                     if (Tuning) { q += "AC;"; TuneWatch(); }
                     if (!Ready && tick % 10 == 0) q += "ID;";
                     if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen"));
@@ -281,6 +289,36 @@ namespace HfSunSdr.Yaesu
                     break;
                 case "PA":
                     if (arg.Length >= 2 && arg[1] >= '0' && arg[1] <= '2') { int v = arg[1] - '0'; if (v != Preamp) { Preamp = v; changed = true; } }
+                    break;
+                case "IS":
+                    // IS0+0120: P1 fest 0, Vorzeichen, 4 Stellen Hz
+                    if (arg.Length >= 6 && (arg[1] == '+' || arg[1] == '-') && YaesuCat.TryInt(arg.Substring(2, 4), out int ish))
+                    { int v = arg[1] == '-' ? -ish : ish; if (v != IfShift) { IfShift = v; changed = true; } }
+                    break;
+                case "CO":
+                    // CO0 P2 PPPP: P2 2 = APF an/aus, 3 = APF-Mitte (0000–0050)
+                    if (arg.Length >= 6 && YaesuCat.TryInt(arg.Substring(2, 4), out int co))
+                    {
+                        if (arg[1] == '2') { bool v = co == 1; if (v != Apf) { Apf = v; changed = true; } }
+                        else if (arg[1] == '3') { int v = YaesuCat.ApfHz(co); if (v != ApfOffset) { ApfOffset = v; changed = true; } }
+                    }
+                    break;
+                case "GT":
+                    if (arg.Length >= 2 && YaesuCat.TryInt(arg.Substring(1, 1), out int gt) && gt != Agc) { Agc = gt; changed = true; }
+                    break;
+                case "NL":
+                    if (arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1, 3), out int nl) && nl != NbLevel) { NbLevel = nl; changed = true; }
+                    break;
+                case "RL":
+                    if (arg.Length >= 3 && YaesuCat.TryInt(arg.Substring(1, 2), out int rl) && rl != DnrLevel) { DnrLevel = rl; changed = true; }
+                    break;
+                case "BP":
+                    // BP0 P2 PPP: P2 0 = an/aus, 1 = Frequenz in 10-Hz-Schritten
+                    if (arg.Length >= 5 && YaesuCat.TryInt(arg.Substring(2, 3), out int bp))
+                    {
+                        if (arg[1] == '0') { bool v = bp == 1; if (v != ManualNotch) { ManualNotch = v; changed = true; } }
+                        else if (arg[1] == '1') { int v = bp * 10; if (v != NotchHz) { NotchHz = v; changed = true; } }
+                    }
                     break;
                 case "RG":
                     // RG0nnn: P1 fest 0, dann 000–255
@@ -392,6 +430,15 @@ namespace HfSunSdr.Yaesu
             Changed();
             return Do(YaesuCat.SetPower(watt, FreqA));
         }
+
+        public Task<bool> SetIfShiftAsync(int hz) { IfShift = (int)Math.Round(Math.Clamp(hz, -1000, 1000) / 20.0) * 20; Changed(); return Do(YaesuCat.SetIfShift(IfShift)); }
+        public Task<bool> SetApfAsync(bool on) { Apf = on; Changed(); return Do(YaesuCat.SetApf(on)); }
+        public Task<bool> SetApfOffsetAsync(int hz) { ApfOffset = YaesuCat.ApfHz(YaesuCat.ApfRaw(hz)); Changed(); return Do(YaesuCat.SetApfOffset(ApfOffset)); }
+        public Task<bool> SetAgcAsync(int mode) { Agc = Math.Clamp(mode, 0, 4); Changed(); return Do(YaesuCat.SetAgc(Agc)); }
+        public Task<bool> SetNbLevelAsync(int level) { NbLevel = Math.Clamp(level, 0, 10); Changed(); return Do(YaesuCat.SetNbLevel(NbLevel)); }
+        public Task<bool> SetDnrLevelAsync(int level) { DnrLevel = Math.Clamp(level, 1, 15); Changed(); return Do(YaesuCat.SetDnrLevel(DnrLevel)); }
+        public Task<bool> SetManualNotchAsync(bool on) { ManualNotch = on; Changed(); return Do(YaesuCat.SetManualNotch(on)); }
+        public Task<bool> SetNotchHzAsync(int hz) { NotchHz = (int)Math.Round(Math.Clamp(hz, 10, 3200) / 10.0) * 10; Changed(); return Do(YaesuCat.SetNotchHz(NotchHz)); }
 
         public Task<bool> SetRfGainAsync(int value)
         {

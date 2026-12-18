@@ -147,7 +147,7 @@ namespace HfSunSdr.App
             _tuneBtn.Click += (_, _) => StartTune();
 
             _rigStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-            BuildFilterDraft();
+            BuildFilterButtons();
             _rigStrip.Children.AddRange(new Control[] { _fltBtn, _shiftBtn, _apfBtn, _nbBtn, _dnrBtn, _notchBtn, _agcBtn, _attBtn, _preBtn, _rfBtn, pwrBox, _tuneBtn });
             _rigHead = new Border { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
             _rigBar = new Border
@@ -292,7 +292,7 @@ namespace HfSunSdr.App
             var rc = t as IRigControls;
             bool show = RigShown();
             if (_rigHead.IsVisible != (show && _rigInHead) || _rigBar.IsVisible != (show && !_rigInHead)) PlaceRigBar();
-            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); _rigUpdating = true; _rf.Value = 80; _rigUpdating = false; SetTog(_dnrBtn, true); SetTog(_nbBtn, false); SetTog(_notchBtn, false); SetTog(_attBtn, false); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); PreviewFilterDraft(); } return; }
+            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); _rigUpdating = true; _rf.Value = 80; _rigUpdating = false; SetTog(_dnrBtn, true); SetTog(_nbBtn, false); SetTog(_notchBtn, false); SetTog(_attBtn, false); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); UpdateFilterButtons(); } return; }
             bool tx = t.Trx;
             int fw = rc.FilterHz;
             _fltText.Text = fw > 0 ? fw.ToString(CultureInfo.InvariantCulture) : "—";
@@ -321,6 +321,7 @@ namespace HfSunSdr.App
                 SetRfShown(pct);
             }
             _rigUpdating = false;
+            UpdateFilterButtons();
             var c = License.Check(_s.LicenseClass, t.FreqA);
             _pwrMax.Text = !c.Unset && c.Allowed && c.MaxW > 0 && c.MaxW < rc.MaxPowerW ? Lang.T($"max {c.MaxW}", $"max {c.MaxW}", $"max. {c.MaxW}") : "";
             _pwrMax.IsVisible = _pwrMax.Text.Length > 0;

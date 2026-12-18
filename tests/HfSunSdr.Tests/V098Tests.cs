@@ -49,3 +49,29 @@ public class V098Tests
         Assert.DoesNotContain("geheim", json);
     }
 }
+
+public class V099FilterTests
+{
+    [Fact]
+    public void FilterCommands()
+    {
+        Assert.Equal("IS0-0120;", YaesuCat.SetIfShift(-120));
+        Assert.Equal("IS0+0000;", YaesuCat.SetIfShift(5));
+        Assert.Equal("IS0+1000;", YaesuCat.SetIfShift(5000));
+        Assert.Equal("CO020001;", YaesuCat.SetApf(true));
+        Assert.Equal("CO030026;", YaesuCat.SetApfOffset(10));
+        Assert.Equal("CO030000;", YaesuCat.SetApfOffset(-999));
+        Assert.Equal(-250, YaesuCat.ApfHz(0));
+        Assert.Equal(250, YaesuCat.ApfHz(50));
+        Assert.Equal("GT01;", YaesuCat.SetAgc(1));
+        Assert.Equal(2, YaesuCat.NextAgc(1));
+        Assert.Equal(0, YaesuCat.NextAgc(5));
+        Assert.Equal(1, YaesuCat.NextAgc(0));
+        Assert.Equal("AUTO", YaesuCat.AgcName(6));
+        Assert.Equal("NL0005;", YaesuCat.SetNbLevel(5));
+        Assert.Equal("RL008;", YaesuCat.SetDnrLevel(8));
+        Assert.Equal("RL001;", YaesuCat.SetDnrLevel(0));
+        Assert.Equal("BP00001;", YaesuCat.SetManualNotch(true));
+        Assert.Equal("BP01150;", YaesuCat.SetNotchHz(1500));
+    }
+}
