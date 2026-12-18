@@ -270,8 +270,10 @@ namespace HfSunSdr.App
             DockPanel.SetDock(badge, Dock.Right);
             rightTop.Children.Add(badge); rightTop.Children.Add(_status);
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
-            Grid.SetRow(rightTop, 0); Grid.SetRow(right, 2);
-            rightCol.Children.Add(rightTop); rightCol.Children.Add(right);
+            // Knopfreihe: bei schmalen Fenstern etwas verkleinern statt rechts abschneiden (Zahnrad bleibt sichtbar)
+            var rightFit = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Child = right };
+            Grid.SetRow(rightTop, 0); Grid.SetRow(rightFit, 2);
+            rightCol.Children.Add(rightTop); rightCol.Children.Add(rightFit);
             // kleine UTC-Uhr ohne Rahmen im freien Feld zwischen Statuszeile und Knöpfen (wenn die UTC-Gruppe keinen Platz hat)
             var utcMini = BuildUtcMini();
             Grid.SetRow(utcMini, 1);
