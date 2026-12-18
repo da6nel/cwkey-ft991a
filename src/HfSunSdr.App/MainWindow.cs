@@ -502,7 +502,8 @@ namespace HfSunSdr.App
             _stopBtn = stop;
             Hint(stop, Lang.T("Ferma la trasmissione · Esc", "Stops transmitting · Esc", "Senden abbrechen · Esc"));
             stop.Click += (_, _) => StopTx();
-            var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
+            // gleich weit eingerückt wie die Makrotasten in ihrem Rahmen (1 px Rand + 6 px Abstand): Stop endet bündig mit F8
+            var txRow = new DockPanel { Margin = new Thickness(7, 3, 7, 0) };
             var txRight = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(3, 0, 0, 0) };
             var wpmLabel = new TextBlock { Text = "WPM", FontSize = 10, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
             txRight.Children.AddRange(new Control[] { _call, _txWpm, wpmLabel, log, stop });
