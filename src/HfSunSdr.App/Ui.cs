@@ -47,7 +47,18 @@ namespace HfSunSdr.App
         public static readonly IBrush BtnFace = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.FromRgb(0x26, 0x2D, 0x39), 0), new GradientStop(Color.FromRgb(0x1B, 0x21, 0x2A), 1) },
+            GradientStops = { new GradientStop(Color.FromRgb(0x33, 0x3C, 0x4B), 0), new GradientStop(Color.FromRgb(0x23, 0x29, 0x34), 0.5), new GradientStop(Color.FromRgb(0x17, 0x1C, 0x24), 1) },
+        };
+        /// <summary>Gedrückte Taste: Verlauf umgekehrt (oben dunkel), wirkt eingedrückt.</summary>
+        public static readonly IBrush BtnFacePressed = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromRgb(0x13, 0x17, 0x1E), 0), new GradientStop(Color.FromRgb(0x22, 0x28, 0x32), 1) },
+        };
+        public static readonly IBrush BtnFaceHover = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromRgb(0x3B, 0x45, 0x55), 0), new GradientStop(Color.FromRgb(0x29, 0x30, 0x3C), 0.5), new GradientStop(Color.FromRgb(0x1B, 0x21, 0x2A), 1) },
         };
         public static readonly Color BtnEdge = Color.FromRgb(0x35, 0x3D, 0x4A);
         /// <summary>Gravierte Gruppentitel auf dem Rahmen.</summary>
@@ -229,7 +240,12 @@ namespace HfSunSdr.App
                         new Setter(TemplatedControl.BackgroundProperty, BtnFace), new Setter(TemplatedControl.BorderBrushProperty, B(BtnEdge)),
                     },
                 });
-                st.Add(new Style(x => Presenter(sel(x).Class(":pointerover"))) { Setters = { new Setter(ContentPresenter.BackgroundProperty, B(BtnHover)), new Setter(ContentPresenter.BorderBrushProperty, B(FieldLineHover)) } });
+                st.Add(new Style(x => Presenter(sel(x).Class(":pointerover"))) { Setters = { new Setter(ContentPresenter.BackgroundProperty, BtnFaceHover), new Setter(ContentPresenter.BorderBrushProperty, B(FieldLineHover)) } });
+                // gedrückt: eingedrückt (Verlauf umgekehrt, Inhalt 1 px tiefer)
+                st.Add(new Style(x => Presenter(sel(x).Class(":pressed"))) { Setters = { new Setter(ContentPresenter.BackgroundProperty, BtnFacePressed), new Setter(Visual.RenderTransformProperty, new TranslateTransform(0, 1)) } });
+                // gesperrt (z. B. beim Senden): gleiche Fläche und Schrift, nur abgedunkelt
+                st.Add(new Style(x => Presenter(sel(x).Class(":disabled"))) { Setters = { new Setter(ContentPresenter.BackgroundProperty, BtnFace), new Setter(ContentPresenter.BorderBrushProperty, B(BtnEdge)) } });
+                st.Add(new Style(x => sel(x).Class(":disabled")) { Setters = { new Setter(Visual.OpacityProperty, 0.6) } });
             }
             // gedrückter Umschalter mit LED: dunkle Fläche statt Bernstein-Füllung
             st.Add(new Style(x => Presenter(x.OfType<ToggleButton>().Class("led").Class(":checked")))
@@ -238,7 +254,7 @@ namespace HfSunSdr.App
             });
             st.Add(new Style(x => Presenter(x.OfType<ToggleButton>().Class("led").Class(":checked").Class(":pointerover")))
             {
-                Setters = { new Setter(ContentPresenter.BackgroundProperty, B(BtnHover)), new Setter(ContentPresenter.BorderBrushProperty, B(FieldLineHover)), new Setter(ContentPresenter.ForegroundProperty, B(Colors.White)) },
+                Setters = { new Setter(ContentPresenter.BackgroundProperty, BtnFaceHover), new Setter(ContentPresenter.BorderBrushProperty, B(FieldLineHover)), new Setter(ContentPresenter.ForegroundProperty, B(Colors.White)) },
             });
             // LED aus: als Stil, nicht als lokaler Wert, sonst kommt der Stil für „an“ nicht durch
             st.Add(new Style(x => Led(x.OfType<Button>().Class("led"))) { Setters = { new Setter(Border.BackgroundProperty, B(LedOff)) } });
@@ -276,13 +292,23 @@ namespace HfSunSdr.App
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
                 Margin = new Thickness(0, 4, 0, 0), IsHitTestVisible = false,
             }.RegisterInNameScope(ns);
-            // Schlagschatten 0 2px wie im Entwurf: dunkle Fläche 2 px tiefer hinter der Taste
+            // 3D: Schlagschatten 3 px tiefer, heller Glanzstrich oben innen, dunkle Kante unten innen
             var shadow = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0)), Margin = new Thickness(0, 2, 0, -2), IsHitTestVisible = false,
+                Background = new SolidColorBrush(Color.FromArgb(0xB0, 0, 0, 0)), Margin = new Thickness(0, 3, 0, -3), IsHitTestVisible = false,
                 [~Border.CornerRadiusProperty] = new TemplateBinding(TemplatedControl.CornerRadiusProperty),
             };
-            return new Panel { Children = { shadow, cp, led } };
+            var gloss = new Border
+            {
+                Height = 1, Margin = new Thickness(3, 1, 3, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, IsHitTestVisible = false,
+                Background = new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)),
+            };
+            var lower = new Border
+            {
+                Height = 1, Margin = new Thickness(3, 0, 3, 1), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, IsHitTestVisible = false,
+                Background = new SolidColorBrush(Color.FromArgb(0x70, 0, 0, 0)),
+            };
+            return new Panel { Children = { shadow, cp, gloss, lower, led } };
         });
 
         /// <summary>LED einer normalen Taste (Klasse „led“) an- oder ausschalten.</summary>

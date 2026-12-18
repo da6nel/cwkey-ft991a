@@ -156,6 +156,21 @@ public static class Design
             Run(0.5);
         }
         catch (Exception ex) { Console.WriteLine("  rf-gain: " + ex.Message); }
+        // wie bei DA6NEL: 1920 × 1080 mit 130 % Zoom (Strg + Mausrad)
+        try
+        {
+            var st = (AppSettings)typeof(MainWindow).GetField("_s", bf)!.GetValue(w)!;
+            st.UiScale = 1.3;
+            typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
+            w.Width = 1920; w.Height = 1040;
+            Run(1);
+            typeof(MainWindow).GetMethod("FitWidth", bf)!.Invoke(w, null);
+            Run(1);
+            Save(w, dir, "echt-1920-zoom130");
+            st.UiScale = 1;
+            typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
+        }
+        catch (Exception ex) { Console.WriteLine("  zoom130: " + ex.Message); }
         w.Width = 1400; w.Height = 820;
         Run(1);
         Save(w, dir, "v097-1400");
