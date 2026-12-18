@@ -101,8 +101,14 @@ namespace HfSunSdr.App
             FontSize = 12;
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Content = BuildInfo(this, Close);
+        }
+
+        /// <summary>Inhalt der Info (Autoren, Lizenz, Update-Prüfung) – als Fenster oder als Seite „Info“ in den Einstellungen.</summary>
+        public static StackPanel BuildInfo(Visual owner, Action? close, bool page = false)
+        {
             string ver = AppVersion.ToString(3);
-            var p = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
+            var p = new StackPanel { Margin = page ? new Thickness(0) : new Thickness(16), Spacing = 6 };
             TextBlock T(string s, double size = 12, FontWeight w = FontWeight.Normal, IBrush? fg = null) =>
                 new() { Text = s, FontSize = size, FontWeight = w, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.White };
             var grey = new SolidColorBrush(Color.FromRgb(170, 180, 190));
@@ -121,10 +127,10 @@ namespace HfSunSdr.App
             var result = T("", 11, FontWeight.Normal, grey);
             var check = new Button { Content = Lang.T("Controlla aggiornamenti", "Check for updates", "Nach Updates suchen") };
             var get = new Button { Content = Lang.T("Vai alla release", "Go to the release", "Zur Version"), IsVisible = false, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
-            var page = new Button { Content = Lang.T("Pagina del progetto", "Project page", "Projektseite") };
-            page.Click += (_, _) => Open(this, "https://github.com/IZ0JNY/HF-Sun-SDR");
+            var proj = new Button { Content = Lang.T("Pagina del progetto", "Project page", "Projektseite") };
+            proj.Click += (_, _) => Open(owner, "https://github.com/IZ0JNY/HF-Sun-SDR");
             string? url = null;
-            get.Click += (_, _) => { if (url != null) Open(this, url); };
+            get.Click += (_, _) => { if (url != null) Open(owner, url); };
             check.Click += async (_, _) =>
             {
                 result.Text = Lang.T("Controllo su GitHub…", "Checking GitHub…", "Frage GitHub…"); check.IsEnabled = false;
@@ -138,12 +144,13 @@ namespace HfSunSdr.App
                 check.IsEnabled = true;
             };
             var ok = new Button { Content = Lang.T("Chiudi", "Close", "Schließen"), IsDefault = true, IsCancel = true };
-            ok.Click += (_, _) => Close();
+            ok.Click += (_, _) => close?.Invoke();
+            ok.IsVisible = close != null;
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
-            row.Children.AddRange(new Control[] { check, get, page, ok });
+            row.Children.AddRange(new Control[] { check, get, proj, ok });
             p.Children.Add(row);
             p.Children.Add(result);
-            Content = p;
+            return p;
         }
     }
 
@@ -256,6 +263,7 @@ namespace HfSunSdr.App
                 ("view", "palette", Lang.T("Aspetto", "Appearance", "Anzeige"), Lang.T("Lingua, testo e cascata", "Language, text and waterfall", "Sprache, Schrift und Wasserfall")),
                 ("sk", "radar-2", "Skimmer", Lang.T("Skimmer, spot e cluster", "Skimmer, spots and cluster", "Skimmer, Spots und Cluster")),
                 ("sys", "tool", Lang.T("Sistema", "System", "System"), Lang.T("Aggiornamenti, registro, backup", "Updates, log, backup", "Updates, Protokoll, Sicherung")),
+                ("info", "info-circle", "Info", Lang.T("Autori, licenza e controllo degli aggiornamenti", "Authors, license and update check", "Autoren, Lizenz und Update-Prüfung")),
             };
             var pages = new Dictionary<string, StackPanel>();
             var navButtons = new Dictionary<string, Button>();
@@ -1141,6 +1149,7 @@ namespace HfSunSdr.App
             root.Children.Add(right);
             Content = new Border { Background = PanelBg, BorderBrush = Line, BorderThickness = new Thickness(1, 0, 0, 0), Child = root };
             Width = 600;
+            pages["info"].Children.Add(CreditsWindow.BuildInfo(this, null, page: true));
             ShowPage("radio");
         }
     }

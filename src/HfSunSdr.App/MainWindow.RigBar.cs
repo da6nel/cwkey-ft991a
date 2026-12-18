@@ -368,7 +368,7 @@ namespace HfSunSdr.App
             var g = new Grid();
             g.Children.Add(Ui.Icon("notebook", 14));
             g.Children.Add(_logDot);
-            _logBtn = new Button { Content = g, Padding = new Thickness(7, 4), FontSize = 12 };
+            _logBtn = new Button { Content = g, Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(_logBtn, Lang.T("Log: vedere, modificare, controllare ed esportare i QSO (Ctrl + L)", "Logbook: view, edit, check and export QSOs (Ctrl + L)", "Logbuch: QSOs ansehen, bearbeiten, prüfen und exportieren (Strg + L)"));
             _logBtn.Click += (_, _) => OpenLogbook();
             return _logBtn;
