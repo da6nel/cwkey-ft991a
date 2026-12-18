@@ -271,6 +271,7 @@ namespace HfSunSdr.App
             rightTop.Children.Add(badge); rightTop.Children.Add(_status);
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
             // Knopfreihe: bei schmalen Fenstern etwas verkleinern statt rechts abschneiden (Zahnrad bleibt sichtbar)
+            _headRight = right;
             var rightFit = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Child = right };
             Grid.SetRow(rightTop, 0); Grid.SetRow(rightFit, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(rightFit);

@@ -253,6 +253,22 @@ namespace HfSunSdr.App
         }
 
         /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
+        private StackPanel? _headRight;
+
+        /// <summary>Knopfreihe oben rechts bei schmalen Fenstern enger setzen (der Rest wird notfalls leicht verkleinert).</summary>
+        private void CompactHeadButtons(bool tight)
+        {
+            if (_headRight == null) return;
+            _headRight.Spacing = tight ? 2 : 4;
+            foreach (var c in _headRight.Children)
+            {
+                if (c is not Button b || b == _update) continue;
+                if (b == _pin) b.Padding = tight ? new Thickness(5, 8, 5, 3) : new Thickness(8, 8, 8, 3);
+                else if (b is ToggleButton || b == _link) b.Padding = tight ? new Thickness(6, 3) : (b == _link ? new Thickness(10, 4) : new Thickness(10, 3));
+                else b.Padding = tight ? new Thickness(5, 4) : new Thickness(7, 4);
+            }
+        }
+
         private void FitWidth()
         {
             double z = 1;
@@ -265,6 +281,7 @@ namespace HfSunSdr.App
             if (_utcCellRef != null) _utcCellRef.IsVisible = w >= (meter ? 1640 : 1200);
             UpdateUtcMini();
             if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
+            CompactHeadButtons(w < 1560);
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }
 
