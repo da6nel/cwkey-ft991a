@@ -493,7 +493,7 @@ namespace HfSunSdr.App
             // Log QSO und Stop im Frontplatten-Stil wie die übrigen Tasten (Entwurf 37, Variante B): grüne bzw. rote Schrift, getönter Rand, LED
             var log = new Button { Content = KeyLabelFp("LOG QSO", Lang.T("Ctrl ↵", "Ctrl ↵", "Strg ↵"), Ui.LogText), Padding = new Thickness(12, 2) };
             log.Classes.Add("led"); log.Classes.Add("green");
-            _logBtn = log;
+            _logQsoBtn = log;
             Hint(log, Lang.T("Log QSO: ADIF a Log4OM (UDP), file .adi, QRZ e HRDLog se accesi · Ctrl + Invio", "Log QSO: ADIF to Log4OM (UDP), .adi file, QRZ and HRDLog if enabled · Ctrl + Enter", "Log QSO: ADIF an Log4OM (UDP), .adi-Datei, QRZ und HRDLog, falls eingeschaltet · Strg + Enter"));
             log.Click += (_, _) => LogQso();
             var stop = new Button { Content = KeyLabelFp("STOP", "Esc", Ui.StopText), Padding = new Thickness(12, 2) };

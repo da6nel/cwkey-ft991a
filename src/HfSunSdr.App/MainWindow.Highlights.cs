@@ -81,7 +81,7 @@ namespace HfSunSdr.App
         private void UpdateLogStopLeds()
         {
             bool sending = _txPlan.Length > 0 || _engine.Tci?.Trx == true || _cq.Active;
-            Ui.SetLed(_logBtn, !sending && !string.IsNullOrWhiteSpace(_call.Text));
+            Ui.SetLed(_logQsoBtn, !sending && !string.IsNullOrWhiteSpace(_call.Text));
             Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
         }
 
@@ -93,7 +93,7 @@ namespace HfSunSdr.App
         private TextBlock _txText = null!, _txMorse = null!;
         private ProgressBar _txBar = null!;
         private int _activeMacro = -1;
-        private Button _logBtn = null!, _stopBtn = null!;
+        private Button _logQsoBtn = null!, _stopBtn = null!;
 
         // ---- Rufzeichen, Assistent, letzte QSOs
         private WrapPanel _chips = null!;
