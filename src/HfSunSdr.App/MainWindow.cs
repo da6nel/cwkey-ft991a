@@ -79,7 +79,30 @@ namespace HfSunSdr.App
         private readonly MacroEditor _macroPanel;
         private readonly BandStrip _strip = new() { Height = 64 };
         private readonly SMeter _sMeter = new();
-        private TextBlock _macroTitle = null!;
+        private TextBlock _macroTitle = null!, _sMeterTitle = null!;
+        /// <summary>Nur für Bildschirmfotos: S-Meter in der Sendeanzeige zeigen.</summary>
+        internal bool MeterTxPreview;
+
+        /// <summary>S-Meter: beim Empfang die Signalstärke, beim Senden Leistung, SWR und ALC (wie die Sendeanzeige).</summary>
+        private void UpdateSMeter()
+        {
+            var rt = _engine.Tci;
+            bool tx = MeterTxPreview || (rt != null && rt.Ready && rt.Trx);
+            if (tx)
+            {
+                var m = rt as HfSunSdr.Rig.ITxMeters;
+                double po = m?.TxPowerW ?? double.NaN, swr = m?.TxSwr ?? double.NaN, alc = m?.TxAlc ?? double.NaN;
+                if (MeterTxPreview && double.IsNaN(po)) { po = 95; swr = 1.3; alc = 0.2; }
+                double max = rt is HfSunSdr.Rig.IRigControls rc && rc.MaxPowerW > 0 ? rc.MaxPowerW : 100;
+                _sMeter.SetTx(po, swr, alc, max, _s.SwrLimit);
+                _sMeterTitle.Text = "PO · SWR · ALC";
+                return;
+            }
+            double dbm = rt != null && rt.Ready ? rt.RxDbm : double.NaN;
+            if (RigPreview && double.IsNaN(dbm)) dbm = -63;
+            _sMeter.Set(dbm);
+            _sMeterTitle.Text = "S-METER";
+        }
         /// <summary>Erhabene Makrotaste: oben etwas heller als unten.</summary>
         private static IBrush MacroBg => Ui.BtnFace;
         private readonly List<(long hz, string call, DateTime utc)> _reports = new();
@@ -257,7 +280,8 @@ namespace HfSunSdr.App
             var behind = Ui.B(Ui.Panel);
             var meterBox = HeadBox(_sMeter);
             var freqGroup = Ui.Titled(_freqLabel, freqCell, behind);
-            var meterGroup = Ui.Titled("S-METER", meterBox, behind);
+            _sMeterTitle = new TextBlock { Text = "S-METER" };
+            var meterGroup = Ui.Titled(_sMeterTitle, meterBox, behind);
             var bandGroup = Ui.Titled("BAND", bandBox, behind);
             var fieldsGroup = Ui.Titled(Lang.T("ESERCIZIO", "OPERATION", "BETRIEB"), fieldsCell, behind);
             var utcGroup = Ui.Titled("UTC", HeadBox(BuildUtcCell()), behind);
@@ -1325,7 +1349,7 @@ namespace HfSunSdr.App
             Pulse();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 4) UpdateRigBar();
-            if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; double dbm = rt != null && rt.Ready ? rt.RxDbm : double.NaN; if (RigPreview && double.IsNaN(dbm)) dbm = -63; _sMeter.Set(dbm, rt != null && rt.Trx); }
+            if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; UpdateSMeter(); }
             if (_ticks % 50 == 7) RememberBandSettings();
             if (_ticks % 250 == 11) UpdateLogDot();
             if (_ticks % 5 == 2) CheckCallLookup();

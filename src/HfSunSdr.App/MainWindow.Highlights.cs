@@ -219,8 +219,10 @@ namespace HfSunSdr.App
             try { z = Math.Max(0.5, Zoom); } catch { }
             double w = Bounds.Width / z;
             if (w <= 0) return;
-            if (_utcCellRef != null) _utcCellRef.IsVisible = w >= 1300;
-            if (_smeterCell != null) _smeterCell.IsVisible = w >= 1360;
+            // S-Meter vor der Uhr: rechts müssen Trennen, Dekodieren, Skimmer und die Symbole ganz Platz haben
+            bool meter = w >= 1480;
+            if (_smeterCell != null) _smeterCell.IsVisible = meter;
+            if (_utcCellRef != null) _utcCellRef.IsVisible = meter ? w >= 1640 : w >= 1300;
             if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }

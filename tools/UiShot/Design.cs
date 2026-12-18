@@ -125,6 +125,20 @@ public static class Design
         InjectLetters(w, "CQ CQ DE DL1ABC DL1ABC K");
         Run(0.3);
         Save(w, dir, "main");
+        // Nachtthema: Kopfbereich beim Senden (S-Meter zeigt Leistung, SWR, ALC) und Popup „Letzte QSOs“
+        typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, true);
+        w.Width = 1920;
+        Run(1);
+        Save(w, dir, "main-meter-senden");
+        typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+        w.Width = 1400;
+        Run(0.5);
+        var assist = typeof(MainWindow).GetField("_assist", bf)!.GetValue(w)!;
+        var recentLink = (Button)assist.GetType().GetField("_recentLink", bf)!.GetValue(assist)!;
+        recentLink.Flyout!.ShowAt(recentLink);
+        Run(1);
+        Save(w, dir, "letzte-qsos-popup");
+        recentLink.Flyout!.Hide();
         // 0.9.7: Geräteleiste in der Kopfzeile (Full HD) und in eigener Zeile (schmaler)
         typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, true);
         typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
