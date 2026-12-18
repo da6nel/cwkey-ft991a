@@ -490,10 +490,15 @@ namespace HfSunSdr.App
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
                 if (_callClear != null) _callClear.IsVisible = c.Length > 0;
             };
-            var log = new Button { Content = KeyLabel("Log QSO", Lang.T("Ctrl ↵", "Ctrl ↵", "Strg ↵"), Color.FromRgb(0x1A, 0x6A, 0x2F)), Padding = new Thickness(10, 2), Background = Ui.B(Ui.GoodFill), BorderBrush = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
+            // Log QSO und Stop im Frontplatten-Stil wie die übrigen Tasten (Entwurf 37, Variante B): grüne bzw. rote Schrift, getönter Rand, LED
+            var log = new Button { Content = KeyLabelFp("LOG QSO", Lang.T("Ctrl ↵", "Ctrl ↵", "Strg ↵"), Ui.LogText), Padding = new Thickness(12, 2) };
+            log.Classes.Add("led"); log.Classes.Add("green");
+            _logBtn = log;
             Hint(log, Lang.T("Log QSO: ADIF a Log4OM (UDP), file .adi, QRZ e HRDLog se accesi · Ctrl + Invio", "Log QSO: ADIF to Log4OM (UDP), .adi file, QRZ and HRDLog if enabled · Ctrl + Enter", "Log QSO: ADIF an Log4OM (UDP), .adi-Datei, QRZ und HRDLog, falls eingeschaltet · Strg + Enter"));
             log.Click += (_, _) => LogQso();
-            var stop = new Button { Content = KeyLabel("Stop", "Esc", Color.FromRgb(0x8E, 0x2A, 0x2D)), Padding = new Thickness(10, 2), Background = Ui.B(Ui.BadFill), BorderBrush = Ui.B(Ui.BadFill), Foreground = Brushes.White };
+            var stop = new Button { Content = KeyLabelFp("STOP", "Esc", Ui.StopText), Padding = new Thickness(12, 2) };
+            stop.Classes.Add("led"); stop.Classes.Add("red");
+            _stopBtn = stop;
             Hint(stop, Lang.T("Ferma la trasmissione · Esc", "Stops transmitting · Esc", "Senden abbrechen · Esc"));
             stop.Click += (_, _) => StopTx();
             var txRow = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
@@ -1345,7 +1350,7 @@ namespace HfSunSdr.App
             if (_ticks % 5 == 0) SendLogStatus();
             if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
-            if (_ticks % 3 == 0) { UpdateTx(); CqTick(); }
+            if (_ticks % 3 == 0) { UpdateTx(); CqTick(); UpdateLogStopLeds(); }
             Pulse();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 4) UpdateRigBar();

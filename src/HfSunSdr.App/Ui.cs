@@ -52,6 +52,9 @@ namespace HfSunSdr.App
         public static readonly Color BtnEdge = Color.FromRgb(0x35, 0x3D, 0x4A);
         /// <summary>Gravierte Gruppentitel auf dem Rahmen.</summary>
         public static readonly Color Engrave = Color.FromRgb(0x9A, 0xA3, 0xB2);
+        /// <summary>Log QSO und Stop im Frontplatten-Stil: Schrift, Rand und LED grün bzw. rot.</summary>
+        public static readonly Color LogText = Color.FromRgb(0x7E, 0xE7, 0x87), LogEdge = Color.FromRgb(0x2E, 0x6B, 0x3D), LogLed = Color.FromRgb(0x3F, 0xCF, 0x6B);
+        public static readonly Color StopText = Color.FromRgb(0xFF, 0x8A, 0x80), StopEdge = Color.FromRgb(0x7A, 0x33, 0x30), StopLed = Color.FromRgb(0xFF, 0x5A, 0x4F);
         public static readonly Color Btn = Color.FromRgb(0x1B, 0x20, 0x29);
         public static readonly Color BtnHover = Color.FromRgb(0x24, 0x2B, 0x37);
         public static readonly Color Good = Color.FromRgb(0x4C, 0xC7, 0x6A);
@@ -243,6 +246,13 @@ namespace HfSunSdr.App
             var glow = new BoxShadows(new BoxShadow { Blur = 6, Color = LedOn }, new[] { new BoxShadow { Blur = 2, Color = LedOn } });
             foreach (var on in new Func<Selector?, Selector>[] { x => x.OfType<ToggleButton>().Class("led").Class(":checked"), x => x.OfType<Button>().Class("led").Class("on") })
                 st.Add(new Style(x => Led(on(x))) { Setters = { new Setter(Border.BackgroundProperty, B(LedOn)), new Setter(Border.BoxShadowProperty, glow) } });
+            // Log QSO (grün) und Stop (rot): Rand leicht getönt, LED in eigener Farbe (Entwurf 37, Variante B)
+            foreach (var (cls, edge, led) in new[] { ("green", LogEdge, LogLed), ("red", StopEdge, StopLed) })
+            {
+                st.Add(new Style(x => x.OfType<Button>().Class("led").Class(cls)) { Setters = { new Setter(TemplatedControl.BorderBrushProperty, B(edge)) } });
+                var g = new BoxShadows(new BoxShadow { Blur = 6, Color = led }, new[] { new BoxShadow { Blur = 2, Color = led } });
+                st.Add(new Style(x => Led(x.OfType<Button>().Class("led").Class(cls).Class("on"))) { Setters = { new Setter(Border.BackgroundProperty, B(led)), new Setter(Border.BoxShadowProperty, g) } });
+            }
         }
 
         private static FuncControlTemplate<T> LedTemplate<T>() where T : ContentControl => new((_, ns) =>

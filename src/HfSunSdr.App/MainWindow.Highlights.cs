@@ -63,18 +63,28 @@ namespace HfSunSdr.App
             c.PointerExited += (_, _) => ShowHint(null);
         }
 
-        /// <summary>Knopftext mit Tastenkürzel daneben («Log QSO  Strg ↵»).</summary>
-        private static Control KeyLabel(string text, string key, Color keyBg)
+        /// <summary>Frontplatten-Taste: Text in Farbe, Tastenkürzel als kleines dunkles Schild («LOG QSO  Strg ↵»).</summary>
+        private static Control KeyLabelFp(string text, string key, Color fg)
         {
-            var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
-            p.Children.Add(new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 3, 0, 0) };
+            p.Children.Add(new TextBlock { Text = text, Foreground = new SolidColorBrush(fg), VerticalAlignment = VerticalAlignment.Center });
             p.Children.Add(new Border
             {
-                Background = new SolidColorBrush(keyBg), CornerRadius = new CornerRadius(3), Padding = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10 },
+                Background = new SolidColorBrush(Color.FromRgb(0x14, 0x19, 0x20)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x41, 0x4D)), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10, FontWeight = FontWeight.Normal, Foreground = Ui.B(Ui.Engrave) },
             });
             return p;
         }
+
+        /// <summary>LED an Log QSO (grün: Rufzeichen da, bereit zum Loggen) und Stop (rot blinkend: es wird gesendet oder die CQ-Automatik läuft).</summary>
+        private void UpdateLogStopLeds()
+        {
+            bool sending = _txPlan.Length > 0 || _engine.Tci?.Trx == true || _cq.Active;
+            Ui.SetLed(_logBtn, !sending && !string.IsNullOrWhiteSpace(_call.Text));
+            Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
+        }
+
         private int _swrOver;
         private readonly StringBuilder _txPlan = new();
         private int _txDone;
@@ -83,6 +93,7 @@ namespace HfSunSdr.App
         private TextBlock _txText = null!, _txMorse = null!;
         private ProgressBar _txBar = null!;
         private int _activeMacro = -1;
+        private Button _logBtn = null!, _stopBtn = null!;
 
         // ---- Rufzeichen, Assistent, letzte QSOs
         private WrapPanel _chips = null!;
