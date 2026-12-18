@@ -4,13 +4,13 @@ Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-99
 
 ### ▶ CWKey in Anwendung
 
-[![CWKey FT-991A Edition in Anwendung – Video auf YouTube](https://img.youtube.com/vi/eui4fboAjKc/hqdefault.jpg)](https://www.youtube.com/watch?v=eui4fboAjKc)
+[![CWKey FT-991A Edition in Anwendung – Video auf YouTube](https://img.youtube.com/vi/i2Qz9is4Cnk/hqdefault.jpg)](https://youtu.be/i2Qz9is4Cnk)
 
 *Klick aufs Bild öffnet das Video auf YouTube.*
 
 📘 **[Deutsches Handbuch 0.9.9 (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – Bedienung, Einrichtung, Fehlerhilfe und Links.  
 📗 **[English manual 0.9.9 (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.  
-🎬 **[Neues Video auf YouTube](https://www.youtube.com/watch?v=FGOFZBx3_7g)**
+🎬 **[Neues Video auf YouTube](https://youtu.be/i2Qz9is4Cnk)**
 
 Neu in 0.9.9: Nachtthema mit LED-Tasten und S-Meter mit Zeiger, weitere Filter in der Geräteleiste (IF SHIFT, APF, AGC, Stärke für NB und DNR, manueller Notch), letzte QSOs als Fenster.  
 Neu in 0.9.8: Punkt und Strich als Balken unter den Buchstaben im Wasserfall, RF GAIN in der Geräteleiste, ✕ im Rufzeichenfeld, Verbindungsart „Nur Audio“ für den Betrieb neben N1MM. Club Log ist nicht mehr enthalten.  

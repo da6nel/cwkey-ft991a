@@ -85,7 +85,7 @@ Decoder, Keyer und CAT-Ablauf beim Senden sind unverändert. Einstellungen und L
 - **QTH-Feld im QSO-Assistenten** rechts neben dem Namen (Wunsch von Jörg DL4HTK): CWKey übernimmt das QTH aus dem dekodierten Text („QTH DRESDEN“, „QTH IS BERNBURG“) oder von QRZ.com, grün umrandet wie Rapport und Name. Beim Loggen geht es ins **ADIF-Feld QTH** – kein Umweg mehr über den Kommentar und ADIF Master. Auch im Fenster „Log QSO“ lässt es sich prüfen und ändern. Im Contest bleibt die Zeile wie bisher (Rapporte und Austausch).
 
 ### Neu in 0.9.1
-- ▶ **Video: [CWKey in Anwendung](https://www.youtube.com/watch?v=eui4fboAjKc)**
+- ▶ **Video: [CWKey in Anwendung](https://youtu.be/i2Qz9is4Cnk)**
 - **Neuer Decoder-Motor aus CWK 1.4** von Ivan IZ0JNY („CWK Core“):
   - **QRN-Bereinigung vor DeepCW**: breitbandige Störungen (Prasseln, Klicks einer starken Nachbarstation) werden gedämpft, bevor das neuronale Netz liest – beim Dekodieren und im Skimmer.
   - **Rufzeichen-Nachlesen**: unsichere Rufzeichen werden mit den DeepCW-Wahrscheinlichkeiten gegen die Rufzeichen-Datenbank geprüft; Wiederholungen der Station zählen zusammen. Wirkt im Dekodierfenster, bei den Rufzeichen-Chips (das nachgelesene Call steht vorn und ersetzt die verlesene Schreibweise), im QSO-Assistenten, im Wasserfall und im Skimmer.
