@@ -189,9 +189,6 @@ public static class Design
                     typeof(MainWindow).GetMethod("FitWidth", bf)!.Invoke(w, null);
                     Run(1);
                     Save(w, dir, name);
-                    var hf = (Control)typeof(MainWindow).GetField("_headFit", bf)!.GetValue(w)!;
-                    var hr = (Control)typeof(MainWindow).GetField("_headRight", bf)!.GetValue(w)!;
-                    Console.WriteLine($"  FIT {name}: col={((Control)hf.Parent!).Bounds.Width:F0} fit={hf.Bounds.Width:F0} row={hr.Bounds.Width:F0} desired={hr.DesiredSize.Width:F0} client={w.ClientSize.Width:F0} lt={(hf as LayoutTransformControl)?.LayoutTransform}");
                 }
                 typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
                 Run(1);
