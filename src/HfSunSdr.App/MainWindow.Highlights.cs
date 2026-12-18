@@ -282,6 +282,16 @@ namespace HfSunSdr.App
             if (_headRight == null || _headFit?.Parent is not Control col) return;
             double avail = col.Bounds.Width;
             if (avail <= 0) return;
+            // Ist der Inhalt insgesamt breiter als das Fenster, reicht die Spalte über den rechten Rand hinaus:
+            // dann zählt nur, was im Fenster wirklich zu sehen ist.
+            var l = col.TranslatePoint(new Point(0, 0), this);
+            var r = col.TranslatePoint(new Point(avail, 0), this);
+            if (l is { } lp && r is { } rp && rp.X > lp.X)
+            {
+                double factor = (rp.X - lp.X) / avail;
+                double over = rp.X - (ClientSize.Width - 4);
+                if (over > 0) avail = Math.Max(40, avail - over / factor);
+            }
             double Natural() { _headRight.Measure(Size.Infinity); return _headRight.DesiredSize.Width; }
             CompactHeadButtons(false);
             double need = Natural();
