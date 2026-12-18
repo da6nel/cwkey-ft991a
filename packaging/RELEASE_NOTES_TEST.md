@@ -8,6 +8,7 @@
 - **Gravierte Gruppentitel** auf der Rahmenlinie: VFO, S-METER, BAND, BETRIEB, UTC, WASSERFALL, DEKODIERT, QSO-ASSISTENT, MAKROS.
 - **S-Meter mit Zeiger** im Kopfbereich (CAT, S1–S9 und +20/+40/+60). Beim Senden zeigt es Leistung, SWR (rot ab der Grenze aus ⚙) und ALC. Sichtbar ab etwa 1480 px Fensterbreite.
 - **Wasserfall** in Nachtblau → Bernstein → Weiß, Punkt/Strich-Balken in Bernstein.
+- **Log QSO und Stop** im selben Frontplatten-Stil wie die übrigen Tasten: grüne bzw. rote Schrift, leicht getönter Rand. Die LED bei Log QSO leuchtet grün, sobald ein Rufzeichen zum Loggen da ist; bei Stop blinkt sie rot, solange gesendet wird oder die CQ-Automatik läuft.
 - **Letzte QSOs** als Fenster: Der Link unten im QSO-Assistenten zeigt die letzten 10 QSOs; der Assistent hat dafür die ganze Höhe.
 
 Decoder, Keyer und CAT-Ablauf sind unverändert.
