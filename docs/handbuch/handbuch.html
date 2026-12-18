@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>CWKey FT-991A Edition – Handbuch 0.9.8</title>
+<title>CWKey FT-991A Edition – Handbuch 0.9.9</title>
 <style>
 @font-face { font-family: "DA6NEL Mono"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Regular.ttf"); }
 @font-face { font-family: "DA6NEL Mono Bold"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Bold.ttf"); }
@@ -25,6 +25,7 @@ tr { page-break-inside: avoid; }
 figure { margin: 3mm 0 4mm; page-break-inside: avoid; }
 figure img { width: 100%; border: 1px solid #c9d3df; border-radius: 4px; display: block; }
 figure.half img { width: 62%; margin: 0 auto; }
+figure.small img { width: 40%; margin: 0 auto; }
 figure.narrow { float: right; width: 33%; margin: 0 0 3mm 5mm; }
 figure.narrow img { width: 100%; }
 figcaption { font-size: 9pt; color: #57606a; margin-top: 1.5mm; text-align: center; }
@@ -80,7 +81,7 @@ h1, h2 { clear: both; }
 <div class="notice">
 <h3>Ausschließlich für das Yaesu FT-991A</h3>
 <p>Die <strong>CWKey FT-991A Edition</strong> ist eine eigenständige Weiterentwicklung von Daniel Gappel, DA6NEL. Sie ist <strong>nur für das Yaesu FT-991A</strong> gebaut und getestet, mit <strong>deutscher Oberfläche</strong> und den <strong>deutschen Zeugnisklassen A, E und N</strong> (Lizenzwächter, Kapitel 6).</p>
-<p>In <strong>Bedienung und Erscheinungsbild</strong> kann sie sich <strong>deutlich vom Original unterscheiden</strong>: Kopfzeile im LCD-Stil, Geräteleiste mit TUNE, Lizenzwächter, Logbuch-Fenster, Makro-Ebenen, DARC-Contest-Vorgaben und die Schrift DA6NEL Mono gibt es in dieser Form nur hier. Wer zwischen den Programmen wechselt, sollte das jeweils passende Handbuch nehmen.</p>
+<p>In <strong>Bedienung und Erscheinungsbild</strong> kann sie sich <strong>deutlich vom Original unterscheiden</strong>: Nachtthema mit LED-Tasten, Kopfzeile im LCD-Stil mit S-Meter, Geräteleiste mit Filtern und TUNE, Lizenzwächter, Logbuch-Fenster, Makro-Ebenen, DARC-Contest-Vorgaben und die Schrift DA6NEL Mono gibt es in dieser Form nur hier. Wer zwischen den Programmen wechselt, sollte das jeweils passende Handbuch nehmen.</p>
 </div>
 <h2>Für andere Funkgeräte: das Original von Ivan IZ0JNY</h2>
 <p>Wer ein anderes Gerät benutzt, nimmt die Programme der <strong>CWK-Familie</strong> von Ivan IZ0JNY (mit Yasu JI0VIF). Sie gibt es für:</p>
@@ -98,7 +99,7 @@ h1, h2 { clear: both; }
 <p>CWKey ist ein <strong>Decoder, Skimmer und Keyer für Telegrafie</strong>. Es hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text mit, erkennt Rufzeichen, füllt die QSO-Daten vor, sendet CW über das Funkgerät und loggt das QSO – auf Wunsch gleich in mehrere Online-Logbücher.</p>
 <table>
 <tr><th style="width:24%">Bereich</th><th>Was CWKey macht</th></tr>
-<tr><td>Funkgerät</td><td>Steuert das FT-991A per CAT oder über Hamlib <code>rigctld</code>: Frequenz, Band, Betriebsart, Filter, Störunterdrückung, Vorverstärker, RF GAIN, Leistung und Tuner. Gesendet wird über den Keyer des Geräts, über DTR/RTS oder als Ton. Neben N1MM &amp; Co. hört CWKey als „Nur Audio“ nur mit.</td></tr>
+<tr><td>Funkgerät</td><td>Steuert das FT-991A per CAT oder über Hamlib <code>rigctld</code>: Frequenz, Band, Betriebsart, Filter, IF SHIFT, APF, AGC, Störunterdrückung, Notch, Vorverstärker, RF GAIN, Leistung und Tuner. Gesendet wird über den Keyer des Geräts, über DTR/RTS oder als Ton. Neben N1MM &amp; Co. hört CWKey als „Nur Audio“ nur mit.</td></tr>
 <tr><td>Lizenz</td><td>Lizenzwächter für die Klassen A, E und N: gesperrte Bänder, Senden außerhalb der Freigabe gesperrt, Leistung begrenzt.</td></tr>
 <tr><td>Dekodieren</td><td>DeepCW mit QRN-Bereinigung und Rufzeichen-Nachlesen; unter jedem Buchstaben Punkt und Strich als Balken; erkannte Rufzeichen als Knöpfe; Skimmer mit Trust-Filter.</td></tr>
 <tr><td>QSO</td><td>QSO-Assistent mit Land, Entfernung, „schon gearbeitet“, Daten von QRZ.com sowie Rapport, Name und QTH aus dem mitgeschriebenen Text.</td></tr>
@@ -171,26 +172,30 @@ h1, h2 { clear: both; }
 </ul>
 
 <h1><span class="n">5</span>Das Hauptfenster</h1>
-<figure><img src="img/main.png" alt="Hauptfenster"><figcaption>Hauptfenster beim Empfang mit Geräteleiste, QSO-Assistent und letzten QSOs</figcaption></figure>
-<p>Von oben nach unten: <strong>Kopfzeile</strong> mit Frequenz, Band, Messwerten, Uhr und Geräteleiste · <strong>Wasserfall</strong> · <strong>dekodierter Text</strong> mit erkannten Rufzeichen darunter · rechts <strong>QSO-Assistent</strong> und <strong>letzte QSOs</strong> · unten die <strong>Makrotasten</strong>, darunter Texteingabe, Rufzeichenfeld (mit <strong>✕</strong> zum Leeren), Tempo, <strong>Log QSO</strong> und <strong>Stop</strong>. CWKey startet immer im Dekodieren; ein eingeschalteter Skimmer läuft im Hintergrund weiter.</p>
+<figure><img src="img/main.png" alt="Hauptfenster"><figcaption>Hauptfenster beim Empfang mit S-Meter, Geräteleiste und QSO-Assistent</figcaption></figure>
+<p>Von oben nach unten: <strong>Kopfzeile</strong> mit Frequenz, S-Meter, Band, Messwerten, Uhr und Geräteleiste · <strong>Wasserfall</strong> · <strong>dekodierter Text</strong> mit erkannten Rufzeichen darunter · rechts der <strong>QSO-Assistent</strong> mit dem Link zu den <strong>letzten QSOs</strong> · unten die <strong>Makrotasten</strong>, darunter Texteingabe, Rufzeichenfeld (mit <strong>✕</strong> zum Leeren), Tempo, <strong>Log QSO</strong> und <strong>Stop</strong>. CWKey startet immer im Dekodieren; ein eingeschalteter Skimmer läuft im Hintergrund weiter.</p>
 <h2>Kopfzeile</h2>
-<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · Band mit Lizenzzeile · Messwerte · UTC-Uhr · Geräteleiste</figcaption></figure>
+<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · S-Meter · Band mit Lizenzzeile · Messwerte · UTC-Uhr · Geräteleiste</figcaption></figure>
 <h3>Frequenz</h3>
-<p>Frequenz und Uhr erscheinen im LCD-Stil in der Schrift DA6NEL Mono Light; blass steht hinter jeder Stelle eine 8. Zum <strong>Abstimmen</strong> die Maus über eine Ziffer halten – sie wird blau unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Beim Senden ist das Abstimmen gesperrt.</p>
+<p>Frequenz und Uhr erscheinen im LCD-Stil in der Schrift DA6NEL Mono Light; blass steht hinter jeder Stelle eine 8. Zum <strong>Abstimmen</strong> die Maus über eine Ziffer halten – sie wird unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Beim Senden ist das Abstimmen gesperrt.</p>
 <h3>Band</h3>
-<p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Beim Wechsel geht das Gerät auf die zuletzt benutzte Frequenz dieses Bands (beim ersten Mal an den Anfang des CW-Bereichs) und stellt auch <strong>Filter, Leistung und RF GAIN</strong> wieder ein, die dort zuletzt benutzt wurden. Der Balken darunter zeigt den CW-Bereich nach IARU-Region-1-Bandplan (blau) und die aktuelle Frequenz (weißer Strich). Außerhalb des CW-Bereichs steht gelb <strong>„⚠ Kein CW · 3.500–3.570“</strong> (der ganze Satz beim Überfahren mit der Maus), außerhalb der Amateurfunkbänder rot. Darunter steht die Lizenzzeile (Kapitel 6).</p>
+<p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Beim Wechsel geht das Gerät auf die zuletzt benutzte Frequenz dieses Bands (beim ersten Mal an den Anfang des CW-Bereichs) und stellt auch <strong>Filter, Leistung und RF GAIN</strong> wieder ein, die dort zuletzt benutzt wurden. Der Balken darunter zeigt den CW-Bereich nach IARU-Region-1-Bandplan (Bernstein) und die aktuelle Frequenz (weißer Strich). Außerhalb des CW-Bereichs steht gelb <strong>„⚠ Kein CW · 3.500–3.570“</strong> (der ganze Satz beim Überfahren mit der Maus), außerhalb der Amateurfunkbänder rot. Darunter steht die Lizenzzeile (Kapitel 6).</p>
+<h3>S-Meter</h3>
+<p>Das <strong>S-Meter mit Zeiger</strong> zeigt beim Empfang die Signalstärke, die das FT-991A per CAT meldet, von S1 bis S9 und darüber +20, +40 und +60 dB; rechts unten steht der Wert als Zahl. Beim Senden wird es zur Anzeige für <strong>PO · SWR · ALC</strong>: Der Zeiger zeigt die Leistung, darunter stehen SWR und ALC (Kapitel 10). Es sind Näherungswerte – im Zweifel gilt die Anzeige am Gerät.</p>
 <h3>Messwerte und Uhr</h3>
-<p>Die Felder zeigen <strong>Mode</strong>, das gemessene <strong>Tempo</strong> der Gegenstation, den Signal-Rausch-Abstand <strong>S/N</strong>, die Ablage <strong>XIT</strong>, das Verhältnis <strong>Strich/Punkt</strong> (3,0 ist ideal; ein Wert um 4 deutet auf eine Handtaste oder eine Bug hin) und die Verbindung (<strong>CAT</strong> oder rigctld; grün = verbunden). Die <strong>UTC-Uhr</strong> zeigt die Zeit fürs Log, darunter Ortszeit und eigenen Locator.</p>
+<p>Die Felder zeigen <strong>Mode</strong>, das gemessene <strong>Tempo</strong> der Gegenstation, den Signal-Rausch-Abstand <strong>S/N</strong>, die Ablage <strong>XIT</strong>, das Verhältnis <strong>Strich/Punkt</strong> (3,0 ist ideal; ein Wert um 4 deutet auf eine Handtaste oder eine Bug hin) und die Verbindung (<strong>CAT</strong> oder rigctld; grün = verbunden). Die <strong>UTC-Uhr</strong> zeigt die Zeit fürs Log, daneben Ortszeit und eigenen Locator. Ist für ihre eigene Box kein Platz, steht sie ohne Rahmen oben rechts zwischen Statuszeile und Knöpfen.</p>
 <h3>Schmale Fenster</h3>
-<p>Die Geräteleiste steht rechts in der Kopfzeile, wenn sie dort ganz hineinpasst (z. B. bei 1920 × 1080), sonst in einer eigenen Zeile darunter – wie auf den Bildern in diesem Handbuch. Wird das Fenster noch schmaler, blendet CWKey nacheinander Uhr, Bandauswahl und QSO-Assistent aus, damit Frequenz und Knöpfe Platz haben. Mit <span class="k">Strg</span> + <span class="k">+</span> / <span class="k">−</span> lässt sich die ganze Oberfläche größer oder kleiner stellen.</p>
+<p>Die Geräteleiste steht rechts in der Kopfzeile, wenn sie dort ganz hineinpasst, sonst in einer eigenen Zeile darunter – wie auf den Bildern in diesem Handbuch. Das <strong>S-Meter hat Vorrang vor der UTC-Box</strong>: Wird es eng, verschwindet zuerst die Box (die Uhr steht dann ohne Rahmen oben rechts), das S-Meter erst unter etwa 1300 Bildpunkten Breite. Danach blendet CWKey Bandauswahl und QSO-Assistent aus. Die Knöpfe oben rechts rücken bei schmalen Fenstern enger zusammen, damit alle sichtbar bleiben. Mit <span class="k">Strg</span> + <span class="k">+</span> / <span class="k">−</span> lässt sich die ganze Oberfläche größer oder kleiner stellen.</p>
+<h2>Nachtthema und LED-Tasten</h2>
+<p>CWKey erscheint im <strong>Nachtthema</strong>: dunkle Flächen, Bernstein als Akzentfarbe wie die beleuchteten Anzeigen einer Frontplatte. Jede Gruppe trägt ihren Titel graviert auf der Rahmenlinie (VFO, S-METER, BAND, BETRIEB, WASSERFALL, DEKODIERT, QSO-ASSISTENT, MAKROS). Die Tasten sind leicht plastisch und geben beim Drücken sichtbar nach. Schaltbare Tasten haben oben einen <strong>Leuchtstrich (LED)</strong>: Er leuchtet, wenn die Funktion eingeschaltet ist. Bei <strong>Log QSO</strong> leuchtet er grün, sobald ein Rufzeichen zum Loggen im Feld steht; bei <strong>Stop</strong> blinkt er rot, solange gesendet wird oder die CQ-Automatik läuft. Der Wasserfall läuft von Nachtblau über Bernstein bis Weiß.</p>
 <h2>Erkannte Rufzeichen</h2>
-<figure><img src="img/rufzeichen.png" alt="Rufzeichen-Knöpfe"><figcaption>Leiste unter dem dekodierten Text</figcaption></figure>
+<figure class="small"><img src="img/rufzeichen.png" alt="Rufzeichen-Knöpfe"><figcaption>Leiste unter dem dekodierten Text</figcaption></figure>
 <p>Unter dem Text stehen die zuletzt erkannten Rufzeichen als Knöpfe, das neueste links. Ein Klick setzt es ins Rufzeichenfeld und füllt den QSO-Assistenten.</p>
 <ul>
 <li><strong>Grün:</strong> steht in der Rufzeichen-Datenbank (SCP) – sehr wahrscheinlich richtig dekodiert.</li>
 <li><strong>Grau:</strong> gültiges Rufzeichen, aber nicht in der Datenbank. Kann stimmen, lieber kurz nachhören.</li>
 <li><strong>„?“:</strong> vorgeschlagene Korrektur, z. B. wenn ein Buchstabe falsch gelesen wurde.</li>
-<li><strong>Blau:</strong> das Rufzeichen, das gerade im Feld steht.</li>
+<li><strong>Bernstein umrandet:</strong> das Rufzeichen, das gerade im Feld steht.</li>
 </ul>
 
 <h1><span class="n">6</span>Lizenzwächter</h1>
@@ -215,19 +220,24 @@ h1, h2 { clear: both; }
 
 <h1><span class="n">7</span>Geräteleiste</h1>
 <p>Die Geräteleiste bedient die wichtigsten Knöpfe des FT-991A direkt aus CWKey. Sie liest den Zustand laufend aus dem Gerät – was am Funkgerät selbst gedrückt wird, ist also nach kurzer Zeit auch in CWKey zu sehen.</p>
+<figure><img src="img/geraeteleiste.png" alt="Geräteleiste"><figcaption>FILTER · SHIFT · APF · NB · DNR · NOTCH · AGC · ATT · AMP1 · RF · Leistung · TUNE</figcaption></figure>
+<p>Tasten mit einem Wert zeigen ihn gleich mit an, z. B. <strong>SHIFT −120</strong>, <strong>APF +10</strong>, <strong>NB 5</strong>, <strong>DNR 8</strong> oder <strong>AGC FAST</strong>. Grundregel: <strong>Klick</strong> schaltet oder öffnet, das <strong>Mausrad</strong> über der Taste stellt den Wert ein. Während man dreht, wartet CWKey mit dem Auslesen kurz ab, damit nichts zurückspringt.</p>
 <table>
 <tr><th style="width:26%">Element</th><th>Wirkung</th></tr>
 <tr><td><strong>FILTER 3000 ⌄</strong></td><td>Empfangsfilter. Ein Klick öffnet die Auswahl <strong>3000 / 1200 / 500 / 300 / 200 Hz</strong>, das Mausrad über dem Knopf schaltet schmaler oder breiter. Schmal hilft gegen Nachbarstationen; der Skimmer sieht aber nur, was durch das Filter kommt.</td></tr>
-<tr><td><strong>NB</strong></td><td>Störaustaster gegen kurze Impulse (Zündfunken, Weidezaun).</td></tr>
-<tr><td><strong>DNR</strong></td><td>Digitale Rauschminderung des Geräts.</td></tr>
-<tr><td><strong>NOTCH</strong></td><td>Automatisches Notch gegen Dauerträger. In CW mit Vorsicht – es kann das gewünschte Signal wegfiltern.</td></tr>
+<tr><td><strong>SHIFT −120 ⌄</strong></td><td><strong>IF SHIFT</strong> (CAT IS): verschiebt den Durchlassbereich des Filters um bis zu ±1000 Hz, um eine Nachbarstation an den Rand zu schieben, ohne das Filter schmaler zu stellen. Mausrad in 20-Hz-Schritten; ein Klick öffnet einen Regler von −1000 bis +1000 Hz mit der Taste <strong>„Mitte (0)“</strong>. Die LED leuchtet, solange SHIFT nicht in der Mitte steht.</td></tr>
+<tr><td><strong>APF +10</strong></td><td><strong>Audio-Peak-Filter</strong> (CAT CO): ein sehr schmaler Spitzenfilter auf dem CW-Ton, gut für schwache Signale. Klick schaltet an/aus, das Mausrad verschiebt seine Mitte in 10-Hz-Schritten von −250 bis +250 Hz.</td></tr>
+<tr><td><strong>NB 5</strong></td><td>Störaustaster gegen kurze Impulse (Zündfunken, Weidezaun). Klick an/aus, Mausrad stellt die Stärke 0–10 ein.</td></tr>
+<tr><td><strong>DNR 8</strong></td><td>Digitale Rauschminderung des Geräts. Klick an/aus, Mausrad wählt die Stufe 1–15.</td></tr>
+<tr><td><strong>NOTCH</strong></td><td>Klick: automatisches Notch (DNF) gegen Dauerträger. In CW mit Vorsicht – es kann das gewünschte Signal wegfiltern. Mausrad: <strong>manueller Notch</strong>, schaltet ihn ein und verschiebt ihn in 10-Hz-Schritten (10–3200 Hz); die Frequenz steht dann auf der Taste.</td></tr>
+<tr><td><strong>AGC FAST</strong></td><td>Regelzeit der automatischen Verstärkungsregelung. Jeder Klick schaltet weiter: <strong>FAST → MID → SLOW → AUTO → AUS</strong>. Für CW ist FAST meist richtig.</td></tr>
 <tr><td><strong>ATT</strong></td><td>Abschwächer 12 dB bei sehr starken Signalen.</td></tr>
 <tr><td><strong>IPO / AMP1 / AMP2</strong></td><td>Vorverstärker: jeder Klick schaltet weiter. IPO heißt ohne Vorverstärker (am besten auf 160–40 m).</td></tr>
 <tr><td><strong>RF 80 % ⌄</strong></td><td><strong>RF GAIN</strong>, die Eingangsverstärkung des Empfängers (0–100 %). Ein Klick öffnet einen Regler mit „Voll (100 %)“, das Mausrad über dem Knopf ändert in 5-%-Schritten. Bei starkem Rauschen oder lauten Nachbarstationen etwas zurücknehmen: Das Rauschen im Ton sinkt, schwache Zeichen heben sich ab. Das wirkt auch auf den Ton, den CWKey dekodiert – der Lautstärkeknopf am Gerät dagegen nicht.</td></tr>
 <tr><td><strong>Leistungsregler</strong></td><td>5–100 W (auf 2 m und 70 cm höchstens 50 W), ziehen oder Mausrad in 5-W-Schritten. Mit gewählter Klasse begrenzt auf das Erlaubte.</td></tr>
 <tr><td><strong>⚡ TUNE</strong></td><td>Startet den eingebauten Antennentuner (auch <span class="k">Strg</span> + <span class="k">T</span>). Während des Abstimmens steht „Stimmt ab …“, danach einige Sekunden <strong>„✓ SWR 1,2“</strong>. Auf einer gesperrten Frequenz zeigt der Knopf „🔒 TUNE“ und sendet nicht.</td></tr>
 </table>
-<p>Blau = eingeschaltet. Beim Senden sind die Knöpfe gesperrt. Filter, Leistung und RF GAIN merkt sich CWKey je Band. Wer die Leiste nicht braucht, blendet sie unter ⚙ › Anzeige › Geräteleiste aus.</p>
+<p>Leuchtender Strich oben (LED) = eingeschaltet. Beim Senden sind die Knöpfe gesperrt. Filter, Leistung und RF GAIN merkt sich CWKey je Band. Wer die Leiste nicht braucht, blendet sie unter ⚙ › Anzeige › Geräteleiste aus.</p>
 
 <h1><span class="n">8</span>Dekodieren und Skimmer</h1>
 <p>Dekodiert wird mit <strong>DeepCW</strong>, einem neuronalen Netz, das auch schwache, verrauschte und schwankende Signale liest. Der Decoder sucht beim eingestellten Pitch und folgt der Station; der Text erscheint mit etwa zwei Sekunden Verzögerung, unsicheres erst grau, dann weiß.</p>
@@ -239,7 +249,7 @@ h1, h2 { clear: both; }
 <div class="box">Ein echtes, aber in der Datenbank unbekanntes Rufzeichen kann in seltenen Fällen zu einem bekannten „korrigiert“ werden. Vor dem Loggen lohnt deshalb ein Blick auf den Text.</div>
 <h2>Punkt und Strich unter den Buchstaben</h2>
 <figure><img src="img/morse-balken.png" alt="Punkt und Strich unter den Buchstaben"><figcaption>Unter jedem Buchstaben sein Morsezeichen: kurzer Balken = Punkt, langer = Strich</figcaption></figure>
-<p>Unter dem Wasserfall stehen die dekodierten Buchstaben an der Stelle, an der ihre Zeichen liefen. Darunter zeigt CWKey das <strong>Morsezeichen jedes Buchstabens</strong> als kleine blaue Balken: ein kurzer Balken für den Punkt, ein dreimal so langer für den Strich – so, wie man es hört. Bei M stehen also zwei lange Balken, bei 5 fünf kurze. So lernt man im laufenden Betrieb mit, akustisch und optisch.</p>
+<p>Unter dem Wasserfall stehen die dekodierten Buchstaben an der Stelle, an der ihre Zeichen liefen. Darunter zeigt CWKey das <strong>Morsezeichen jedes Buchstabens</strong> als kleine Balken in Bernstein: ein kurzer Balken für den Punkt, ein dreimal so langer für den Strich – so, wie man es hört. Bei M stehen also zwei lange Balken, bei 5 fünf kurze. So lernt man im laufenden Betrieb mit, akustisch und optisch.</p>
 <p>Das Zeichen kommt aus der Morsetabelle zum erkannten Buchstaben: Es zeigt die richtige Schreibweise, auch wenn die Gegenstation unsauber gibt. Ein- und ausschalten mit dem Knopf <strong>·–</strong> in der Leiste „Dekodiert“ (neben Cluster, AFC und Rec).</p>
 <h2>Skimmer</h2>
 <p>Der Skimmer dekodiert alle Signale, die er im Empfangsaudio findet, und zeigt Frequenz, Rufzeichen, Tempo und Text. Zeilen aus reinem Rauschen (nur E, I, T, S …) blendet er aus. Die Taste <strong>Trust</strong> (ab Werk an) zeigt nur Zeilen mit sicher gelesenem Rufzeichen oder Text; wer alles sehen will, schaltet sie aus.</p>
@@ -247,7 +257,7 @@ h1, h2 { clear: both; }
 <p>Weitere Bedienung von Wasserfall und Skimmer (z. B. Wasserfall-Tempo mit dem Mausrad, Aufnahme mit ● Rec) beschreibt das Original-Handbuch von Ivan.</p>
 
 <h1><span class="n">9</span>QSO-Assistent und letzte QSOs</h1>
-<figure class="half"><img src="img/assistent.png" alt="QSO-Assistent"><figcaption>QSO-Assistent und Kachel „Letzte QSOs“</figcaption></figure>
+<figure class="narrow"><img src="img/assistent.png" alt="QSO-Assistent"><figcaption>QSO-Assistent, unten der Link „Letzte QSOs“</figcaption></figure>
 <p>Sobald ein Rufzeichen im Feld steht – getippt, angeklickt oder von der CQ-Automatik übernommen –, füllt sich der Assistent rechts neben dem Text. Das kleine <strong>✕</strong> rechts im Rufzeichenfeld leert Feld und Assistenten wieder (Name, QTH, RST, frühere QSOs); die Schreibmarke steht dann gleich fürs nächste Rufzeichen im Feld.</p>
 <p>Der Assistent zeigt:</p>
 <ul>
@@ -267,13 +277,14 @@ h1, h2 { clear: both; }
 </ol>
 <p>Die Statuszeile unten im Assistenten zeigt grün „Name, QTH und Locator geladen“ oder gelb den Grund, warum nicht. Der Knopf <strong>„QRZ.com ↗“</strong> und ein Rechtsklick aufs Rufzeichen öffnen die Seite der Station im Browser.</p>
 <h2>Letzte QSOs</h2>
-<p>Die Kachel zeigt immer die <strong>4 letzten QSOs</strong> mit Uhrzeit, Rufzeichen und Band – links die neueren, rechts die älteren. Ein Punkt hinter dem Band zeigt die Uploads: <strong>grün</strong> = überall hochgeladen, <strong>orange</strong> = etwas ist fehlgeschlagen (Einzelheiten beim Überfahren). <strong>„alle im Logbuch ›“</strong> öffnet das Logbuch (Kapitel 12). Die Kachel hat eine feste Höhe; wird der Platz knapp, lässt sich der Assistent darüber rollen.</p>
+<figure class="narrow"><img src="img/letzte-qsos.png" alt="Letzte QSOs"><figcaption>Fenster „Letzte QSOs“</figcaption></figure>
+<p>Unten im Assistenten steht der Link <strong>„Letzte QSOs (10) · zuletzt OE5CSP ›“</strong>. Ein Klick öffnet ein kleines Fenster mit den <strong>10 letzten QSOs</strong> mit Uhrzeit, Rufzeichen und Band, das neueste oben. Ein Punkt hinter dem Band zeigt die Uploads: <strong>grün</strong> = überall hochgeladen, <strong>orange</strong> = etwas ist fehlgeschlagen (Einzelheiten beim Überfahren). <strong>„alle im Logbuch ›“</strong> öffnet das Logbuch (Kapitel 12). So hat der Assistent selbst die ganze Höhe.</p>
 
 <h1><span class="n">10</span>Senden</h1>
 <p>Gesendet wird mit den Makrotasten <strong>F1–F8</strong> oder mit der <strong>Texteingabe</strong>: Text tippen, <span class="k">Enter</span>. Das Tempo steht im Feld <strong>WPM</strong> (Mausrad oder Pfeiltasten). <span class="k">Esc</span> oder <strong>Stop</strong> bricht ab. Vor jedem Senden prüft der Lizenzwächter die Frequenz.</p>
-<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Frequenzfeld pulsiert rot mit „ON AIR“, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
+<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Frequenzfeld pulsiert rot mit „ON AIR“, das S-Meter zeigt die Leistung, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
 <h2>ON AIR und Messwerte</h2>
-<p>Beim Senden pulsiert das Frequenzfeld ruhig von Schwarz nach Rot, darüber steht „● ON AIR · VFO A“. Abstimmen und Bandwechsel sind gesperrt. An der Stelle der Bandauswahl erscheinen drei Balken:</p>
+<p>Beim Senden pulsiert das Frequenzfeld ruhig von Schwarz nach Rot, darüber steht „● ON AIR · VFO A“. Abstimmen und Bandwechsel sind gesperrt. Das S-Meter heißt jetzt „PO · SWR · ALC“, sein Zeiger zeigt die Leistung (0–100 W), links unten stehen ALC und SWR. An der Stelle der Bandauswahl erscheinen drei Balken:</p>
 <ul>
 <li><strong>PO</strong> – Ausgangsleistung in Watt,</li>
 <li><strong>SWR</strong> – Stehwellenverhältnis,</li>
@@ -510,6 +521,6 @@ h1, h2 { clear: both; }
 <p>CWKey wurde von <strong>Ivan IZ0JNY</strong> mit <strong>Costantino Cerrotta IC8TEM</strong> entwickelt (Teile aus IP-TRX-CTRL von IC8TEM); der Decoder-Kern „CWK Core“ stammt aus CWK 1.4 von Ivan, an der CWK-Familie arbeitet auch Yasu JI0VIF mit. Die Dekodierung DeepCW stammt von e04 (MIT-Lizenz), die Länderdatei cty.dat von AD1C. Die Idee zur CQ-Automatik kam von Rien, PA7RA. Herzlichen Dank für diese Grundlage!</p>
 <p>Die FT-991A Edition ist eine Weiterentwicklung von Daniel Gappel, DA6NEL (<a href="https://da6nel.darc.de">da6nel.darc.de</a> · <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a>). Sie steht wie das Original unter der <strong>GNU General Public License Version 3</strong> oder später: Man darf sie benutzen, weitergeben und verändern, solange der Quelltext offen und die Lizenz erhalten bleibt. Quelltext: <code>github.com/da6nel/cwkey-ft991a</code>.</p>
 <p>Die Software ist für den Amateurfunk gedacht und wird ohne jede Gewährleistung bereitgestellt. Die Bilder in diesem Handbuch stammen aus einem Testlauf mit simuliertem Funkgerät; Rufzeichen und Werte sind Beispiele.</p>
-<p class="small">CWKey FT-991A Edition · Handbuch 0.9.8 · Dezember 2026 · 73 de DA6NEL</p>
+<p class="small">CWKey FT-991A Edition · Handbuch 0.9.9 · Dezember 2026 · 73 de DA6NEL</p>
 </body>
 </html>

@@ -1,10 +1,14 @@
 **CWKey FT-991A Edition von DA6NEL** ist eine Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM): ein schlanker CW-Decoder, Skimmer und Keyer – hier mit Anbindung an das **Yaesu FT-991A** über das USB-Kabel und mit **deutscher Oberfläche**. SunSDR (ExpertSDR3, TCI) und FlexRadio (SmartSDR) funktionieren weiterhin wie im Original.
 
 ### Vorschau
+![Hauptfenster Full HD](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-fullhd.png)
 ![Hauptfenster](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster.png)
 
 <details><summary>Weitere Bilder: Senden, Contest, Einstellungen, Logbuch, Infoleiste</summary>
 
+![IF SHIFT](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/geraeteleiste-if-shift.png)
+![S-Meter beim Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/s-meter-senden.png)
+![Letzte QSOs](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/letzte-qsos.png)
 ![Senden](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-senden.png)
 ![CQ-Automatik](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-cq.png)
 ![Makro bearbeiten](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-makro-stift.png)
@@ -20,6 +24,23 @@
 ![System: Sichern und übertragen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-system.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
+
+### Neu in 0.9.9
+- **Nachtthema:** Bernstein statt Blau als Akzentfarbe, wie die beleuchteten Anzeigen einer Frontplatte. Jede Gruppe trägt ihren Titel graviert auf der Rahmenlinie. Der Wasserfall läuft von Nachtblau über Bernstein bis Weiß, Punkt/Strich unter den Buchstaben in Bernstein.
+- **LED-Tasten mit 3D-Wirkung:** Schaltbare Tasten haben oben einen Leuchtstrich, der bei „an“ leuchtet. Die Tasten sind leicht plastisch und geben beim Drücken nach. Ausgeschaltete Tasten haben weiße Schrift; beim Senden werden sie nur abgedunkelt.
+- **S-Meter mit Zeiger** in der Kopfzeile (CAT, S1–S9 und +20/+40/+60 dB). Beim Senden zeigt es Leistung, SWR und ALC. Das S-Meter hat Vorrang vor der UTC-Box: Ist es eng, steht die UTC-Uhr ohne Rahmen oben rechts.
+- **Weitere Filter in der Geräteleiste** (FT-991A über CAT). Reihenfolge: FILTER · SHIFT · APF · NB · DNR · NOTCH · AGC · ATT · AMP1 · RF · Leistung · TUNE
+  - **SHIFT (IF Shift, CAT IS):** Mit dem Mausrad verschiebt man in Schritten von 20 Hz. Ein Klick öffnet einen Regler von −1000 bis +1000 Hz mit der Taste „Mitte (0)“.
+  - **APF (Audio-Peak-Filter, CAT CO):** Ein Klick schaltet ihn an oder aus. Das Mausrad verschiebt die Mitte von −250 bis +250 Hz.
+  - **AGC:** Jeder Klick schaltet weiter, in der Reihenfolge FAST → MID → SLOW → AUTO → AUS.
+  - **NB und DNR** zeigen ihre Stärke an und lassen sie per Mausrad einstellen (NB 0–10, DNR 1–15).
+  - **NOTCH:** Ein Klick schaltet das automatische Notch, das Mausrad einen manuellen Notch (10–3200 Hz).
+- **Log QSO und Stop** im selben Stil wie die übrigen Tasten und so hoch wie das Eingabefeld. Die LED bei Log QSO leuchtet grün, sobald ein Rufzeichen zum Loggen da ist; bei Stop blinkt sie rot, solange gesendet wird oder die CQ-Automatik läuft.
+- **Letzte QSOs als Fenster:** Der Link unten im QSO-Assistenten zeigt die letzten 10 QSOs; der Assistent hat dafür die ganze Höhe.
+- **Schmale Fenster:** Die Knöpfe oben rechts rücken enger zusammen, damit alle sichtbar bleiben.
+- **Handbücher DE und EN** mit neuen Bildern und den neuen Kapiteln „Nachtthema und LED-Tasten“ und „S-Meter“; Geräteleiste mit allen neuen Filtern.
+
+Decoder, Keyer und CAT-Ablauf beim Senden sind unverändert. Einstellungen und Logbuch bleiben beim Update erhalten.
 
 ### Neu in 0.9.8
 - **Punkt und Strich unter den Buchstaben:** Unter jedem erkannten Buchstaben im Wasserfall steht sein Morsezeichen als kurze (Punkt) und lange (Strich) Balken, ein Strich dreimal so lang wie ein Punkt. So siehst du im Betrieb, was du hörst. Ein- und ausschalten mit dem Knopf **·–** in der Leiste „Dekodiert“.
