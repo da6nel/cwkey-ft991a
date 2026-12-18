@@ -218,9 +218,38 @@ namespace HfSunSdr.App
         private void UpdateClock()
         {
             var now = DateTime.Now;
-            _utc.Show(0, now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture));
+            string utc = now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            _utc.Show(0, utc);
             string loc = (_s.MyLocator ?? "").Trim().ToUpperInvariant();
             _utcSub.Text = Lang.T("Locale ", "Local ", "Lokal ") + now.ToString("HH:mm", CultureInfo.InvariantCulture) + (loc.Length > 0 ? " · " + loc : "");
+            if (_utcMini != null && _utcMiniHost!.IsVisible) { _utcMini.Show(0, utc); _utcMiniSub!.Text = _utcSub.Text; }
+        }
+
+        // Uhr ohne Rahmen rechts im Kopf (zwischen Statuszeile und Knöpfen), wenn für die UTC-Gruppe kein Platz ist
+        private FreqDisplay? _utcMini;
+        private TextBlock? _utcMiniSub;
+        private Control? _utcMiniHost;
+
+        private Control BuildUtcMini()
+        {
+            _utcMini = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 20, Mask = "88:88:88", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Center };
+            _utcMiniSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 3, 0, 0) };
+            var label = Ui.Engraved(new TextBlock { Text = "UTC", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 10, 0) });
+            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2), IsVisible = false };
+            p.Children.Add(label); p.Children.Add(_utcMini); p.Children.Add(_utcMiniSub);
+            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; accanto l'ora locale e il tuo locator", "UTC time for the log; next to it local time and your locator", "UTC-Zeit fürs Log; daneben Ortszeit und dein Locator"));
+            _utcMiniHost = p;
+            return p;
+        }
+
+        /// <summary>Kleine Uhr zeigen, wenn die UTC-Gruppe ausgeblendet ist und die Geräteleiste nicht in der Kopfzeile steht.</summary>
+        private void UpdateUtcMini()
+        {
+            if (_utcMiniHost == null) return;
+            bool show = _utcCellRef is { IsVisible: false } && !_rigInHead;
+            if (show == _utcMiniHost.IsVisible) return;
+            _utcMiniHost.IsVisible = show;
+            if (show) UpdateClock();
         }
 
         /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
@@ -234,6 +263,7 @@ namespace HfSunSdr.App
             bool meter = w >= 1300;
             if (_smeterCell != null) _smeterCell.IsVisible = meter;
             if (_utcCellRef != null) _utcCellRef.IsVisible = w >= (meter ? 1640 : 1200);
+            UpdateUtcMini();
             if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }

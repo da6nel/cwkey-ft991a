@@ -248,6 +248,7 @@ namespace HfSunSdr.App
             bool show = RigShown();
             _rigHead.IsVisible = show && _rigInHead;
             _rigBar.IsVisible = show && !_rigInHead;
+            UpdateUtcMini();
         }
 
         private bool RigShown() => RigPreview || (_s.RigBarOn && _engine.Tci is IRigControls && _engine.Tci is { Ready: true });

@@ -272,6 +272,10 @@ namespace HfSunSdr.App
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
             Grid.SetRow(rightTop, 0); Grid.SetRow(right, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(right);
+            // kleine UTC-Uhr ohne Rahmen im freien Feld zwischen Statuszeile und Knöpfen (wenn die UTC-Gruppe keinen Platz hat)
+            var utcMini = BuildUtcMini();
+            Grid.SetRow(utcMini, 1);
+            rightCol.Children.Add(utcMini);
             // Geräteleiste (FT-991A): in der Kopfzeile zwischen Kennzeichnung und Knöpfen, wenn Platz ist
             var rigRow = BuildRigBar();
             AttachRigHead(rightCol);
