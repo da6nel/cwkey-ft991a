@@ -258,45 +258,20 @@ namespace HfSunSdr.App
         private StackPanel? _headRight;
         private LayoutTransformControl? _headFit;
         private Button? _gearBtn;
-        private bool _headTight;
         /// <summary>Alle Symbolknöpfe oben rechts (Logbuch, Deckkraft, Pinnnadel, Zahnrad) im Stil der Pinnnadel: Leuchtstrich oben.</summary>
         private static readonly Thickness HeadIconPad = new(8, 8, 8, 3);
 
-        /// <summary>Knopfreihe oben rechts enger setzen (Abstände, Innenränder).</summary>
-        private void CompactHeadButtons(bool tight)
-        {
-            if (_headRight == null) return;
-            _headTight = tight;
-            _headRight.Spacing = tight ? 2 : 4;
-            foreach (var c in _headRight.Children)
-            {
-                if (c is not Button b || b == _update) continue;
-                if (b.Classes.Contains("led")) b.Padding = tight ? new Thickness(5, 8, 5, 3) : HeadIconPad;
-                else if (b is Avalonia.Controls.Primitives.ToggleButton || b == _link) b.Padding = tight ? new Thickness(6, 3) : (b == _link ? new Thickness(10, 4) : new Thickness(10, 3));
-            }
-        }
-
-        /// <summary>Sorgt dafür, dass die Knopfreihe immer ganz zu sehen ist: erst enger setzen, dann notfalls verkleinern.</summary>
+        /// <summary>Trennen/Dekodieren/Skimmer verkleinern, wenn ihr Feld schmaler ist als sie selbst.</summary>
         private void FitHeadButtons()
         {
-            if (_headRight == null || _headFit?.Parent is not Control col) return;
-            double avail = col.Bounds.Width;
+            if (_headRight == null || _headFit?.Parent is not Control cell) return;
+            double avail = cell.Bounds.Width;
             if (avail <= 0) return;
-            // Ist der Inhalt insgesamt breiter als das Fenster, reicht die Spalte über den rechten Rand hinaus:
-            // dann zählt nur, was im Fenster wirklich zu sehen ist.
-            var l = col.TranslatePoint(new Point(0, 0), this);
-            var r = col.TranslatePoint(new Point(avail, 0), this);
-            if (l is { } lp && r is { } rp && rp.X > lp.X)
-            {
-                double factor = (rp.X - lp.X) / avail;
-                double over = rp.X - (ClientSize.Width - 4);
-                if (over > 0) avail = Math.Max(40, avail - over / factor);
-            }
-            double Natural() { _headRight.Measure(Size.Infinity); return _headRight.DesiredSize.Width; }
-            CompactHeadButtons(false);
-            double need = Natural();
-            if (need > avail) { CompactHeadButtons(true); need = Natural(); }
-            double scale = need > avail ? Math.Max(0.6, Math.Floor(avail / need * 100) / 100) : 1;
+            _headRight.Measure(Size.Infinity);
+            double need = _headRight.DesiredSize.Width;
+            double scale = need > avail ? Math.Max(0.5, Math.Floor(avail / need * 100) / 100) : 1;
+            double cur = _headFit.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
+            if (Math.Abs(cur - scale) < 0.005) return;
             _headFit.LayoutTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
         }
 

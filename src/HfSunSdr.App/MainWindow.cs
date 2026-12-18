@@ -260,7 +260,9 @@ namespace HfSunSdr.App
             _tabMacro.IsVisible = false;
             _link.Padding = new Thickness(10, 4); _link.FontSize = 12; _link.Margin = new Thickness(0);
             // 0.9.10: Info steht jetzt in den Einstellungen (⚙ › Info); das Zahnrad sitzt ganz rechts
-            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro, BuildLogButton(), _opacity, _pin, gear });
+            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro });
+            var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(4, 0, 0, 0) };
+            icons.Children.AddRange(new Control[] { BuildLogButton(), _opacity, _pin, gear });
             // Statuszeile (Meldungen, Fehler, Gerät) links neben der Kennzeichnung
             _status.FontFamily = FontFamily.Default; _status.FontSize = 11; _status.Foreground = Ui.B(Ui.Muted);
             _status.Margin = new Thickness(0, 0, 10, 0);
@@ -270,9 +272,15 @@ namespace HfSunSdr.App
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
             // Knopfreihe: muss immer ganz zu sehen sein (vor allem das Zahnrad). Reicht der Platz nicht,
             // rücken die Knöpfe zusammen und werden notfalls leicht verkleinert – gemessen, nicht geschätzt.
+            // Die Symbolknöpfe (Logbuch, Deckkraft, Pinnnadel, Zahnrad) haben eine feste Spalte ganz rechts und werden nie abgeschnitten;
+            // nur Trennen/Dekodieren/Skimmer werden bei Platzmangel verkleinert.
             _headRight = right;
-            var rightFit = _headFit = new LayoutTransformControl { HorizontalAlignment = HorizontalAlignment.Right, Child = right };
-            rightCol.SizeChanged += (_, _) => FitHeadButtons();
+            _headFit = new LayoutTransformControl { HorizontalAlignment = HorizontalAlignment.Right, Child = right };
+            var segCell = new Border { ClipToBounds = true, Child = _headFit };
+            segCell.SizeChanged += (_, _) => FitHeadButtons();
+            var rightFit = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            Grid.SetColumn(icons, 1);
+            rightFit.Children.Add(segCell); rightFit.Children.Add(icons);
             Grid.SetRow(rightTop, 0); Grid.SetRow(rightFit, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(rightFit);
             // kleine UTC-Uhr ohne Rahmen im freien Feld zwischen Statuszeile und Knöpfen (wenn die UTC-Gruppe keinen Platz hat)
