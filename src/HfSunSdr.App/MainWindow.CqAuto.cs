@@ -55,13 +55,13 @@ namespace HfSunSdr.App
         /// <summary>F1-Platz: der Makro-Knopf, rechts darin ↻, unten der Balken der Pause.</summary>
         private Control BuildCqSlot(Button f1)
         {
-            f1.Padding = new Thickness(8, 6, 26, 6);
+            f1.Padding = new Thickness(12, 11, 26, 7);
             // nur ein kleines Zeichen ohne Kasten: grau = aus, grün = an
             _cqToggle = new ToggleButton
             {
                 Width = CqIconSize + 6, Height = CqIconSize + 6, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0), CornerRadius = new CornerRadius(3),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 11, 0),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
                 Content = LoopIcon(Ui.B(Ui.Muted), CqIconSize, 1.3),
             };
@@ -252,8 +252,9 @@ namespace HfSunSdr.App
                 f1.BorderBrush = CqGreenBrush; f1.BorderThickness = new Thickness(1.5);
                 f1.Background = CqBg;
             }
-            else if (_activeMacro != 0) { f1.ClearValue(Button.BorderBrushProperty); f1.ClearValue(Button.BorderThicknessProperty); f1.Background = Ui.B(Ui.Card); }
-            else f1.Background = Ui.B(Ui.Card);
+            else if (_activeMacro != 0) { f1.BorderBrush = Ui.B(Ui.BtnEdge); f1.ClearValue(Button.BorderThicknessProperty); f1.Background = MacroBg; }
+            else f1.Background = MacroBg;
+            Ui.SetLed(f1, on || _activeMacro == 0);
             _cqTrack.IsVisible = on && _cq.Current == CqRepeat.Phase.Waiting;
             if (_cqTrack.IsVisible) _cqProgress.Width = Math.Max(0, _cqTrack.Bounds.Width) * _cq.PauseProgress(now);
             if (!on) return;

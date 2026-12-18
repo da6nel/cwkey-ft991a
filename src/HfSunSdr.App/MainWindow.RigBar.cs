@@ -42,25 +42,27 @@ namespace HfSunSdr.App
         private Slider _rf = null!;
         private DateTime _rfUserAt = DateTime.MinValue;
         private DispatcherTimer? _rfTimer;
-        private static readonly IBrush RfFg = new SolidColorBrush(Color.FromRgb(0x7E, 0xE7, 0x87));
+        private static readonly IBrush RfFg = Ui.B(Ui.AccentText);
 
-        private static readonly IBrush TogOnBg = new SolidColorBrush(Color.FromArgb(0x2E, 0x2F, 0x81, 0xF7));
-        private static readonly IBrush TogOnLine = new SolidColorBrush(Color.FromRgb(0x2F, 0x81, 0xF7));
-        private static readonly IBrush TogOnFg = new SolidColorBrush(Color.FromRgb(0x79, 0xC0, 0xFF));
+        // Nachtthema: Zustand über den LED-Strich, Werte in Bernstein
+        private static readonly IBrush TogOnFg = Ui.B(Ui.AccentText);
         private static readonly IBrush TuneBusyBg = new SolidColorBrush(Color.FromRgb(0x9E, 0x6A, 0x03));
 
         private static Button BarButton(string text, bool mono) => new()
         {
-            Content = text, FontSize = 12, FontWeight = FontWeight.SemiBold, FontFamily = mono ? Ui.DaMono : FontFamily.Default,
-            Padding = new Thickness(9, 3), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center,
-            Background = Ui.B(Ui.Btn), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Content = text, FontSize = 13, FontWeight = FontWeight.Bold, FontFamily = Ui.DaMono,
+            Padding = new Thickness(10, 9, 10, 4), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center,
+            Background = Ui.BtnFace, BorderBrush = Ui.B(Ui.BtnEdge), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Classes = { "led" },
         };
 
         private static void SetTog(Button b, bool on)
         {
-            b.Background = on ? TogOnBg : Ui.B(Ui.Btn);
-            b.BorderBrush = on ? TogOnLine : Ui.B(Ui.FieldLine);
-            b.Foreground = on ? TogOnFg : Ui.B(Ui.Muted);
+            b.Background = Ui.BtnFace;
+            b.BorderBrush = Ui.B(Ui.BtnEdge);
+            // Schrift bleibt hell wie im Entwurf; den Zustand zeigt allein der LED-Strich
+            b.Foreground = Ui.B(Ui.Text);
+            Ui.SetLed(b, on);
         }
 
         private Control BuildRigBar()
@@ -73,6 +75,7 @@ namespace HfSunSdr.App
             fltContent.Children.Add(new TextBlock { Text = "⌄", FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) });
             _fltBtn = BarButton("", false);
             _fltBtn.Content = fltContent;
+            Ui.SetLed(_fltBtn, true);   // Filter ist immer wirksam
             var menu = new MenuFlyout();
             _fltItems = new MenuItem[FilterSteps.Length];
             for (int i = 0; i < FilterSteps.Length; i++)
@@ -139,12 +142,13 @@ namespace HfSunSdr.App
             pwrBox.Children.AddRange(new Control[] { _pwr, _pwrText, _pwrMax });
 
             _tuneBtn = BarButton("⚡ TUNE", false);
-            _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = TogOnLine;
+            _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.BtnEdge);
             ToolTip.SetTip(_tuneBtn, Lang.T("Avvia l'accordatore interno (Ctrl + T)", "Start the internal tuner (Ctrl + T)", "Eingebauten Tuner starten (Strg + T)"));
             _tuneBtn.Click += (_, _) => StartTune();
 
             _rigStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-            _rigStrip.Children.AddRange(new Control[] { _fltBtn, _nbBtn, _dnrBtn, _notchBtn, _attBtn, _preBtn, _rfBtn, pwrBox, _tuneBtn });
+            BuildFilterButtons();
+            _rigStrip.Children.AddRange(new Control[] { _fltBtn, _shiftBtn, _apfBtn, _nbBtn, _dnrBtn, _notchBtn, _agcBtn, _attBtn, _preBtn, _rfBtn, pwrBox, _tuneBtn });
             _rigHead = new Border { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
             _rigBar = new Border
             {
@@ -165,6 +169,7 @@ namespace HfSunSdr.App
             content.Children.Add(new TextBlock { Text = "⌄", FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) });
             _rfBtn = BarButton("", false);
             _rfBtn.Content = content;
+            Ui.SetLed(_rfBtn, true);
             _rfBtn.Foreground = Ui.B(Ui.Text);
             ToolTip.SetTip(_rfBtn, Lang.T("RF GAIN, guadagno del ricevitore (CAT RG): clic per il regolatore, rotella ±5 %. Con molto rumore abbassare un po'",
                 "RF GAIN, receiver gain (CAT RG): click for the slider, wheel ±5 %. Turn it down a little when there is a lot of noise",
@@ -244,6 +249,7 @@ namespace HfSunSdr.App
             bool show = RigShown();
             _rigHead.IsVisible = show && _rigInHead;
             _rigBar.IsVisible = show && !_rigInHead;
+            UpdateUtcMini();
         }
 
         private bool RigShown() => RigPreview || (_s.RigBarOn && _engine.Tci is IRigControls && _engine.Tci is { Ready: true });
@@ -286,7 +292,7 @@ namespace HfSunSdr.App
             var rc = t as IRigControls;
             bool show = RigShown();
             if (_rigHead.IsVisible != (show && _rigInHead) || _rigBar.IsVisible != (show && !_rigInHead)) PlaceRigBar();
-            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); _rigUpdating = true; _rf.Value = 80; _rigUpdating = false; SetTog(_dnrBtn, true); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); } return; }
+            if (!show || rc == null || t == null) { if (RigPreview && _fltText.Text == "—") { _fltText.Text = "3000"; _pwrText.Text = "100 W"; SetRfShown(80); _rigUpdating = true; _rf.Value = 80; _rigUpdating = false; SetTog(_dnrBtn, true); SetTog(_nbBtn, false); SetTog(_notchBtn, false); SetTog(_attBtn, false); _preBtn.Content = "AMP1"; SetTog(_preBtn, true); UpdateFilterButtons(); } return; }
             bool tx = t.Trx;
             int fw = rc.FilterHz;
             _fltText.Text = fw > 0 ? fw.ToString(CultureInfo.InvariantCulture) : "—";
@@ -315,6 +321,7 @@ namespace HfSunSdr.App
                 SetRfShown(pct);
             }
             _rigUpdating = false;
+            UpdateFilterButtons();
             var c = License.Check(_s.LicenseClass, t.FreqA);
             _pwrMax.Text = !c.Unset && c.Allowed && c.MaxW > 0 && c.MaxW < rc.MaxPowerW ? Lang.T($"max {c.MaxW}", $"max {c.MaxW}", $"max. {c.MaxW}") : "";
             _pwrMax.IsVisible = _pwrMax.Text.Length > 0;
@@ -338,13 +345,13 @@ namespace HfSunSdr.App
             if (DateTime.UtcNow < _tuneDoneUntil)
             {
                 _tuneBtn.Content = double.IsNaN(_lastTuneSwr) ? Lang.T("✓ Fatto", "✓ Done", "✓ Fertig") : $"✓ SWR {_lastTuneSwr.ToString("0.0", CultureInfo.CurrentCulture)}";
-                _tuneBtn.Background = Ui.B(Ui.Btn); _tuneBtn.Foreground = LicOkFg; _tuneBtn.BorderBrush = LicOkFg;
+                _tuneBtn.Background = Ui.BtnFace; _tuneBtn.Foreground = LicOkFg; _tuneBtn.BorderBrush = LicOkFg;
             }
             else
             {
                 _lastTuneSwr = double.NaN;
                 _tuneBtn.Content = blocked ? "🔒 TUNE" : "⚡ TUNE";
-                _tuneBtn.Background = Ui.B(Ui.Btn); _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = TogOnLine;
+                _tuneBtn.Background = Ui.BtnFace; _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.BtnEdge);
             }
             _tuneBtn.Opacity = blocked || tx ? 0.45 : 1;
             _tuneBtn.IsEnabled = !tx;

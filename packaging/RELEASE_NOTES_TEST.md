@@ -1,25 +1,41 @@
-**Testversion – noch nicht die fertige 0.9.7.** Zum Ausprobieren am FT-991A. Die stabile Version bleibt [0.9.6](https://github.com/da6nel/cwkey-ft991a/releases/latest).
+## CWKey 0.9.9 FT-991A – Testversion 2 (Nachtthema + Filter)
 
-Installation: `CWKey-0.9.7-Test-Setup.exe` herunterladen und über die vorhandene Version installieren. Einstellungen, Makros und Logbuch bleiben erhalten. Zurück zur 0.9.6: einfach deren Setup wieder installieren.
+**Vorabversion zum Ausprobieren.** Die aktuelle Hauptversion bleibt 0.9.8. Diese Testversion ersetzt die erste Testversion vom Nachtthema. Sie wird über die bestehende Version installiert; Einstellungen und Logbuch bleiben erhalten.
 
-### Neu zum Testen
-- **Lizenzwächter (⚙ › Operator › Lizenz):** Zeugnisklasse A, E oder N wählen. Im Band-Feld steht dann z. B. „KLASSE E ✓ · max. 100 W PEP“. Nicht freigegebene Bänder sind in der Bandauswahl blass mit Schloss. Senden auf einer gesperrten Frequenz geht nicht raus (oder fragt nach, je nach Einstellung). Ist die Leistung höher als erlaubt, erscheint „→ 75 W“ zum Anklicken.
-- **Geräteleiste rechts in der Kopfzeile** (FT-991A über CAT oder rigctld): Knopf „FILTER 3000 ⌄“ (Klick öffnet die Auswahl 3000 / 1200 / 500 / 300 / 200 Hz, Mausrad schaltet weiter), NB, DNR, NOTCH, ATT, ein Knopf für den Vorverstärker (jeder Klick: IPO → AMP1 → AMP2), kleiner Leistungsregler (auch mit Mausrad, ±5 W) und **⚡ TUNE** (Strg + T). Ist das Fenster zu schmal, rutscht die Leiste in eine eigene Zeile darunter. Ausblenden: ⚙ › Anzeige › Geräteleiste.
-- **Mehr Platz in der Mitte:** UTC-Feld schmaler, QSO-Assistent kompakter. „Letzte QSOs“ zeigt die 4 letzten QSOs und verschwindet nicht mehr; „alle im Logbuch ›“ öffnet das Logbuch. Hinweis im leeren Assistenten kürzer: „Rufzeichen eingeben → Name, QTH, frühere QSOs“.
-- **Band-Feld:** außerhalb des CW-Bereichs kurz „⚠ Kein CW · 3.500–3.570“ (ganzer Satz beim Überfahren mit der Maus).
-- **Verbindung prüfen (⚙ › Logbuch):** je ein Knopf für QRZ.com (Upload-Schlüssel und Nachschlagen), Club Log und HRDLog.net. Geprüft wird, was gerade in den Feldern steht, ohne ein QSO hochzuladen. Grün ✓ = in Ordnung, rot ✕ = mit Grund abgelehnt, gelb ● = nur erreichbar (bei HRDLog wird der Upload-Code erst beim ersten QSO bestätigt).
-- **Einstellungen deutlicher:** Solange die Einstellungen offen sind, ist der Hauptbereich links auf 25 % Helligkeit abgedunkelt. Dekodierung und Wasserfall laufen weiter, anklicken lässt sich dort erst nach dem Schließen wieder etwas.
-- **Speicher je Band:** Zur Frequenz merkt sich CWKey jetzt auch Filter und Leistung je Band.
-- **Logbuch (Buch-Symbol oben rechts oder Strg + L):** alle QSOs, Suche, Band und Zeitraum, Doppelklick bearbeitet, QSO nachtragen, löschen. Je QSO der Upload-Status (QRZ / CL / HRD). Änderungen gehen an QRZ.com und Club Log weiter. Ein roter Punkt am Symbol zeigt fehlgeschlagene Uploads.
-- **Prüfen und exportieren:** vor dem Export Hinweise zu unsicheren Rufzeichen, fehlenden RST, Doppel-QSOs, falschem Band und Frequenzen außerhalb der Lizenz; Export als ADIF oder CSV. Auch der Contest-Export prüft vorher.
-- **HRDLog.net (⚙ › Logbuch):** jedes QSO sofort hochladen, mit Rufzeichen und Upload-Code.
-- **Sichern und übertragen (⚙ › System):** alles in eine Datei (.cwkbak) sichern und wiederherstellen; automatische Sicherung beim Beenden (Dokumente › CWKey › Sicherungen, die letzten 10).
+### Neu gegenüber Testversion 1
+- **Weitere Filter in der Geräteleiste** (nur FT-991A über CAT). Reihenfolge: FILTER · SHIFT · APF · NB · DNR · NOTCH · AGC · ATT · AMP1 · RF · Leistung · TUNE
+  - **SHIFT (IF Shift):** Mit dem Mausrad verschiebt man in Schritten von 20 Hz. Ein Klick öffnet einen Regler von −1000 bis +1000 Hz mit der Taste „Mitte (0)“.
+  - **APF (Audio-Peak-Filter):** Ein Klick schaltet ihn an oder aus. Mit dem Mausrad verschiebt man die Mitte von −250 bis +250 Hz.
+  - **AGC:** Jeder Klick schaltet weiter, in der Reihenfolge FAST → MID → SLOW → AUTO → AUS.
+  - **NB und DNR** zeigen ihre Stärke an und lassen sie per Mausrad einstellen (NB 0–10, DNR 1–15). Ein Klick schaltet wie bisher an oder aus.
+  - **NOTCH:** Ein Klick schaltet wie bisher das automatische Notch. Das Mausrad schaltet zusätzlich einen manuellen Notch ein und verschiebt ihn (10–3200 Hz).
+- **Tasten mit mehr 3D-Wirkung:** Sie haben einen kräftigeren Verlauf, einen Schatten und geben beim Drücken sichtbar nach. Alle Ecken sind jetzt gleich rund.
+- **Ausgeschaltete Tasten haben jetzt weiße Schrift.** Beim Senden werden sie nur abgedunkelt.
+- **Log QSO und Stop** sind so hoch wie das Eingabefeld, und Stop schließt rechts bündig mit F8 ab.
+- **Das S-Meter hat Vorrang vor der UTC-Box:** Das Meter erscheint schon ab etwa 1300 px. Die UTC-Uhr steht dann ohne Rahmen oben rechts im freien Bereich.
 
-### Bitte besonders testen
-1. Kopfzeile bei 1920 × 1080: Steht die Geräteleiste rechts oben, und ist „Letzte QSOs“ ganz sichtbar?
-2. Filterauswahl, NB, DNR, NOTCH, ATT, Vorverstärker: stellt das FT-991A um, und zeigt die Leiste es auch an, wenn am Gerät gedrückt wird?
-3. Leistungsregler und TUNE (Tuner stimmt ab, danach „✓ SWR …“).
-4. Klasse E wählen, auf 40 m gehen und ein Makro senden: darf nicht rausgehen.
-5. Ein QSO loggen, im Logbuch ändern: kommt die Änderung bei QRZ.com / Club Log an?
-6. Sichern und auf einem anderen PC (oder nach Neuinstallation) wiederherstellen.
-7. „Verbindung prüfen“ bei QRZ.com, Club Log und HRDLog: einmal mit richtigen, einmal mit absichtlich falschen Daten. Stimmen grün und rot?
+Gleich geblieben gegenüber Testversion 1 sind das Nachtthema (Bernstein), die LED-Tasten, die gravierten Gruppentitel, das S-Meter mit PO/SWR/ALC beim Senden und das Fenster „Letzte QSOs“. Decoder, Keyer und der übrige CAT-Ablauf sind unverändert.
+
+### So sieht es aus
+*Die Bilder sind am Rechner mit einem nachgebildeten Funkgerät aufgenommen, deshalb steht oben „SunSDR2DX · TCI“. Am FT-991A steht dort „FT-991A · CAT“.*
+
+**Full HD mit 130 % Skalierung:** S-Meter, neue Filtertasten, 3D-Tasten
+![Hauptfenster 1920 px, 130 %](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/1-hauptfenster-fullhd-130.png)
+
+**IF SHIFT** aufgeklappt
+![IF SHIFT](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/2-if-shift.png)
+
+**Beim Senden:** Das S-Meter zeigt Leistung, SWR und ALC; die UTC-Uhr steht in eigener Box
+![S-Meter beim Senden](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/3-s-meter-senden.png)
+
+**Schmaleres Fenster (1400 px):** Das S-Meter bleibt sichtbar, die Geräteleiste steht in eigener Zeile
+![Hauptfenster 1400 px](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/4-hauptfenster-1400.png)
+
+**Letzte QSOs** als Fenster
+![Letzte QSOs](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/5-letzte-qsos.png)
+
+### Bitte prüfen
+1. Schalten SHIFT, APF, AGC, NB/DNR-Stärke und der manuelle Notch am FT-991A wirklich um, und zeigt CWKey nach einer Änderung am Gerät den richtigen Wert an?
+2. Wird das S-Meter bei deiner Skalierung (1920 px, 130 %) angezeigt?
+3. Gefallen dir die Tasten mit dem 3D-Look, Log QSO und Stop eingeschlossen?
+4. Ist irgendwo Text abgeschnitten oder schlecht lesbar?

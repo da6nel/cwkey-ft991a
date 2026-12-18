@@ -331,6 +331,32 @@ namespace HfSunSdr.Yaesu
         public static int MaxPowerW(long hz) => hz >= 100_000_000 ? 50 : 100;
 
         /// <summary>«PC050;» – Leistung 5…100 W (auf 2 m/70 cm höchstens 50 W).</summary>
+        // ---- weitere Filter (0.9.9): IF SHIFT, APF, AGC, Stärke NB/DNR, manueller Notch
+        /// <summary>IF SHIFT: IS0 + Vorzeichen + 4 Stellen, −1000 … +1000 Hz in 20-Hz-Schritten.</summary>
+        public static string SetIfShift(int hz)
+        {
+            hz = (int)Math.Round(Math.Clamp(hz, -1000, 1000) / 20.0) * 20;
+            return "IS0" + (hz < 0 ? "-" : "+") + Math.Abs(hz).ToString("D4", CultureInfo.InvariantCulture) + ";";
+        }
+        /// <summary>APF an/aus: CO02 + 0001/0000.</summary>
+        public static string SetApf(bool on) => on ? "CO020001;" : "CO020000;";
+        /// <summary>APF-Mitte: CO03 + 0000–0050 (−250 … +250 Hz in 10-Hz-Schritten).</summary>
+        public static string SetApfOffset(int hz) => "CO03" + ApfRaw(hz).ToString("D4", CultureInfo.InvariantCulture) + ";";
+        public static int ApfRaw(int hz) => (int)Math.Round(Math.Clamp(hz, -250, 250) / 10.0) + 25;
+        public static int ApfHz(int raw) => (Math.Clamp(raw, 0, 50) - 25) * 10;
+        /// <summary>AGC: GT0 + 0 aus, 1 fast, 2 mid, 3 slow, 4 auto.</summary>
+        public static string SetAgc(int mode) => "GT0" + Math.Clamp(mode, 0, 4).ToString(CultureInfo.InvariantCulture) + ";";
+        /// <summary>Nächste AGC-Stufe beim Klick: FAST → MID → SLOW → AUTO → AUS → FAST (auto-fast/mid/slow zählen als AUTO).</summary>
+        public static int NextAgc(int mode) => mode switch { 1 => 2, 2 => 3, 3 => 4, >= 4 => 0, _ => 1 };
+        public static string AgcName(int mode) => mode switch { 0 => "AUS", 1 => "FAST", 2 => "MID", 3 => "SLOW", >= 4 => "AUTO", _ => "—" };
+        /// <summary>Stärke Störaustaster: NL0 + 000–010.</summary>
+        public static string SetNbLevel(int level) => "NL0" + Math.Clamp(level, 0, 10).ToString("D3", CultureInfo.InvariantCulture) + ";";
+        /// <summary>Stärke Rauschminderung: RL0 + 01–15.</summary>
+        public static string SetDnrLevel(int level) => "RL0" + Math.Clamp(level, 1, 15).ToString("D2", CultureInfo.InvariantCulture) + ";";
+        /// <summary>Manueller Notch an/aus: BP00 + 001/000; Frequenz: BP01 + 001–320 (10-Hz-Schritte).</summary>
+        public static string SetManualNotch(bool on) => on ? "BP00001;" : "BP00000;";
+        public static string SetNotchHz(int hz) => "BP01" + ((int)Math.Round(Math.Clamp(hz, 10, 3200) / 10.0)).ToString("D3", CultureInfo.InvariantCulture) + ";";
+
         /// <summary>RF GAIN setzen: RG0 + 000–255.</summary>
         public static string SetRfGain(int value) => "RG0" + Math.Clamp(value, 0, 255).ToString("D3", CultureInfo.InvariantCulture) + ";";
 

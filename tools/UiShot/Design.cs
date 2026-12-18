@@ -125,6 +125,20 @@ public static class Design
         InjectLetters(w, "CQ CQ DE DL1ABC DL1ABC K");
         Run(0.3);
         Save(w, dir, "main");
+        // Nachtthema: Kopfbereich beim Senden (S-Meter zeigt Leistung, SWR, ALC) und Popup „Letzte QSOs“
+        typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, true);
+        w.Width = 1920;
+        Run(1);
+        Save(w, dir, "main-meter-senden");
+        typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+        w.Width = 1400;
+        Run(0.5);
+        var assist = typeof(MainWindow).GetField("_assist", bf)!.GetValue(w)!;
+        var recentLink = (Button)assist.GetType().GetField("_recentLink", bf)!.GetValue(assist)!;
+        recentLink.Flyout!.ShowAt(recentLink);
+        Run(1);
+        Save(w, dir, "letzte-qsos-popup");
+        recentLink.Flyout!.Hide();
         // 0.9.7: Geräteleiste in der Kopfzeile (Full HD) und in eigener Zeile (schmaler)
         typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, true);
         typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
@@ -142,6 +156,29 @@ public static class Design
             Run(0.5);
         }
         catch (Exception ex) { Console.WriteLine("  rf-gain: " + ex.Message); }
+        // wie bei DA6NEL: 1920 × 1080 mit 130 % Zoom (Strg + Mausrad)
+        try
+        {
+            var st = (AppSettings)typeof(MainWindow).GetField("_s", bf)!.GetValue(w)!;
+            st.UiScale = 1.3;
+            typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
+            w.Width = 1920; w.Height = 1040;
+            Run(1);
+            typeof(MainWindow).GetMethod("FitWidth", bf)!.Invoke(w, null);
+            Run(1);
+            Save(w, dir, "echt-1920-zoom130");
+            try
+            {
+                var sb = (Button)typeof(MainWindow).GetField("_shiftBtn", bf)!.GetValue(w)!;
+                sb.Flyout!.ShowAt(sb); Run(1);
+                Save(w, dir, "filter-shift");
+                sb.Flyout.Hide(); Run(0.5);
+            }
+            catch (Exception ex) { Console.WriteLine("  filter-shift: " + ex.Message); }
+            st.UiScale = 1;
+            typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
+        }
+        catch (Exception ex) { Console.WriteLine("  zoom130: " + ex.Message); }
         w.Width = 1400; w.Height = 820;
         Run(1);
         Save(w, dir, "v097-1400");

@@ -27,7 +27,7 @@ namespace HfSunSdr.App
         {
             1 => Color.FromRgb(0x3F, 0xB9, 0x50),
             2 => Color.FromRgb(0xA3, 0x71, 0xF7),
-            _ => Color.FromRgb(0x2F, 0x81, 0xF7),
+            _ => Ui.Accent,
         };
 
         private static string BankName(int bank) => bank switch
@@ -71,6 +71,7 @@ namespace HfSunSdr.App
                 b.BorderBrush = on ? new SolidColorBrush(BankColor(i)) : Brushes.Transparent;
                 b.Foreground = on ? Ui.B(Ui.Text) : new SolidColorBrush(Color.FromRgb(0x6E, 0x76, 0x81));
             }
+            if (_macroTitle != null) _macroTitle.Text = Lang.T("MACRO · LIVELLO ", "MACROS · LEVEL ", "MAKROS · EBENE ") + (_s.MacroBank + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (_contestBar != null) { _contestBar.IsVisible = _s.ContestMode; UpdateContestBar(); }
             if (_contestKeys != null) _contestKeys.IsVisible = _s.ContestMode;
             _assist?.SetContestMode(_s.ContestMode);

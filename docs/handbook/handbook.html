@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CWKey FT-991A Edition – Manual 0.9.8</title>
+<title>CWKey FT-991A Edition – Manual 0.9.9</title>
 <style>
 @font-face { font-family: "DA6NEL Mono"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Regular.ttf"); }
 @font-face { font-family: "DA6NEL Mono Bold"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Bold.ttf"); }
@@ -25,6 +25,7 @@ tr { page-break-inside: avoid; }
 figure { margin: 3mm 0 4mm; page-break-inside: avoid; }
 figure img { width: 100%; border: 1px solid #c9d3df; border-radius: 4px; display: block; }
 figure.half img { width: 62%; margin: 0 auto; }
+figure.small img { width: 40%; margin: 0 auto; }
 figure.narrow { float: right; width: 33%; margin: 0 0 3mm 5mm; }
 figure.narrow img { width: 100%; }
 figcaption { font-size: 9pt; color: #57606a; margin-top: 1.5mm; text-align: center; }
@@ -78,7 +79,7 @@ h1, h2 { clear: both; }
 <div class="notice">
 <h3>For the Yaesu FT-991A only</h3>
 <p>The <strong>CWKey FT-991A Edition</strong> is an independent further development by Daniel Gappel, DA6NEL. It is built and tested <strong>only for the Yaesu FT-991A</strong>, with a <strong>German interface</strong> (English available) and the <strong>German licence classes A, E and N</strong> (licence guard, chapter 6).</p>
-<p>In <strong>operation and appearance</strong> it can <strong>differ considerably from the original</strong>: the LCD-style header, radio bar with TUNE, licence guard, logbook window, macro levels, DARC contest presets and the DA6NEL Mono font exist in this form only here. If you switch between the programs, use the matching manual.</p>
+<p>In <strong>operation and appearance</strong> it can <strong>differ considerably from the original</strong>: the night theme with LED buttons, the LCD-style header with S-meter, the radio bar with filters and TUNE, licence guard, logbook window, macro levels, DARC contest presets and the DA6NEL Mono font exist in this form only here. If you switch between the programs, use the matching manual.</p>
 </div>
 <h2>For other radios: the original by Ivan IZ0JNY</h2>
 <p>For other radios use the programs of the <strong>CWK family</strong> by Ivan IZ0JNY (with Yasu JI0VIF). They exist for:</p>
@@ -96,7 +97,7 @@ h1, h2 { clear: both; }
 <p>CWKey is a <strong>decoder, skimmer and keyer for Morse telegraphy</strong>. It listens through the FT-991A's built-in sound card, writes down the text, recognises callsigns, fills in the QSO details, sends CW through the radio and logs the QSO – optionally to several online logbooks at once.</p>
 <table>
 <tr><th style="width:24%">Area</th><th>What CWKey does</th></tr>
-<tr><td>Radio</td><td>Controls the FT-991A via CAT or via Hamlib <code>rigctld</code>: frequency, band, mode, filter, noise reduction, preamp, RF gain, power and tuner. Sends through the radio's keyer, through DTR/RTS or as a tone. Next to N1MM &amp; co. CWKey just listens as “audio only”.</td></tr>
+<tr><td>Radio</td><td>Controls the FT-991A via CAT or via Hamlib <code>rigctld</code>: frequency, band, mode, filter, IF shift, APF, AGC, noise reduction, notch, preamp, RF gain, power and tuner. Sends through the radio's keyer, through DTR/RTS or as a tone. Next to N1MM &amp; co. CWKey just listens as “audio only”.</td></tr>
 <tr><td>Licence</td><td>Licence guard for the German classes A, E and N: locked bands, transmitting outside the privileges blocked, power limited.</td></tr>
 <tr><td>Decoding</td><td>DeepCW with QRN cleaning and callsign re-reading; dot and dash as bars under every letter; recognised callsigns as buttons; skimmer with Trust filter.</td></tr>
 <tr><td>QSO</td><td>QSO assistant with country, distance, “worked before”, data from QRZ.com and report, name and QTH taken from the decoded text.</td></tr>
@@ -169,26 +170,30 @@ h1, h2 { clear: both; }
 </ul>
 
 <h1><span class="n">5</span>The main window</h1>
-<figure><img src="img/main.png" alt="Main window"><figcaption>Main window while receiving, with radio bar, QSO assistant and recent QSOs</figcaption></figure>
-<p>From top to bottom: <strong>header</strong> with frequency, band, readings, clock and radio bar · <strong>waterfall</strong> · <strong>decoded text</strong> with recognised callsigns below · on the right the <strong>QSO assistant</strong> and <strong>recent QSOs</strong> · at the bottom the <strong>macro keys</strong>, then text input, callsign field (with <strong>✕</strong> to clear it), speed, <strong>Log QSO</strong> and <strong>Stop</strong>. CWKey always starts in decoding; a skimmer that is switched on keeps running in the background.</p>
+<figure><img src="img/main.png" alt="Main window"><figcaption>Main window while receiving, with S-meter, radio bar and QSO assistant</figcaption></figure>
+<p>From top to bottom: <strong>header</strong> with frequency, S-meter, band, readings, clock and radio bar · <strong>waterfall</strong> · <strong>decoded text</strong> with recognised callsigns below · on the right the <strong>QSO assistant</strong> with the link to the <strong>recent QSOs</strong> · at the bottom the <strong>macro keys</strong>, then text input, callsign field (with <strong>✕</strong> to clear it), speed, <strong>Log QSO</strong> and <strong>Stop</strong>. CWKey always starts in decoding; a skimmer that is switched on keeps running in the background.</p>
 <h2>Header</h2>
-<figure><img src="img/kopf.png" alt="Header"><figcaption>Frequency · band with licence line · readings · UTC clock · radio bar</figcaption></figure>
+<figure><img src="img/kopf.png" alt="Header"><figcaption>Frequency · S-meter · band with licence line · readings · UTC clock · radio bar</figcaption></figure>
 <h3>Frequency</h3>
-<p>Frequency and clock look like an LCD in the DA6NEL Mono Light font, with a faint 8 behind every digit. To <strong>tune</strong>, hold the mouse over a digit – it is underlined in blue – and turn the wheel: exactly that digit changes. Over the thousands digit you tune in 1 kHz steps, over the hundreds in 100 Hz steps. Tuning is locked while transmitting.</p>
+<p>Frequency and clock look like an LCD in the DA6NEL Mono Light font, with a faint 8 behind every digit. To <strong>tune</strong>, hold the mouse over a digit – it is underlined – and turn the wheel: exactly that digit changes. Over the thousands digit you tune in 1 kHz steps, over the hundreds in 100 Hz steps. Tuning is locked while transmitting.</p>
 <h3>Band</h3>
-<p>The <strong>BAND</strong> list holds all FT-991A bands from 160 m to 70 cm. On a change the radio goes to the last frequency used on that band (the first time to the start of the CW segment) and also restores the <strong>filter, power and RF gain</strong> last used there. The bar below shows the CW segment of the IARU Region 1 band plan (blue) and the current frequency (white line). Outside the CW segment it shows <strong>“⚠ No CW · 3.500–3.570”</strong> in yellow (the full sentence on hover), outside the amateur bands red. Below is the licence line (chapter 6).</p>
+<p>The <strong>BAND</strong> list holds all FT-991A bands from 160 m to 70 cm. On a change the radio goes to the last frequency used on that band (the first time to the start of the CW segment) and also restores the <strong>filter, power and RF gain</strong> last used there. The bar below shows the CW segment of the IARU Region 1 band plan (amber) and the current frequency (white line). Outside the CW segment it shows <strong>“⚠ No CW · 3.500–3.570”</strong> in yellow (the full sentence on hover), outside the amateur bands red. Below is the licence line (chapter 6).</p>
+<h3>S-meter</h3>
+<p>The <strong>S-meter with a needle</strong> shows the signal strength reported by the FT-991A via CAT while receiving, from S1 to S9 and beyond +20, +40 and +60 dB; the value is also shown as a number at the bottom right. While transmitting it becomes the <strong>PO · SWR · ALC</strong> display: the needle shows power, SWR and ALC are shown below (chapter 10). These are approximate values – if in doubt, the radio's display is right.</p>
 <h3>Readings and clock</h3>
-<p>The fields show <strong>mode</strong>, the measured <strong>speed</strong> of the other station, the signal-to-noise ratio <strong>S/N</strong>, the <strong>XIT</strong> offset, the <strong>dash/dot</strong> ratio (3.0 is ideal; around 4 suggests a straight key or a bug) and the link (<strong>CAT</strong> or rigctld; green = connected). The <strong>UTC clock</strong> shows log time, below it local time and your locator.</p>
+<p>The fields show <strong>mode</strong>, the measured <strong>speed</strong> of the other station, the signal-to-noise ratio <strong>S/N</strong>, the <strong>XIT</strong> offset, the <strong>dash/dot</strong> ratio (3.0 is ideal; around 4 suggests a straight key or a bug) and the link (<strong>CAT</strong> or rigctld; green = connected). The <strong>UTC clock</strong> shows log time, next to it local time and your locator. If its own box has no room, it appears without a frame at the top right between the status line and the buttons.</p>
 <h3>Narrow windows</h3>
-<p>The radio bar sits on the right of the header when it fits completely (for example at 1920 × 1080), otherwise in its own row below – as in the pictures of this manual. If the window gets narrower still, CWKey hides the clock, the band list and the QSO assistant one after the other so that frequency and buttons have room. <span class="k">Ctrl</span> + <span class="k">+</span> / <span class="k">−</span> enlarges or shrinks the whole interface.</p>
+<p>The radio bar sits on the right of the header when it fits completely, otherwise in its own row below – as in the pictures of this manual. The <strong>S-meter takes priority over the UTC box</strong>: when room gets short, the box goes first (the clock then appears without a frame at the top right), the S-meter only below about 1300 pixels of width. After that CWKey hides the band list and the QSO assistant. On narrow windows the buttons at the top right move closer together so that all of them stay visible. <span class="k">Ctrl</span> + <span class="k">+</span> / <span class="k">−</span> enlarges or shrinks the whole interface.</p>
+<h2>Night theme and LED buttons</h2>
+<p>CWKey uses a <strong>night theme</strong>: dark surfaces with amber as the accent colour, like the lit displays of a front panel. Every group carries its title engraved on the frame line (VFO, S-METER, BAND, OPERATION, WATERFALL, DECODED, QSO ASSISTANT, MACROS). The buttons look slightly raised and visibly give way when pressed. Buttons that switch something have a <strong>light strip (LED)</strong> at the top that lights up when the function is on. On <strong>Log QSO</strong> it lights green as soon as there is a callsign to log; on <strong>Stop</strong> it blinks red while transmitting or while the CQ automatic runs. The waterfall runs from night blue through amber to white.</p>
 <h2>Recognised callsigns</h2>
-<figure><img src="img/rufzeichen.png" alt="Callsign buttons"><figcaption>Row under the decoded text</figcaption></figure>
+<figure class="small"><img src="img/rufzeichen.png" alt="Callsign buttons"><figcaption>Row under the decoded text</figcaption></figure>
 <p>Under the text the recently recognised callsigns appear as buttons, the newest on the left. A click puts it into the callsign field and fills the QSO assistant.</p>
 <ul>
 <li><strong>Green:</strong> in the callsign database (SCP) – very probably decoded correctly.</li>
 <li><strong>Grey:</strong> valid callsign, but not in the database. May be right; better listen again.</li>
 <li><strong>“?”:</strong> suggested correction, for example when one letter was misread.</li>
-<li><strong>Blue:</strong> the callsign currently in the field.</li>
+<li><strong>Amber outline:</strong> the callsign currently in the field.</li>
 </ul>
 
 <h1><span class="n">6</span>Licence guard</h1>
@@ -213,19 +218,24 @@ h1, h2 { clear: both; }
 
 <h1><span class="n">7</span>Radio bar</h1>
 <p>The radio bar operates the FT-991A's most important controls directly from CWKey. It reads the state from the radio all the time – what you press on the radio itself shows up in CWKey after a moment.</p>
+<figure><img src="img/geraeteleiste.png" alt="Radio bar"><figcaption>FILTER · SHIFT · APF · NB · DNR · NOTCH · AGC · ATT · AMP1 · RF · power · TUNE</figcaption></figure>
+<p>Buttons with a value show it right away, for example <strong>SHIFT −120</strong>, <strong>APF +10</strong>, <strong>NB 5</strong>, <strong>DNR 8</strong> or <strong>AGC FAST</strong>. The basic rule: a <strong>click</strong> switches or opens, the <strong>mouse wheel</strong> over the button sets the value. While you turn the wheel, CWKey briefly holds back reading from the radio so nothing jumps back.</p>
 <table>
 <tr><th style="width:26%">Control</th><th>Effect</th></tr>
 <tr><td><strong>FILTER 3000 ⌄</strong></td><td>Receive filter. A click opens the choice <strong>3000 / 1200 / 500 / 300 / 200 Hz</strong>, the mouse wheel over the button goes narrower or wider. Narrow helps against neighbouring stations; the skimmer only sees what passes the filter.</td></tr>
-<tr><td><strong>NB</strong></td><td>Noise blanker against short pulses (ignition, electric fences).</td></tr>
-<tr><td><strong>DNR</strong></td><td>The radio's digital noise reduction.</td></tr>
-<tr><td><strong>NOTCH</strong></td><td>Automatic notch against carriers. Careful in CW – it can remove the wanted signal.</td></tr>
+<tr><td><strong>SHIFT −120 ⌄</strong></td><td><strong>IF shift</strong> (CAT IS): moves the filter passband by up to ±1000 Hz to push a neighbouring station to the edge without narrowing the filter. Mouse wheel in 20 Hz steps; a click opens a slider from −1000 to +1000 Hz with a <strong>“Centre (0)”</strong> button. The LED is lit while SHIFT is off centre.</td></tr>
+<tr><td><strong>APF +10</strong></td><td><strong>Audio peak filter</strong> (CAT CO): a very narrow peak filter on the CW tone, good for weak signals. A click switches it on/off, the mouse wheel moves its centre in 10 Hz steps from −250 to +250 Hz.</td></tr>
+<tr><td><strong>NB 5</strong></td><td>Noise blanker against short pulses (ignition, electric fences). Click on/off, mouse wheel sets the level 0–10.</td></tr>
+<tr><td><strong>DNR 8</strong></td><td>The radio's digital noise reduction. Click on/off, mouse wheel selects level 1–15.</td></tr>
+<tr><td><strong>NOTCH</strong></td><td>Click: automatic notch (DNF) against carriers. Careful in CW – it can remove the wanted signal. Mouse wheel: <strong>manual notch</strong>, switches it on and moves it in 10 Hz steps (10–3200 Hz); the frequency is then shown on the button.</td></tr>
+<tr><td><strong>AGC FAST</strong></td><td>Time constant of the automatic gain control. Every click moves on: <strong>FAST → MID → SLOW → AUTO → OFF</strong>. FAST is usually right for CW.</td></tr>
 <tr><td><strong>ATT</strong></td><td>12 dB attenuator for very strong signals.</td></tr>
 <tr><td><strong>IPO / AMP1 / AMP2</strong></td><td>Preamp: every click moves on. IPO means no preamp (best on 160–40 m).</td></tr>
 <tr><td><strong>RF 80 % ⌄</strong></td><td><strong>RF gain</strong>, the receiver's input gain (0–100 %). A click opens a slider with “Full (100 %)”, the mouse wheel over the button changes it in 5 % steps. With strong noise or loud neighbours turn it down a little: the noise in the audio drops and weak signals stand out. This also acts on the audio CWKey decodes – the radio's volume knob does not.</td></tr>
 <tr><td><strong>Power slider</strong></td><td>5–100 W (at most 50 W on 2 m and 70 cm), drag or mouse wheel in 5 W steps. With a licence class chosen it is limited to what is permitted.</td></tr>
 <tr><td><strong>⚡ TUNE</strong></td><td>Starts the built-in antenna tuner (also <span class="k">Ctrl</span> + <span class="k">T</span>). While tuning it shows “Tuning …”, then for a few seconds <strong>“✓ SWR 1.2”</strong>. On a blocked frequency the button shows “🔒 TUNE” and does not transmit.</td></tr>
 </table>
-<p>Blue = on. While transmitting the buttons are locked. CWKey remembers filter, power and RF gain per band. If you don't need the bar, hide it under ⚙ › Appearance › Radio bar.</p>
+<p>Lit strip at the top (LED) = on. While transmitting the buttons are locked. CWKey remembers filter, power and RF gain per band. If you don't need the bar, hide it under ⚙ › Appearance › Radio bar.</p>
 
 <h1><span class="n">8</span>Decoding and skimmer</h1>
 <p>Decoding uses <strong>DeepCW</strong>, a neural network that also reads weak, noisy and fading signals. The decoder listens at the set pitch and follows the station; text appears with about two seconds of delay, uncertain parts first grey, then white.</p>
@@ -237,7 +247,7 @@ h1, h2 { clear: both; }
 <div class="box">In rare cases a real callsign that is unknown to the database can be “corrected” to a known one. It is worth a glance at the text before logging.</div>
 <h2>Dot and dash under the letters</h2>
 <figure><img src="img/morse-balken.png" alt="Dot and dash under the letters"><figcaption>Under every letter its Morse code: short bar = dot, long bar = dash</figcaption></figure>
-<p>Under the waterfall the decoded letters appear where their signs were. Below them CWKey shows the <strong>Morse code of every letter</strong> as small blue bars: a short bar for a dot, one three times as long for a dash – just as you hear it. M shows two long bars, 5 shows five short ones. So you learn while operating, by ear and by eye.</p>
+<p>Under the waterfall the decoded letters appear where their signs were. Below them CWKey shows the <strong>Morse code of every letter</strong> as small amber bars: a short bar for a dot, one three times as long for a dash – just as you hear it. M shows two long bars, 5 shows five short ones. So you learn while operating, by ear and by eye.</p>
 <p>The code comes from the Morse table for the recognised letter: it shows the correct spelling even if the other station keys sloppily. Switch it on and off with the <strong>·–</strong> button in the “Decoded” bar (next to Cluster, AFC and Rec).</p>
 <h2>Skimmer</h2>
 <p>The skimmer decodes every signal it finds in the receive audio and shows frequency, callsign, speed and text. Lines of pure noise (only E, I, T, S …) are hidden. The <strong>Trust</strong> button (on by default) shows only lines with a reliably read callsign or text; switch it off to see everything.</p>
@@ -245,7 +255,7 @@ h1, h2 { clear: both; }
 <p>More on waterfall and skimmer (for example waterfall speed with the mouse wheel, recording with ● Rec) is in Ivan's original manual.</p>
 
 <h1><span class="n">9</span>QSO assistant and recent QSOs</h1>
-<figure class="half"><img src="img/assistent.png" alt="QSO assistant"><figcaption>QSO assistant and the “Recent QSOs” tile</figcaption></figure>
+<figure class="narrow"><img src="img/assistent.png" alt="QSO assistant"><figcaption>QSO assistant, at the bottom the “Recent QSOs” link</figcaption></figure>
 <p>As soon as a callsign is in the field – typed, clicked or taken over by automatic CQ – the assistant next to the text fills in. The small <strong>✕</strong> on the right of the callsign field clears the field and the assistant again (name, QTH, RST, earlier QSOs); the cursor is then right back in the field for the next callsign.</p>
 <p>The assistant shows:</p>
 <ul>
@@ -265,13 +275,14 @@ h1, h2 { clear: both; }
 </ol>
 <p>The status line at the bottom of the assistant shows in green “name, QTH and locator loaded” or in yellow why not. The <strong>“QRZ.com ↗”</strong> button and a right-click on the callsign open the station's page in the browser.</p>
 <h2>Recent QSOs</h2>
-<p>The tile always shows the <strong>last 4 QSOs</strong> with time, callsign and band – the newer ones on the left, the older on the right. A dot after the band shows the uploads: <strong>green</strong> = uploaded everywhere, <strong>orange</strong> = something failed (details on hover). <strong>“all in the logbook ›”</strong> opens the logbook (chapter 12). The tile has a fixed height; when room gets short, the assistant above it scrolls.</p>
+<figure class="narrow"><img src="img/letzte-qsos.png" alt="Recent QSOs"><figcaption>The “Recent QSOs” window</figcaption></figure>
+<p>At the bottom of the assistant is the link <strong>“Recent QSOs (10) · OE5CSP ›”</strong>. A click opens a small window with the <strong>last 10 QSOs</strong> with time, callsign and band, newest at the top. A dot after the band shows the uploads: <strong>green</strong> = uploaded everywhere, <strong>orange</strong> = something failed (details on hover). <strong>“all in the logbook ›”</strong> opens the logbook (chapter 12). This way the assistant itself has the full height.</p>
 
 <h1><span class="n">10</span>Transmitting</h1>
 <p>You transmit with the macro keys <strong>F1–F8</strong> or the <strong>text input</strong>: type the text, <span class="k">Enter</span>. The speed is in the <strong>WPM</strong> field (mouse wheel or arrow keys). <span class="k">Esc</span> or <strong>Stop</strong> aborts. Before every transmission the licence guard checks the frequency.</p>
-<figure><img src="img/kopf-senden.png" alt="Header while transmitting"><figcaption>While transmitting: the frequency field pulses red with “ON AIR”, power, SWR and ALC replace the band list</figcaption></figure>
+<figure><img src="img/kopf-senden.png" alt="Header while transmitting"><figcaption>While transmitting: the frequency field pulses red with “ON AIR”, the S-meter shows power, and power, SWR and ALC replace the band list</figcaption></figure>
 <h2>ON AIR and readings</h2>
-<p>While transmitting the frequency field pulses calmly from black to red, with “● ON AIR · VFO A” above it. Tuning and band changes are locked. In place of the band list three bars appear:</p>
+<p>While transmitting the frequency field pulses calmly from black to red, with “● ON AIR · VFO A” above it. Tuning and band changes are locked. The S-meter is now labelled “PO · SWR · ALC”, its needle shows power (0–100 W), ALC and SWR appear at the bottom left. In place of the band list three bars appear:</p>
 <ul>
 <li><strong>PO</strong> – output power in watts,</li>
 <li><strong>SWR</strong> – standing wave ratio,</li>
@@ -508,6 +519,6 @@ h1, h2 { clear: both; }
 <p>CWKey was developed by <strong>Ivan IZ0JNY</strong> with <strong>Costantino Cerrotta IC8TEM</strong> (parts from IP-TRX-CTRL by IC8TEM); the decoder core “CWK Core” comes from Ivan's CWK 1.4, and Yasu JI0VIF also works on the CWK family. DeepCW decoding is by e04 (MIT licence), the country file cty.dat by AD1C. The idea for automatic CQ came from Rien, PA7RA. Many thanks for this foundation!</p>
 <p>The FT-991A Edition is a further development by Daniel Gappel, DA6NEL (<a href="https://da6nel.darc.de">da6nel.darc.de</a> · <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a>). Like the original it is licensed under the <strong>GNU General Public License version 3</strong> or later: you may use, share and change it as long as the source stays open and the licence is kept. Source code: <code>github.com/da6nel/cwkey-ft991a</code>.</p>
 <p>The software is meant for amateur radio and is provided without any warranty. The pictures in this manual come from a test run with a simulated radio; callsigns and values are examples.</p>
-<p class="small">CWKey FT-991A Edition · Manual 0.9.8 · December 2026 · 73 de DA6NEL</p>
+<p class="small">CWKey FT-991A Edition · Manual 0.9.9 · December 2026 · 73 de DA6NEL</p>
 </body>
 </html>

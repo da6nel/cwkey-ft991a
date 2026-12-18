@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -25,7 +26,7 @@ namespace HfSunSdr.App
         private static readonly IBrush NewBg = new SolidColorBrush(Color.FromRgb(0x3D, 0x2A, 0x14));
         private static readonly IBrush NewFg = new SolidColorBrush(Color.FromRgb(0xFF, 0xA6, 0x57));
 
-        private readonly TextBlock _title = new() { FontSize = 10, Foreground = Muted, LetterSpacing = 0.8 };
+        private readonly TextBlock _title = Ui.Engraved(new TextBlock());
         private readonly TextBlock _call = new() { FontFamily = Ui.DaMono, FontSize = 25, FontWeight = FontWeight.Bold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
         private readonly TextBlock _entity = new() { FontSize = 11, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
         private readonly Border _entityBox;
@@ -34,9 +35,9 @@ namespace HfSunSdr.App
         private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
         private readonly StackPanel _details = new() { Spacing = 7 };
         // letzte QSOs in zwei Spalten: links die neueren, rechts die älteren; immer zwei Zeilen (4 QSOs), mehr im Logbuch
-        public const int RecentMax = 4;
-        private const int RecentRows = 2;
-        private readonly Grid _recentRows = new() { ColumnDefinitions = new ColumnDefinitions("*,14,*") };
+        public const int RecentMax = 10;
+        private readonly Grid _recentRows = new();
+        private Button _recentLink = null!;
         private readonly TextBlock _recentEmpty;
         private bool _rcvdAuto, _nameAuto, _qthAuto;
         // zuletzt automatisch eingetragene Werte: weicht der Text davon ab, hat ihn jemand von Hand geändert
@@ -129,36 +130,45 @@ namespace HfSunSdr.App
             var top = new StackPanel { Spacing = 7 };
             top.Children.Add(_title);
             top.Children.Add(_details);
-            var topCard = Card(new ScrollViewer { Content = top, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
-            topCard.Padding = new Thickness(14, 10);
+            // Letzte QSOs: keine eigene Kachel mehr, sondern ein Textlink unten im Assistenten, der ein Popup öffnet
+            // (der Assistent bekommt die ganze Höhe)
+            _recentLink = new Button
+            {
+                FontSize = 11, Padding = new Thickness(0, 4, 0, 0), MinHeight = 0, HorizontalAlignment = HorizontalAlignment.Left,
+                Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Ui.B(Ui.AccentText),
+            };
+            foreach (var k in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" }) _recentLink.Resources[k] = Brushes.Transparent;
+            _recentLink.Resources["ButtonForegroundPointerOver"] = Ui.B(Ui.AccentHover);
+            ToolTip.SetTip(_recentLink, Lang.T("Mostra gli ultimi QSO", "Shows the recent QSOs", "Zeigt die letzten QSOs"));
+            var linkRow = new Border { Child = _recentLink, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 1, 0, 0), Margin = new Thickness(0, 6, 0, 0) };
+            var topDock = new DockPanel();
+            DockPanel.SetDock(linkRow, Dock.Bottom);
+            topDock.Children.Add(linkRow);
+            topDock.Children.Add(new ScrollViewer { Content = top, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
+            var topCard = Card(topDock);
+            topCard.Padding = new Thickness(14, 10, 14, 8);
+            Grid.SetRowSpan(topCard, 2);
             Children.Add(topCard);
 
             _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt"), FontSize = 11, Foreground = Muted };
-            var bottom = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto") };
-            var recentTitle = new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), FontSize = 10, Foreground = Muted, LetterSpacing = 0.8, VerticalAlignment = VerticalAlignment.Center };
+            var recentTitle = Ui.Engraved(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), VerticalAlignment = VerticalAlignment.Center });
             var allLink = new Button
             {
                 Content = Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›"), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center,
             };
             ToolTip.SetTip(allLink, Lang.T("Apre il log: tutti i QSO, modificare, controllare, esportare (Ctrl + L)", "Opens the logbook: all QSOs, edit, check, export (Ctrl + L)", "Öffnet das Logbuch: alle QSOs, bearbeiten, prüfen, exportieren (Strg + L)"));
-            allLink.Click += (_, _) => OpenLog?.Invoke();
             var recentHead = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             DockPanel.SetDock(allLink, Dock.Right);
             recentHead.Children.Add(allLink); recentHead.Children.Add(recentTitle);
-            bottom.Children.Add(recentHead);
-            // feste Höhe für drei Zeilen; ohne QSOs steht der Hinweis darin
-            var listBox = new Panel { Height = RecentRows * 21 };
-            listBox.Children.Add(_recentRows);
-            listBox.Children.Add(_recentEmpty);
-            _recentEmpty.VerticalAlignment = VerticalAlignment.Top;
-            Grid.SetRow(listBox, 1);
-            bottom.Children.Add(listBox);
-            var bottomCard = Card(bottom);
-            bottomCard.Margin = new Thickness(0, 8, 0, 0);
-            bottomCard.Padding = new Thickness(14, 10, 14, 8);
-            Grid.SetRow(bottomCard, 1);
-            Children.Add(bottomCard);
+            var pop = new StackPanel { Width = 300 };
+            pop.Children.Add(recentHead);
+            pop.Children.Add(_recentRows);
+            pop.Children.Add(_recentEmpty);
+            var flyout = new Flyout { Content = new Border { Child = pop, Padding = new Thickness(4, 2) }, Placement = PlacementMode.TopEdgeAlignedLeft };
+            _recentLink.Flyout = flyout;
+            allLink.Click += (_, _) => { flyout.Hide(); OpenLog?.Invoke(); };
+            SetRecent(Array.Empty<(DateTime, string, string, string, bool)>());
 
             Clear(qrzActive: false);
         }
@@ -308,15 +318,16 @@ namespace HfSunSdr.App
             Mark();
         }
 
-        /// <summary>Letzte QSOs in zwei Spalten: Uhrzeit, Rufzeichen, Band; ein Punkt zeigt das Ergebnis der Uploads
-        /// (grün alles gut, orange etwas fehlgeschlagen; Einzelheiten als Hinweis beim Überfahren).</summary>
+        /// <summary>Letzte QSOs (im Popup hinter dem Textlink): Uhrzeit, Rufzeichen, Band; ein Punkt zeigt das Ergebnis
+        /// der Uploads (grün alles gut, orange etwas fehlgeschlagen; Einzelheiten als Hinweis beim Überfahren).</summary>
         public void SetRecent(IEnumerable<(DateTime utc, string call, string band, string status, bool ok)> rows)
         {
             _recentRows.Children.Clear();
             _recentRows.RowDefinitions.Clear();
             var list = rows.Take(RecentMax).ToList();
-            const int half = RecentRows;
-            for (int r = 0; r < half; r++) _recentRows.RowDefinitions.Add(new RowDefinition(new GridLength(21)));
+            for (int r = 0; r < list.Count; r++) _recentRows.RowDefinitions.Add(new RowDefinition(new GridLength(22)));
+            _recentLink.Content = list.Count == 0 ? Lang.T("Ultimi QSO ›", "Recent QSOs ›", "Letzte QSOs ›")
+                : Lang.T($"Ultimi QSO ({list.Count}) · {list[0].call} ›", $"Recent QSOs ({list.Count}) · {list[0].call} ›", $"Letzte QSOs ({list.Count}) · zuletzt {list[0].call} ›");
             for (int i = 0; i < list.Count; i++)
             {
                 var (utc, call, band, status, ok) = list[i];
@@ -334,7 +345,7 @@ namespace HfSunSdr.App
                     g.Children.Add(dot);
                 }
                 var cell = new Border { Child = g, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) };
-                Grid.SetRow(cell, i % half); Grid.SetColumn(cell, i < half ? 0 : 2);
+                Grid.SetRow(cell, i);
                 _recentRows.Children.Add(cell);
             }
             _recentEmpty.IsVisible = list.Count == 0;

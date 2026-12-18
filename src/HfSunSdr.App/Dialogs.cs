@@ -272,8 +272,8 @@ namespace HfSunSdr.App
                 foreach (var (key, b) in navButtons)
                 {
                     b.Background = key == k ? Accent : Brushes.Transparent;
-                    b.Foreground = key == k ? Brushes.White : Muted;
-                    navIcons[key].Stroke = key == k ? Brushes.White : Muted;
+                    b.Foreground = key == k ? Ui.B(Ui.OnAccent) : Muted;
+                    navIcons[key].Stroke = key == k ? Ui.B(Ui.OnAccent) : Muted;
                 }
             }
             _show = ShowPage;
@@ -749,7 +749,7 @@ namespace HfSunSdr.App
             bkParts.Children.AddRange(new Control[] { bkSet, bkLog, bkCon, bkCred });
             Add(Lang.T("Nel file di backup", "In the backup file", "In die Sicherungsdatei"), bkParts);
             var bkStatus = new TextBlock { FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap };
-            var bkSave = new Button { Content = Lang.T("💾 Salva …", "💾 Back up …", "💾 Sichern …"), Padding = new Thickness(10, 3), Background = Ui.B(Ui.Accent), Foreground = Brushes.White };
+            var bkSave = new Button { Content = Lang.T("💾 Salva …", "💾 Back up …", "💾 Sichern …"), Padding = new Thickness(10, 3), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent) };
             var bkLoad = new Button { Content = Lang.T("📂 Ripristina …", "📂 Restore …", "📂 Wiederherstellen …"), Padding = new Thickness(10, 3) };
             bkSave.HorizontalAlignment = HorizontalAlignment.Stretch; bkLoad.HorizontalAlignment = HorizontalAlignment.Stretch;
             var bkBtns = new StackPanel { Spacing = 6 };
@@ -824,7 +824,7 @@ namespace HfSunSdr.App
                             var restored = HfSunSdr.Settings.Backup.Restore(path, s, logPath, Parts(), merge.SelectedIndex == 0, CreditsWindow.AppVersion.ToString(3));
                             if (restored != null) { restored.Save(); s.Frozen = true; }
                             bkConfirm.Children.Clear();
-                            var quit = new Button { Content = Lang.T("Chiudi CWKey ora", "Close CWKey now", "CWKey jetzt beenden"), Background = Ui.B(Ui.Accent), Foreground = Brushes.White, Padding = new Thickness(10, 3) };
+                            var quit = new Button { Content = Lang.T("Chiudi CWKey ora", "Close CWKey now", "CWKey jetzt beenden"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(10, 3) };
                             quit.Click += (_, _) => (TopLevel.GetTopLevel(this) as Window)?.Close();
                             bkConfirm.Children.Add(new TextBlock { Text = restored != null ? Lang.T("Ripristinato. Riavvia CWKey per usare le impostazioni ripristinate.", "Restored. Restart CWKey to use the restored settings.", "Wiederhergestellt. Bitte CWKey neu starten, damit die Einstellungen gelten. Der vorige Stand liegt in Dokumente › CWKey › Sicherungen.") : Lang.T("Ripristinato.", "Restored.", "Wiederhergestellt. Der vorige Stand liegt in Dokumente › CWKey › Sicherungen."), Foreground = new SolidColorBrush(Color.FromRgb(0x3F, 0xB9, 0x50)), TextWrapping = TextWrapping.Wrap });
                             if (restored != null) bkConfirm.Children.Add(quit);
@@ -972,7 +972,7 @@ namespace HfSunSdr.App
             Desc(upd, Lang.T("Controlla le nuove versioni di questa edizione", "Checks for new versions of this edition", "Sucht nach neuen Versionen dieser Fassung"));
             Desc(logBtn, Lang.T("Da mandare se qualcosa non va", "Send it if something goes wrong", "Bei Problemen die cwkey-log.txt schicken"));
 
-            var ok = new Button { Content = Lang.T("Salva", "Save", "Speichern"), Background = Accent, Foreground = Brushes.White, Padding = new Thickness(14, 4), Margin = new Thickness(6, 0, 0, 0) };
+            var ok = new Button { Content = Lang.T("Salva", "Save", "Speichern"), Background = Accent, Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(14, 4), Margin = new Thickness(6, 0, 0, 0) };
             var cancel = new Button { Content = Lang.T("Annulla", "Cancel", "Abbrechen"), Padding = new Thickness(12, 4) };
             ok.Click += (_, _) =>
             {

@@ -36,7 +36,7 @@ namespace HfSunSdr.App
         private TextBlock _vPo = null!, _vSwr = null!, _vAlc = null!, _swrNote = null!;
         private FreqDisplay _utc = null!;
         private TextBlock _utcSub = null!;
-        private Border _bandCell = null!, _utcCellRef = null!;
+        private Control _bandCell = null!, _utcCellRef = null!, _smeterCell = null!;
         private bool _bandUpdating;
         private string _bandShown = "?";
         private const double BandBarWidth = 200;
@@ -63,18 +63,28 @@ namespace HfSunSdr.App
             c.PointerExited += (_, _) => ShowHint(null);
         }
 
-        /// <summary>Knopftext mit Tastenkürzel daneben («Log QSO  Strg ↵»).</summary>
-        private static Control KeyLabel(string text, string key, Color keyBg)
+        /// <summary>Frontplatten-Taste: Text in Farbe, Tastenkürzel als kleines dunkles Schild («LOG QSO  Strg ↵»).</summary>
+        private static Control KeyLabelFp(string text, string key, Color fg)
         {
-            var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
-            p.Children.Add(new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 3, 0, 0) };
+            p.Children.Add(new TextBlock { Text = text, Foreground = new SolidColorBrush(fg), VerticalAlignment = VerticalAlignment.Center });
             p.Children.Add(new Border
             {
-                Background = new SolidColorBrush(keyBg), CornerRadius = new CornerRadius(3), Padding = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10 },
+                Background = new SolidColorBrush(Color.FromRgb(0x14, 0x19, 0x20)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x41, 0x4D)), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10, FontWeight = FontWeight.Normal, Foreground = Ui.B(Ui.Engrave) },
             });
             return p;
         }
+
+        /// <summary>LED an Log QSO (grün: Rufzeichen da, bereit zum Loggen) und Stop (rot blinkend: es wird gesendet oder die CQ-Automatik läuft).</summary>
+        private void UpdateLogStopLeds()
+        {
+            bool sending = _txPlan.Length > 0 || _engine.Tci?.Trx == true || _cq.Active;
+            Ui.SetLed(_logQsoBtn, !sending && !string.IsNullOrWhiteSpace(_call.Text));
+            Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
+        }
+
         private int _swrOver;
         private readonly StringBuilder _txPlan = new();
         private int _txDone;
@@ -83,6 +93,7 @@ namespace HfSunSdr.App
         private TextBlock _txText = null!, _txMorse = null!;
         private ProgressBar _txBar = null!;
         private int _activeMacro = -1;
+        private Button _logQsoBtn = null!, _stopBtn = null!;
 
         // ---- Rufzeichen, Assistent, letzte QSOs
         private WrapPanel _chips = null!;
@@ -139,7 +150,6 @@ namespace HfSunSdr.App
             _bandCanvas.Children.AddRange(new Control[] { _bandBar, _bandCw, _bandMark });
             _bandCaption = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), Text = " " };
             var box = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
-            box.Children.Add(new TextBlock { Text = "BAND", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             box.Children.Add(_bandCombo);
             box.Children.Add(_bandCanvas);
             box.Children.Add(_bandCaption);
@@ -198,7 +208,6 @@ namespace HfSunSdr.App
             _utc = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 21, Mask = "88:88:88", GhostOpacity = 0.07 };
             _utcSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted) };
             var p = new StackPanel { Spacing = 1, Margin = new Thickness(10, 6, 10, 6), VerticalAlignment = VerticalAlignment.Center };
-            p.Children.Add(new TextBlock { Text = "UTC", FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8 });
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
             ToolTip.SetTip(p, Lang.T("Ora UTC per il log; sotto l'ora locale e il tuo locator (⚙ › Operatore)", "UTC time for the log; below it local time and your locator (⚙ › Operator)", "UTC-Zeit fürs Log; darunter Ortszeit und dein Locator (⚙ › Operator)"));
@@ -209,20 +218,70 @@ namespace HfSunSdr.App
         private void UpdateClock()
         {
             var now = DateTime.Now;
-            _utc.Show(0, now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture));
+            string utc = now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            _utc.Show(0, utc);
             string loc = (_s.MyLocator ?? "").Trim().ToUpperInvariant();
             _utcSub.Text = Lang.T("Locale ", "Local ", "Lokal ") + now.ToString("HH:mm", CultureInfo.InvariantCulture) + (loc.Length > 0 ? " · " + loc : "");
+            if (_utcMini != null && _utcMiniHost!.IsVisible) { _utcMini.Show(0, utc); _utcMiniSub!.Text = _utcSub.Text; }
+        }
+
+        // Uhr ohne Rahmen rechts im Kopf (zwischen Statuszeile und Knöpfen), wenn für die UTC-Gruppe kein Platz ist
+        private FreqDisplay? _utcMini;
+        private TextBlock? _utcMiniSub;
+        private Control? _utcMiniHost;
+
+        private Control BuildUtcMini()
+        {
+            _utcMini = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 20, Mask = "88:88:88", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Center };
+            _utcMiniSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 3, 0, 0) };
+            var label = Ui.Engraved(new TextBlock { Text = "UTC", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 10, 0) });
+            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2), IsVisible = false };
+            p.Children.Add(label); p.Children.Add(_utcMini); p.Children.Add(_utcMiniSub);
+            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; accanto l'ora locale e il tuo locator", "UTC time for the log; next to it local time and your locator", "UTC-Zeit fürs Log; daneben Ortszeit und dein Locator"));
+            _utcMiniHost = p;
+            return p;
+        }
+
+        /// <summary>Kleine Uhr zeigen, wenn die UTC-Gruppe ausgeblendet ist und die Geräteleiste nicht in der Kopfzeile steht.</summary>
+        private void UpdateUtcMini()
+        {
+            if (_utcMiniHost == null) return;
+            bool show = _utcCellRef is { IsVisible: false } && !_rigInHead;
+            if (show == _utcMiniHost.IsVisible) return;
+            _utcMiniHost.IsVisible = show;
+            if (show) UpdateClock();
         }
 
         /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
+        private StackPanel? _headRight;
+
+        /// <summary>Knopfreihe oben rechts bei schmalen Fenstern enger setzen (der Rest wird notfalls leicht verkleinert).</summary>
+        private void CompactHeadButtons(bool tight)
+        {
+            if (_headRight == null) return;
+            _headRight.Spacing = tight ? 2 : 4;
+            foreach (var c in _headRight.Children)
+            {
+                if (c is not Button b || b == _update) continue;
+                if (b == _pin) b.Padding = tight ? new Thickness(5, 8, 5, 3) : new Thickness(8, 8, 8, 3);
+                else if (b is Avalonia.Controls.Primitives.ToggleButton || b == _link) b.Padding = tight ? new Thickness(6, 3) : (b == _link ? new Thickness(10, 4) : new Thickness(10, 3));
+                else b.Padding = tight ? new Thickness(5, 4) : new Thickness(7, 4);
+            }
+        }
+
         private void FitWidth()
         {
             double z = 1;
             try { z = Math.Max(0.5, Zoom); } catch { }
             double w = Bounds.Width / z;
             if (w <= 0) return;
-            if (_utcCellRef != null) _utcCellRef.IsVisible = w >= 1300;
+            // S-Meter hat Vorrang vor der Uhr: wird es eng, verschwindet zuerst die UTC-Uhr, dann das S-Meter
+            bool meter = w >= 1300;
+            if (_smeterCell != null) _smeterCell.IsVisible = meter;
+            if (_utcCellRef != null) _utcCellRef.IsVisible = w >= (meter ? 1640 : 1200);
+            UpdateUtcMini();
             if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
+            CompactHeadButtons(w < 1560);
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }
 
@@ -341,9 +400,15 @@ namespace HfSunSdr.App
         private void SetActiveMacro(int i)
         {
             if (_activeMacro == i) return;
-            if (_activeMacro >= 0 && _activeMacro < 8) { _macroButtons[_activeMacro].ClearValue(Button.BorderBrushProperty); _macroButtons[_activeMacro].ClearValue(Button.BorderThicknessProperty); }
+            if (_activeMacro >= 0 && _activeMacro < 8)
+            {
+                var old = _macroButtons[_activeMacro];
+                old.BorderBrush = Ui.B(Ui.BtnEdge); old.ClearValue(Button.BorderThicknessProperty);
+                Ui.SetLed(old, _activeMacro == 0 && _cq.Active);
+            }
             _activeMacro = i;
-            if (i >= 0 && i < 8) { _macroButtons[i].BorderBrush = TxOrange; _macroButtons[i].BorderThickness = new Thickness(1.5); }
+            // gerade gesendetes Makro: LED leuchtet, Rahmen orange
+            if (i >= 0 && i < 8) { _macroButtons[i].BorderBrush = TxOrange; _macroButtons[i].BorderThickness = new Thickness(1.5); Ui.SetLed(_macroButtons[i], true); }
         }
 
         /// <summary>Alle 120 ms: ON AIR, Rahmen, Messwerte, SWR-Grenze, Ende des Sendens.</summary>
@@ -446,9 +511,9 @@ namespace HfSunSdr.App
                 {
                     Content = kind == 2 ? call + " ?" : call, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
                     CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1),
-                    Background = cur ? Ui.B(Ui.Accent) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
+                    Background = cur ? new SolidColorBrush(Color.FromArgb(0x26, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
                     BorderBrush = cur ? Ui.B(Ui.Accent) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
-                    Foreground = cur ? Brushes.White : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
+                    Foreground = cur ? Ui.B(Ui.AccentText) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
                 };
                 string pick = call;
                 b.Click += (_, _) => { _call.Text = pick; _chipsDirty = true; };

@@ -31,7 +31,7 @@ namespace HfSunSdr.App
         /// <summary>Unter jedem Buchstaben sein Morsezeichen als kurze (Punkt) und lange (Strich) Balken (0.9.8).</summary>
         public bool ShowMorse { get; set; } = true;
         private double LabelH => ShowMorse ? LetterH + BarsH : LetterH;
-        private static readonly IBrush BarBrush = new SolidColorBrush(Color.FromRgb(0x79, 0xC0, 0xFF));
+        private static readonly IBrush BarBrush = Ui.B(Ui.Accent);
         private readonly int _b0 = (int)(MinHz / Spectrum.BinHz), _b1 = (int)(MaxHz / Spectrum.BinHz);
         private int Bins => _b1 - _b0;
         private readonly float[] _db;              // colonna per colonna: [col * Bins + bin], dB sopra il rumore
@@ -85,8 +85,8 @@ namespace HfSunSdr.App
 
         private static int[] BuildPalette()
         {
-            // blu notte → verde → giallo, come le cascate dei ricevitori
-            var stops = new (double p, byte r, byte g, byte b)[] { (0, 4, 10, 60), (0.4, 10, 40, 140), (0.62, 20, 150, 120), (0.8, 60, 230, 60), (0.93, 230, 240, 70), (1, 255, 255, 255) };
+            // Nachtthema: Nachtblau → Bernstein → Weiß, wie die beleuchteten Anzeigen der Frontplatte
+            var stops = new (double p, byte r, byte g, byte b)[] { (0, 5, 9, 32), (0.4, 14, 26, 78), (0.62, 120, 70, 30), (0.8, 240, 150, 42), (0.93, 255, 205, 120), (1, 255, 255, 255) };
             var pal = new int[256];
             for (int i = 0; i < 256; i++)
             {
@@ -208,8 +208,8 @@ namespace HfSunSdr.App
             DrawGrid(ctx, w, h);
             // fascia del decodificatore (±18 Hz, quanto guarda DeepCW) e segno del pitch della radio
             double yd = Y(DecodeHz, h), band = Math.Max(3, 36 / (MaxHz - MinHz) * h);
-            ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(60, 120, 170, 255)), new Rect(0, yd - band / 2, w, band));
-            var green = new Pen(new SolidColorBrush(Color.FromArgb(230, 60, 210, 100)), 2);
+            ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(40, 120, 170, 255)), new Rect(0, yd - band / 2, w, band));
+            var green = new Pen(new SolidColorBrush(Color.FromArgb(230, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)), 2);
             double yp = Y(PitchHz, h);
             ctx.DrawLine(green, new Point(0, yp), new Point(7, yp));
             ctx.DrawLine(green, new Point(w - 7, yp), new Point(w, yp));
