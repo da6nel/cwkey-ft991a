@@ -79,9 +79,9 @@ namespace HfSunSdr.App
                 pen.Content = PenIcon(pen.IsPointerOver ? Ui.B(Ui.AccentText) : PenFaint, sz);
                 // F1 mit ↻ (nur wo die CQ-Automatik gilt): Stift links daneben, sonst wie die anderen Tasten
                 bool loop = i == 0 && _cqToggle?.IsVisible == true;
-                pen.Margin = new Thickness(0, 0, loop ? 11 + box + 2 : 9, 0);
+                pen.Margin = new Thickness(0, 4, loop ? 11 + box + 2 : 9, 0);
                 var b = _macroButtons[i];
-                if (b != null) b.Padding = new Thickness(8, 6, loop ? 11 + 2 * box + 6 : 9 + box + 4, 6);
+                if (b != null) b.Padding = new Thickness(12, 11, loop ? 11 + 2 * box + 6 : 9 + box + 4, 7);
             }
         }
 

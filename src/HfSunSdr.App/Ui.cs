@@ -35,14 +35,21 @@ namespace HfSunSdr.App
         public static readonly Color Text = Color.FromRgb(0xE6, 0xE8, 0xEC);
         public static readonly Color Muted = Color.FromRgb(0x8A, 0x93, 0xA3);
         // Nachtthema (Entwurf Dez. 2026): Bernstein als Akzent, wie beleuchtete Anzeigen an der Frontplatte
-        public static readonly Color Accent = Color.FromRgb(0xF0, 0x9A, 0x2A);
+        public static readonly Color Accent = Color.FromRgb(0xF0, 0x8C, 0x2E);
         public static readonly Color AccentHover = Color.FromRgb(0xFF, 0xAE, 0x45);
         public static readonly Color AccentText = Color.FromRgb(0xFF, 0xB8, 0x5C);
         /// <summary>Schrift auf Bernstein-Flächen (dunkel, gut lesbar).</summary>
         public static readonly Color OnAccent = Color.FromRgb(0x1A, 0x12, 0x06);
         /// <summary>LED-Strich auf Tasten: an (Bernstein) und aus (dunkel).</summary>
-        public static readonly Color LedOn = Color.FromRgb(0xFF, 0xA5, 0x30);
-        public static readonly Color LedOff = Color.FromRgb(0x2C, 0x33, 0x3F);
+        public static readonly Color LedOn = Color.FromRgb(0xFF, 0xA0, 0x40);
+        public static readonly Color LedOff = Color.FromRgb(0x3A, 0x3F, 0x48);
+        /// <summary>Taste im Frontplatten-Stil (Entwurf .btn): Verlauf #262D39 → #1B212A, Rand #353D4A.</summary>
+        public static readonly IBrush BtnFace = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromRgb(0x26, 0x2D, 0x39), 0), new GradientStop(Color.FromRgb(0x1B, 0x21, 0x2A), 1) },
+        };
+        public static readonly Color BtnEdge = Color.FromRgb(0x35, 0x3D, 0x4A);
         /// <summary>Gravierte Gruppentitel auf dem Rahmen.</summary>
         public static readonly Color Engrave = Color.FromRgb(0x9A, 0xA3, 0xB2);
         public static readonly Color Btn = Color.FromRgb(0x1B, 0x20, 0x29);
@@ -208,10 +215,23 @@ namespace HfSunSdr.App
             st.Add(new Style(x => x.OfType<ToggleButton>().Class("led")) { Setters = { new Setter(TemplatedControl.TemplateProperty, LedTemplate<ToggleButton>()) } });
             static Selector Presenter(Selector x) => x.Template().OfType<ContentPresenter>().Name("PART_ContentPresenter");
             static Selector Led(Selector x) => x.Template().OfType<Border>().Name("PART_Led");
+            // Tasten mit LED wie im Entwurf (.btn): DA6NEL Mono fett, Verlauf, Rand #353D4A
+            foreach (var sel in new Func<Selector?, Selector>[] { x => x.OfType<Button>().Class("led"), x => x.OfType<ToggleButton>().Class("led") })
+            {
+                st.Add(new Style(x => sel(x))
+                {
+                    Setters =
+                    {
+                        new Setter(TemplatedControl.FontFamilyProperty, DaMono), new Setter(TemplatedControl.FontWeightProperty, FontWeight.Bold),
+                        new Setter(TemplatedControl.BackgroundProperty, BtnFace), new Setter(TemplatedControl.BorderBrushProperty, B(BtnEdge)),
+                    },
+                });
+                st.Add(new Style(x => Presenter(sel(x).Class(":pointerover"))) { Setters = { new Setter(ContentPresenter.BackgroundProperty, B(BtnHover)), new Setter(ContentPresenter.BorderBrushProperty, B(FieldLineHover)) } });
+            }
             // gedrückter Umschalter mit LED: dunkle Fläche statt Bernstein-Füllung
             st.Add(new Style(x => Presenter(x.OfType<ToggleButton>().Class("led").Class(":checked")))
             {
-                Setters = { new Setter(ContentPresenter.BackgroundProperty, B(Btn)), new Setter(ContentPresenter.BorderBrushProperty, B(FieldLine)), new Setter(ContentPresenter.ForegroundProperty, B(Text)) },
+                Setters = { new Setter(ContentPresenter.BackgroundProperty, BtnFace), new Setter(ContentPresenter.BorderBrushProperty, B(BtnEdge)), new Setter(ContentPresenter.ForegroundProperty, B(Colors.White)) },
             });
             st.Add(new Style(x => Presenter(x.OfType<ToggleButton>().Class("led").Class(":checked").Class(":pointerover")))
             {
@@ -220,7 +240,7 @@ namespace HfSunSdr.App
             // LED aus: als Stil, nicht als lokaler Wert, sonst kommt der Stil für „an“ nicht durch
             st.Add(new Style(x => Led(x.OfType<Button>().Class("led"))) { Setters = { new Setter(Border.BackgroundProperty, B(LedOff)) } });
             st.Add(new Style(x => Led(x.OfType<ToggleButton>().Class("led"))) { Setters = { new Setter(Border.BackgroundProperty, B(LedOff)) } });
-            var glow = new BoxShadows(new BoxShadow { Blur = 6, Color = Color.FromArgb(0xB0, LedOn.R, LedOn.G, LedOn.B) });
+            var glow = new BoxShadows(new BoxShadow { Blur = 6, Color = LedOn }, new[] { new BoxShadow { Blur = 2, Color = LedOn } });
             foreach (var on in new Func<Selector?, Selector>[] { x => x.OfType<ToggleButton>().Class("led").Class(":checked"), x => x.OfType<Button>().Class("led").Class("on") })
                 st.Add(new Style(x => Led(on(x))) { Setters = { new Setter(Border.BackgroundProperty, B(LedOn)), new Setter(Border.BoxShadowProperty, glow) } });
         }
@@ -242,11 +262,17 @@ namespace HfSunSdr.App
             }.RegisterInNameScope(ns);
             var led = new Border
             {
-                Name = "PART_Led", Width = 18, Height = 3, CornerRadius = new CornerRadius(1.5),
+                Name = "PART_Led", Width = 22, Height = 3, CornerRadius = new CornerRadius(2),
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-                Margin = new Thickness(0, 3, 0, 0), IsHitTestVisible = false,
+                Margin = new Thickness(0, 4, 0, 0), IsHitTestVisible = false,
             }.RegisterInNameScope(ns);
-            return new Panel { Children = { cp, led } };
+            // Schlagschatten 0 2px wie im Entwurf: dunkle Fläche 2 px tiefer hinter der Taste
+            var shadow = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0)), Margin = new Thickness(0, 2, 0, -2), IsHitTestVisible = false,
+                [~Border.CornerRadiusProperty] = new TemplateBinding(TemplatedControl.CornerRadiusProperty),
+            };
+            return new Panel { Children = { shadow, cp, led } };
         });
 
         /// <summary>LED einer normalen Taste (Klasse „led“) an- oder ausschalten.</summary>

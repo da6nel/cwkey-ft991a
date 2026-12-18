@@ -340,9 +340,15 @@ namespace HfSunSdr.App
         private void SetActiveMacro(int i)
         {
             if (_activeMacro == i) return;
-            if (_activeMacro >= 0 && _activeMacro < 8) { _macroButtons[_activeMacro].ClearValue(Button.BorderBrushProperty); _macroButtons[_activeMacro].ClearValue(Button.BorderThicknessProperty); }
+            if (_activeMacro >= 0 && _activeMacro < 8)
+            {
+                var old = _macroButtons[_activeMacro];
+                old.BorderBrush = Ui.B(Ui.BtnEdge); old.ClearValue(Button.BorderThicknessProperty);
+                Ui.SetLed(old, _activeMacro == 0 && _cq.Active);
+            }
             _activeMacro = i;
-            if (i >= 0 && i < 8) { _macroButtons[i].BorderBrush = TxOrange; _macroButtons[i].BorderThickness = new Thickness(1.5); }
+            // gerade gesendetes Makro: LED leuchtet, Rahmen orange
+            if (i >= 0 && i < 8) { _macroButtons[i].BorderBrush = TxOrange; _macroButtons[i].BorderThickness = new Thickness(1.5); Ui.SetLed(_macroButtons[i], true); }
         }
 
         /// <summary>Alle 120 ms: ON AIR, Rahmen, Messwerte, SWR-Grenze, Ende des Sendens.</summary>

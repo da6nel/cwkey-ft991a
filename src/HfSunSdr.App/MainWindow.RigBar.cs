@@ -50,16 +50,16 @@ namespace HfSunSdr.App
 
         private static Button BarButton(string text, bool mono) => new()
         {
-            Content = text, FontSize = 12, FontWeight = FontWeight.SemiBold, FontFamily = mono ? Ui.DaMono : FontFamily.Default,
+            Content = text, FontSize = 13, FontWeight = FontWeight.Bold, FontFamily = Ui.DaMono,
             Padding = new Thickness(10, 9, 10, 4), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center,
-            Background = Ui.B(Ui.Btn), BorderBrush = Ui.B(Ui.FieldLine), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Background = Ui.BtnFace, BorderBrush = Ui.B(Ui.BtnEdge), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
             Classes = { "led" },
         };
 
         private static void SetTog(Button b, bool on)
         {
-            b.Background = Ui.B(Ui.Btn);
-            b.BorderBrush = Ui.B(Ui.FieldLine);
+            b.Background = Ui.BtnFace;
+            b.BorderBrush = Ui.B(Ui.BtnEdge);
             b.Foreground = on ? Ui.B(Ui.Text) : Ui.B(Ui.Muted);
             Ui.SetLed(b, on);
         }
@@ -141,7 +141,7 @@ namespace HfSunSdr.App
             pwrBox.Children.AddRange(new Control[] { _pwr, _pwrText, _pwrMax });
 
             _tuneBtn = BarButton("⚡ TUNE", false);
-            _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.FieldLine);
+            _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.BtnEdge);
             ToolTip.SetTip(_tuneBtn, Lang.T("Avvia l'accordatore interno (Ctrl + T)", "Start the internal tuner (Ctrl + T)", "Eingebauten Tuner starten (Strg + T)"));
             _tuneBtn.Click += (_, _) => StartTune();
 
@@ -341,13 +341,13 @@ namespace HfSunSdr.App
             if (DateTime.UtcNow < _tuneDoneUntil)
             {
                 _tuneBtn.Content = double.IsNaN(_lastTuneSwr) ? Lang.T("✓ Fatto", "✓ Done", "✓ Fertig") : $"✓ SWR {_lastTuneSwr.ToString("0.0", CultureInfo.CurrentCulture)}";
-                _tuneBtn.Background = Ui.B(Ui.Btn); _tuneBtn.Foreground = LicOkFg; _tuneBtn.BorderBrush = LicOkFg;
+                _tuneBtn.Background = Ui.BtnFace; _tuneBtn.Foreground = LicOkFg; _tuneBtn.BorderBrush = LicOkFg;
             }
             else
             {
                 _lastTuneSwr = double.NaN;
                 _tuneBtn.Content = blocked ? "🔒 TUNE" : "⚡ TUNE";
-                _tuneBtn.Background = Ui.B(Ui.Btn); _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.FieldLine);
+                _tuneBtn.Background = Ui.BtnFace; _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.BtnEdge);
             }
             _tuneBtn.Opacity = blocked || tx ? 0.45 : 1;
             _tuneBtn.IsEnabled = !tx;

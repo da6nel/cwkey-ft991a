@@ -79,6 +79,9 @@ namespace HfSunSdr.App
         private readonly MacroEditor _macroPanel;
         private readonly BandStrip _strip = new() { Height = 64 };
         private readonly SMeter _sMeter = new();
+        private TextBlock _macroTitle = null!;
+        /// <summary>Erhabene Makrotaste: oben etwas heller als unten.</summary>
+        private static IBrush MacroBg => Ui.BtnFace;
         private readonly List<(long hz, string call, DateTime utc)> _reports = new();
         private readonly Button[] _macroButtons = new Button[8];
         private readonly ObservableCollection<SkimmerRow> _rows = new();
@@ -433,7 +436,8 @@ namespace HfSunSdr.App
             for (int i = 0; i < 8; i++)
             {
                 int idx = i;
-                var b = new Button { Padding = new Thickness(8, 6), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0), HorizontalContentAlignment = HorizontalAlignment.Left, Background = Ui.B(Ui.Card), CornerRadius = new CornerRadius(6) };
+                // Makrotaste im Frontplatten-Stil (Entwurf Dez. 2026): erhaben, LED-Strich oben, F-Kürzel in Bernstein, DA6NEL Mono fett
+                var b = new Button { Padding = new Thickness(12, 11, 12, 7), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0), HorizontalContentAlignment = HorizontalAlignment.Left, Background = MacroBg, BorderBrush = Ui.B(Ui.BtnEdge), CornerRadius = new CornerRadius(6), Classes = { "led" } };
                 b.Click += (_, _) => SendMacro(_s.MacroBank * 8 + idx);
                 b.PointerEntered += (_, _) => ShowHint(_macroHints[idx]);
                 b.PointerExited += (_, _) => ShowHint(null);
@@ -487,15 +491,18 @@ namespace HfSunSdr.App
                 _echoText.Clear(); _echo.Text = " "; e.Handled = true;
             };
             // kleine Ebenen-Wahl 1 · 2 · 3 links neben F1–F8
-            var macroRow = new DockPanel();
+            var macroRow = new DockPanel { Margin = new Thickness(6, 2, 6, 6) };
             var bankSel = BuildBankSelector();
             DockPanel.SetDock(bankSel, Dock.Left);
             var contestKeys = BuildContestKeys();
             DockPanel.SetDock(contestKeys, Dock.Right);
             macroRow.Children.Add(bankSel); macroRow.Children.Add(contestKeys); macroRow.Children.Add(macros);
             _audioOnlyBar = BuildAudioOnlyBar();
-            _sendRows = new Control[] { macroRow, txRow, _echo };
-            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroRow, _logBar, txRow, BuildTxPanel(), _echo, _audioOnlyBar });
+            // Makros als Gruppe mit graviertem Titel „MAKROS · EBENE n“
+            _macroTitle = new TextBlock();
+            var macroGroup = Ui.Titled(_macroTitle, new Border { Child = macroRow, Background = Ui.B(Ui.Box), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0) }, _rootBrush);
+            _sendRows = new Control[] { macroGroup, txRow, _echo };
+            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroGroup, _logBar, txRow, BuildTxPanel(), _echo, _audioOnlyBar });
             ApplyAudioOnly();
 
             var editor = new MacroEditor(_s) { IsVisible = false };
@@ -797,9 +804,9 @@ namespace HfSunSdr.App
             foreach (var b in _macroButtons)
             {
                 if (b == null) continue;
-                b.FontSize = Math.Clamp(_s.MacroFontSize, 8, 28);
-                // i tasti restano col carattere dell'interfaccia finché non se ne sceglie uno
-                if (string.IsNullOrWhiteSpace(_s.TextFont)) b.ClearValue(Button.FontFamilyProperty); else b.FontFamily = f;
+                b.FontSize = Math.Clamp(_s.MacroFontSize, 8, 28) + 3;   // Standard 11 → 14 px wie im Entwurf
+                // Makrotasten in DA6NEL Mono, bis eine andere Schrift gewählt wird (⚙ › Anzeige)
+                b.FontFamily = string.IsNullOrWhiteSpace(_s.TextFont) ? Ui.DaMono : f;
             }
             UpdateCqLook();   // Wiederholungszeichen an die Makro-Schrift anpassen
             UpdatePenLook();  // Stifte ebenso
@@ -815,14 +822,15 @@ namespace HfSunSdr.App
                 string label = m.Name.Replace("{MYCALL}", _s.MyCall, StringComparison.OrdinalIgnoreCase).Replace("{CALL}", _s.Call.Length > 0 ? _s.Call : "CALL", StringComparison.OrdinalIgnoreCase);
                 var key = new Border
                 {
-                    Child = new TextBlock { Text = $"F{i + 1}", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.AccentText) },
-                    BorderBrush = new SolidColorBrush(accent), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
-                    Background = new SolidColorBrush(Color.FromArgb(0x30, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)), Padding = new Thickness(5, 0), Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center,
+                    Child = new TextBlock { Text = $"F{i + 1}", FontFamily = Ui.DaMono, FontSize = 11, Foreground = new SolidColorBrush(accent) },
+                    // F-Kürzel wie im Entwurf (.mk .fk): Bernstein auf dunklem Rand #6B4520 (Ebene 2/3 in ihrer Farbe)
+                    BorderBrush = bank == 0 ? new SolidColorBrush(Color.FromRgb(0x6B, 0x45, 0x20)) : new SolidColorBrush(Color.FromArgb(0x90, accent.R, accent.G, accent.B)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
+                    Background = Brushes.Transparent, Padding = new Thickness(4, 0), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
                 };
                 var row = new DockPanel();
                 DockPanel.SetDock(key, Dock.Left);
                 row.Children.Add(key);
-                row.Children.Add(new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+                row.Children.Add(new TextBlock { Text = label.ToUpperInvariant(), FontWeight = FontWeight.Bold, LetterSpacing = 0.3, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
                 _macroButtons[i].Content = row;
                 _macroButtons[i].Foreground = Brushes.White;
                 _macroHints[i] = $"{BankName(bank)} · F{i + 1}: " + (string.IsNullOrWhiteSpace(m.Text) ? Lang.T("(vuota)", "(empty)", "(leer)") : m.Text) + "   ·   " + Lang.T("Ctrl + 1/2/3 cambia livello", "Ctrl + 1/2/3 switches level", "Strg + 1/2/3 wechselt die Ebene");
