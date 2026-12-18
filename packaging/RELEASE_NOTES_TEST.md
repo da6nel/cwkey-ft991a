@@ -1,37 +1,41 @@
-## CWKey 0.9.9 FT-991A – Testversion „Nachtthema“
+## CWKey 0.9.9 FT-991A – Testversion 2 (Nachtthema + Filter)
 
-**Vorabversion zum Ausprobieren.** Die aktuelle Hauptversion bleibt 0.9.8. Installiert wird über die bestehende Version; Einstellungen und Logbuch bleiben erhalten.
+**Vorabversion zum Ausprobieren.** Die aktuelle Hauptversion bleibt 0.9.8. Diese Testversion ersetzt die erste Testversion vom Nachtthema. Sie wird über die bestehende Version installiert; Einstellungen und Logbuch bleiben erhalten.
 
-### Neu in dieser Testversion
-- **Nachtthema:** Bernstein statt Blau als Akzentfarbe, wie beleuchtete Anzeigen an der Frontplatte. Dunkle Schrift auf Bernstein-Flächen.
-- **LED-Tasten:** Geräteleiste, Cluster, AFC, ·–, Rec und Anheften haben oben einen Leuchtstrich, der bei „an“ leuchtet.
-- **Gravierte Gruppentitel** auf der Rahmenlinie: VFO, S-METER, BAND, BETRIEB, UTC, WASSERFALL, DEKODIERT, QSO-ASSISTENT, MAKROS.
-- **S-Meter mit Zeiger** im Kopfbereich (CAT, S1–S9 und +20/+40/+60). Beim Senden zeigt es Leistung, SWR (rot ab der Grenze aus ⚙) und ALC. Sichtbar ab etwa 1480 px Fensterbreite.
-- **Wasserfall** in Nachtblau → Bernstein → Weiß, Punkt/Strich-Balken in Bernstein.
-- **Log QSO und Stop** im selben Frontplatten-Stil wie die übrigen Tasten: grüne bzw. rote Schrift, leicht getönter Rand. Die LED bei Log QSO leuchtet grün, sobald ein Rufzeichen zum Loggen da ist; bei Stop blinkt sie rot, solange gesendet wird oder die CQ-Automatik läuft.
-- **Letzte QSOs** als Fenster: Der Link unten im QSO-Assistenten zeigt die letzten 10 QSOs; der Assistent hat dafür die ganze Höhe.
+### Neu gegenüber Testversion 1
+- **Weitere Filter in der Geräteleiste** (nur FT-991A über CAT). Reihenfolge: FILTER · SHIFT · APF · NB · DNR · NOTCH · AGC · ATT · AMP1 · RF · Leistung · TUNE
+  - **SHIFT (IF Shift):** Mit dem Mausrad verschiebt man in Schritten von 20 Hz. Ein Klick öffnet einen Regler von −1000 bis +1000 Hz mit der Taste „Mitte (0)“.
+  - **APF (Audio-Peak-Filter):** Ein Klick schaltet ihn an oder aus. Mit dem Mausrad verschiebt man die Mitte von −250 bis +250 Hz.
+  - **AGC:** Jeder Klick schaltet weiter, in der Reihenfolge FAST → MID → SLOW → AUTO → AUS.
+  - **NB und DNR** zeigen ihre Stärke an und lassen sie per Mausrad einstellen (NB 0–10, DNR 1–15). Ein Klick schaltet wie bisher an oder aus.
+  - **NOTCH:** Ein Klick schaltet wie bisher das automatische Notch. Das Mausrad schaltet zusätzlich einen manuellen Notch ein und verschiebt ihn (10–3200 Hz).
+- **Tasten mit mehr 3D-Wirkung:** Sie haben einen kräftigeren Verlauf, einen Schatten und geben beim Drücken sichtbar nach. Alle Ecken sind jetzt gleich rund.
+- **Ausgeschaltete Tasten haben jetzt weiße Schrift.** Beim Senden werden sie nur abgedunkelt.
+- **Log QSO und Stop** sind so hoch wie das Eingabefeld, und Stop schließt rechts bündig mit F8 ab.
+- **Das S-Meter hat Vorrang vor der UTC-Box:** Das Meter erscheint schon ab etwa 1300 px. Die UTC-Uhr steht dann ohne Rahmen oben rechts im freien Bereich.
 
-Decoder, Keyer und CAT-Ablauf sind unverändert.
+Gleich geblieben gegenüber Testversion 1 sind das Nachtthema (Bernstein), die LED-Tasten, die gravierten Gruppentitel, das S-Meter mit PO/SWR/ALC beim Senden und das Fenster „Letzte QSOs“. Decoder, Keyer und der übrige CAT-Ablauf sind unverändert.
 
 ### So sieht es aus
-*Aufgenommen am Rechner mit einem nachgebildeten Funkgerät (deshalb steht oben „SunSDR2DX · TCI“); am FT-991A steht dort „FT-991A · CAT“.*
+*Die Bilder sind am Rechner mit einem nachgebildeten Funkgerät aufgenommen, deshalb steht oben „SunSDR2DX · TCI“. Am FT-991A steht dort „FT-991A · CAT“.*
 
-**Full HD (1920 px):** S-Meter im Kopfbereich, Geräteleiste in der Kopfzeile, LED-Tasten, gravierte Titel, Punkt/Strich unter den Buchstaben in Bernstein
-![Hauptfenster Full HD](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/1-hauptfenster-fullhd.png)
+**Full HD mit 130 % Skalierung:** S-Meter, neue Filtertasten, 3D-Tasten
+![Hauptfenster 1920 px, 130 %](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/1-hauptfenster-fullhd-130.png)
 
-**Beim Senden:** Das S-Meter zeigt Leistung (95 W), SWR und ALC
-![S-Meter beim Senden](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/2-s-meter-senden.png)
+**IF SHIFT** aufgeklappt
+![IF SHIFT](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/2-if-shift.png)
 
-**RF GAIN** aufgeklappt
-![RF GAIN](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/3-rf-gain.png)
+**Beim Senden:** Das S-Meter zeigt Leistung, SWR und ALC; die UTC-Uhr steht in eigener Box
+![S-Meter beim Senden](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/3-s-meter-senden.png)
 
-**Letzte QSOs** als Fenster (Link unten im QSO-Assistenten)
-![Letzte QSOs](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/4-letzte-qsos.png)
+**Schmaleres Fenster (1400 px):** Das S-Meter bleibt sichtbar, die Geräteleiste steht in eigener Zeile
+![Hauptfenster 1400 px](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/4-hauptfenster-1400.png)
 
-**Schmaleres Fenster (1400 px):** Geräteleiste in eigener Zeile, S-Meter ausgeblendet (erscheint ab etwa 1480 px)
-![Hauptfenster 1400 px](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/5-hauptfenster-1400.png)
+**Letzte QSOs** als Fenster
+![Letzte QSOs](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test2/5-letzte-qsos.png)
 
 ### Bitte prüfen
-1. Gefällt das Aussehen im Betrieb (Tag und Nacht, verschiedene Fenstergrößen)?
-2. Bewegt sich das S-Meter passend zur Anzeige am FT-991A, und stimmen beim Senden PO, SWR und ALC?
-3. Ist irgendwo Text abgeschnitten oder schlecht lesbar?
+1. Schalten SHIFT, APF, AGC, NB/DNR-Stärke und der manuelle Notch am FT-991A wirklich um, und zeigt CWKey nach einer Änderung am Gerät den richtigen Wert an?
+2. Wird das S-Meter bei deiner Skalierung (1920 px, 130 %) angezeigt?
+3. Gefallen dir die Tasten mit dem 3D-Look, Log QSO und Stop eingeschlossen?
+4. Ist irgendwo Text abgeschnitten oder schlecht lesbar?
