@@ -12,6 +12,24 @@
 
 Decoder, Keyer und CAT-Ablauf sind unverändert.
 
+### So sieht es aus
+*Aufgenommen am Rechner mit einem nachgebildeten Funkgerät (deshalb steht oben „SunSDR2DX · TCI“); am FT-991A steht dort „FT-991A · CAT“.*
+
+**Full HD (1920 px):** S-Meter im Kopfbereich, Geräteleiste in der Kopfzeile, LED-Tasten, gravierte Titel, Punkt/Strich unter den Buchstaben in Bernstein
+![Hauptfenster Full HD](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/1-hauptfenster-fullhd.png)
+
+**Beim Senden:** Das S-Meter zeigt Leistung (95 W), SWR und ALC
+![S-Meter beim Senden](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/2-s-meter-senden.png)
+
+**RF GAIN** aufgeklappt
+![RF GAIN](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/3-rf-gain.png)
+
+**Letzte QSOs** als Fenster (Link unten im QSO-Assistenten)
+![Letzte QSOs](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/4-letzte-qsos.png)
+
+**Schmaleres Fenster (1400 px):** Geräteleiste in eigener Zeile, S-Meter ausgeblendet (erscheint ab etwa 1480 px)
+![Hauptfenster 1400 px](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.9-test/5-hauptfenster-1400.png)
+
 ### Bitte prüfen
 1. Gefällt das Aussehen im Betrieb (Tag und Nacht, verschiedene Fenstergrößen)?
 2. Bewegt sich das S-Meter passend zur Anzeige am FT-991A, und stimmen beim Senden PO, SWR und ALC?

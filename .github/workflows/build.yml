@@ -262,3 +262,4 @@ jobs:
           body_path: packaging/RELEASE_NOTES_TEST.md
           files: |
             dist/CWKey-0.9.9-Test-Setup.exe
+            packaging/test-099/*.png
