@@ -80,6 +80,8 @@ namespace HfSunSdr.App
         /// <summary>LED an Log QSO (grün: Rufzeichen da, bereit zum Loggen) und Stop (rot blinkend: es wird gesendet oder die CQ-Automatik läuft).</summary>
         private void UpdateLogStopLeds()
         {
+            if (_gearBtn != null) Ui.SetLed(_gearBtn, _settingsHost.IsVisible);
+            Ui.SetLed(_opacity, _opacityValue < 0.999);
             bool sending = _txPlan.Length > 0 || _engine.Tci?.Trx == true || _cq.Active;
             Ui.SetLed(_logQsoBtn, !sending && !string.IsNullOrWhiteSpace(_call.Text));
             Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
@@ -254,19 +256,23 @@ namespace HfSunSdr.App
 
         /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
         private StackPanel? _headRight;
+        private LayoutTransformControl? _headFit;
+        private Button? _gearBtn;
+        /// <summary>Alle Symbolknöpfe oben rechts (Logbuch, Deckkraft, Pinnnadel, Zahnrad) im Stil der Pinnnadel: Leuchtstrich oben.</summary>
+        private static readonly Thickness HeadIconPad = new(8, 8, 8, 3);
 
-        /// <summary>Knopfreihe oben rechts bei schmalen Fenstern enger setzen (der Rest wird notfalls leicht verkleinert).</summary>
-        private void CompactHeadButtons(bool tight)
+        /// <summary>Trennen/Dekodieren/Skimmer verkleinern, wenn ihr Feld schmaler ist als sie selbst.</summary>
+        private void FitHeadButtons()
         {
-            if (_headRight == null) return;
-            _headRight.Spacing = tight ? 2 : 4;
-            foreach (var c in _headRight.Children)
-            {
-                if (c is not Button b || b == _update) continue;
-                if (b == _pin) b.Padding = tight ? new Thickness(5, 8, 5, 3) : new Thickness(8, 8, 8, 3);
-                else if (b is Avalonia.Controls.Primitives.ToggleButton || b == _link) b.Padding = tight ? new Thickness(6, 3) : (b == _link ? new Thickness(10, 4) : new Thickness(10, 3));
-                else b.Padding = tight ? new Thickness(5, 4) : new Thickness(7, 4);
-            }
+            if (_headRight == null || _headFit?.Parent is not Control cell) return;
+            double avail = cell.Bounds.Width;
+            if (avail <= 0) return;
+            _headRight.Measure(Size.Infinity);
+            double need = _headRight.DesiredSize.Width;
+            double scale = need > avail ? Math.Max(0.5, Math.Floor(avail / need * 100) / 100) : 1;
+            double cur = _headFit.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
+            if (Math.Abs(cur - scale) < 0.005) return;
+            _headFit.LayoutTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
         }
 
         private void FitWidth()
@@ -281,7 +287,7 @@ namespace HfSunSdr.App
             if (_utcCellRef != null) _utcCellRef.IsVisible = w >= (meter ? 1640 : 1200);
             UpdateUtcMini();
             if (_bandCell != null) _bandCell.IsVisible = w >= 1040;
-            CompactHeadButtons(w < 1560);
+            Avalonia.Threading.Dispatcher.UIThread.Post(FitHeadButtons, Avalonia.Threading.DispatcherPriority.Background);
             if (_assist != null) _assist.IsVisible = _s.QsoAssistOn && w >= 980;
         }
 

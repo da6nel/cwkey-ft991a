@@ -162,19 +162,16 @@ namespace HfSunSdr.App
             _tabDecode.Click += (_, _) => ShowTab(0);
             _tabSkim.Click += (_, _) => ShowTab(1);
             _tabMacro.Click += (_, _) => ShowTab(2);
-            _pin = new ToggleButton { Content = Ui.Icon("pin", 14), IsChecked = s.Topmost, Padding = new Thickness(8, 8, 8, 3), FontSize = 11, Classes = { "led" } };
+            _pin = new ToggleButton { Content = Ui.Icon("pin", 14), IsChecked = s.Topmost, Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(_pin, Lang.T("Sempre in primo piano", "Always on top", "Immer im Vordergrund"));
             _pin.Click += (_, _) => { Topmost = _s.Topmost = _pin.IsChecked == true; };
-            _opacity = new Button { Content = Ui.Icon("contrast", 14), Padding = new Thickness(7, 4), FontSize = 12 };
+            _opacity = new Button { Content = Ui.Icon("contrast", 14), Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
             _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
-            var credits = new Button { Content = Ui.Icon("info-circle", 14), Padding = new Thickness(7, 4), FontSize = 12 };
-            ToolTip.SetTip(credits, Lang.T("Credits: autori, licenza e controllo degli aggiornamenti", "Credits: authors, license and update check", "Info: Autoren, Lizenz und Update-Prüfung"));
-            credits.Click += async (_, _) => await new CreditsWindow().ShowDialog(this);
             // versione nuova su GitHub: tasto verde che porta al file da scaricare
             _update = new Button { IsVisible = false, Padding = new Thickness(6, 1), FontSize = 11, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
             _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.PageUrl); };
-            var gear = new Button { Content = Ui.Icon("settings", 14), Padding = new Thickness(7, 4), FontSize = 12 };
+            var gear = _gearBtn = new Button { Content = Ui.Icon("settings", 14), Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Einstellungen"));
             gear.Click += (_, _) => ToggleSettings();
             // piccolo split per i pileup: la trasmissione si sposta di pochi Hz (XIT della radio); clic accende e spegne,
@@ -262,7 +259,10 @@ namespace HfSunSdr.App
             // die Makros stehen jetzt in den Einstellungen (⚙ › Makros)
             _tabMacro.IsVisible = false;
             _link.Padding = new Thickness(10, 4); _link.FontSize = 12; _link.Margin = new Thickness(0);
-            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro, BuildLogButton(), _opacity, _pin, credits, gear });
+            // 0.9.10: Info steht jetzt in den Einstellungen (⚙ › Info); das Zahnrad sitzt ganz rechts
+            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro });
+            var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(4, 0, 0, 0) };
+            icons.Children.AddRange(new Control[] { BuildLogButton(), _opacity, _pin, gear });
             // Statuszeile (Meldungen, Fehler, Gerät) links neben der Kennzeichnung
             _status.FontFamily = FontFamily.Default; _status.FontSize = 11; _status.Foreground = Ui.B(Ui.Muted);
             _status.Margin = new Thickness(0, 0, 10, 0);
@@ -270,9 +270,17 @@ namespace HfSunSdr.App
             DockPanel.SetDock(badge, Dock.Right);
             rightTop.Children.Add(badge); rightTop.Children.Add(_status);
             var rightCol = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(4, 2, 6, 2), ClipToBounds = true };
-            // Knopfreihe: bei schmalen Fenstern etwas verkleinern statt rechts abschneiden (Zahnrad bleibt sichtbar)
+            // Knopfreihe: muss immer ganz zu sehen sein (vor allem das Zahnrad). Reicht der Platz nicht,
+            // rücken die Knöpfe zusammen und werden notfalls leicht verkleinert – gemessen, nicht geschätzt.
+            // Die Symbolknöpfe (Logbuch, Deckkraft, Pinnnadel, Zahnrad) haben eine feste Spalte ganz rechts und werden nie abgeschnitten;
+            // nur Trennen/Dekodieren/Skimmer werden bei Platzmangel verkleinert.
             _headRight = right;
-            var rightFit = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Child = right };
+            _headFit = new LayoutTransformControl { HorizontalAlignment = HorizontalAlignment.Right, Child = right };
+            var segCell = new Border { ClipToBounds = true, Child = _headFit };
+            segCell.SizeChanged += (_, _) => FitHeadButtons();
+            var rightFit = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            Grid.SetColumn(icons, 1);
+            rightFit.Children.Add(segCell); rightFit.Children.Add(icons);
             Grid.SetRow(rightTop, 0); Grid.SetRow(rightFit, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(rightFit);
             // kleine UTC-Uhr ohne Rahmen im freien Feld zwischen Statuszeile und Knöpfen (wenn die UTC-Gruppe keinen Platz hat)

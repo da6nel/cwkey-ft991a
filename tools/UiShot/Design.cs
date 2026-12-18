@@ -53,7 +53,7 @@ public static class Design
         var panel = new SettingsPanel(ss);
         var pw = new Window { Width = 600, Height = 980, Content = panel };
         pw.Show();
-        foreach (var k in new[] { "radio", "op", "macro", "contest", "log", "dec", "view", "sk", "sys" })
+        foreach (var k in new[] { "radio", "op", "macro", "contest", "log", "dec", "view", "sk", "sys", "info" })
         {
             panel.SelectPage(k);
             Save(pw, dir, "settings-" + k);
@@ -175,6 +175,28 @@ public static class Design
                 sb.Flyout.Hide(); Run(0.5);
             }
             catch (Exception ex) { Console.WriteLine("  filter-shift: " + ex.Message); }
+            // 0.9.10: Knopfreihe oben rechts muss immer ganz zu sehen sein (Statuszeile wie am FT-991A)
+            try
+            {
+                var stat = (TextBlock)typeof(MainWindow).GetField("_status", bf)!.GetValue(w)!;
+                stat.Text = "FT-991A · CAT COM5 38400 · CW";
+                foreach (var (sc, wd, name) in new[] { (1.3, 1920, "kopf-1920-130"), (1.5, 1920, "kopf-1920-150"), (1.3, 1300, "kopf-1300-130"), (1.0, 1920, "kopf-1920-100") })
+                {
+                    st.UiScale = sc;
+                    typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
+                    w.Width = wd; w.Height = 1040;
+                    Run(1);
+                    typeof(MainWindow).GetMethod("FitWidth", bf)!.Invoke(w, null);
+                    Run(1);
+                    Save(w, dir, name);
+                }
+                typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+                Run(1);
+                Save(w, dir, "einstellungen-offen-1920-130");
+                typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+                Run(0.5);
+            }
+            catch (Exception ex) { Console.WriteLine("  kopf: " + ex.Message); }
             st.UiScale = 1;
             typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
         }

@@ -26,6 +26,7 @@
 </details>
 
 ### Neu in 0.9.9
+- **Korrigiert am 18.12.2026 (abends):** Das Zahnrad für die Einstellungen wurde bei manchen Bildschirmgrößen rechts abgeschnitten. Jetzt haben Logbuch, Deckkraft, Pinnnadel und Zahnrad dieselbe Form mit Leuchtstrich und eine feste Spalte ganz rechts – sie sind bei jeder Fenstergröße zu sehen. Die Info (Autoren, Lizenz, Updates) steht jetzt unter ⚙ › Info. Wer 0.9.9 vorher geladen hat, bitte das Setup einfach noch einmal laden und darüber installieren.
 - **Nachtthema:** Bernstein statt Blau als Akzentfarbe, wie die beleuchteten Anzeigen einer Frontplatte. Jede Gruppe trägt ihren Titel graviert auf der Rahmenlinie. Der Wasserfall läuft von Nachtblau über Bernstein bis Weiß, Punkt/Strich unter den Buchstaben in Bernstein.
 - **LED-Tasten mit 3D-Wirkung:** Schaltbare Tasten haben oben einen Leuchtstrich, der bei „an“ leuchtet. Die Tasten sind leicht plastisch und geben beim Drücken nach. Ausgeschaltete Tasten haben weiße Schrift; beim Senden werden sie nur abgedunkelt.
 - **S-Meter mit Zeiger** in der Kopfzeile (CAT, S1–S9 und +20/+40/+60 dB). Beim Senden zeigt es Leistung, SWR und ALC. Das S-Meter hat Vorrang vor der UTC-Box: Ist es eng, steht die UTC-Uhr ohne Rahmen oben rechts.
