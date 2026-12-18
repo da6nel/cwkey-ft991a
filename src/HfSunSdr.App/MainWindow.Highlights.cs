@@ -264,7 +264,7 @@ namespace HfSunSdr.App
             {
                 if (c is not Button b || b == _update) continue;
                 if (b == _pin) b.Padding = tight ? new Thickness(5, 8, 5, 3) : new Thickness(8, 8, 8, 3);
-                else if (b is ToggleButton || b == _link) b.Padding = tight ? new Thickness(6, 3) : (b == _link ? new Thickness(10, 4) : new Thickness(10, 3));
+                else if (b is Avalonia.Controls.Primitives.ToggleButton || b == _link) b.Padding = tight ? new Thickness(6, 3) : (b == _link ? new Thickness(10, 4) : new Thickness(10, 3));
                 else b.Padding = tight ? new Thickness(5, 4) : new Thickness(7, 4);
             }
         }
