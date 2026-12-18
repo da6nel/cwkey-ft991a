@@ -167,6 +167,14 @@ public static class Design
             typeof(MainWindow).GetMethod("FitWidth", bf)!.Invoke(w, null);
             Run(1);
             Save(w, dir, "echt-1920-zoom130");
+            try
+            {
+                var sb = (Button)typeof(MainWindow).GetField("_shiftBtn", bf)!.GetValue(w)!;
+                sb.Flyout!.ShowAt(sb); Run(1);
+                Save(w, dir, "filter-shift");
+                sb.Flyout.Hide(); Run(0.5);
+            }
+            catch (Exception ex) { Console.WriteLine("  filter-shift: " + ex.Message); }
             st.UiScale = 1;
             typeof(MainWindow).GetMethod("ApplyZoom", bf)!.Invoke(w, null);
         }
