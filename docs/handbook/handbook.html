@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CWKey FT-991A Edition – Manual 0.9.9</title>
+<title>CWKey FT-991A Edition – Manual 0.9.10</title>
 <style>
 @font-face { font-family: "DA6NEL Mono"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Regular.ttf"); }
 @font-face { font-family: "DA6NEL Mono Bold"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Bold.ttf"); }
@@ -107,7 +107,6 @@ h1, h2 { clear: both; }
 <tr><td>System</td><td>New-version notice, backup and transfer to another PC.</td></tr>
 </table>
 <p>CWKey runs on Windows 10 and 11 (64-bit); there are separate packages for Linux and macOS.</p>
-<p><strong>Video:</strong> see CWKey in action on YouTube: <a href="https://youtu.be/i2Qz9is4Cnk">youtu.be/i2Qz9is4Cnk</a> (QR code on the title page).</p>
 
 <h1><span class="n">3</span>Install and set up</h1>
 <h2>Install</h2>
@@ -176,10 +175,23 @@ h1, h2 { clear: both; }
 <figure><img src="img/kopf.png" alt="Header"><figcaption>Frequency · S-meter · band with licence line · readings · UTC clock · radio bar</figcaption></figure>
 <h3>Frequency</h3>
 <p>Frequency and clock look like an LCD in the DA6NEL Mono Light font, with a faint 8 behind every digit. To <strong>tune</strong>, hold the mouse over a digit – it is underlined – and turn the wheel: exactly that digit changes. Over the thousands digit you tune in 1 kHz steps, over the hundreds in 100 Hz steps. Tuning is locked while transmitting.</p>
+<ul>
+<li><strong>Click a digit</strong> to set the <strong>tuning step</strong> there; a bar under the digit keeps showing it. The <strong>mouse wheel next to the digits</strong> then tunes in that step.</li>
+<li><strong>Right-click a digit</strong> to round from that place: 3,541,270 becomes 3,541,000.</li>
+</ul>
+<p>Under <strong>⚙ › Appearance › “Frequency display”</strong> you choose the look: <strong>Night glass</strong> (as before), <strong>Amber LCD</strong> (backlit amber field with dark digits), <strong>Amber VFD</strong> (glowing digits on dark glass) or <strong>Light LCD</strong> (pale amber, good in daylight). Only the colours change, never the size. The choice takes effect after restarting CWKey.</p>
+<figure><img src="img/freq-stile.png" alt="Frequency display styles"><figcaption>Amber LCD, Amber VFD and Light LCD; the bar under the “0” shows the 1 kHz tuning step</figcaption></figure>
 <h3>Band</h3>
 <p>The <strong>BAND</strong> list holds all FT-991A bands from 160 m to 70 cm. On a change the radio goes to the last frequency used on that band (the first time to the start of the CW segment) and also restores the <strong>filter, power and RF gain</strong> last used there. The bar below shows the CW segment of the IARU Region 1 band plan (amber) and the current frequency (white line). Outside the CW segment it shows <strong>“⚠ No CW · 3.500–3.570”</strong> in yellow (the full sentence on hover), outside the amateur bands red. Below is the licence line (chapter 6).</p>
 <h3>S-meter</h3>
 <p>The <strong>S-meter with a needle</strong> shows the signal strength reported by the FT-991A via CAT while receiving, from S1 to S9 and beyond +20, +40 and +60 dB; the value is also shown as a number at the bottom right. While transmitting it becomes the <strong>PO · SWR · ALC</strong> display: the needle shows power, SWR and ALC are shown below (chapter 10). These are approximate values – if in doubt, the radio's display is right.</p>
+<p>Under <strong>⚙ › Appearance › “S-meter look”</strong> there are three looks (after a restart):</p>
+<ul>
+<li><strong>Standard:</strong> the night-theme S-meter as before.</li>
+<li><strong>Needle:</strong> a backlit amber meter “SIGNAL LEVEL” with a red needle and a dark red range above S9. While transmitting the needle shows power on the outer scale; the inner scale shows SWR, red from the SWR limit set in ⚙, the current value as ▲.</li>
+<li><strong>LCD:</strong> 15 segments (S1 … S9, +10 … +60 dB); the peak stays for 2 seconds as an outline, with the reading and ≈ dBm below. While transmitting there are three bars for PO, SWR and ALC.</li>
+</ul>
+<figure><img src="img/s-meter-looks.png" alt="S-meter"><figcaption>“Needle” receiving and transmitting, “LCD” receiving and transmitting</figcaption></figure>
 <h3>Readings and clock</h3>
 <p>The fields show <strong>mode</strong>, the measured <strong>speed</strong> of the other station, the signal-to-noise ratio <strong>S/N</strong>, the <strong>XIT</strong> offset, the <strong>dash/dot</strong> ratio (3.0 is ideal; around 4 suggests a straight key or a bug) and the link (<strong>CAT</strong> or rigctld; green = connected). The <strong>UTC clock</strong> shows log time, next to it local time and your locator. If its own box has no room, it appears without a frame at the top right between the status line and the buttons.</p>
 <h3>Narrow windows</h3>
@@ -268,6 +280,9 @@ h1, h2 { clear: both; }
 </ul>
 <p>Report, name and QTH go into the log; the name is also available in macros as {OPNAME}. When the assistant is empty it says briefly: “Callsign → name, QTH, earlier QSOs”.</p>
 <div class="box"><strong>Only the other station counts:</strong> while transmitting the decoder also reads your own signal via sidetone. What is decoded during your own transmission and shortly afterwards appears in the text but is not evaluated. Your own name, QTH, callsign and locator are never taken over.</div>
+<p><strong>Your own transmission on its own line:</strong> what is decoded while you transmit appears in the “Decoded” window on a line of its own, in muted amber with “›” in front. Afterwards a new line starts – the other station's reply is always below. So you see at a glance who sent what.</p>
+<p><strong>Reading back:</strong> in long QSOs you can scroll the window up. While you read, it stays put instead of jumping down with every new character. When new text arrives, <strong>“↓ new text”</strong> appears at the bottom right; click it or scroll all the way down to follow again.</p>
+<figure><img src="img/eigene-zeilen.png" alt="Own lines"><figcaption>Your own transmission in amber with “›”, the other station below; “↓ new text” at the bottom right</figcaption></figure>
 <h2>Data from QRZ.com</h2>
 <ol>
 <li>⚙ › Log › QRZ.com: switch on <strong>“Look up callsigns (XML)”</strong>.</li>
@@ -296,6 +311,7 @@ h1, h2 { clear: both; }
 <h2>Transmit progress</h2>
 <figure><img src="img/senden-unten.png" alt="Transmit progress"><figcaption>Sent text in orange, current character underlined, below progress and Morse pattern</figcaption></figure>
 <p>Below the input line the outgoing text is shown: already sent in orange, the current character underlined in white, the rest grey. Below run a progress bar and the current character as a Morse pattern. The pressed F key has an orange border.</p>
+<p>At the very bottom the <strong>transmit history</strong> “TX › …” is shown in orange. The small <strong>✕</strong> at the start of the line clears it, as does a right-click on the line.</p>
 <p>Hovering over a macro button, Log QSO, Stop or the speed shows the explanation or the macro text at the top right in the status line.</p>
 
 <h1><span class="n">11</span>Macros and automatic CQ</h1>
@@ -310,7 +326,7 @@ h1, h2 { clear: both; }
 <tr><td>F6</td><td>Report</td><td>Thanks</td><td>NR?</td></tr>
 <tr><td>F7</td><td>AGN?</td><td>QSL</td><td>?</td></tr>
 <tr><td>F8</td><td>QRZ?</td><td>End</td><td>Exchange 2×</td></tr>
-<tr><td>F9 / F10</td><td>–</td><td>–</td><td>Log QSO + / Log QSO DEL</td></tr>
+<tr><td>F9 / F10</td><td>–</td><td>–</td><td>LOG QSO + / DISCARD</td></tr>
 </table>
 <h2>A ragchew QSO with level 2</h2>
 <table>
@@ -400,8 +416,8 @@ h1, h2 { clear: both; }
 <figure class="half"><img src="img/export-pruefen.png" alt="Check before export"><figcaption>Two notes before the export</figcaption></figure>
 
 <h1><span class="n">13</span>Contest</h1>
-<p>Contests use <strong>level 3</strong>. As soon as it is chosen, the purple contest bar appears above the macros, <strong>F9</strong> and <strong>F10</strong> are added on the right, and QSOs go into the own contest log.</p>
-<figure><img src="img/main-contest-f9.png" alt="Contest"><figcaption>Level 3: contest bar, F9 “Log QSO +” and F10 “Log QSO DEL”</figcaption></figure>
+<p>Contests use <strong>level 3</strong>. As soon as it is chosen, the purple contest bar appears above the macros, <strong>F9 “LOG QSO +”</strong> and <strong>F10 “DISCARD”</strong> are added on the right – in the same style as the other macro keys – and QSOs go into the own contest log. The normal <strong>LOG QSO</strong> button is greyed out in contests; <strong>Ctrl + Enter</strong> logs like F9 there. A contest QSO only goes into the normal logbook (and to QRZ.com and HRDLog) if “Also to the normal log” is switched on under ⚙ › Contest.</p>
+<figure><img src="img/main-contest-f9.png" alt="Contest"><figcaption>Level 3: contest bar, F9 “LOG QSO +” and F10 “DISCARD”, LOG QSO greyed out</figcaption></figure>
 <h2>Preparation: ⚙ › Contest</h2>
 <ol>
 <li><strong>Choose the contest.</strong> The preset sets Cabrillo name and exchange according to the DARC rules:
@@ -425,8 +441,8 @@ h1, h2 { clear: both; }
 <li>Call <strong>F1 CQ TEST</strong>, enter the answering station's callsign or click it under the text. If it is already in the log, CWKey shows a red “DUPE”.</li>
 <li><strong>F3 Exchange</strong> sends for example <code>DL1ABC 5NN T42 S55</code>.</li>
 <li>CWKey reads the other station's exchange from the text and enters it under <strong>“Received”</strong>. If something is missing: <strong>F6 NR?</strong> or <strong>F7 ?</strong>.</li>
-<li>Send <strong>F4 TU</strong>, then <strong>F9 · Log QSO +</strong>: the QSO goes into the contest log, the number moves on and the fields are empty for the next QSO.</li>
-<li>If no valid QSO came about, <strong>F10 · Log QSO DEL</strong>: nothing is logged, the number stays free.</li>
+<li>Send <strong>F4 TU</strong>, then <strong>F9 · LOG QSO +</strong> (or Ctrl + Enter): the QSO goes into the contest log, the number moves on and the fields are empty for the next QSO.</li>
+<li>If no valid QSO came about, <strong>F10 · DISCARD</strong>: nothing is logged, the number stays free.</li>
 </ol>
 <h2>Contest log and export</h2>
 <figure><img src="img/contest-log-edit.png" alt="Contest log"><figcaption>Contest log: row being edited, Cabrillo preview on the right</figcaption></figure>
@@ -448,7 +464,7 @@ h1, h2 { clear: both; }
 <tr><td>Contest</td><td>contest, exchange, number, Cabrillo details (chapter 13)</td></tr>
 <tr><td>Log</td><td>ADIF file, Log4OM, QRZ.com, HRDLog.net, check connection (chapter 12)</td></tr>
 <tr><td>Decoder · Skimmer</td><td>fine settings of decoder and skimmer</td></tr>
-<tr><td>Appearance</td><td>font sizes of decoding, skimmer and macro keys, hover hints, radio bar</td></tr>
+<tr><td>Appearance</td><td>font sizes of decoding, skimmer and macro keys, hover hints, radio bar, frequency display and S-meter look</td></tr>
 <tr><td>System</td><td>check for updates, back up and transfer, log file</td></tr>
 <tr><td>Info</td><td>authors, licence, third-party components, check for updates, project page</td></tr>
 </table>
@@ -468,8 +484,8 @@ h1, h2 { clear: both; }
 <tr><td><span class="k">F1</span> … <span class="k">F8</span></td><td>send the macro of the chosen level</td></tr>
 <tr><td><span class="k">Shift</span> + <span class="k">F1</span></td><td>automatic CQ on / off</td></tr>
 <tr><td><span class="k">Ctrl</span> + <span class="k">1</span> / <span class="k">2</span> / <span class="k">3</span></td><td>macro level Standard / Ragchew / Contest</td></tr>
-<tr><td><span class="k">F9</span> (level 3)</td><td>Log QSO +: log, number +1, clear the fields</td></tr>
-<tr><td><span class="k">F10</span> (level 3)</td><td>Log QSO DEL: don't log, clear the fields, number stays</td></tr>
+<tr><td><span class="k">F9</span> (level 3)</td><td>LOG QSO +: log, number +1, clear the fields (in contests also Ctrl + Enter)</td></tr>
+<tr><td><span class="k">F10</span> (level 3)</td><td>DISCARD: don't log, clear the fields, number stays</td></tr>
 <tr><td><span class="k">Enter</span> in the text input</td><td>send the text</td></tr>
 <tr><td><span class="k">Esc</span></td><td>stop transmitting</td></tr>
 <tr><td><span class="k">Ctrl</span> + <span class="k">Enter</span></td><td>log the QSO (in level 3 without the window)</td></tr>
@@ -515,12 +531,11 @@ h1, h2 { clear: both; }
 </table>
 <h2>Getting help</h2>
 <p>If there is a problem, open the <strong>log file</strong> <code>cwkey-log.txt</code> under ⚙ › System and send it along with a short note: Windows version, connection (CAT or rigctld), how CW is sent and what exactly happens. Questions and bugs about the FT-991A Edition go to DA6NEL (da6nel@darc.de, <a href="https://da6nel.darc.de">da6nel.darc.de</a>) or as an issue on GitHub – please not to the original developer, he does not maintain this edition.</p>
-<div class="box"><strong>Video:</strong> CWKey FT-991A Edition in action – <a href="https://youtu.be/i2Qz9is4Cnk">youtu.be/i2Qz9is4Cnk</a></div>
 
 <h1><span class="n">17</span>Thanks and licence</h1>
 <p>CWKey was developed by <strong>Ivan IZ0JNY</strong> with <strong>Costantino Cerrotta IC8TEM</strong> (parts from IP-TRX-CTRL by IC8TEM); the decoder core “CWK Core” comes from Ivan's CWK 1.4, and Yasu JI0VIF also works on the CWK family. DeepCW decoding is by e04 (MIT licence), the country file cty.dat by AD1C. The idea for automatic CQ came from Rien, PA7RA. Many thanks for this foundation!</p>
 <p>The FT-991A Edition is a further development by Daniel Gappel, DA6NEL (<a href="https://da6nel.darc.de">da6nel.darc.de</a> · <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a>). Like the original it is licensed under the <strong>GNU General Public License version 3</strong> or later: you may use, share and change it as long as the source stays open and the licence is kept. Source code: <code>github.com/da6nel/cwkey-ft991a</code>.</p>
 <p>The software is meant for amateur radio and is provided without any warranty. The pictures in this manual come from a test run with a simulated radio; callsigns and values are examples.</p>
-<p class="small">CWKey FT-991A Edition · Manual 0.9.9 · December 2026 · 73 de DA6NEL</p>
+<p class="small">CWKey FT-991A Edition · Manual 0.9.10 · December 2026 · 73 de DA6NEL</p>
 </body>
 </html>
