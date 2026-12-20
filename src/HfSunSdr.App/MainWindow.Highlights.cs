@@ -83,7 +83,10 @@ namespace HfSunSdr.App
             if (_gearBtn != null) Ui.SetLed(_gearBtn, _settingsHost.IsVisible);
             Ui.SetLed(_opacity, _opacityValue < 0.999);
             bool sending = _txPlan.Length > 0 || _engine.Tci?.Trx == true || _cq.Active;
-            Ui.SetLed(_logQsoBtn, !sending && !string.IsNullOrWhiteSpace(_call.Text));
+            bool contest = _s.ContestMode;
+            if (_logQsoBtn.IsEnabled == contest) _logQsoBtn.IsEnabled = !contest;   // im Contest loggt F9 (auch Strg + Enter) ins Contest-Logbuch
+            Ui.SetLed(_logQsoBtn, !contest && !sending && !string.IsNullOrWhiteSpace(_call.Text));
+            if (_contestPlus != null) Ui.SetLed(_contestPlus, contest && !sending && !string.IsNullOrWhiteSpace(_call.Text));
             Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
         }
 

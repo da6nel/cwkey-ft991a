@@ -112,6 +112,34 @@ namespace HfSunSdr.App
         private readonly Dictionary<int, string> _spotted = new();
         private readonly StringBuilder _rxText = new();
         private readonly StringBuilder _echoText = new();
+        private Border? _echoClear;
+        private Button? _rxNew;
+        private bool _rxFollow = true, _rxOwn;
+        /// <summary>Marker im Puffer des dekodierten Textes: Anfang und Ende der eigenen Sendung (Mithörton).</summary>
+        private const char OwnOn = '\u0001', OwnOff = '\u0002';
+        private static readonly IBrush OwnBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0x8A, 0x40));
+
+        private void OpenOwnLine()
+        {
+            if (_rxText.Length > 0 && _rxText[^1] != '\n') _rxText.Append('\n');
+            _rxText.Append(OwnOn);
+            _rxOwn = true;
+        }
+
+        private void CloseOwnLine()
+        {
+            _rxOwn = false;
+            // nichts mitgehört: leeren Abschnitt wieder entfernen
+            if (_rxText.Length > 0 && _rxText[^1] == OwnOn) { _rxText.Length--; return; }
+            while (_rxText.Length > 0 && _rxText[^1] == ' ') _rxText.Length--;
+            _rxText.Append(OwnOff).Append('\n');
+        }
+
+        private void ClearEcho()
+        {
+            _echoText.Clear(); _echo.Text = " ";
+            if (_echoClear != null) _echoClear.IsVisible = false;
+        }
         private readonly ToggleButton _xit;
         private bool _xitSent;
         private int _ticks;
@@ -415,10 +443,27 @@ namespace HfSunSdr.App
             tools.Margin = new Thickness(0); tools.VerticalAlignment = VerticalAlignment.Center;
             cardHead.Children.Add(tools); cardHead.Children.Add(cardTitle);
             var headBox = new Border { Child = cardHead, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1) };
+            _rxNew = new Button
+            {
+                Content = Lang.T("↓ testo nuovo", "↓ new text", "↓ neuer Text"), FontSize = 11, Padding = new Thickness(10, 3), IsVisible = false,
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 18, 8),
+                Background = Ui.B(Color.FromArgb(0xE6, 0x2A, 0x1F, 0x14)), BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), Foreground = Ui.B(Ui.Accent), CornerRadius = new CornerRadius(10),
+            };
+            _rxNew.Click += (_, _) => { _rxFollow = true; _rxNew.IsVisible = false; _rxScroll.ScrollToEnd(); };
+            // Nur Bewegungen ohne neuen Inhalt kommen vom Nutzer: dann mitlaufen nur, wenn er ganz unten ist
+            _rxScroll.ScrollChanged += (_, e) =>
+            {
+                if (e.ExtentDelta.Y != 0 || e.ViewportDelta.Y != 0) return;
+                bool bottom = _rxScroll.Offset.Y + _rxScroll.Viewport.Height >= _rxScroll.Extent.Height - 6;
+                _rxFollow = bottom;
+                if (bottom) _rxNew.IsVisible = false;
+            };
+            Grid.SetRow(_rxNew, 1);
             Grid.SetRow(headBox, 0); Grid.SetRow(_rxScroll, 1);
             _rx.Padding = new Thickness(14, 8);
             rxGrid.Children.Add(headBox);
             rxGrid.Children.Add(_rxScroll);
+            rxGrid.Children.Add(_rxNew);
             var chipBar = BuildChips();
             Grid.SetRow(chipBar, 2);
             rxGrid.Children.Add(chipBar);
@@ -523,7 +568,7 @@ namespace HfSunSdr.App
             log.Classes.Add("led"); log.Classes.Add("green");
             _logQsoBtn = log;
             Hint(log, Lang.T("Log QSO: ADIF a Log4OM (UDP), file .adi, QRZ e HRDLog se accesi · Ctrl + Invio", "Log QSO: ADIF to Log4OM (UDP), .adi file, QRZ and HRDLog if enabled · Ctrl + Enter", "Log QSO: ADIF an Log4OM (UDP), .adi-Datei, QRZ und HRDLog, falls eingeschaltet · Strg + Enter"));
-            log.Click += (_, _) => LogQso();
+            log.Click += (_, _) => { if (!_s.ContestMode) LogQso(); };
             var stop = new Button { Content = KeyLabelFp("STOP", "Esc", Ui.StopText), Padding = new Thickness(12, 2), VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center };
             stop.Classes.Add("led"); stop.Classes.Add("red");
             _stopBtn = stop;
@@ -546,8 +591,22 @@ namespace HfSunSdr.App
             _echo.PointerPressed += (_, e) =>
             {
                 if (!e.GetCurrentPoint(_echo).Properties.IsRightButtonPressed) return;
-                _echoText.Clear(); _echo.Text = " "; e.Handled = true;
+                ClearEcho(); e.Handled = true;
             };
+            // kleines ✕ am Zeilenanfang: Sendeverlauf leeren (wie beim Rufzeichenfeld, nur sichtbar, wenn etwas drinsteht)
+            var echoX = new TextBlock { Text = "✕", FontSize = 9, Foreground = Ui.B(Ui.Text), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            _echoClear = new Border
+            {
+                Width = 15, Height = 15, CornerRadius = new CornerRadius(8), Background = ClearBg, Child = echoX, IsVisible = false,
+                Margin = new Thickness(0, 2, 5, 0), VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand),
+            };
+            ToolTip.SetTip(_echoClear, Lang.T("Cancella lo storico trasmesso", "Clear the transmit history", "Sendeverlauf leeren"));
+            _echoClear.PointerEntered += (_, _) => { _echoClear.Background = ClearHot; echoX.Foreground = Brushes.White; };
+            _echoClear.PointerExited += (_, _) => { _echoClear.Background = ClearBg; echoX.Foreground = Ui.B(Ui.Text); };
+            _echoClear.PointerPressed += (_, e) => { e.Handled = true; ClearEcho(); };
+            var echoRow = new DockPanel { Margin = new Thickness(0) };
+            DockPanel.SetDock(_echoClear, Dock.Left);
+            echoRow.Children.Add(_echoClear); echoRow.Children.Add(_echo);
             // kleine Ebenen-Wahl 1 · 2 · 3 links neben F1–F8
             var macroRow = new DockPanel { Margin = new Thickness(6, 2, 6, 6) };
             var bankSel = BuildBankSelector();
@@ -559,8 +618,8 @@ namespace HfSunSdr.App
             // Makros als Gruppe mit graviertem Titel „MAKROS · EBENE n“
             _macroTitle = new TextBlock();
             var macroGroup = Ui.Titled(_macroTitle, new Border { Child = macroRow, Background = Ui.B(Ui.Box), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 2, 0, 0) }, _rootBrush);
-            _sendRows = new Control[] { macroGroup, txRow, _echo };
-            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroGroup, _logBar, txRow, BuildTxPanel(), _echo, _audioOnlyBar });
+            _sendRows = new Control[] { macroGroup, txRow, echoRow };
+            bottom.Children.AddRange(new Control[] { BuildContestBar(), BuildCqBar(), macroGroup, _logBar, txRow, BuildTxPanel(), echoRow, _audioOnlyBar });
             ApplyAudioOnly();
 
             var editor = new MacroEditor(_s) { IsVisible = false };
@@ -962,7 +1021,7 @@ namespace HfSunSdr.App
             else if (e.Key == Key.Escape) { StopTx(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.T) { StartTune(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.L) { OpenLogbook(); e.Handled = true; }
-            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Enter) { LogQso(); e.Handled = true; }
+            else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Enter) { if (_s.ContestMode) ContestLogNext(); else LogQso(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.Delete) { ClearDecode(); e.Handled = true; }
             else if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0 && e.Key is Key.OemPlus or Key.Add) { StepZoom(1); e.Handled = true; }
             else if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0 && e.Key is Key.OemMinus or Key.Subtract) { StepZoom(-1); e.Handled = true; }
@@ -1208,11 +1267,43 @@ namespace HfSunSdr.App
         /// </summary>
         private void RenderRx()
         {
-            string text = _rxText.ToString();
+            var own = new List<(int s, int e)>();
+            var sbv = new StringBuilder(_rxText.Length + 16);
+            int ownStart = -1;
+            for (int k = 0; k < _rxText.Length; k++)
+            {
+                char ch = _rxText[k];
+                if (ch == OwnOn) { ownStart = sbv.Length; sbv.Append("› "); }
+                else if (ch == OwnOff) { if (ownStart >= 0) own.Add((ownStart, sbv.Length)); ownStart = -1; }
+                else sbv.Append(ch);
+            }
+            if (ownStart >= 0) own.Add((ownStart, sbv.Length));
+            string text = sbv.ToString();
             _rxShown = text;
             _scpHits.Clear();
             var inl = _rx.Inlines!;
             inl.Clear();
+            // Teilstück hinzufügen; was in einem eigenen Abschnitt liegt, in Bernstein (gedämpft)
+            void AddRun(int from, int to, IBrush? fg = null, FontWeight? fw = null)
+            {
+                int pos = from;
+                while (pos < to)
+                {
+                    var hit = own.FirstOrDefault(o => o.e > pos && o.s < to);
+                    if (hit == default || hit.s >= to) { inl.Add(MkRun(text[pos..to], fg, fw)); return; }
+                    if (hit.s > pos) { inl.Add(MkRun(text[pos..hit.s], fg, fw)); pos = hit.s; }
+                    int end = Math.Min(hit.e, to);
+                    inl.Add(MkRun(text[pos..end], fg ?? OwnBrush, fw));
+                    pos = end;
+                }
+            }
+            static Avalonia.Controls.Documents.Run MkRun(string t, IBrush? fg, FontWeight? fw)
+            {
+                var r = new Avalonia.Controls.Documents.Run(t);
+                if (fg != null) r.Foreground = fg;
+                if (fw is { } w) r.FontWeight = w;
+                return r;
+            }
             var db = _engine.Calls;
             int last = 0;
             if (db != null)
@@ -1226,13 +1317,13 @@ namespace HfSunSdr.App
                     while (i < text.Length && In(text[i])) i++;
                     string w = text[s..i].Trim('/');
                     if (w.Length < 3 || !w.Any(char.IsAsciiDigit) || !w.Any(char.IsAsciiLetter) || !db.Contains(w)) continue;
-                    if (s > last) inl.Add(new Avalonia.Controls.Documents.Run(text[last..s]));
-                    inl.Add(new Avalonia.Controls.Documents.Run(text[s..i]) { Foreground = ScpBrush, FontWeight = FontWeight.Bold });
+                    if (s > last) AddRun(last, s);
+                    AddRun(s, i, ScpBrush, FontWeight.Bold);
                     _scpHits.Add((s, i, w));
                     last = i;
                 }
             }
-            if (last < text.Length) inl.Add(new Avalonia.Controls.Documents.Run(text[last..]));
+            if (last < text.Length) AddRun(last, text.Length);
             inl.Add(_rxPending);
         }
 
@@ -1407,7 +1498,7 @@ namespace HfSunSdr.App
 
         private void ClearDecode()
         {
-            _rxText.Clear(); _rxHeard.Clear(); _rxPending.Text = ""; RenderRx(); _wf.ClearChars();
+            _rxText.Clear(); _rxHeard.Clear(); _rxPending.Text = ""; _rxOwn = false; _rxFollow = true; if (_rxNew != null) _rxNew.IsVisible = false; RenderRx(); _wf.ClearChars();
             // das Nachlesen der Rufzeichen beginnt nach dem Leeren neu
             if (_engine.Receiver.Deep is { } d) _engine.MainFromFrame = HfSunSdr.Morse.CallReader.LastFrame(d) + 1;
         }
@@ -1440,7 +1531,14 @@ namespace HfSunSdr.App
             bool txt = false;
             // was während der eigenen Sendung dekodiert wird (Mithörton), steht im Fenster, aber der QSO-Assistent wertet es nicht aus
             bool quiet = TxQuiet;
-            while (_engine.RxText.TryDequeue(out var t)) { _rxText.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true; }
+            while (_engine.RxText.TryDequeue(out var t))
+            {
+                if (quiet && !_rxOwn) OpenOwnLine();
+                else if (!quiet && _rxOwn) CloseOwnLine();
+                _rxText.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true;
+            }
+            // Sendung vorbei, aber noch nichts Neues gehört: Zeile trotzdem schließen, damit die Antwort unten neu beginnt
+            if (!quiet && _rxOwn) { CloseOwnLine(); txt = true; }
             if (txt)
             {
                 if (_qsoText.Length > 3000) _qsoText.Remove(0, _qsoText.Length - 2000);
@@ -1459,13 +1557,14 @@ namespace HfSunSdr.App
                 txt = true;
             }
             if (!_engine.DeepActive && _rxPending.Text?.Length > 0) _rxPending.Text = "";
-            if (txt) _rxScroll.ScrollToEnd();
+            if (txt) { if (_rxFollow) _rxScroll.ScrollToEnd(); else if (_rxNew != null) _rxNew.IsVisible = true; }
             bool echo = false;
             while (_engine.TxEcho.TryDequeue(out var c)) { _echoText.Append(c); OnTxEcho(c); echo = true; }
             if (echo)
             {
                 if (_echoText.Length > 200) _echoText.Remove(0, _echoText.Length - 200);
                 _echo.Text = "TX › " + _echoText;
+                if (_echoClear != null) _echoClear.IsVisible = true;
             }
             _level.Value = _engine.Receiver.Decoder.Level;
 

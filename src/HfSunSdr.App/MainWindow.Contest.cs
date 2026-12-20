@@ -177,19 +177,30 @@ namespace HfSunSdr.App
 
         private Control BuildContestKeys()
         {
-            Button Key(string key, string text, Color bg, Color line, Color fg, Color keyBg)
+            // gleicher Frontplatten-Stil wie F1–F8 (erhaben, LED-Strich oben, F-Kürzel in der Farbe der Ebene, DA6NEL Mono fett)
+            Button Key(string key, string text, IBrush textBrush, string? ledClass)
             {
-                var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
-                p.Children.Add(new Border { Background = new SolidColorBrush(keyBg), CornerRadius = new CornerRadius(3), Padding = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 10, Foreground = new SolidColorBrush(fg) } });
-                p.Children.Add(new TextBlock { Text = text, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(fg) });
-                return new Button
+                var accent = BankColor(2);
+                var fk = new Border
                 {
-                    Content = p, Width = 150, Padding = new Thickness(6, 6), Margin = new Thickness(4, 0), CornerRadius = new CornerRadius(6), HorizontalContentAlignment = HorizontalAlignment.Center,
-                    Background = new SolidColorBrush(bg), BorderBrush = new SolidColorBrush(line), BorderThickness = new Thickness(1),
+                    Child = new TextBlock { Text = key, FontFamily = Ui.DaMono, FontSize = 11, Foreground = new SolidColorBrush(accent) },
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(0x90, accent.R, accent.G, accent.B)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
+                    Background = Brushes.Transparent, Padding = new Thickness(4, 0), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
                 };
+                var row = new DockPanel();
+                DockPanel.SetDock(fk, Dock.Left);
+                row.Children.Add(fk);
+                row.Children.Add(new TextBlock { Text = text, FontFamily = Ui.DaMono, FontWeight = FontWeight.Bold, LetterSpacing = 0.3, Foreground = textBrush, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+                var b = new Button
+                {
+                    Content = row, Width = 168, Padding = new Thickness(12, 11, 12, 7), FontSize = 12, Margin = new Thickness(4, 0), HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Background = MacroBg, BorderBrush = Ui.B(Ui.BtnEdge), CornerRadius = new CornerRadius(6), Classes = { "led" },
+                };
+                if (ledClass != null) b.Classes.Add(ledClass);
+                return b;
             }
-            var plus = Key("F9", "Log QSO +", Color.FromRgb(0x23, 0x86, 0x36), Color.FromRgb(0x2E, 0xA0, 0x43), Colors.White, Color.FromRgb(0x1A, 0x6A, 0x2F));
-            var del = Key("F10", "Log QSO DEL", Color.FromRgb(0x3D, 0x2A, 0x14), Color.FromRgb(0xD2, 0x99, 0x22), Color.FromRgb(0xF0, 0xC3, 0x5A), Color.FromRgb(0x5A, 0x3D, 0x14));
+            var plus = _contestPlus = Key("F9", "LOG QSO +", Ui.B(Ui.LogText), "green");
+            var del = Key("F10", Lang.T("SCARTA", "DISCARD", "VERWERFEN"), Brushes.White, null);
             plus.Click += (_, _) => ContestLogNext();
             del.Click += (_, _) => ContestDiscard();
             Hint(plus, Lang.T("F9: registra il QSO nel log del contest, il numero sale e i campi si svuotano per il prossimo QSO", "F9: logs the QSO in the contest log, the number goes up and the fields are cleared for the next QSO", "F9: QSO ins Contest-Logbuch, Nummer zählt weiter, Felder werden fürs nächste QSO geleert"));
@@ -199,6 +210,7 @@ namespace HfSunSdr.App
             return _contestKeys;
         }
         private StackPanel? _contestKeys;
+        private Button? _contestPlus;
 
         /// <summary>F9 · Log QSO +: ins Contest-Logbuch, Nummer +1, Felder leeren.</summary>
         private void ContestLogNext()
@@ -209,7 +221,7 @@ namespace HfSunSdr.App
             ClearQsoFields();
         }
 
-        /// <summary>F10 · Log QSO DEL: nichts loggen, Felder leeren, die Nummer bleibt.</summary>
+        /// <summary>F10 · Verwerfen: nichts loggen, Felder leeren, die Nummer bleibt.</summary>
         private void ContestDiscard()
         {
             if (!_s.ContestMode) return;
