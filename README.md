@@ -4,6 +4,7 @@ Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-99
 
 📘 **[Deutsches Handbuch 0.9.10 (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – Bedienung, Einrichtung, Fehlerhilfe und Links.  
 📗 **[English manual 0.9.10 (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.  
+🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** – Schritt für Schritt: Treiber, Menü am FT-991A, Ton prüfen, Probe senden, mit Schnellstart-Seite zum Abhaken.  
 
 Neu in 0.9.10: Frequenzanzeige (Nacht-Glas, Bernstein-LCD, Bernstein-VFD, Hell-LCD) und S-Meter (Standard, Zeiger, LCD) wählbar, Abstimmschritt per Klick, Runden per Rechtsklick; im Contest F9 „LOG QSO +“ / F10 „VERWERFEN“ im Makro-Stil, eigene Sendung in eigener Zeile.  
 Neu in 0.9.9: Nachtthema mit LED-Tasten und S-Meter mit Zeiger, weitere Filter in der Geräteleiste (IF SHIFT, APF, AGC, Stärke für NB und DNR, manueller Notch), letzte QSOs als Fenster.  

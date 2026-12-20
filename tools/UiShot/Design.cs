@@ -60,6 +60,17 @@ public static class Design
         }
         pw.Close();
 
+        // Einrichtungsanleitung: empfohlene Einstellung „Keyer des Geräts“
+        var sk2 = Yaesu();
+        sk2.YaesuKeying = 0; sk2.YaesuAutoCw = 1;
+        sk2.LocalizeMacroNames();
+        var pk = new SettingsPanel(sk2);
+        var pkw = new Window { Width = 600, Height = 980, Content = pk };
+        pkw.Show();
+        pk.SelectPage("radio");
+        Save(pkw, dir, "settings-radio-keyer");
+        pkw.Close();
+
         // 0.9.8: Verbindungsart „Nur Audio“ (neben N1MM)
         var sa = Yaesu();
         sa.YaesuLink = 2; sa.N1mmUdp = true;
