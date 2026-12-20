@@ -3,6 +3,7 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -246,13 +247,8 @@ namespace HfSunSdr.App
             void Title(string t)
             {
                 // Zeichenabstand 3 px: jedes Zeichen einzeln setzen
-                double adv = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink).Width + 2.2;
-                double x0 = w / 2 - adv * t.Length / 2;
-                for (int k = 0; k < t.Length; k++)
-                {
-                    var ft = new FormattedText(t[k].ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink);
-                    ctx.DrawText(ft, new Point(x0 + k * adv, face.Y + 5));
-                }
+                var ft = new FormattedText(string.Join(" ", t.Split(' ').Select(wd => string.Join("\u2009", wd.ToCharArray()))).Replace(" ", "\u2003"), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink);
+                ctx.DrawText(ft, new Point(w / 2 - ft.Width / 2, face.Y + 5));
             }
             double outer = outerR;
             // feine Haarlinien-Skala 12 px innerhalb der Hauptskala
