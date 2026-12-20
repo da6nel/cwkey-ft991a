@@ -529,8 +529,21 @@ h1, h2 { clear: both; }
 <tr><td>CWKey FT-991A Edition</td><td>Downloads, manual, report bugs: <a href="https://github.com/da6nel/cwkey-ft991a">github.com/da6nel/cwkey-ft991a</a></td></tr>
 <tr><td>Original CWK by Ivan</td><td>For other radios (chapter 1): <a href="https://github.com/IZ0JNY/CWKey/releases">github.com/IZ0JNY/CWKey/releases</a></td></tr>
 </table>
-<h2>Getting help</h2>
-<p>If there is a problem, open the <strong>log file</strong> <code>cwkey-log.txt</code> under ⚙ › System and send it along with a short note: Windows version, connection (CAT or rigctld), how CW is sent and what exactly happens. Questions and bugs about the FT-991A Edition go to DA6NEL (da6nel@darc.de, <a href="https://da6nel.darc.de">da6nel.darc.de</a>) or as an issue on GitHub – please not to the original developer, he does not maintain this edition.</p>
+<h2>Getting help – reporting a problem</h2>
+<p>To track down a problem quickly, please send this file and this information:</p>
+<ol>
+<li><strong>The log file <code>cwkey-log.txt</code></strong> – the most important part. CWKey records what happens with the connection to the radio: CAT port and speed, audio, dropped connections and start-up errors. To find it:
+<ul>
+<li>⚙ › <strong>System</strong> › “Updates and help” › <strong>“Open the log folder”</strong> – the folder opens, <code>cwkey-log.txt</code> is inside.</li>
+<li>Or by hand: <strong>Documents › CWKey › cwkey-log.txt</strong> (on a Mac also under Documents/CWKey).</li>
+</ul>
+The file starts over at about 1 MB – so best send it <strong>right after the problem</strong>.</li>
+<li><strong>A screenshot</strong> of the moment the problem occurs.</li>
+<li><strong>A few lines:</strong> CWKey version (shown in the title bar, e.g. 0.9.10), Windows or macOS version, radio, connection type (CAT, rigctld or audio only), <strong>time of the problem</strong> and what was happening (transmitting, logging, band change …). The time helps to find the spot in the log.</li>
+<li><strong>For logbook or upload problems</strong> also the ADIF file concerned (<code>.adi</code>) or the contest ADIF file.</li>
+</ol>
+<div class="box"><strong>Please do not send:</strong> the <code>settings.json</code> file from the program folder – it contains the login details for QRZ.com and HRDLog. If the settings are needed, create a backup under ⚙ › System › “Back up and transfer” with <strong>“💾 Back up …”</strong> and leave the tick <strong>“Login details (QRZ, HRDLog)” off</strong> (the default).</div>
+<p>Questions and bug reports about the FT-991A Edition to DA6NEL (da6nel@darc.de, <a href="https://da6nel.darc.de">da6nel.darc.de</a>) or as an issue on GitHub – please not to the original developer, he does not look after this edition.</p>
 
 <h1><span class="n">17</span>Thanks and licence</h1>
 <p>CWKey was developed by <strong>Ivan IZ0JNY</strong> with <strong>Costantino Cerrotta IC8TEM</strong> (parts from IP-TRX-CTRL by IC8TEM); the decoder core “CWK Core” comes from Ivan's CWK 1.4, and Yasu JI0VIF also works on the CWK family. DeepCW decoding is by e04 (MIT licence), the country file cty.dat by AD1C. The idea for automatic CQ came from Rien, PA7RA. Many thanks for this foundation!</p>
