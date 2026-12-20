@@ -131,6 +131,25 @@ public static class Design
         Run(1);
         Save(w, dir, "main-meter-senden");
         typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+        // Entwurf: drei Looks des S-Meters, Empfang und Senden
+        try
+        {
+            var meter = (SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w)!;
+            foreach (var look in new[] { MeterLook.Standard, MeterLook.Zeiger, MeterLook.Lcd })
+            {
+                meter.Look = look;
+                foreach (var tx in new[] { false, true })
+                {
+                    typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, tx);
+                    meter.InvalidateVisual();
+                    Run(1.2);
+                    Save(w, dir, $"meter-{look.ToString().ToLowerInvariant()}-{(tx ? "tx" : "rx")}");
+                }
+            }
+            meter.Look = MeterLook.Standard;
+            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+        }
+        catch (Exception ex) { Console.WriteLine("  meter: " + ex.Message); }
         w.Width = 1400;
         Run(0.5);
         var assist = typeof(MainWindow).GetField("_assist", bf)!.GetValue(w)!;

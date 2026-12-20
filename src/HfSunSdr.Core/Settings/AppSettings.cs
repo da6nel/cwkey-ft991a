@@ -90,6 +90,8 @@ namespace HfSunSdr.Settings
         public bool LicenseLimitPower { get; set; } = true;
         /// <summary>Geräteleiste unter den Kopffeldern (Filter, NB, DNR, Notch, ATT, IPO, Leistung, TUNE).</summary>
         public bool RigBarOn { get; set; } = true;
+        /// <summary>Aussehen des S-Meters: 0 = Standard (Nacht-Glas), 1 = Zeiger (hinterleuchtet), 2 = LCD-Segmente. Gilt nach einem Neustart.</summary>
+        public int MeterLook { get; set; }
         /// <summary>HRDLog.net: jedes QSO sofort hochladen (Rufzeichen des Logbuchs und Upload-Code aus dem Profil).</summary>
         public bool HrdLogOn { get; set; }
         public string HrdLogCall { get; set; } = "";

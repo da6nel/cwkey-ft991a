@@ -293,6 +293,7 @@ namespace HfSunSdr.App
             var bandBox = HeadBox(BuildBandCell()); bandBox.Width = 204;
             // Nachtthema: jede Gruppe mit graviertem Titel auf dem Rahmen, dazu das S-Meter mit Zeiger
             var behind = Ui.B(Ui.Panel);
+            _sMeter.Look = (MeterLook)Math.Clamp(_s.MeterLook, 0, 2);
             var meterBox = HeadBox(_sMeter);
             var freqGroup = Ui.Titled(_freqLabel, freqCell, behind);
             _sMeterTitle = new TextBlock { Text = "S-METER" };

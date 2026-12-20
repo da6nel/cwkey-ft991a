@@ -389,6 +389,8 @@ namespace HfSunSdr.App
             var lang = Add("Lingua / Language / Sprache", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automatisch", "Italiano", "English", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "de" => 3, _ => 0 } });
             var tips = Add(Lang.T("Suggerimenti al passaggio del mouse", "Hover hints", "Hinweise beim Überfahren"), Sw(s.TooltipsOn));
             var rigBar = Add(Lang.T("Barra dell'apparato", "Radio bar", "Geräteleiste"), Sw(s.RigBarOn));
+            var meterLook = Add(Lang.T("Aspetto dello S-meter", "S-meter look", "Aussehen S-Meter"), new ComboBox { ItemsSource = new[] { Lang.T("Standard (come finora)", "Standard (as before)", "Standard (wie bisher)"), Lang.T("Lancetta (strumento illuminato)", "Needle (backlit meter)", "Zeiger (hinterleuchtetes Instrument)"), Lang.T("LCD (segmenti)", "LCD (segments)", "LCD (Segmente)") }, SelectedIndex = Math.Clamp(s.MeterLook, 0, 2) });
+            Desc(meterLook, Lang.T($"Vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"Takes effect after restarting {HfSunSdr.Brand.Name}", $"Wird nach einem Neustart von {HfSunSdr.Brand.Name} wirksam"));
             Desc(rigBar, Lang.T("Sotto i campi in alto: filtro, NB, DNR, notch, ATT, IPO, potenza e TUNE (FT-991A via CAT o rigctld)", "Below the top fields: filter, NB, DNR, notch, ATT, IPO, power and TUNE (FT-991A via CAT or rigctld)", "Unter den Kopffeldern: Filter, NB, DNR, Notch, ATT, IPO, Leistung und TUNE (FT-991A über CAT oder rigctld)"));
             Desc(tips, Lang.T("Spiegazioni sotto il mouse; la riga in basso (macro, Log QSO, Stop) le mostra sempre nella riga di stato", "Explanations under the mouse; the bottom row (macros, Log QSO, Stop) always shows them in the status line", "Erklärungen unter der Maus; die untere Leiste (Makros, Log QSO, Stop) zeigt sie immer in der Statuszeile"));
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}"));
@@ -1064,6 +1066,7 @@ namespace HfSunSdr.App
                 s.LicenseMode = Math.Clamp(licMode.SelectedIndex, 0, 2);
                 s.LicenseLimitPower = licPower.IsChecked == true;
                 s.RigBarOn = rigBar.IsChecked == true;
+                s.MeterLook = Math.Max(0, meterLook.SelectedIndex);
                 s.AutoBackup = autoBk.IsChecked == true;
                 s.LogInfoOn = infoOn.IsChecked == true;
                 s.PitchHz = (double)(pitch.Value ?? 600);
