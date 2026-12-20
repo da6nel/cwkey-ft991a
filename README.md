@@ -2,19 +2,15 @@
 
 Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM) für das **Yaesu FT-991A**, mit deutscher Oberfläche.
 
-### ▶ CWKey in Anwendung
+📘 **[Deutsches Handbuch 0.9.10 (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – Bedienung, Einrichtung, Fehlerhilfe und Links.  
+📗 **[English manual 0.9.10 (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.  
 
-[![CWKey FT-991A Edition in Anwendung – Video auf YouTube](https://img.youtube.com/vi/i2Qz9is4Cnk/hqdefault.jpg)](https://youtu.be/i2Qz9is4Cnk)
-
-*Klick aufs Bild öffnet das Video auf YouTube.*
-
-📘 **[Deutsches Handbuch 0.9.9 (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** – Bedienung, Einrichtung, Fehlerhilfe und Links.  
-📗 **[English manual 0.9.9 (PDF)](docs/CWKey-FT991A-Manual-EN.pdf)** – the same manual in English, with pictures of the English interface.  
-🎬 **[Neues Video auf YouTube](https://youtu.be/i2Qz9is4Cnk)**
-
+Neu in 0.9.10: Frequenzanzeige (Nacht-Glas, Bernstein-LCD, Bernstein-VFD, Hell-LCD) und S-Meter (Standard, Zeiger, LCD) wählbar, Abstimmschritt per Klick, Runden per Rechtsklick; im Contest F9 „LOG QSO +“ / F10 „VERWERFEN“ im Makro-Stil, eigene Sendung in eigener Zeile.  
 Neu in 0.9.9: Nachtthema mit LED-Tasten und S-Meter mit Zeiger, weitere Filter in der Geräteleiste (IF SHIFT, APF, AGC, Stärke für NB und DNR, manueller Notch), letzte QSOs als Fenster.  
 Neu in 0.9.8: Punkt und Strich als Balken unter den Buchstaben im Wasserfall, RF GAIN in der Geräteleiste, ✕ im Rufzeichenfeld, Verbindungsart „Nur Audio“ für den Betrieb neben N1MM. Club Log ist nicht mehr enthalten.  
 Neu in 0.9.7: Lizenzwächter (Klasse A/E/N), Geräteleiste mit Filter, NB, DNR, NOTCH, ATT, Vorverstärker, Leistung und ⚡ TUNE, Logbuch zum Bearbeiten, HRDLog.net, Sichern und übertragen.
+
+![Bernstein-LCD und Zeiger-S-Meter](docs/vorschau/anzeige-bernstein.png)
 
 ![Hauptfenster Full HD](docs/vorschau/hauptfenster-fullhd.png)
 

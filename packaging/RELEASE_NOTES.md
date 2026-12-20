@@ -1,6 +1,7 @@
 **CWKey FT-991A Edition von DA6NEL** ist eine Weiterentwicklung von CWKey (Original: IZ0JNY mit IC8TEM): ein schlanker CW-Decoder, Skimmer und Keyer – hier mit Anbindung an das **Yaesu FT-991A** über das USB-Kabel und mit **deutscher Oberfläche**. SunSDR (ExpertSDR3, TCI) und FlexRadio (SmartSDR) funktionieren weiterhin wie im Original.
 
 ### Vorschau
+![Bernstein-LCD und Zeiger-S-Meter](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/anzeige-bernstein.png)
 ![Hauptfenster Full HD](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster-fullhd.png)
 ![Hauptfenster](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/hauptfenster.png)
 
@@ -24,6 +25,16 @@
 ![System: Sichern und übertragen](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/einstellungen-system.png)
 ![Infoleiste](https://github.com/da6nel/cwkey-ft991a/raw/main/docs/vorschau/infoleiste-ok.png)
 </details>
+
+### Neu in 0.9.10
+- **Frequenzanzeige wählbar** (⚙ › Anzeige): Nacht-Glas (wie bisher), Bernstein-LCD, Bernstein-VFD (glühend) oder Hell-LCD. Es ändern sich nur die Farben, nie die Größe; gilt nach einem Neustart.
+- **Abstimmen:** Klick auf eine Ziffer setzt den Abstimmschritt (Strich darunter), das Mausrad neben den Ziffern stimmt in diesem Schritt ab. Rechtsklick auf eine Ziffer rundet ab dieser Stelle (3.541.270 → 3.541.000).
+- **S-Meter wählbar** (⚙ › Anzeige): Standard (wie bisher), **Zeiger** – hinterleuchtetes Bernstein-Instrument „SIGNAL LEVEL“ mit rotem Zeiger, beim Senden außen Leistung, innen SWR mit ▲ – oder **LCD** mit 15 Segmenten, Spitzenwert 2 s und beim Senden Balken für PO, SWR und ALC.
+- **Contest:** F9 „LOG QSO +“ und F10 „VERWERFEN“ (vorher „Log QSO DEL“) im Stil der Makrotasten, F9 mit grüner LED, sobald ein Rufzeichen im Feld steht. Die normale Taste LOG QSO ist im Contest gesperrt; **Strg + Enter loggt dort wie F9** ins Contest-Logbuch.
+- **Eigene Sendung in eigener Zeile:** Was beim Senden über den Mithörton mitdekodiert wird, steht im Fenster „Dekodiert“ in einer eigenen Zeile, in Bernstein mit „›“ davor; die Antwort der Gegenstation beginnt darunter.
+- **Nachlesen:** Beim Hochscrollen bleibt das Fenster „Dekodiert“ stehen; „↓ neuer Text“ springt wieder ans Ende.
+- **✕ vor der TX-Zeile** leert den Sendeverlauf (Rechtsklick geht weiterhin).
+- **Handbücher DE und EN** mit den neuen Abschnitten und Bildern.
 
 ### Neu in 0.9.9
 - **Korrigiert am 18.12.2026 (abends):** Das Zahnrad für die Einstellungen wurde bei manchen Bildschirmgrößen rechts abgeschnitten. Jetzt haben Logbuch, Deckkraft, Pinnnadel und Zahnrad dieselbe Form mit Leuchtstrich und eine feste Spalte ganz rechts – sie sind bei jeder Fenstergröße zu sehen. Die Info (Autoren, Lizenz, Updates) steht jetzt unter ⚙ › Info. Wer 0.9.9 vorher geladen hat, bitte das Setup einfach noch einmal laden und darüber installieren.
@@ -86,7 +97,6 @@ Decoder, Keyer und CAT-Ablauf beim Senden sind unverändert. Einstellungen und L
 - **QTH-Feld im QSO-Assistenten** rechts neben dem Namen (Wunsch von Jörg DL4HTK): CWKey übernimmt das QTH aus dem dekodierten Text („QTH DRESDEN“, „QTH IS BERNBURG“) oder von QRZ.com, grün umrandet wie Rapport und Name. Beim Loggen geht es ins **ADIF-Feld QTH** – kein Umweg mehr über den Kommentar und ADIF Master. Auch im Fenster „Log QSO“ lässt es sich prüfen und ändern. Im Contest bleibt die Zeile wie bisher (Rapporte und Austausch).
 
 ### Neu in 0.9.1
-- ▶ **Video: [CWKey in Anwendung](https://youtu.be/i2Qz9is4Cnk)**
 - **Neuer Decoder-Motor aus CWK 1.4** von Ivan IZ0JNY („CWK Core“):
   - **QRN-Bereinigung vor DeepCW**: breitbandige Störungen (Prasseln, Klicks einer starken Nachbarstation) werden gedämpft, bevor das neuronale Netz liest – beim Dekodieren und im Skimmer.
   - **Rufzeichen-Nachlesen**: unsichere Rufzeichen werden mit den DeepCW-Wahrscheinlichkeiten gegen die Rufzeichen-Datenbank geprüft; Wiederholungen der Station zählen zusammen. Wirkt im Dekodierfenster, bei den Rufzeichen-Chips (das nachgelesene Call steht vorn und ersetzt die verlesene Schreibweise), im QSO-Assistenten, im Wasserfall und im Skimmer.

@@ -131,6 +131,45 @@ public static class Design
         Run(1);
         Save(w, dir, "main-meter-senden");
         typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+        // Entwurf: drei Looks des S-Meters, Empfang und Senden
+        try
+        {
+            var meter = (SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w)!;
+            foreach (var look in new[] { MeterLook.Standard, MeterLook.Zeiger, MeterLook.Lcd })
+            {
+                meter.Look = look;
+                foreach (var tx in new[] { false, true })
+                {
+                    typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, tx);
+                    meter.InvalidateVisual();
+                    Run(1.2);
+                    Save(w, dir, $"meter-{look.ToString().ToLowerInvariant()}-{(tx ? "tx" : "rx")}");
+                }
+            }
+            meter.Look = MeterLook.Standard;
+            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+            var apply = typeof(MainWindow).GetMethod("ApplyFreqLook", bf)!;
+            var fd = (FreqDisplay)typeof(MainWindow).GetField("_freqBig", bf)!.GetValue(w)!;
+            fd.TuneStep = 1000;
+            foreach (var fl in new[] { FreqLook.NachtGlas, FreqLook.BernsteinLcd, FreqLook.BernsteinVfd, FreqLook.HellLcd })
+            {
+                apply.Invoke(w, new object[] { fl });
+                meter.Look = fl == FreqLook.BernsteinLcd ? MeterLook.Zeiger : fl == FreqLook.BernsteinVfd ? MeterLook.Lcd : MeterLook.Standard;
+                meter.InvalidateVisual();
+                Run(1.2);
+                Save(w, dir, $"freq-{fl.ToString().ToLowerInvariant()}");
+            }
+            // Vorschlag A beim Senden: Bernstein-LCD + Zeiger
+            apply.Invoke(w, new object[] { FreqLook.BernsteinLcd });
+            meter.Look = MeterLook.Zeiger;
+            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, true);
+            Run(1.2);
+            Save(w, dir, "freq-bernsteinlcd-tx");
+            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+            apply.Invoke(w, new object[] { FreqLook.NachtGlas });
+            meter.Look = MeterLook.Standard; fd.TuneStep = 100;
+        }
+        catch (Exception ex) { Console.WriteLine("  meter: " + ex.Message); }
         w.Width = 1400;
         Run(0.5);
         var assist = typeof(MainWindow).GetField("_assist", bf)!.GetValue(w)!;
@@ -266,6 +305,26 @@ public static class Design
         typeof(MainWindow).GetMethod("ContestLogNext", bf)!.Invoke(w, null);
         Run(1);
         Save(w, dir, "main-contest-f9");
+        // 0.9.10-test2: eigene Sendung in eigener Zeile (Bernstein, „›“), ✕ vor der TX-Zeile, F9/F10 im Makro-Stil
+        try
+        {
+            var rxb = (System.Text.StringBuilder)typeof(MainWindow).GetField("_rxText", bf)!.GetValue(w)!;
+            rxb.Clear();
+            rxb.Append("\u0001CQ TEST DA6NEL CQ TEST DA6NEL\u0002\nDL1ABC DL1ABC\n\u0001DL1ABC 5NN 028\u0002\nR 5NN 014 TU\n\u0001TU DA6NEL TEST\u0002\nOK2XYZ\n");
+            typeof(MainWindow).GetMethod("RenderRx", bf)!.Invoke(w, null);
+            var ech = (System.Text.StringBuilder)typeof(MainWindow).GetField("_echoText", bf)!.GetValue(w)!;
+            ech.Clear(); ech.Append("CQ TEST DA6NEL CQ TEST DA6NEL DL1ABC 5NN 028 TU DA6NEL TEST");
+            ((TextBlock)typeof(MainWindow).GetField("_echo", bf)!.GetValue(w)!).Text = "TX › " + ech;
+            ((Control)typeof(MainWindow).GetField("_echoClear", bf)!.GetValue(w)!).IsVisible = true;
+            ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "OK2XYZ";
+            Run(1.5);
+            Save(w, dir, "contest-eigene-zeilen");
+            var nb = (Control)typeof(MainWindow).GetField("_rxNew", bf)!.GetValue(w)!;
+            nb.IsVisible = true; Run(0.5);
+            Save(w, dir, "dekodiert-neuer-text");
+            nb.IsVisible = false;
+        }
+        catch (Exception ex) { Console.WriteLine("  eigene: " + ex.Message); }
         var clog = HfSunSdr.Logging.ContestLog.Load(s.ContestFile);
         s.ContestFrom = DateTime.UtcNow.AddMinutes(-1).ToString("yyyy-MM-dd HH:mm");
         var cw = new ContestLogWindow(s, clog);
