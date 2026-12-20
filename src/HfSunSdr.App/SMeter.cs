@@ -243,7 +243,7 @@ namespace HfSunSdr.App
                     ctx.DrawLine(new Pen(Ink, big ? 1.6 : 1), At(p, outer), At(p, outer + (big ? 7 : 4)));
                     if (big) Lbl((_maxW * p).ToString("0", CultureInfo.InvariantCulture), p, outer + 14, Ink, 8.5);
                 }
-                double inner = outer - 20;
+                double inner = outer - 15;
                 double SwrPos(double v) => v >= 99 ? 0.92 : Math.Clamp((1 - 1 / v) / (1 - 1 / 10.0), 0, 1) * 0.92;
                 double lim = SwrPos(_swrLimit);
                 Arc(0.08, 0.08 + lim * 0.84, inner, new Pen(Ink, 1.1));
@@ -252,7 +252,7 @@ namespace HfSunSdr.App
                 {
                     double p = 0.08 + SwrPos(v) * 0.84;
                     ctx.DrawLine(new Pen(v >= _swrLimit ? RedInk : Ink, 1.2), At(p, inner), At(p, inner - 4));
-                    Lbl(t, p, inner - 10, v >= _swrLimit ? RedInk : Ink, 8);
+                    Lbl(t, p, inner - 9, v >= _swrLimit ? RedInk : Ink, 7.5);
                 }
                 if (!double.IsNaN(_swrV) && _swrV >= 1)
                 {
@@ -260,8 +260,10 @@ namespace HfSunSdr.App
                     var tri = At(ps, inner + 3);
                     ctx.DrawGeometry(_swrHigh ? RedInk : Ink, null, new PolylineGeometry(new[] { tri + new Point(0, -4), tri + new Point(-4, 3), tri + new Point(4, 3) }, true));
                 }
-                var cap = new FormattedText("PO W · SWR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
-                ctx.DrawText(cap, new Point(face.X + 12, face.Bottom - cap.Height - 6));
+                var cap = new FormattedText("PO W", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
+                ctx.DrawText(cap, new Point(face.X + 10, face.Y + 8));
+                var cap2 = new FormattedText("SWR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
+                ctx.DrawText(cap2, new Point(face.X + 10, face.Bottom - cap2.Height - 6));
             }
             // Zeiger rot mit Schatten, darunter die dunkle Abdeckung
             var tip = At(_pos, outer + 4); var foot = At(_pos, 18);
@@ -329,7 +331,7 @@ namespace HfSunSdr.App
             }
             else
             {
-                double x = 46, bw = w - 46 - 52, bh = 10;
+                double x = 46, bw = w - 46 - 52, bh = 12;
                 int po = double.IsNaN(_powerW) ? -1 : (int)Math.Ceiling(Math.Clamp(_powerW / _maxW, 0, 1) * 10) - 1;
                 int sw = double.IsNaN(_swrV) ? -1 : (int)Math.Ceiling(Math.Clamp((_swrV - 1) / 2.0, 0, 1) * 10) - 1;
                 int al = double.IsNaN(_alcV) ? -1 : (int)Math.Ceiling(Math.Clamp(_alcV, 0, 1) * 10) - 1;
@@ -337,7 +339,7 @@ namespace HfSunSdr.App
                 var rows = new[] { ("PO", po, 10, _read), ("SWR", sw, swHi, _swr), ("ALC", al, 6, _alc) };
                 for (int i = 0; i < 3; i++)
                 {
-                    double y = 12 + i * 18;
+                    double y = 14 + i * 22;
                     var (name, lit, hi, val) = rows[i];
                     Text(name, 14, y - 1, ScaleBrush, 9.5, f: bold);
                     Bar(x, y, bw, bh, 10, lit, -1, hi);
