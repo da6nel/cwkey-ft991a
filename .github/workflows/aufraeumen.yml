@@ -1,0 +1,39 @@
+name: Alte Releases aufräumen
+
+# Wird nur von Hand gestartet: Actions › „Alte Releases aufräumen“ › „Run workflow“.
+# Löscht alle Releases außer dem aktuellen (Latest) und danach alle übrigen Tags, die zu keinem Release mehr gehören.
+# Der Quellcode in main bleibt vollständig erhalten.
+on:
+  workflow_dispatch:
+    inputs:
+      bestaetigen:
+        description: Zum Bestätigen JA eintragen
+        required: true
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  aufraeumen:
+    runs-on: ubuntu-latest
+    if: inputs.bestaetigen == 'JA'
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          latest=$(gh api "repos/$REPO/releases/latest" -q .tag_name)
+          echo "Behalten wird: $latest"
+          for t in $(gh api "repos/$REPO/releases?per_page=100" --paginate -q '.[].tag_name'); do
+            [ "$t" = "$latest" ] && continue
+            gh release delete "$t" --yes --cleanup-tag -R "$REPO" && echo "Release gelöscht: $t" || echo "FEHLER Release: $t"
+          done
+          # übrig gebliebene Tags ohne Release (z. B. nach Löschen von Hand)
+          for t in $(gh api "repos/$REPO/tags?per_page=100" --paginate -q '.[].name'); do
+            [ "$t" = "$latest" ] && continue
+            gh api -X DELETE "repos/$REPO/git/refs/tags/$t" >/dev/null && echo "Tag gelöscht: $t" || echo "FEHLER Tag: $t"
+          done
+          echo "Fertig. Übrig:"
+          gh release list -R "$REPO"
