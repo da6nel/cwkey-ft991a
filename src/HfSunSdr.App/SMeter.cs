@@ -185,25 +185,48 @@ namespace HfSunSdr.App
             ctx.DrawText(rd, new Point(w - rd.Width - 13, h - rd.Height - 6));
         }
 
-        // ───────────── Zeiger: hinterleuchtetes Rundinstrument (Bernstein, wie ein Frontplatten-Meter) ─────────────
+        // ───────────── Zeiger: hinterleuchtetes Rundinstrument „SIGNAL LEVEL“ (Bernstein) ─────────────
         private static readonly IBrush LampFace = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.FromRgb(0xFB, 0xDC, 0x9C), 0), new GradientStop(Color.FromRgb(0xF2, 0xB5, 0x63), 0.55), new GradientStop(Color.FromRgb(0xE3, 0x8E, 0x34), 1) },
+            GradientStops = { new GradientStop(Color.Parse("#F4B458"), 0), new GradientStop(Color.Parse("#D57419"), 1) },
         };
-        private static readonly IBrush Ink = new SolidColorBrush(Color.FromRgb(0x1E, 0x16, 0x0E));
-        private static readonly IBrush RedInk = new SolidColorBrush(Color.FromRgb(0xA3, 0x16, 0x10));
-        private static readonly IBrush NeedleRed = new SolidColorBrush(Color.FromRgb(0xC8, 0x1E, 0x14));
+        private static IBrush Spot(double x) => new RadialGradientBrush
+        {
+            Center = new RelativePoint(x, 0.05, RelativeUnit.Relative), GradientOrigin = new RelativePoint(x, 0.05, RelativeUnit.Relative),
+            RadiusX = new RelativeScalar(0.38, RelativeUnit.Relative), RadiusY = new RelativeScalar(0.75, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.Parse("#B0FFE6A6"), 0), new GradientStop(Color.Parse("#00FFE6A6"), 1) },
+        };
+        private static readonly IBrush SpotL = Spot(0.22), SpotR = Spot(0.78);
+        private static readonly IBrush Gloss = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.25, 0.4, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromArgb(0x3B, 0xFF, 0xFF, 0xFF), 0), new GradientStop(Color.FromArgb(0, 0xFF, 0xFF, 0xFF), 1) },
+        };
+        private static readonly IBrush Ink = new SolidColorBrush(Color.Parse("#2A1604"));
+        private static readonly IBrush RedInk = new SolidColorBrush(Color.Parse("#8A1209"));
+        private static readonly IBrush NeedleRed = new SolidColorBrush(Color.Parse("#B0101C"));
+        private static readonly IBrush Cover = new SolidColorBrush(Color.Parse("#17110A"));
 
         private void RenderLamp(DrawingContext ctx)
         {
             double w = Bounds.Width, h = Bounds.Height;
             var face = new Rect(6, 4, w - 12, h - 8);
             ctx.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x0B, 0x0E, 0x13)), null, new RoundedRect(face.Inflate(1), 6));
-            ctx.DrawRectangle(LampFace, null, new RoundedRect(face.Deflate(3), 4));
-            // leichter Glanz oben
-            ctx.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)), null, new RoundedRect(new Rect(face.X + 3, face.Y + 3, face.Width - 6, 10), 4));
-            var c = new Point(w / 2, h + 10);
+            var dial = new RoundedRect(face.Deflate(3), 4);
+            ctx.DrawRectangle(LampFace, null, dial);
+            using (ctx.PushClip(dial))
+            {
+                ctx.DrawRectangle(SpotL, null, dial.Rect); ctx.DrawRectangle(SpotR, null, dial.Rect);
+                ctx.DrawRectangle(Gloss, null, dial.Rect);
+                // Innenschatten oben
+                ctx.DrawRectangle(new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+                    GradientStops = { new GradientStop(Color.FromArgb(0x55, 0, 0, 0), 0), new GradientStop(Color.FromArgb(0, 0, 0, 0), 1) },
+                }, null, new Rect(dial.Rect.X, dial.Rect.Y, dial.Rect.Width, 5));
+            }
+            var c = new Point(w / 2, h + 12);
             double r = h + 2;
             Point At(double p, double rr) { double a = (-Sweep / 2 + p * Sweep) * Math.PI / 180; return new Point(c.X + rr * Math.Sin(a), c.Y - rr * Math.Cos(a)); }
             var tf = new Typeface(Ui.DaMono, FontStyle.Normal, FontWeight.Bold);
@@ -213,11 +236,20 @@ namespace HfSunSdr.App
                 var ft = new FormattedText(t, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, size, b);
                 var at = At(p, rr); ctx.DrawText(ft, new Point(at.X - ft.Width / 2, at.Y - ft.Height / 2));
             }
-            double outer = r - 30;
+            void Title(string t)
+            {
+                var ft = new FormattedText(string.Join("\u2009", t.ToCharArray()), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink);
+                ctx.DrawText(ft, new Point(w / 2 - ft.Width / 2, face.Y + 5));
+            }
+            double outer = r - 34;
+            // feine Haarlinien-Skala 12 px innerhalb der Hauptskala
+            Arc(0.02, 0.98, outer - 12, new Pen(Ink, 0.6));
+            for (int i = 0; i <= 10; i++) { double p = 0.02 + 0.96 * i / 10; ctx.DrawLine(new Pen(Ink, 0.6), At(p, outer - 12), At(p, outer - 9)); }
             if (!_tx)
             {
+                Title("SIGNAL LEVEL");
                 Arc(0, S9Pos, outer, new Pen(Ink, 1.3));
-                Arc(S9Pos, 1, outer, new Pen(RedInk, 3.2));
+                Arc(S9Pos, 1, outer + 1.5, new Pen(RedInk, 5));
                 for (int s = 1; s <= 9; s++)
                 {
                     double p = s / 9.0 * S9Pos; bool big = s % 2 == 1;
@@ -227,14 +259,18 @@ namespace HfSunSdr.App
                 for (int db = 10; db <= 60; db += 10)
                 {
                     double p = S9Pos + db / 60.0 * (1 - S9Pos); bool big = db % 20 == 0;
-                    ctx.DrawLine(new Pen(RedInk, big ? 1.8 : 1.2), At(p, outer), At(p, outer + (big ? 7 : 4)));
-                    if (big) Lbl("+" + db.ToString(CultureInfo.InvariantCulture), p, outer + 14, RedInk);
+                    ctx.DrawLine(new Pen(RedInk, big ? 1.8 : 1.2), At(p, outer + 3), At(p, outer + (big ? 9 : 6)));
+                    if (big) Lbl("+" + db.ToString(CultureInfo.InvariantCulture), p, outer + 16, RedInk);
                 }
-                var cap = new FormattedText("S-METER", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
-                ctx.DrawText(cap, new Point(face.X + 12, face.Bottom - cap.Height - 6));
+                // eingerahmtes „S“ unten links
+                var sT = new FormattedText("S", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, Ink);
+                var sR = new Rect(face.X + 9, face.Bottom - sT.Height - 9, sT.Width + 6, sT.Height + 2);
+                ctx.DrawRectangle(null, new Pen(Ink, 1), new RoundedRect(sR, 2));
+                ctx.DrawText(sT, new Point(sR.X + 3, sR.Y + 1));
             }
             else
             {
+                Title("PO · SWR");
                 // außen PO 0 … max, innen SWR 1 … ∞ (rot ab der Grenze aus ⚙)
                 Arc(0, 1, outer, new Pen(Ink, 1.3));
                 for (int i = 0; i <= 8; i++)
@@ -243,7 +279,7 @@ namespace HfSunSdr.App
                     ctx.DrawLine(new Pen(Ink, big ? 1.6 : 1), At(p, outer), At(p, outer + (big ? 7 : 4)));
                     if (big) Lbl((_maxW * p).ToString("0", CultureInfo.InvariantCulture), p, outer + 14, Ink, 8.5);
                 }
-                double inner = outer - 15;
+                double inner = outer - 17;
                 double SwrPos(double v) => v >= 99 ? 0.92 : Math.Clamp((1 - 1 / v) / (1 - 1 / 10.0), 0, 1) * 0.92;
                 double lim = SwrPos(_swrLimit);
                 Arc(0.08, 0.08 + lim * 0.84, inner, new Pen(Ink, 1.1));
@@ -256,22 +292,19 @@ namespace HfSunSdr.App
                 }
                 if (!double.IsNaN(_swrV) && _swrV >= 1)
                 {
-                    double ps = 0.08 + SwrPos(_swrV) * 0.84;
-                    var tri = At(ps, inner + 3);
+                    var tri = At(0.08 + SwrPos(_swrV) * 0.84, inner + 3);
                     ctx.DrawGeometry(_swrHigh ? RedInk : Ink, null, new PolylineGeometry(new[] { tri + new Point(0, -4), tri + new Point(-4, 3), tri + new Point(4, 3) }, true));
                 }
-                var cap = new FormattedText("PO W", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
-                ctx.DrawText(cap, new Point(face.X + 10, face.Y + 8));
-                var cap2 = new FormattedText("SWR", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
-                ctx.DrawText(cap2, new Point(face.X + 10, face.Bottom - cap2.Height - 6));
+                var cap = new FormattedText("W", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 8, Ink);
+                ctx.DrawText(cap, new Point(face.X + 10, face.Bottom - cap.Height - 7));
             }
-            // Zeiger rot mit Schatten, darunter die dunkle Abdeckung
-            var tip = At(_pos, outer + 4); var foot = At(_pos, 18);
-            ctx.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x55, 0x40, 0x20, 0)), 2.6, lineCap: PenLineCap.Round), foot + new Point(2, 1), tip + new Point(2, 1));
-            ctx.DrawLine(new Pen(_valid ? NeedleRed : Faint, 1.6, lineCap: PenLineCap.Round), foot, tip);
-            ctx.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x14, 0x11, 0x0E)), null, new Point(w / 2, face.Bottom + 6), 34, 16);
+            // Zeiger mit Schatten, Drehpunkt unter der dunklen Abdeckung
+            var tip = At(_pos, outer + 5); var foot = At(_pos, 20);
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)), 2.2, lineCap: PenLineCap.Round), foot + new Point(3, 3), tip + new Point(3, 3));
+            ctx.DrawLine(new Pen(_valid ? NeedleRed : Faint, 2.2, lineCap: PenLineCap.Round), foot, tip);
+            ctx.DrawEllipse(Cover, null, new Point(w / 2, face.Bottom + 8), 36, 17);
             var rd = new FormattedText(_read, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 11, _tx || (_valid && _pos > S9Pos) ? RedInk : Ink);
-            ctx.DrawText(rd, new Point(face.Right - rd.Width - 10, face.Bottom - rd.Height - 5));
+            ctx.DrawText(rd, new Point(face.Right - rd.Width - 10, face.Bottom - rd.Height - 6));
         }
 
         // ───────────── LCD: 15 Segmente (S1 … S9, +10 … +60), Spitzenwert hält 2 s; beim Senden PO / SWR / ALC ─────────────

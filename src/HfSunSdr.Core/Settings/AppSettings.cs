@@ -92,6 +92,8 @@ namespace HfSunSdr.Settings
         public bool RigBarOn { get; set; } = true;
         /// <summary>Aussehen des S-Meters: 0 = Standard (Nacht-Glas), 1 = Zeiger (hinterleuchtet), 2 = LCD-Segmente. Gilt nach einem Neustart.</summary>
         public int MeterLook { get; set; }
+        /// <summary>Stil der Frequenzanzeige: 0 = Nacht-Glas, 1 = Bernstein-LCD, 2 = Bernstein-VFD, 3 = Hell-LCD. Gilt nach einem Neustart.</summary>
+        public int FreqLook { get; set; }
         /// <summary>HRDLog.net: jedes QSO sofort hochladen (Rufzeichen des Logbuchs und Upload-Code aus dem Profil).</summary>
         public bool HrdLogOn { get; set; }
         public string HrdLogCall { get; set; } = "";

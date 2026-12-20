@@ -210,8 +210,19 @@ namespace HfSunSdr.App
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
             var freqBox = new StackPanel { Margin = new Thickness(12, 8, 12, 6), VerticalAlignment = VerticalAlignment.Center };
             freqBox.Children.Add(freqRow);
-            ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab (über der Tausenderstelle 1 kHz)"));
-            var freqCell = _freqCell = HeadBox(freqBox);
+            ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab. Klick auf eine Ziffer: Abstimmschritt (Strich), Mausrad daneben stimmt in diesem Schritt ab. Rechtsklick: ab dieser Stelle runden"));
+            // Stil der Frequenzanzeige (⚙ › Anzeige): Nacht-Glas wie bisher oder hinterleuchtetes Feld (LCD, VFD, Hell-LCD)
+            _freqPanel = new Border { Child = freqBox, CornerRadius = new CornerRadius(6) };
+            ApplyFreqLook((FreqLook)Math.Clamp(_s.FreqLook, 0, 3));
+            _freqPanel.PointerWheelChanged += (_, e) =>
+            {
+                if (e.Handled) return;
+                double d = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
+                if (d == 0) return;
+                e.Handled = true;
+                _freqBig.Nudge(d > 0 ? 1 : -1);
+            };
+            var freqCell = _freqCell = HeadBox(_freqPanel);
 
             _fMode = FieldValue(); _fWpm = FieldValue(); _fSnr = FieldValue(); _fRatio = FieldValue(); _fLink = FieldValue();
             _xitVal = FieldValue();
@@ -643,6 +654,53 @@ namespace HfSunSdr.App
         }
 
         private FreqDisplay _freqBig = null!;
+        private Border _freqPanel = null!;
+        private IBrush _freqDigit = Brushes.White;
+        private double _freqGhost = 0.07;
+
+        /// <summary>Farben, Hintergrund und Schatten der Frequenzanzeige; Größen bleiben gleich, damit nichts springt.</summary>
+        private void ApplyFreqLook(FreqLook look)
+        {
+            static IBrush V(string top, string bottom) => new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.Parse(top), 0), new GradientStop(Color.Parse(bottom), 1) },
+            };
+            var p = _freqPanel;
+            _freqBig.Effect = null;
+            switch (look)
+            {
+                case FreqLook.BernsteinLcd:
+                    p.Background = V("#F7A94C", "#E58322");
+                    _freqDigit = Ui.B(Color.Parse("#2A1604")); _freqBig.GhostBrush = _freqDigit; _freqGhost = 0.12;
+                    _freqBig.Effect = new DropShadowEffect { OffsetX = 1, OffsetY = 2, BlurRadius = 0, Color = Color.Parse("#2A000000"), Opacity = 1 };
+                    _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#5A3410"));
+                    break;
+                case FreqLook.BernsteinVfd:
+                    p.Background = V("#0C0805", "#120B06");
+                    _freqDigit = Ui.B(Color.Parse("#FFB862")); _freqBig.GhostBrush = Ui.B(Color.Parse("#2C1A0B")); _freqGhost = 1;
+                    _freqBig.Effect = new DropShadowEffect { OffsetX = 0, OffsetY = 0, BlurRadius = 12, Color = Color.Parse("#FF9A2E"), Opacity = 0.85 };
+                    _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#C98A40"));
+                    break;
+                case FreqLook.HellLcd:
+                    p.Background = V("#F8E3B4", "#EFCF8C");
+                    _freqDigit = Ui.B(Color.Parse("#151008")); _freqBig.GhostBrush = _freqDigit; _freqGhost = 0.10;
+                    _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#6B5530"));
+                    break;
+                default:
+                    p.Background = Brushes.Transparent; p.BorderThickness = new Thickness(0); p.Margin = new Thickness(0); p.BoxShadow = default;
+                    if (p.Child is Control fb0) fb0.Margin = new Thickness(12, 8, 12, 6);
+                    _freqDigit = Brushes.White; _freqBig.GhostBrush = Brushes.White; _freqGhost = 0.07;
+                    _freqBig.StepBrush = Ui.B(Ui.Accent);
+                    _freqBig.GhostOpacity = _freqGhost; _freqBig.DigitBrush = _freqDigit;
+                    return;
+            }
+            p.Margin = new Thickness(5); p.BorderThickness = new Thickness(1); p.BorderBrush = Ui.B(Color.Parse("#50000000"));
+            p.BoxShadow = BoxShadows.Parse("inset 0 3 4 0 #66000000");
+            // gleiche Außengröße wie Nacht-Glas: Rand des Feldes geht vom Innenabstand ab
+            if (p.Child is Control fb) fb.Margin = new Thickness(6, 2, 6, 0);
+            _freqBig.GhostOpacity = _freqGhost; _freqBig.DigitBrush = _freqDigit;
+        }
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
 
         /// <summary>Feld im Kopfbereich: eigene runde Einfassung mit Abstand zum nächsten.</summary>
@@ -681,7 +739,7 @@ namespace HfSunSdr.App
         {
             bool ready = t != null && t.Ready;
             _freqBig.Show(ready ? t!.FreqA : 0, ready ? BigQrg(t!.FreqA) : "-.---.---");
-            _freqBig.DigitBrush = ready ? Brushes.White : UnitBrush;
+            _freqBig.DigitBrush = ready ? _freqDigit : UnitBrush;
             _freqBig.CanTune = ready && !t!.Trx;
             ShowBand(ready ? t!.FreqA : 0);
             _freqLabel.Text = !ready ? "VFO A" : $"{(t!.Trx ? "● ON AIR · VFO A" : "VFO A · RX")}{(t.Split ? " · SPLIT " + BigQrg(t.FreqB) : "")}";

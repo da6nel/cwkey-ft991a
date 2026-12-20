@@ -389,6 +389,8 @@ namespace HfSunSdr.App
             var lang = Add("Lingua / Language / Sprache", new ComboBox { ItemsSource = new[] { "Automatica / Automatic / Automatisch", "Italiano", "English", "Deutsch" }, SelectedIndex = s.Language switch { "it" => 1, "en" => 2, "de" => 3, _ => 0 } });
             var tips = Add(Lang.T("Suggerimenti al passaggio del mouse", "Hover hints", "Hinweise beim Überfahren"), Sw(s.TooltipsOn));
             var rigBar = Add(Lang.T("Barra dell'apparato", "Radio bar", "Geräteleiste"), Sw(s.RigBarOn));
+            var freqLook = Add(Lang.T("Display della frequenza", "Frequency display", "Frequenzanzeige"), new ComboBox { ItemsSource = new[] { Lang.T("Vetro notte (come finora)", "Night glass (as before)", "Nacht-Glas (wie bisher)"), Lang.T("LCD ambra", "Amber LCD", "Bernstein-LCD"), Lang.T("VFD ambra (luminoso)", "Amber VFD (glowing)", "Bernstein-VFD (glühend)"), Lang.T("LCD chiaro", "Light LCD", "Hell-LCD") }, SelectedIndex = Math.Clamp(s.FreqLook, 0, 3) });
+            Desc(freqLook, Lang.T($"Vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"Takes effect after restarting {HfSunSdr.Brand.Name}", $"Wird nach einem Neustart von {HfSunSdr.Brand.Name} wirksam"));
             var meterLook = Add(Lang.T("Aspetto dello S-meter", "S-meter look", "Aussehen S-Meter"), new ComboBox { ItemsSource = new[] { Lang.T("Standard (come finora)", "Standard (as before)", "Standard (wie bisher)"), Lang.T("Lancetta (strumento illuminato)", "Needle (backlit meter)", "Zeiger (hinterleuchtetes Instrument)"), Lang.T("LCD (segmenti)", "LCD (segments)", "LCD (Segmente)") }, SelectedIndex = Math.Clamp(s.MeterLook, 0, 2) });
             Desc(meterLook, Lang.T($"Vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"Takes effect after restarting {HfSunSdr.Brand.Name}", $"Wird nach einem Neustart von {HfSunSdr.Brand.Name} wirksam"));
             Desc(rigBar, Lang.T("Sotto i campi in alto: filtro, NB, DNR, notch, ATT, IPO, potenza e TUNE (FT-991A via CAT o rigctld)", "Below the top fields: filter, NB, DNR, notch, ATT, IPO, power and TUNE (FT-991A via CAT or rigctld)", "Unter den Kopffeldern: Filter, NB, DNR, Notch, ATT, IPO, Leistung und TUNE (FT-991A über CAT oder rigctld)"));
@@ -1067,6 +1069,7 @@ namespace HfSunSdr.App
                 s.LicenseLimitPower = licPower.IsChecked == true;
                 s.RigBarOn = rigBar.IsChecked == true;
                 s.MeterLook = Math.Max(0, meterLook.SelectedIndex);
+                s.FreqLook = Math.Max(0, freqLook.SelectedIndex);
                 s.AutoBackup = autoBk.IsChecked == true;
                 s.LogInfoOn = infoOn.IsChecked == true;
                 s.PitchHz = (double)(pitch.Value ?? 600);
