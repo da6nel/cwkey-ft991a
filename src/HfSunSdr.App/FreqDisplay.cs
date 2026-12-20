@@ -32,6 +32,9 @@ namespace HfSunSdr.App
         /// <summary>Abstimmschritt (Klick auf eine Ziffer); ein Strich unter der Ziffer zeigt ihn dauerhaft.</summary>
         public long TuneStep { get => _tuneStep; set { _tuneStep = value; UpdateStepBars(); } }
         public IBrush StepBrush { get => _stepBrush; set { _stepBrush = value; foreach (var b in _stepBars) b.Background = value; } }
+        private Avalonia.Media.IEffect? _digitEffect;
+        /// <summary>Effekt nur für die Ziffern (Glühen, Schatten), nicht für die Geister-Ziffern dahinter.</summary>
+        public Avalonia.Media.IEffect? DigitEffect { get => _digitEffect; set { _digitEffect = value; foreach (var c in _cells) c.tb.Effect = value; } }
         public IBrush GhostBrush { get => _ghostBrush; set { _ghostBrush = value; foreach (var g in _ghosts) g.Foreground = value; } }
 
         private void UpdateStepBars()
@@ -114,7 +117,7 @@ namespace HfSunSdr.App
             for (int i = 0; i < n; i++)
             {
                 int idx = i;
-                var tb = new TextBlock { FontFamily = DigitFont, FontSize = DigitSize, Foreground = _fg, LineHeight = DigitSize * 1.09 };
+                var tb = new TextBlock { FontFamily = DigitFont, FontSize = DigitSize, Foreground = _fg, LineHeight = DigitSize * 1.09, Effect = _digitEffect };
                 var line = new Border { Height = 2, Background = Ui.B(Ui.Accent), Opacity = 0, Margin = new Thickness(1, -4, 1, 0) };
                 var cell = new StackPanel { Background = Brushes.Transparent };
                 if (Mask.Length == n)

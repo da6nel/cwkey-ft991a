@@ -21,7 +21,13 @@ namespace HfSunSdr.App
     public sealed class SMeter : Control
     {
         /// <summary>Standard = Nacht-Glas wie bisher, Zeiger = hinterleuchtetes Rundinstrument, Lcd = Segmentbalken mit Spitzenwert.</summary>
-        public MeterLook Look { get; set; } = MeterLook.Standard;
+        private MeterLook _look = MeterLook.Standard;
+        /// <summary>Beim Zeiger-Instrument etwas größer (mehr Platz für die SWR-Skala beim Senden).</summary>
+        public MeterLook Look
+        {
+            get => _look;
+            set { _look = value; Width = value == MeterLook.Zeiger ? 262 : 210; Height = value == MeterLook.Zeiger ? 100 : 92; InvalidateVisual(); }
+        }
         private double _dbm = double.NaN, _powerW = double.NaN, _swrV = double.NaN, _alcV = double.NaN;
         private int _peakSeg = -1; private DateTime _peakAt;
         private const double S9Dbm = -73, S0Dbm = S9Dbm - 9 * 6, TopDbm = S9Dbm + 60;
@@ -238,8 +244,11 @@ namespace HfSunSdr.App
             }
             void Title(string t)
             {
-                var ft = new FormattedText(string.Join("\u2009", t.ToCharArray()), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink);
-                ctx.DrawText(ft, new Point(w / 2 - ft.Width / 2, face.Y + 5));
+                // Zeichenabstand 3 px: jedes Zeichen einzeln setzen
+                var parts = new FormattedText[t.Length]; double total = 0;
+                for (int k = 0; k < t.Length; k++) { parts[k] = new FormattedText(t[k].ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink); total += parts[k].WidthIncludingTrailingWhitespace + (k < t.Length - 1 ? 2.2 : 0); }
+                double x0 = w / 2 - total / 2;
+                foreach (var ft in parts) { ctx.DrawText(ft, new Point(x0, face.Y + 5)); x0 += ft.WidthIncludingTrailingWhitespace + 2.2; }
             }
             double outer = r - 34;
             // feine Haarlinien-Skala 12 px innerhalb der Hauptskala

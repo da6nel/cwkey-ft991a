@@ -667,19 +667,19 @@ namespace HfSunSdr.App
                 GradientStops = { new GradientStop(Color.Parse(top), 0), new GradientStop(Color.Parse(bottom), 1) },
             };
             var p = _freqPanel;
-            _freqBig.Effect = null;
+            _freqBig.DigitEffect = null;
             switch (look)
             {
                 case FreqLook.BernsteinLcd:
                     p.Background = V("#F7A94C", "#E58322");
                     _freqDigit = Ui.B(Color.Parse("#2A1604")); _freqBig.GhostBrush = _freqDigit; _freqGhost = 0.12;
-                    _freqBig.Effect = new DropShadowEffect { OffsetX = 1, OffsetY = 2, BlurRadius = 0, Color = Color.Parse("#2A000000"), Opacity = 1 };
+                    _freqBig.DigitEffect = new DropShadowEffect { OffsetX = 1, OffsetY = 2, BlurRadius = 0, Color = Color.Parse("#2A000000"), Opacity = 1 };
                     _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#5A3410"));
                     break;
                 case FreqLook.BernsteinVfd:
                     p.Background = V("#0C0805", "#120B06");
-                    _freqDigit = Ui.B(Color.Parse("#FFB862")); _freqBig.GhostBrush = Ui.B(Color.Parse("#2C1A0B")); _freqGhost = 1;
-                    _freqBig.Effect = new DropShadowEffect { OffsetX = 0, OffsetY = 0, BlurRadius = 12, Color = Color.Parse("#FF9A2E"), Opacity = 0.85 };
+                    _freqDigit = Ui.B(Color.Parse("#FFB862")); _freqBig.GhostBrush = Ui.B(Color.Parse("#3A2410")); _freqGhost = 0.9;
+                    _freqBig.DigitEffect = new DropShadowEffect { OffsetX = 0, OffsetY = 0, BlurRadius = 12, Color = Color.Parse("#FF9A2E"), Opacity = 0.85 };
                     _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#C98A40"));
                     break;
                 case FreqLook.HellLcd:
