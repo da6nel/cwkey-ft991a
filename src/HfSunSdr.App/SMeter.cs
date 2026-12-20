@@ -233,8 +233,9 @@ namespace HfSunSdr.App
                 }, null, new Rect(dial.Rect.X, dial.Rect.Y, dial.Rect.Width, 5));
             }
             // flacher, breiter Bogen: Drehpunkt weit unter dem Sichtfeld (verdeckt)
-            var c = new Point(w / 2, h + 58);
-            Point At(double p, double rr) { double a = (-Sweep / 2 + p * Sweep) * Math.PI / 180; return new Point(c.X + rr * Math.Sin(a), c.Y - rr * Math.Cos(a)); }
+            const double lampSweep = 86, outerR = 140;
+            var c = new Point(w / 2, face.Y + 36 + outerR);
+            Point At(double p, double rr) { double a = (-lampSweep / 2 + p * lampSweep) * Math.PI / 180; return new Point(c.X + rr * Math.Sin(a), c.Y - rr * Math.Cos(a)); }
             var tf = new Typeface(Ui.DaMono, FontStyle.Normal, FontWeight.Bold);
             void Arc(double from, double to, double rr, IPen pen) { for (int i = 0; i < 40; i++) ctx.DrawLine(pen, At(from + (to - from) * i / 40.0, rr), At(from + (to - from) * (i + 1) / 40.0, rr)); }
             void Lbl(string t, double p, double rr, IBrush b, double size = 9.5)
@@ -250,10 +251,10 @@ namespace HfSunSdr.App
                 for (int k = 0; k < t.Length; k++)
                 {
                     var ft = new FormattedText(t[k].ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 7.5, Ink);
-                    ctx.DrawText(ft, new Point(x0 + k * adv + (adv - 2.2 - ft.Width) / 2, face.Y + 5));
+                    ctx.DrawText(ft, new Point(x0 + k * adv, face.Y + 5));
                 }
             }
-            double outer = h + 4;
+            double outer = outerR;
             // feine Haarlinien-Skala 12 px innerhalb der Hauptskala
             Arc(0.02, 0.98, outer - 12, new Pen(Ink, 0.6));
             for (int i = 0; i <= 10; i++) { double p = 0.02 + 0.96 * i / 10; ctx.DrawLine(new Pen(Ink, 0.6), At(p, outer - 12), At(p, outer - 9)); }
@@ -311,7 +312,7 @@ namespace HfSunSdr.App
                 ctx.DrawText(cap, new Point(face.X + 10, face.Bottom - cap.Height - 7));
             }
             // Zeiger mit Schatten, Drehpunkt unter der dunklen Abdeckung
-            var tip = At(_pos, outer + 5); var foot = At(_pos, 50);
+            var tip = At(_pos, outer + 5); var foot = At(_pos, outer - 60);
             ctx.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)), 2.2, lineCap: PenLineCap.Round), foot + new Point(3, 3), tip + new Point(3, 3));
             ctx.DrawLine(new Pen(_valid ? NeedleRed : Faint, 2.2, lineCap: PenLineCap.Round), foot, tip);
             ctx.DrawEllipse(Cover, null, new Point(w / 2, face.Bottom + 8), 36, 17);
