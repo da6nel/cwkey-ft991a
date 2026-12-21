@@ -295,6 +295,22 @@ public static class Design
                 Run(1.2);
                 Save(w, dir, $"freq-{fl.ToString().ToLowerInvariant()}");
             }
+            // Titelbild für Handbuch und Einrichtungsanleitung: Bernstein-LCD + Zeiger, doppelte Auflösung (Zoom 200 %)
+            try
+            {
+                apply.Invoke(w, new object[] { FreqLook.BernsteinLcd });
+                meter.Look = MeterLook.Zeiger; fd.TuneStep = 100;
+                double ow = w.Width, oh = w.Height, oz = s.UiScale;
+                s.UiScale = 2; w.Width = 2800; w.Height = 1640;
+                typeof(MainWindow).GetMethod("ApplyZoom", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(w, null);
+                meter.InvalidateVisual();
+                Run(2);
+                Save(w, dir, "titelbild");
+                s.UiScale = oz; w.Width = ow; w.Height = oh;
+                typeof(MainWindow).GetMethod("ApplyZoom", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(w, null);
+                Run(1);
+            }
+            catch (Exception ex) { Console.WriteLine("  titelbild: " + ex.Message); }
             // Vorschlag A beim Senden: Bernstein-LCD + Zeiger
             apply.Invoke(w, new object[] { FreqLook.BernsteinLcd });
             meter.Look = MeterLook.Zeiger;
