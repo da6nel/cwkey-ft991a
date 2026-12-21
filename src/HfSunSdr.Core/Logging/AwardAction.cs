@@ -99,17 +99,12 @@ namespace HfSunSdr.Logging
         {
             if (Name.StartsWith("WWA", StringComparison.OrdinalIgnoreCase))
             {
-                var def = WwaJan2027().Stations;
-                var list = new List<AwardStation>();
+                // alte WWA-Liste: durch die vollständige Liste der Teamseite ersetzen, selbst ergänzte Rufzeichen bleiben
+                var list = WwaJan2027().Stations;
                 foreach (var st in Stations)
                 {
-                    if (st.Call.Contains('?') || st.Call.Contains('*'))
-                    {
-                        var rx = new Regex("^" + Regex.Escape(st.Call.ToUpperInvariant()).Replace(@"\?", ".").Replace(@"\*", ".*") + "$");
-                        foreach (var d in def.Where(d => rx.IsMatch(d.Call)))
-                            if (!list.Any(x => x.Call == d.Call)) list.Add(new AwardStation { Call = d.Call, Country = d.Country });
-                    }
-                    else if (!list.Any(x => x.Call == st.Call)) list.Add(st);
+                    if (st.Call.Contains('?') || st.Call.Contains('*')) continue;
+                    if (!list.Any(x => string.Equals(x.Call, st.Call, StringComparison.OrdinalIgnoreCase))) list.Add(st);
                 }
                 Stations = list;
             }
@@ -214,9 +209,9 @@ namespace HfSunSdr.Logging
                 "EG2WWA Spanien",
                 "EG3WWA Spanien",
                 "EG5WWA Spanien",
-                "EG7WWA Spanien",
                 "EG6WWA Balearen",
-                "EG8WWA Kanaren",
+                "EG7WWA Spanien",
+                "EG8WWA Kanarische Inseln",
                 "EM0WWA Ukraine",
                 "FR4KM Réunion",
                 "GB2WWA England",
@@ -261,7 +256,7 @@ namespace HfSunSdr.Logging
                 "PA6WWA Niederlande",
                 "PD27WWA Niederlande",
                 "PF27WWA Niederlande",
-                "RW1F Europ. Russland",
+                "RW1F Europäisches Russland",
                 "SB9WWA Schweden",
                 "SC9WWA Schweden",
                 "SK3WWA Schweden",
