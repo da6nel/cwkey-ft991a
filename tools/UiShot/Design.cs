@@ -1,3 +1,4 @@
+using HfSunSdr.Logging;
 using System.Collections.Generic;
 // Bildschirmfotos für die Gestaltung (FT-991A-Fassung): UiShot design <ordner>
 // Hauptfenster mit simulierter Radio, Einstellungen (jeder Bereich), Infoleiste in drei Zuständen.
@@ -197,6 +198,55 @@ public static class Design
             s.AwardPreview = false;
         }
         catch (Exception ex) { Console.WriteLine("  wwa: " + ex); }
+        // WWA-Ablauf in sechs Bildern (eigenes, frisches Fenster)
+        try
+        {
+            s.AwardPreview = true; s.AwardRbn = false; s.Call = "";
+            var w2 = new MainWindow(s) { Width = 1400, Height = 820 };
+            w2.Show();
+            typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w2, true);
+            Run(10);
+            var spot = typeof(MainWindow).GetMethod("AwardSpot", bf)!;
+            var tick = typeof(MainWindow).GetMethod("AwardTick", bf)!;
+            var adif = (AdifLog)typeof(MainWindow).GetField("_adif", bf)!.GetValue(w2)!;
+            var eng2 = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w2)!;
+            var now = DateTime.UtcNow;
+            // 1: RBN meldet DA0WWA auf 80 m – neu, Leiste leuchtet
+            spot.Invoke(w2, new object[] { "DA0WWA", 3528500L, now.AddSeconds(-15), "CW 18 dB 24 WPM CQ", "RBN" });
+            spot.Invoke(w2, new object[] { "GB2WWA", 14032100L, now.AddMinutes(-3), "CW 9 dB 26 WPM CQ", "RBN" });
+            tick.Invoke(w2, null); Run(0.5);
+            Save(w2, dir, "wwa-1-neu");
+            // 2: Klick auf die Leiste: Frequenz und Rufzeichen übernommen
+            typeof(MainWindow).GetMethod("AwardGo", bf)!.Invoke(w2, new object[] { "DA0WWA", 3528500L });
+            Run(2.5);
+            tick.Invoke(w2, null); Run(0.3);
+            Save(w2, dir, "wwa-2-klick");
+            // 3: selbst gehört: SN3WWA ruft CQ im Decoder
+            eng2.RxText.Enqueue("CQ CQ WWA DE SN3WWA SN3WWA WWA K\n");
+            Run(2.5);
+            tick.Invoke(w2, null); Run(0.3);
+            Save(w2, dir, "wwa-3-gehoert");
+            // 4: DA0WWA und SN3WWA heute auf 80 m geloggt, II1WWA auf 15 m neu gemeldet
+            adif.Add(new LoggedQso("DA0WWA", "80m", now.AddMinutes(-1), ""));
+            adif.Add(new LoggedQso("SN3WWA", "80m", now, ""));
+            spot.Invoke(w2, new object[] { "II1WWA", 21025000L, now, "CW 21 dB 27 WPM CQ", "RBN" });
+            tick.Invoke(w2, null); Run(0.5);
+            Save(w2, dir, "wwa-4-naechste");
+            // 5: Fenster „Liste ›“
+            typeof(MainWindow).GetMethod("OpenAwardWindow", bf)!.Invoke(w2, null);
+            Run(0.8);
+            var aw2 = (Window)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w2)!;
+            Save(aw2, dir, "wwa-5-liste");
+            aw2.Close();
+            Run(0.3);
+            // 6: alles Gemeldete heute schon gearbeitet
+            adif.Add(new LoggedQso("II1WWA", "15m", now, ""));
+            tick.Invoke(w2, null); Run(0.5);
+            Save(w2, dir, "wwa-6-alles-gearbeitet");
+            w2.Close();
+            s.AwardPreview = false;
+        }
+        catch (Exception ex) { Console.WriteLine("  wwa-ablauf: " + ex); }
         // 0.9.11: „Schon gearbeitet“ als roter Balken
         try
         {
