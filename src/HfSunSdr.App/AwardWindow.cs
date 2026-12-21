@@ -171,6 +171,7 @@ namespace HfSunSdr.App
                 var g = new DockPanel { Margin = new Thickness(0, 2) };
                 var l = new TextBlock { Text = label, Width = 120, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.B(Ui.Muted) };
                 DockPanel.SetDock(l, Dock.Left);
+                c.HorizontalAlignment = HorizontalAlignment.Left;
                 g.Children.Add(l); g.Children.Add(c);
                 return g;
             }
