@@ -443,7 +443,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\"", "Das Empfangsaudio des Geräts: „USB Audio CODEC“"));
             var ftCheck = Add(Lang.T("Verifica configurazione", "Check setup", "Einrichtung prüfen"), new Button
             {
-                Content = Lang.T("🩺  Verifica …", "🩺  Check …", "🩺  Prüfen …"), HorizontalContentAlignment = HorizontalAlignment.Center,
+                Content = Lang.T("Verifica …", "Check …", "Prüfen …"), HorizontalContentAlignment = HorizontalAlignment.Center,
                 Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White, FontWeight = FontWeight.SemiBold,
             });
             ((Button)ftCheck).Click += (_, _) => SetupCheckRequested?.Invoke();

@@ -65,20 +65,19 @@ public static class Design
         foreach (bool good in new[] { true, false })
         {
             var v = new SetupCheckView();
-            var vw = new Window { Width = 600, Height = good ? 1180 : 1080, Content = v };
+            var vw = new Window { Width = 600, Height = good ? 1180 : 1120, Content = v };
             vw.Show();
             CheckItem It(string t, Light l, string d, string f = "", double db = double.NaN) => new() { Title = t, State = l, Detail = d, Fix = f, LevelDb = db };
             var setup = new List<CheckItem>
             {
                 It("Treiber (Silicon Labs CP2105)", Light.Ok, "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6"),
-                good ? It("CAT-Schnittstelle", Light.Ok, "COM5 ist der Enhanced COM Port – richtig")
-                     : It("CAT-Schnittstelle", Light.Bad, "COM6 ist der Standard COM Port – darüber antwortet das Gerät nicht", "In ⚙ › Funkgerät als CAT-Schnittstelle COM5 (Enhanced) wählen und speichern."),
-                good ? It("Verbindung zum FT-991A", Light.Ok, "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW")
-                     : It("Verbindung zum FT-991A", Light.Bad, "Keine Antwort auf COM6", "Erst die richtige Schnittstelle wählen; dann prüfen, ob Menü 031 CAT RATE auf 38400 steht."),
+                It("CAT-Schnittstelle", Light.Ok, "COM5 ist der Enhanced COM Port – richtig"),
+                It("Verbindung zum FT-991A", Light.Ok, "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW"),
                 good ? It("Menü 021 CW MEMORY 5", Light.Ok, "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben")
-                     : It("Menü 021 CW MEMORY 5", Light.Bad, "MESSAGE – so wird nicht gesendet", "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT."),
+                     : It("Menü 021 CW MEMORY 5", Light.Bad, "MESSAGE – so wird nicht gesendet", "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“."),
                 It("Menü 059 CW FREQ DISPLAY", Light.Ok, "PITCH OFFSET – passt zur Einstellung in CWKey"),
-                It("Menü 060 PC KEYING", Light.Ok, "OFF – richtig für „Keyer des Geräts“"),
+                good ? It("Menü 060 PC KEYING", Light.Ok, "OFF – richtig für „Keyer des Geräts“")
+                     : It("Menü 060 PC KEYING", Light.Warn, "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten", "Am FT-991A: MENU › 060 PC KEYING › OFF."),
                 It("Audio-Eingang", Light.Ok, "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt"),
                 good ? It("Empfangspegel (3 s gemessen)", Light.Ok, "−38 dBFS Rauschen, Spitzen −21 dBFS – gut", "", -38)
                      : It("Empfangspegel (3 s gemessen)", Light.Warn, "−71 dBFS – sehr leise, der Decoder hört kaum etwas", "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus.", -71),
@@ -92,7 +91,7 @@ public static class Design
                 It("Mitgelesen", Light.Ok, "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt"),
             } : new List<CheckItem>
             {
-                It("Probe senden", Light.Skip, "Erst möglich, wenn die Verbindung steht"),
+                It("Probe senden", Light.Skip, "Erst möglich, wenn Menü 021 auf TEXT steht"),
             };
             v.SetProbeInfo("Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer.");
             if (good) v.SetProbeNote("Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt).");

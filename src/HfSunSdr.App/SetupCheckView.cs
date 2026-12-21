@@ -70,7 +70,7 @@ namespace HfSunSdr.App
             RecheckButton.Click += (_, _) => RecheckRequested?.Invoke();
             ProbeButton = new Button
             {
-                Content = Lang.T("📡  Invia prova (5 W)", "📡  Send test (5 W)", "📡  Probe senden (5 W)"),
+                Content = Lang.T("Invia prova (5 W)", "Send test (5 W)", "Probe senden (5 W)"),
                 Padding = new Thickness(14, 5), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), FontWeight = FontWeight.SemiBold,
             };
             ProbeButton.Click += (_, _) => ProbeRequested?.Invoke();
@@ -189,10 +189,10 @@ namespace HfSunSdr.App
             Rect(X(-55), X(-12), 2, 8, new SolidColorBrush(Color.FromArgb(0x40, Ui.Good.R, Ui.Good.G, Ui.Good.B)));
             var c = db < -55 || db > -12 ? WarnC : Ui.Good;
             Rect(0, X(db), 3, 6, new SolidColorBrush(c));
-            foreach (var (v, t) in new[] { (-80.0, "−80"), (-55.0, "−55"), (-12.0, "−12"), (0.0, "0 dB") })
+            foreach (var (v, t) in new[] { (-80.0, "−80"), (-55.0, "−55"), (-12.0, "−12 dBFS") })
             {
                 var tb = new TextBlock { Text = t, FontSize = 9, Foreground = Muted, FontFamily = Ui.DaMono };
-                Canvas.SetLeft(tb, Math.Min(X(v), w - 26)); Canvas.SetTop(tb, 11);
+                Canvas.SetLeft(tb, Math.Min(X(v), w - 50)); Canvas.SetTop(tb, 11);
                 cv.Children.Add(tb);
             }
             return cv;
