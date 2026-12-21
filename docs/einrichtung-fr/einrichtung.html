@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CWKey FT-991A Edition – Guide d’installation (français)</title>
+<style>
+@font-face { font-family: "DA6NEL Mono"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Regular.ttf"); }
+@font-face { font-family: "DA6NEL Mono Bold"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Bold.ttf"); }
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+* { box-sizing: border-box; }
+body { font-family: "Inter", "Segoe UI", "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.38; color: #1b1f24; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 4mm; color: #0d2240; page-break-before: always; padding-top: 2mm; border-bottom: 2px solid #1f6feb; padding-bottom: 2mm; }
+h1.first { page-break-before: avoid; }
+h2 { font-size: 13.5pt; margin: 6mm 0 2mm; color: #0d2240; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; color: #1b1f24; page-break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+code, .k { font-family: "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace; font-size: 9.5pt; background: #eef2f7; border-radius: 3px; padding: 0 1.2mm; }
+.k { border: 1px solid #c9d3df; background: #f6f8fa; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; page-break-inside: auto; }
+th, td { border: 1px solid #d0d7de; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+th { background: #eef2f7; color: #0d2240; }
+tr { page-break-inside: avoid; }
+figure { margin: 3mm 0 4mm; page-break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #c9d3df; border-radius: 4px; display: block; }
+figure.half img { width: 62%; margin: 0 auto; }
+figure.small img { width: 40%; margin: 0 auto; }
+figure.narrow { float: right; width: 33%; margin: 0 0 3mm 5mm; }
+figure.narrow img { width: 100%; }
+figcaption { font-size: 9pt; color: #57606a; margin-top: 1.5mm; text-align: center; }
+.box { border-left: 4px solid #1f6feb; background: #f1f6fd; padding: 2.5mm 4mm; margin: 3mm 0; page-break-inside: avoid; }
+.warn { border-left-color: #d29922; background: #fdf8ec; }
+.new { display: inline-block; font-size: 8pt; font-weight: 700; color: #fff; background: #1f6feb; border-radius: 3px; padding: 0 1.5mm; margin-left: 1.5mm; vertical-align: 1px; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .t1 { font-size: 30pt; font-weight: 800; color: #0d2240; line-height: 1.1; }
+.cover .t2 { font-size: 16pt; color: #1f6feb; margin: 3mm 0 10mm; }
+.cover .meta { font-size: 11pt; color: #57606a; line-height: 1.7; }
+.cover img { width: 100%; border: 1px solid #c9d3df; border-radius: 4px; margin: 8mm 0; }
+.toc { columns: 2; column-gap: 10mm; font-size: 10.5pt; }
+.toc div { margin-bottom: 1.2mm; }
+.small { font-size: 9pt; color: #57606a; }
+a { color: #1f6feb; text-decoration: none; }
+h1 { font-family: "Inter", "Segoe UI", "DejaVu Sans", Arial, sans-serif; font-weight: 800; letter-spacing: -0.015em; }
+h1 .n { color: #1f6feb; margin-right: 2mm; }
+h1, h2 { clear: both; }
+.steps { counter-reset: s; list-style: none; padding-left: 0; }
+.steps li { counter-increment: s; padding-left: 9mm; position: relative; margin-bottom: 2.2mm; }
+.steps li:before { content: counter(s); position: absolute; left: 0; top: 0; width: 6mm; height: 6mm; border-radius: 50%; background: #1f6feb; color: #fff; font-weight: 700; font-size: 9pt; text-align: center; line-height: 6mm; }
+.notice { border: 2px solid #1f6feb; border-radius: 3mm; padding: 4mm 5mm; margin: 2mm 0 5mm; background: #f1f6fd; page-break-inside: avoid; }
+.notice h3 { margin-top: 0; color: #0d2240; }
+.fix td:first-child { font-weight: 600; width: 30%; }
+.links td:first-child { width: 30%; font-weight: 600; }
+
+.check { list-style: none; padding-left: 0; }
+.check li { padding-left: 8mm; position: relative; margin-bottom: 2mm; }
+.check li:before { content: ""; position: absolute; left: 0; top: .6mm; width: 4.2mm; height: 4.2mm; border: 1.4px solid #1f6feb; border-radius: 1mm; }
+.dev { font-family: "Segoe UI", "DejaVu Sans", sans-serif; font-size: 9.5pt; border: 1px solid #c9d3df; border-radius: 4px; padding: 3mm 4mm; background: #fafbfc; }
+.dev .g { font-weight: 600; margin: 1.5mm 0 1mm; }
+.dev .i { padding-left: 6mm; margin: .6mm 0; }
+.dev .ok { color: #1a7f37; font-weight: 700; }
+.dev .no { color: #57606a; }
+.chain { display: flex; align-items: center; gap: 3mm; margin: 3mm 0 4mm; font-size: 9.5pt; }
+.chain div.b { border: 1.5px solid #1f6feb; border-radius: 3mm; padding: 2.5mm 4mm; text-align: center; background: #f1f6fd; min-width: 30mm; }
+.chain div.a { flex: 1; text-align: center; color: #57606a; font-size: 8.5pt; border-top: 2px dashed #1f6feb; padding-top: 1mm; }
+.ok-box { border-left-color: #1a7f37; background: #eefaf1; }
+.two { display: flex; gap: 6mm; }
+.two > div { flex: 1; }
+tr:first-child { break-after: avoid; }
+figure.small img { width: 27%; }
+.beside, .box { display: flow-root; }
+</style>
+</head>
+<body>
+<h1 class="first"><span class="n">›</span>Mise en route sur une page</h1>
+<p>Page à imprimer et à cocher. Chaque point est expliqué dans les pages suivantes.</p>
+<div class="box"><strong>À propos de cette version française.</strong> Le programme lui-même n’existe pas en français : son interface est en anglais, en allemand ou en italien. Ce guide utilise l’interface <strong>anglaise</strong> ; les noms des boutons et des menus sont donc cités en anglais, suivis de leur explication en français.</div>
+<ul class="check">
+<li><strong>Installer le pilote Yaesu</strong> (« FT-991A USB Driver (Virtual COM Port Driver) ») <em>avant</em> de brancher le transceiver en USB pour la première fois. <span class="small">(étape 1)</span></li>
+<li><strong>Allumer le FT-991A</strong> et le relier directement au PC par un câble USB (A vers B), sans hub. <span class="small">(étape 1)</span></li>
+<li><strong>Vérifier le Gestionnaire de périphériques :</strong> deux ports Silicon Labs apparaissent sous « Ports (COM et LPT) ». Noter le numéro du port <strong>Enhanced COM Port</strong>, p. ex. COM5. <span class="small">(étape 1)</span></li>
+<li><strong>Installer CWKey :</strong> lancer <code>CWKey-Setup.exe</code> et choisir la langue <strong>English</strong>. Si Windows affiche un avertissement : « Informations complémentaires » › « Exécuter quand même ». <span class="small">(étape 2)</span></li>
+<li><strong>Menus du FT-991A :</strong> 031 CAT RATE = <strong>38400</strong>, 021 CW MEMORY 5 = <strong>TEXT</strong>, 060 PC KEYING = <strong>OFF</strong>. <span class="small">(étape 3)</span></li>
+<li><strong>CWKey › ⚙ › Radio :</strong> Yaesu FT-991A, Direct CAT, port Enhanced, 38400, entrée audio « USB Audio CODEC », CW sending « radio keyer ». <span class="small">(étape 4)</span></li>
+<li><strong>CWKey › ⚙ › Operator :</strong> indicatif, prénom, QTH, locator ; laisser <strong>Licence class</strong> sur « not chosen ». Puis <strong>Save</strong>. <span class="small">(étape 4)</span></li>
+<li><strong>⚙ › Radio › « Check setup »</strong> : tous les points sont-ils verts ? En jaune ou en rouge, le programme indique quoi faire. <span class="small">(étape 5)</span></li>
+<li><strong>Réussite 1 – CAT :</strong> en haut, sous « Link », un <strong>CAT</strong> vert s’affiche et la fréquence suit le bouton VFO. <span class="small">(étape 4)</span></li>
+<li><strong>Réussite 2 – son :</strong> la cascade montre un léger bruit bleuté et des traces claires pour les signaux CW ; du texte apparaît dans la fenêtre « Decoded ». <span class="small">(étape 6)</span></li>
+<li><strong>Réussite 3 – émission :</strong> sur une fréquence libre et à faible puissance, envoyer « VVV » : « ON AIR » s’affiche et le S-mètre indique la puissance. <span class="small">(étape 7)</span></li>
+</ul>
+<div class="box">Ni interface externe, ni second câble, ni câble audio virtuel ne sont nécessaires : le FT-991A intègre déjà le convertisseur USB pour le CAT et la carte son pour l’audio.</div>
+
+<h1><span class="n">1</span>Installer le pilote et brancher</h1>
+<p>Deux choses passent en même temps par <strong>un seul câble USB</strong> : la <strong>commande (CAT)</strong>, par un port COM, et le <strong>son</strong>, par une carte son USB intégrée.</p>
+<div class="chain"><div class="b"><strong>PC</strong><br>CWKey</div><div class="a">CAT : Enhanced COM Port (p. ex. COM5)<br>Son : « USB Audio CODEC »</div><div class="b"><strong>FT-991A</strong><br>prise USB arrière</div></div>
+<h2>Marche à suivre</h2>
+<ol class="steps">
+<li>Télécharger le pilote <strong>« FT-991A USB Driver (Virtual COM Port Driver) »</strong> sur le site de Yaesu (yaesu.com › Products › FT-991A › Files) et l’installer. En cas de problème, le même pilote est disponible directement chez le fabricant de la puce, Silicon Labs (CP210x VCP).</li>
+<li><strong>Ensuite seulement</strong>, allumer le FT-991A et le relier directement au PC par un câble USB (fiches A vers B, comme pour une imprimante). Éviter si possible les hubs USB et les prises en façade d’un PC de bureau.</li>
+<li>Windows installe deux ports et une carte son. La première fois, cela prend environ une minute.</li>
+</ol>
+<h2>Vérifier dans le Gestionnaire de périphériques</h2>
+<p>Clic droit sur le bouton Démarrer de Windows › <strong>Gestionnaire de périphériques</strong>. Voici ce qui doit apparaître (les numéros peuvent différer) :</p>
+<div class="dev">
+<div class="g">▾ Ports (COM et LPT)</div>
+<div class="i"><span class="ok">✓</span> Silicon Labs Dual CP210x USB to UART Bridge: <strong>Enhanced COM Port (COM5)</strong> &nbsp;← <strong>numéro à saisir dans CWKey</strong></div>
+<div class="i"><span class="no">○</span> Silicon Labs Dual CP210x USB to UART Bridge: Standard COM Port (COM6) &nbsp;← seulement pour la manipulation DTR/RTS</div>
+<div class="g">▾ Entrées et sorties audio</div>
+<div class="i"><span class="ok">✓</span> Microphone (USB Audio CODEC) &nbsp;← son de réception pour CWKey</div>
+<div class="i"><span class="no">○</span> Haut-parleurs (USB Audio CODEC) &nbsp;← seulement pour « audio tone (DATA) »</div>
+</div>
+<p class="small">Schéma, pas une capture d’écran : les noms varient légèrement selon la version de Windows.</p>
+<table class="fix">
+<tr><th>Ce que l’on voit</th><th>Que faire</th></tr>
+<tr><td>Pas de « Silicon Labs Dual CP210x »</td><td>Le pilote manque. L’installer, puis débrancher et rebrancher le câble USB.</td></tr>
+<tr><td>Point d’exclamation jaune ou « Périphérique inconnu »</td><td>Windows a choisi un mauvais pilote. Désinstaller l’entrée par un clic droit, débrancher le câble, installer le pilote Yaesu, rebrancher.</td></tr>
+<tr><td>Pas de « USB Audio CODEC »</td><td>Le transceiver est-il allumé ? Essayer un autre câble USB ou une autre prise. Windows installe la carte son tout seul ; elle n’a pas besoin de pilote particulier.</td></tr>
+<tr><td>Le numéro COM change</td><td>Cela arrive quand on utilise une autre prise USB. Prendre toujours la même prise ou saisir le nouveau numéro dans CWKey.</td></tr>
+</table>
+
+<h1><span class="n">2</span>Installer CWKey et choisir la langue</h1>
+<ol class="steps">
+<li>Sur <a href="https://github.com/da6nel/cwkey-ft991a/releases/latest">github.com/da6nel/cwkey-ft991a/releases/latest</a>, sous « Assets », télécharger le fichier <code>CWKey-Setup.exe</code>.</li>
+<li>Le lancer. Si Windows affiche « Windows a protégé votre ordinateur », cliquer sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>. Le programme n’a pas de signature commerciale payante, mais son code source est public.</li>
+<li>Au début de l’installation, choisir la langue <strong>English</strong>.</li>
+<li>L’installation crée un raccourci <strong>CWKey</strong> sur le bureau et dans le menu Démarrer.</li>
+</ol>
+<h2>Passer l’interface en anglais</h2>
+<figure class="narrow"><img src="../handbuch-fr/img/settings-view.png" alt="Réglages Appearance"><figcaption>⚙ › Appearance, premier réglage : la langue</figcaption></figure>
+<p>Si CWKey démarre en allemand ou en italien :</p>
+<ol class="steps">
+<li>Cliquer sur la <strong>roue dentée ⚙</strong> en haut à droite.</li>
+<li>Ouvrir la page <strong>Appearance</strong> (en allemand « Anzeige »), signalée par une palette de peintre.</li>
+<li>Tout en haut, dans <strong>« Lingua / Language / Sprache »</strong>, choisir <strong>English</strong>.</li>
+<li>Enregistrer avec le bouton orange en bas à droite (<strong>Save</strong>, en allemand « Speichern »), puis <strong>redémarrer CWKey</strong>.</li>
+</ol>
+<p>À partir de là, l’écran correspond aux images de ce guide.</p>
+<div class="box">Plus tard, une mise à jour s’installe simplement par-dessus l’ancienne version : réglages, macros et carnets de trafic sont conservés.</div>
+
+<h1><span class="n">3</span>Régler les menus du FT-991A</h1>
+<p>Vérifier les points suivants dans le menu du FT-991A (pour la manipulation, voir le mode d’emploi du transceiver). Les trois points en <strong>gras</strong> sont obligatoires ; les autres sont généralement déjà corrects d’usine.</p>
+<table>
+<tr><th style="width:32%">Menu</th><th style="width:20%">Valeur</th><th>Pourquoi</th></tr>
+<tr><td><strong>031 CAT RATE</strong></td><td><strong>38400 bps</strong></td><td>Doit correspondre exactement à la vitesse réglée dans CWKey, sinon il n’y a pas de liaison.</td></tr>
+<tr><td>032 CAT TOT</td><td>100 ms</td><td>Réglage d’usine, ne pas modifier.</td></tr>
+<tr><td>033 CAT RTS</td><td>ENABLE</td><td>Réglage d’usine, ne pas modifier.</td></tr>
+<tr><td><strong>021 CW MEMORY 5</strong></td><td><strong>TEXT</strong></td><td>CWKey écrit le texte à émettre dans la mémoire 5 et le fait envoyer par le manipulateur du transceiver. Sans la valeur TEXT, rien n’est émis.</td></tr>
+<tr><td><strong>060 PC KEYING</strong></td><td><strong>OFF</strong></td><td>Pour l’émission par le manipulateur du transceiver. DTR ou RTS uniquement si la manipulation DTR/RTS est choisie dans CWKey.</td></tr>
+<tr><td>056 CW BK-IN TYPE</td><td>SEMI ou FULL</td><td>Selon les goûts. CWKey active lui-même le BK-IN à l’émission.</td></tr>
+<tr><td>059 CW FREQ DISPLAY</td><td>PITCH OFFSET</td><td>Réglage d’usine. Avec DIRECT FREQ, il faut activer « Menu 059 DIRECT FREQ » dans CWKey, sinon la fréquence notée dans le carnet est décalée de la valeur du pitch.</td></tr>
+</table>
+<div class="box warn">La mémoire CW 5 est écrasée par CWKey à chaque émission. Si un texte personnel s’y trouve, le copier d’abord dans une autre mémoire.</div>
+<p class="small">Cas particuliers : avec une liaison par <strong>Hamlib rigctld</strong>, régler aussi 017 CW MEMORY 1 = TEXT. Avec « audio tone (DATA) » (CW envoyée sous forme de son), régler aussi 070 DATA IN SELECT = REAR, 071 DATA PTT SELECT = DAKY et 072 DATA PORT SELECT = USB.</p>
+
+<h1><span class="n">4</span>Régler CWKey</h1>
+<p>Démarrer CWKey et cliquer sur la <strong>roue dentée ⚙</strong> en haut à droite.</p>
+<figure class="narrow"><img src="../handbuch-fr/img/settings-radio-keyer.png" alt="Réglages Radio"><figcaption>⚙ › Radio, réglage conseillé</figcaption></figure>
+<h2 style="clear:none;margin-top:2mm">⚙ › Radio (transceiver)</h2>
+<div class="beside"><table>
+<tr><th style="width:42%">Champ</th><th>Valeur</th></tr>
+<tr><td>Radio type <span class="small">(type de transceiver)</span></td><td>Yaesu FT-991A (CAT / rigctld)</td></tr>
+<tr><td>Connection <span class="small">(liaison)</span></td><td><strong>Direct CAT (COM port)</strong></td></tr>
+<tr><td>CAT COM port</td><td>le port <strong>Enhanced</strong> de l’étape 1, p. ex. COM5</td></tr>
+<tr><td>Speed (baud) <span class="small">(vitesse)</span></td><td>38400 (comme le menu 031)</td></tr>
+<tr><td>Audio input <span class="small">(entrée audio)</span></td><td><strong>USB Audio CODEC</strong></td></tr>
+<tr><td>CW sending <span class="small">(émission CW)</span></td><td><strong>radio keyer (CAT)</strong> : manipulateur du transceiver, conseillé pour sa cadence régulière</td></tr>
+<tr><td>Automatic CW mode <span class="small">(passage automatique en CW)</span></td><td>CW-L ou CW-U, selon l’habitude</td></tr>
+</table></div>
+<h2>⚙ › Operator (opérateur)</h2>
+<p>Saisir l’indicatif (<strong>My callsign</strong>), le prénom (<strong>My name</strong>), le <strong>QTH</strong> et le <strong>locator</strong>. Terminer par <strong>Save</strong> (enregistrer) en bas à droite.</p>
+<div class="box warn"><strong>Licence class : laisser « — not chosen — ».</strong> La surveillance de licence de CWKey ne connaît que les classes allemandes A, E et N, avec les bandes et puissances fixées par la réglementation allemande. Sans classe choisie, CWKey ne contrôle et ne bloque rien : c’est à l’opérateur de respecter les bandes, les segments et les puissances autorisés dans son pays.</div>
+<div class="box ok-box"><strong>Quand tout est correct :</strong> un <strong>● CAT</strong> vert figure sous « Link » dans l’en-tête et la grande fréquence suit immédiatement quand on tourne le bouton VFO.</div>
+<figure><img src="../handbuch-fr/img/kopf.png" alt="En-tête"><figcaption>En-tête avec fréquence, S-mètre, bande et liaison (l’image vient d’un transceiver simulé, d’où « TCI » au lieu de « CAT » ; la classe E n’est qu’un exemple)</figcaption></figure>
+<table class="fix">
+<tr><th>Ce qui ne marche pas</th><th>Que faire</th></tr>
+<tr><td>« Link » reste orange ou rouge</td><td>C’est le plus souvent un mauvais port : il faut le port <strong>Enhanced</strong>. La vitesse doit être celle du menu 031 (38400). Le transceiver est-il allumé ?</td></tr>
+<tr><td>« Accès refusé » (access denied)</td><td>Un autre programme occupe le port (WSJT-X, Log4OM, N1MM, logiciel de mémoires). Le fermer, ou relier tous les programmes par Hamlib rigctld, ou encore utiliser CWKey en mode « Audio only » (manuel, chapitre 4).</td></tr>
+<tr><td>Le numéro COM manque dans la liste</td><td>Éteindre et rallumer le transceiver ou rebrancher l’USB, puis rouvrir ⚙.</td></tr>
+</table>
+
+<h1><span class="n">5</span>Vérifier l’installation : « Check setup »</h1>
+<p>Le plus rapide est de laisser CWKey contrôler lui-même : ouvrir <strong>⚙ › Radio</strong> et, à la ligne <strong>« Check setup »</strong>, cliquer sur le bouton vert <strong>« Check … »</strong>. Le contrôle porte sur les réglages enregistrés ; il faut donc cliquer d’abord sur <strong>Save</strong>.</p>
+<figure class="narrow"><img src="../handbuch-fr/img/pruefen-ok.png" alt="Check setup"><figcaption>« All set » : tout est en ordre</figcaption></figure>
+<ul>
+<li>Chaque point a son voyant : <strong>vert</strong> = en ordre, <strong>jaune</strong> = remarque, <strong>rouge</strong> = à régler. La solution est indiquée dessous après « → ».</li>
+<li>CWKey contrôle le pilote (<em>Driver</em>), le port Enhanced (<em>CAT port</em>), la liaison (<em>Connection</em>), les menus CW MEMORY, 059 et 060 (lecture seule, rien n’est modifié), l’entrée audio (<em>Audio input</em>) et, pendant 3 secondes, le niveau de réception (<em>Receive level</em>).</li>
+<li>Corriger d’abord les points rouges, puis cliquer sur <strong>« Check again »</strong> (vérifier de nouveau). L’essai d’émission (étape 7) n’est possible que lorsqu’il n’y a plus de rouge.</li>
+</ul>
+<div class="box">En mode « Audio only », CWKey contrôle l’audio, le niveau et les données de fréquence de N1MM. Avec rigctld, il affiche les menus à titre de rappel, à vérifier sur le transceiver.</div>
+
+<h1><span class="n">6</span>Vérifier le son</h1>
+<p>La plupart des questions concernent le son. CWKey écoute le FT-991A par la carte son intégrée « USB Audio CODEC ». Pour savoir si le son arrive correctement :</p>
+<ol class="steps">
+<li>Sur le FT-991A, choisir une bande avec du trafic CW, le mode CW et un filtre de 500 Hz ou plus (3000 Hz pour le skimmer).</li>
+<li>La <strong>cascade</strong> (<em>Waterfall</em>) de CWKey doit montrer un léger <strong>bruit bleuté</strong> et les signaux CW sous forme de traits clairs orangés.</li>
+<li>En amenant un signal sur la ligne de pitch, du texte apparaît dans la fenêtre <strong>« Decoded »</strong>.</li>
+</ol>
+<figure><img src="../handbuch-fr/img/morse-balken.png" alt="Cascade"><figcaption>Cascade avec, dessous, les lettres reconnues et leurs signes Morse</figcaption></figure>
+<table class="fix">
+<tr><th>Ce que l’on voit</th><th>Cause et solution</th></tr>
+<tr><td>Cascade toute noire, rien ne bouge</td><td>
+<strong>1.</strong> Dans ⚙ › Radio, l’entrée audio doit être <strong>« USB Audio CODEC »</strong>, et non le micro du PC ou de la webcam.<br>
+<strong>2.</strong> Windows doit autoriser les programmes à utiliser le micro : <em>Paramètres › Confidentialité et sécurité › Microphone</em>, activer l’accès pour les applications de bureau.<br>
+<strong>3.</strong> L’entrée ne doit pas être coupée : <em>Panneau de configuration › Son › Enregistrement</em> › « Microphone – USB Audio CODEC » › Propriétés › Niveaux.</td></tr>
+<tr><td>Bruit très faible, signaux à peine visibles</td><td>Niveau trop bas : l’augmenter sous <em>Son › Enregistrement › USB Audio CODEC › Propriétés › Niveaux</em> (repère : au milieu). Sur le transceiver, augmenter RF GAIN (touche « RF » de la barre de commande) et couper ATT.</td></tr>
+<tr><td>Cascade uniformément claire ou rouge, texte plein d’erreurs</td><td>Niveau trop élevé ou saturation : baisser le niveau dans Windows, activer ATT dans la barre de commande ou réduire un peu RF GAIN.</td></tr>
+<tr><td>Des signaux, mais pas de texte</td><td>Le transceiver est-il en mode CW ? Le filtre n’est-il pas trop étroit ? Laisser « Pitch from the radio » activé sous ⚙ › Decoder : le décodeur cherche alors exactement là où le transceiver place le signal.</td></tr>
+<tr><td>Le son va et vient, craque</td><td>Un autre programme (Fldigi, WSJT-X…) utilise la même carte son en mode exclusif : <em>Son › Enregistrement › USB Audio CODEC › Propriétés › Statistiques avancées</em>, désactiver le contrôle exclusif par les applications.</td></tr>
+</table>
+
+<h1><span class="n">7</span>Essai d’émission</h1>
+<p>Pour finir, un court essai contrôle toute la chaîne : CAT, manipulateur, émetteur et mesures.</p>
+<div class="box warn"><strong>Avant d’émettre :</strong> brancher une antenne ou une charge fictive et choisir une <strong>fréquence libre</strong> dans un segment CW autorisé par sa propre licence. Écouter brièvement pour s’assurer que la fréquence est libre.</div>
+<p>Le plus simple est le bouton <strong>« Send test (5 W) »</strong> de la page « Check setup » : CWKey envoie « VVV DE &lt;votre indicatif&gt; » avec 5 W, mesure la puissance, le ROS (SWR) et l’ALC, vérifie que le décodeur relit l’essai, puis rétablit la puissance précédente. À la main :</p>
+<ol class="steps">
+<li>Régler la puissance sur <strong>5 à 10 W</strong> avec le curseur de la barre de commande.</li>
+<li>En bas, dans le champ « Text to send », taper <code>VVV</code> et appuyer sur <strong>Entrée</strong>.</li>
+<li>L’afficheur de fréquence devient rougeâtre et indique <strong>« ON AIR »</strong>, le S-mètre montre la puissance, avec SWR et ALC à côté. Le texte envoyé apparaît dans « Decoded » sur sa propre ligne, précédé de « › ».</li>
+<li><span class="k">Échap</span> (Esc) ou <strong>STOP</strong> interrompt l’émission à tout moment.</li>
+</ol>
+<div class="box ok-box"><strong>C’est réussi :</strong> si CAT est vert, si la cascade montre du bruit et si l’essai a été émis, tout est bien réglé. Il reste à saisir les carnets en ligne (QRZ.com, HRDLog) sous ⚙ › Log et à les tester avec « Check connection ».</div>
+<table class="fix">
+<tr><th>Ce qui ne marche pas</th><th>Que faire</th></tr>
+<tr><td>Rien n’est émis</td><td>Le menu <strong>021 CW MEMORY 5</strong> est-il sur <strong>TEXT</strong> ? Si la ligne sous la bande indique « sending blocked », une classe de licence allemande est choisie : la remettre sur « not chosen » sous ⚙ › Operator.</td></tr>
+<tr><td>« ON AIR », mais 0 W</td><td>Vérifier la puissance dans la barre de commande et l’antenne. Avec « audio tone (DATA) », vérifier les menus 070 à 072 et le mode DATA.</td></tr>
+<tr><td>SWR en rouge</td><td>L’antenne n’est pas adaptée à cette fréquence : lancer le coupleur intégré avec <strong>⚡ TUNE</strong> dans la barre de commande.</td></tr>
+<tr><td>Fréquence décalée de 600 à 700 Hz dans le carnet</td><td>Le menu 059 CW FREQ DISPLAY et le réglage « Menu 059 DIRECT FREQ » de CWKey ne concordent pas.</td></tr>
+</table>
+
+<h1><span class="n">8</span>Obtenir de l’aide</h1>
+<p>Si un problème persiste, écrire à DA6NEL (da6nel@darc.de, de préférence en anglais ou en allemand) ou ouvrir une « issue » sur GitHub, avec :</p>
+<ol>
+<li>le fichier <strong><code>cwkey-log.txt</code></strong>, accessible par ⚙ › System › « Open the log folder » ou dans <strong>Documents › CWKey</strong>. L’envoyer de préférence juste après le problème ;</li>
+<li>une <strong>capture d’écran</strong> du problème ;</li>
+<li>quelques lignes : version de CWKey (barre de titre), version de Windows, type de liaison, <strong>heure du problème</strong> et ce qui se passait à ce moment-là.</li>
+</ol>
+<div class="box warn"><strong>Ne pas envoyer</strong> le fichier <code>settings.json</code> : il contient des identifiants et mots de passe. Plus de détails au chapitre 17 du manuel.</div>
+<p class="small">Le manuel complet en français (<em>CWKey-FT991A-Manuel-FR.pdf</em>) se trouve à côté de ce guide sur <a href="https://github.com/da6nel/cwkey-ft991a/releases/latest">github.com/da6nel/cwkey-ft991a/releases/latest</a>. Site d’information (en allemand) : <a href="https://da6nel.darc.de/cwkey">da6nel.darc.de/cwkey</a>.</p>
+<p class="small">CWKey FT-991A Edition · Guide d’installation, version française · décembre 2026 · 73 de DA6NEL</p>
+</body>
+</html>

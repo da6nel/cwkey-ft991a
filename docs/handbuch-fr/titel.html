@@ -1,0 +1,61 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+@font-face{font-family:DM;src:url(../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Regular.ttf)}
+@font-face{font-family:DML;src:url(../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Light.ttf)}
+@font-face{font-family:DMB;src:url(../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Bold.ttf)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html{background:#0b1018;width:210mm;height:297mm;overflow:hidden}
+.clip{position:absolute;inset:0;overflow:hidden}
+body{margin:0;width:210mm;height:297mm;overflow:hidden;background:#0b1018;color:#e6edf3;font-family:Inter,'DejaVu Sans',sans-serif;position:relative}
+.glow{position:absolute;inset:0;background:radial-gradient(120mm 90mm at 85% 18%,rgba(31,111,235,.35),transparent 70%),radial-gradient(110mm 80mm at 0% 100%,rgba(63,185,80,.14),transparent 70%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:10mm 10mm}
+.wrap{position:absolute;inset:0;padding:20mm 18mm 16mm}
+.top{display:flex;justify-content:space-between;align-items:center;font-family:DM;font-size:9.5pt;letter-spacing:.25em;color:#8b949e}
+.top b{color:#79c0ff;font-weight:normal}
+.morse{margin-top:22mm;display:flex;gap:2.2mm;align-items:center}
+.morse i{display:block;height:2.2mm;border-radius:1.1mm;background:#2f81f7}
+.morse i.d{width:2.2mm}.morse i.l{width:7mm}.morse span{width:4mm}
+h1{font-family:DMB;font-size:64pt;line-height:.95;margin:7mm 0 0;letter-spacing:-.02em;color:#fff}
+.ed{font-family:DM;font-size:17pt;letter-spacing:.42em;color:#79c0ff;margin-top:4mm}
+.lcd{margin-top:13mm;display:inline-flex;align-items:baseline;gap:4mm;padding:5mm 7mm;border:1px solid #b8741a;border-radius:5mm;background:radial-gradient(ellipse at 45% 40%,#ffc061 0%,#f5a23a 55%,#d9821f 100%);box-shadow:0 0 14mm rgba(245,162,58,.35),inset 0 0 6mm rgba(120,60,0,.35)}
+.lcd .lab{font-family:DM;font-size:8pt;letter-spacing:.3em;color:#7a4a10;writing-mode:vertical-rl;transform:rotate(180deg);align-self:center}
+.lcd .num{position:relative;font-family:DML;font-size:42pt;letter-spacing:.02em}
+.lcd .num .g{color:rgba(90,45,0,.13)}
+.lcd .num .v{position:absolute;left:0;top:0;color:#1d1206}
+.lcd .hz{font-family:DM;font-size:13pt;color:#7a4a10}
+.shot{position:absolute;right:-14mm;top:156mm;width:158mm;border-radius:4mm;border:1px solid #2b3646;box-shadow:0 12mm 30mm rgba(0,0,0,.6),0 0 0 1mm rgba(47,129,247,.12);box-sizing:border-box}
+.chips{position:absolute;left:18mm;top:131mm;display:grid;grid-template-columns:auto auto;gap:2.5mm 3mm;justify-content:start}
+.chip{font-family:DM;font-size:9pt;padding:2.4mm 3.5mm;border-radius:2.5mm;background:rgba(22,27,34,.9);border:1px solid #2b3646;color:#c9d1d9}
+.chip b{color:#3fb950;font-weight:normal}
+.chip.blue b{color:#79c0ff}.chip.yel b{color:#e3b341}
+.foot{position:absolute;left:18mm;right:18mm;bottom:14mm;display:flex;justify-content:space-between;align-items:flex-end}
+.call{font-family:DMB;font-size:26pt;letter-spacing:.04em}
+.who{font-size:8.5pt;color:#8b949e;line-height:1.55;margin-top:1.5mm}
+.qr{display:flex;gap:3.5mm;align-items:center;text-align:right;font-size:8pt;color:#8b949e;line-height:1.5}
+.qr img{width:23mm;border-radius:2mm}
+.qr b{font-family:DM;color:#e6edf3;font-weight:normal;font-size:9pt;letter-spacing:.08em}
+.ver{position:absolute;right:18mm;top:41mm;font-family:DM;font-size:9pt;color:#0b1018;background:#3fb950;padding:1.6mm 3.5mm;border-radius:2mm;letter-spacing:.1em}
+.top{font-family:Inter,sans-serif;font-size:9pt}.chip{font-family:Inter,sans-serif}
+.flag{font-family:Inter,sans-serif;font-weight:700;font-size:10pt;letter-spacing:.12em;color:#fff;background:#1f6feb;padding:1.6mm 3.5mm;border-radius:2mm;position:absolute;right:18mm;top:50mm}
+</style></head><body>
+<div class="glow"></div><div class="grid"></div>
+<div class="wrap">
+ <div class="top"><span>MANUEL · <b>FRANÇAIS</b></span><span>CW · DÉCODEUR · SKIMMER · MANIPULATEUR</span></div>
+ <div class="ver">VERSION 0.9.11</div>
+ <div class="flag">VERSION FRANÇAISE</div>
+ <div class="morse"><i class="l"></i><i class="d"></i><i class="l"></i><i class="d"></i><span></span><i class="d"></i><i class="l"></i><i class="l"></i><span></span><i class="l"></i><i class="d"></i><i class="l"></i><span></span><i class="d"></i><span></span><i class="l"></i><i class="d"></i><i class="l"></i><i class="l"></i></div>
+ <h1>CWKey</h1>
+ <div class="ed">FT-991A EDITION</div>
+ <div class="lcd"><span class="lab">VFO A</span><span class="num"><span class="g">888.888.888</span><span class="v">&nbsp;&nbsp;3.540.000</span></span><span class="hz">Hz</span></div>
+</div>
+<div class="clip"><img class="shot" src="img/titelbild.png"></div>
+<div class="chips">
+ <div class="chip"><b>●</b> Yaesu FT-991A · CAT / rigctld</div>
+ <div class="chip blue"><b>◆</b> Interface en anglais</div>
+ <div class="chip yel"><b>⚡</b> Barre de commande avec TUNE</div>
+ <div class="chip"><b>✓</b> QRZ · HRDLog</div>
+</div>
+<div class="foot">
+ <div><div class="call">DA6NEL</div><div class="who">Daniel Gappel · DOK S55 · JO60PU · da6nel.darc.de<br>github.com/da6nel/cwkey-ft991a<br>D’après CWKey d’Ivan IZ0JNY avec IC8TEM · GNU GPL 3.0</div></div>
+</div>
+</body></html>

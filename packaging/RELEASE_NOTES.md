@@ -20,6 +20,10 @@
 | CWKey-macOS-AppleSilicon.zip / -Intel.zip | macOS |
 | **CWKey-FT991A-Einrichtung.pdf** | Installationsanleitung Schritt für Schritt (Deutsch) |
 | **CWKey-FT991A-Handbuch.pdf** | Handbuch (Deutsch) |
+| 🇫🇷 **CWKey-FT991A-Guide-Installation-FR.pdf** | **Französische Fassung** der Einrichtungsanleitung · *Guide d’installation en français* |
+| 🇫🇷 **CWKey-FT991A-Manuel-FR.pdf** | **Französische Fassung** des Handbuchs · *Manuel en français* |
+
+🇫🇷 *Version française : textes en français, images de l’interface anglaise. Le programme lui-même est en allemand, anglais ou italien ; choisir « English » à l’installation.*
 
 ### 🚀 In fünf Minuten startklar
 1. Yaesu-Treiber **„FT-991A USB Driver (Virtual COM Port Driver)“** installieren – **vor** dem ersten Anstecken.
