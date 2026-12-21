@@ -76,31 +76,31 @@ public static class Design
             CheckItem It(string t, Light l, string d, string f = "", double db = double.NaN) => new() { Title = t, State = l, Detail = d, Fix = f, LevelDb = db };
             var setup = new List<CheckItem>
             {
-                It("Treiber (Silicon Labs CP2105)", Light.Ok, "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6"),
-                It("CAT-Schnittstelle", Light.Ok, "COM5 ist der Enhanced COM Port – richtig"),
-                It("Verbindung zum FT-991A", Light.Ok, "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW"),
-                good ? It("Menü 021 CW MEMORY 5", Light.Ok, "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben")
-                     : It("Menü 021 CW MEMORY 5", Light.Bad, "MESSAGE – so wird nicht gesendet", "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“."),
-                It("Menü 059 CW FREQ DISPLAY", Light.Ok, "PITCH OFFSET – passt zur Einstellung in CWKey"),
-                good ? It("Menü 060 PC KEYING", Light.Ok, "OFF – richtig für „Keyer des Geräts“")
-                     : It("Menü 060 PC KEYING", Light.Warn, "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten", "Am FT-991A: MENU › 060 PC KEYING › OFF."),
-                It("Audio-Eingang", Light.Ok, "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt"),
-                good ? It("Empfangspegel (3 s gemessen)", Light.Ok, "−38 dBFS Rauschen, Spitzen −21 dBFS – gut", "", -38)
-                     : It("Empfangspegel (3 s gemessen)", Light.Warn, "−71 dBFS – sehr leise, der Decoder hört kaum etwas", "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus.", -71),
+                It((English ? "Driver (Silicon Labs CP2105)" : "Treiber (Silicon Labs CP2105)"), Light.Ok, (English ? "Found: Enhanced = COM5, Standard = COM6" : "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6")),
+                It((English ? "CAT port" : "CAT-Schnittstelle"), Light.Ok, (English ? "COM5 is the Enhanced COM Port – correct" : "COM5 ist der Enhanced COM Port – richtig")),
+                It((English ? "Connection to the FT-991A" : "Verbindung zum FT-991A"), Light.Ok, (English ? "Radio answers: FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW")),
+                good ? It((English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Ok, (English ? "TEXT – CWKey can write the text into memory 5" : "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben"))
+                     : It((English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Bad, (English ? "MESSAGE (value 1) – nothing gets sent like this" : "MESSAGE – so wird nicht gesendet"), (English ? "On the radio: MENU › 021 › TEXT, then \"Check again\"." : "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“.")),
+                It((English ? "Menu 059 CW FREQ DISPLAY" : "Menü 059 CW FREQ DISPLAY"), Light.Ok, (English ? "PITCH OFFSET – matches CWKey" : "PITCH OFFSET – passt zur Einstellung in CWKey")),
+                good ? It((English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Ok, (English ? "OFF – correct" : "OFF – richtig für „Keyer des Geräts“"))
+                     : It((English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Warn, (English ? "DTR – only needed for DTR/RTS keying; an open line can key by mistake" : "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten"), (English ? "On the radio: MENU › 060 PC KEYING › OFF." : "Am FT-991A: MENU › 060 PC KEYING › OFF.")),
+                It((English ? "Audio input" : "Audio-Eingang"), Light.Ok, (English ? "Open: \"Microphone (USB Audio CODEC)\"" : "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt")),
+                good ? It((English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Ok, (English ? "−38 dBFS, peaks −21 dBFS – good" : "−38 dBFS Rauschen, Spitzen −21 dBFS – gut"), "", -38)
+                     : It((English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Warn, (English ? "−71 dBFS – very quiet, the decoder hears little" : "−71 dBFS – sehr leise, der Decoder hört kaum etwas"), (English ? "Windows › Sound › Recording › \"USB Audio CODEC\" › Properties › Levels higher; on the radio RF GAIN up and ATT off." : "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus."), -71),
             };
             var probe = good ? new List<CheckItem>
             {
-                It("Gesendet", Light.Ok, "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz"),
-                It("Ausgangsleistung", Light.Ok, "4,9 W gemessen"),
-                It("SWR", Light.Ok, "1,3 – Antenne passt"),
-                It("ALC", Light.Ok, "ruhig – kein Übersteuern"),
-                It("Mitgelesen", Light.Ok, "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt"),
+                It((English ? "Sent" : "Gesendet"), Light.Ok, (English ? "\"VVV DE DA6NEL\" at 5 W on 3.540,000 kHz" : "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz")),
+                It((English ? "Output power" : "Ausgangsleistung"), Light.Ok, (English ? "4,9 W measured" : "4,9 W gemessen")),
+                It("SWR", Light.Ok, (English ? "1,3 – antenna is fine" : "1,3 – Antenne passt")),
+                It("ALC", Light.Ok, (English ? "quiet – no overdrive" : "ruhig – kein Übersteuern")),
+                It((English ? "Read by the decoder" : "Mitgelesen"), Light.Ok, (English ? "The decoder read \"VVV DE DA6NEL\" in the sidetone" : "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt")),
             } : new List<CheckItem>
             {
-                It("Probe senden", Light.Skip, "Erst möglich, wenn Menü 021 auf TEXT steht"),
+                It((English ? "Test" : "Probe senden"), Light.Skip, (English ? "possible once the red items are fixed" : "Erst möglich, wenn Menü 021 auf TEXT steht")),
             };
-            v.SetProbeInfo("Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer.");
-            if (good) v.SetProbeNote("Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt).");
+            v.SetProbeInfo((English ? "Sends \"VVV DE DA6NEL\" at 5 W on the current frequency (3.540,000 kHz). First: antenna or dummy load connected, and listen whether the frequency is free. The licence guard applies as always." : "Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer."));
+            if (good) v.SetProbeNote((English ? "Power set back to 100 W. The result is also in the log (cwkey-log.txt)." : "Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt)."));
             else v.ProbeButton.IsEnabled = false;
             v.Show(setup, probe);
             Save(vw, dir, good ? "pruefen-ok" : "pruefen-fehler");
@@ -134,8 +134,8 @@ public static class Design
         var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Ui.B(Ui.Bg), Padding = new Thickness(8), Child = bar } };
         bw.Show();
         bar.Start("OK2IT", "80 m · CW · 18:52 UTC");
-        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, "hochgeladen")));
-        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, "hochgeladen")));
+        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
+        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
         bar.Finish();
         Save(bw, dir, "infobar-ok");
         bar.Start("VK2BJ", "80 m · CW · 19:05 UTC");

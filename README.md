@@ -139,7 +139,9 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 4. In CWKey **⚙ › Funkgerät** und **⚙ › Operator** ausfüllen und speichern.
 5. **⚙ › Funkgerät › „Einrichtung prüfen“** – alles grün? Dann viel Spaß beim ersten QSO!
 
-Die **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** führt Schritt für Schritt durch alles, mit Schnellstart-Seite zum Abhaken und Hilfe bei Ton-Problemen. Das **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** erklärt jede Funktion. Beide gibt es derzeit auf Deutsch.
+Die **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** führt Schritt für Schritt durch alles, mit Schnellstart-Seite zum Abhaken und Hilfe bei Ton-Problemen. Das **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** erklärt jede Funktion. Beide gibt es auf Deutsch und als **französische Fassung** (französischer Text, Bilder der englischen Oberfläche):
+
+🇫🇷 **[Guide d’installation (PDF)](docs/CWKey-FT991A-Guide-Installation-FR.pdf)** · **[Manuel en français (PDF)](docs/CWKey-FT991A-Manuel-FR.pdf)**
 
 Ein Update wird einfach über die alte Version installiert – Einstellungen, Makros und Logbücher bleiben erhalten. CWKey meldet neue Versionen selbst.
 
