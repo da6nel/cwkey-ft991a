@@ -134,8 +134,8 @@ public static class Design
         var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Ui.B(Ui.Bg), Padding = new Thickness(8), Child = bar } };
         bw.Show();
         bar.Start("OK2IT", "80 m · CW · 18:52 UTC");
-        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, "hochgeladen")));
-        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, "hochgeladen")));
+        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
+        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
         bar.Finish();
         Save(bw, dir, "infobar-ok");
         bar.Start("VK2BJ", "80 m · CW · 19:05 UTC");
