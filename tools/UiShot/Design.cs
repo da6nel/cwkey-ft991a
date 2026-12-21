@@ -173,6 +173,27 @@ public static class Design
             recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ HRD ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
+        // 0.9.11: Aktion WWA – Alarmleiste und Stationsfenster (Beispielspots)
+        try
+        {
+            s.AwardPreview = true; s.AwardRbn = false;
+            var spot = typeof(MainWindow).GetMethod("AwardSpot", bf)!;
+            var now = DateTime.UtcNow;
+            spot.Invoke(w, new object[] { "DA0WWA", 3528500L, now.AddSeconds(-20), "CW 18 dB 24 WPM CQ", "RBN" });
+            spot.Invoke(w, new object[] { "GB2WWA", 14032100L, now.AddMinutes(-4), "CW 9 dB 26 WPM CQ", "RBN" });
+            spot.Invoke(w, new object[] { "SN3WWA", 3541000L, now.AddMinutes(-2), "", "Cluster" });
+            spot.Invoke(w, new object[] { "II9WWA", 7012000L, now.AddMinutes(-7), "CW 14 dB 28 WPM CQ", "RBN" });
+            typeof(MainWindow).GetMethod("AwardTick", bf)!.Invoke(w, null);
+            Run(0.5);
+            Save(w, dir, "wwa-leiste");
+            typeof(MainWindow).GetMethod("OpenAwardWindow", bf)!.Invoke(w, null);
+            Run(0.8);
+            var aw = (Window)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w)!;
+            Save(aw, dir, "wwa-fenster");
+            aw.Close();
+            s.AwardPreview = false;
+        }
+        catch (Exception ex) { Console.WriteLine("  wwa: " + ex); }
         // 0.9.11: „Schon gearbeitet“ als roter Balken
         try
         {
