@@ -32,7 +32,12 @@ public static class Design
     private static void Save(Window w, string dir, string name)
     {
         Run(0.5);
-        w.CaptureRenderedFrame()?.Save(Path.Combine(dir, name + ".png"));
+        // Bild festhalten, bis es geschrieben ist: sonst räumt der Garbage Collector die Pixel mitten im PNG-Schreiben ab (Absturz in Skia)
+        using (var frame = w.CaptureRenderedFrame())
+        {
+            frame?.Save(Path.Combine(dir, name + ".png"));
+            GC.KeepAlive(frame);
+        }
         Console.WriteLine("  " + name);
     }
 
