@@ -97,11 +97,11 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_awardAlertBox, Lang.T("Clic: QSY e nominativo", "Click: QSY and callsign", "Klick: Frequenz einstellen und Rufzeichen übernehmen"));
             _awardAlertBox.PointerPressed += (_, e) => { if (e.GetCurrentPoint(_awardAlertBox).Properties.IsLeftButtonPressed && _awardShown != null) AwardGo(_awardShown.Call, _awardShown.Hz); };
             _awardInfo = new TextBlock { FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
-            // gleiche Farbe wie das Aktionsschild links: hier sind Liste und Einstellungen
+            // im Stil der übrigen Knöpfe (Leuchtstrich oben, DA6NEL Mono), Schrift in Aktionsfarbe: hier sind Liste und Einstellungen
             var listBtn = new Button
             {
-                Content = Lang.T("Lista ›", "List ›", "Liste ›"), Padding = new Thickness(12, 2), FontSize = 12, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center,
-                Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent),
+                Content = Lang.T("Lista ›", "List ›", "Liste ›"), Padding = new Thickness(10, 8, 10, 3), FontSize = 11, FontFamily = Ui.DaMono,
+                Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center, Classes = { "led" },
             };
             ToolTip.SetTip(listBtn, Lang.T("Stazioni, punti, impostazioni e lista dei nominativi", "Stations, points, settings and callsign list", "Stationen, Punkte, Einstellungen und Rufzeichenliste"));
             listBtn.Click += (_, _) => OpenAwardWindow();

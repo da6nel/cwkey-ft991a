@@ -11,7 +11,7 @@ Für den **World Wide Award** (01.–31.01.2027, CW 10 Punkte, jede Station einm
 - **Punkte vorläufig** aus dem eigenen Log mit Fortschritt Bronze 500 / Silber 2000 / Gold 4000. Gewertet wird nur, was auf hamaward.cloud unter dem eigenen Rufzeichen erscheint – Knopf „hamaward.cloud öffnen“.
 - **Einstellungen und Liste** (Reiter im Fenster): Aktion an/aus, RBN an/aus, Zeitraum, Rufzeichenliste bearbeitbar (eine Station je Zeile, alle 96 Stationsrufzeichen der Teamseite einzeln), „Liste einfügen …“ übernimmt neue Rufzeichen aus dem kopierten Text der Teamseite. Gespeichert in **Dokumente › CWKey › Aktionen › WWA-2027-01.json** (weitergebbar, auch für das RTTY-Projekt).
 - **Weitere Aktionen:** Im Reiter „Einstellungen und Liste“ lässt sich eine Aktion wählen oder mit **„Neue Aktion (Kopie) …“** eine neue anlegen (z. B. WWA im Juni: Liste und Regeln werden übernommen, Name und Zeitraum anpassen). Beim Start wählt CWKey selbst die laufende Aktion bzw. die, die in den nächsten 14 Tagen beginnt.
-- Der Knopf **„Liste ›“** in der Leiste hat jetzt dieselbe Farbe wie das Aktionsschild.
+- Der Knopf **„Liste ›“** in der Leiste im Stil der übrigen Knöpfe (DA6NEL Mono, Leuchtstrich oben), Schrift in Aktionsfarbe.
 - **Zum Ausprobieren schon jetzt:** Haken „Schon vor dem Beginn ausprobieren“ – dann alarmiert CWKey sofort; Punkte zählen erst ab 1.1. Zum Testen kann man auch ein beliebiges aktives Rufzeichen in die Liste schreiben.
 
 ### Neu: Einrichtung prüfen
@@ -28,6 +28,7 @@ In **„Nur Audio“** heißt der Knopf **„Mithören prüfen (30 s)“**: In d
 Alle Ergebnisse und die rohen Antworten des Geräts stehen zusätzlich im Protokoll **Dokumente › CWKey › cwkey-log.txt** – bitte nach dem Test mitschicken.
 
 ### Weitere Änderungen
+- **Pitch-Marken** links und rechts im Wasserfall länger: dort sitzt das Signal genau richtig.
 - **„Schon gearbeitet“** im QSO-Assistenten jetzt als roter Balken über die ganze Breite mit ⚠ und weißer Schrift.
 - **„Rufzeichen erkannt – übernehmen“** schlägt keine Wörter aus der eigenen Sendung mehr vor (z. B. FT991A, G5RV aus der Stationsbeschreibung).
 
