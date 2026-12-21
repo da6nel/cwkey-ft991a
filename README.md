@@ -104,9 +104,13 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 
 ![Geräteleiste](docs/vorschau/geraeteleiste.png)
 
-**Frequenzanzeige und S-Meter** im eigenen Stil (Nacht-Glas, Bernstein-LCD, Bernstein-VFD, Hell-LCD; Standard, Zeiger, LCD):
+**Display wie am Funkgerät:** OFFLINE, CONNECTING, Empfang und Senden auf einen Blick, mit Schnittstelle, Abstimmschritt, Leistung, SWR und Sendezeit. Vier Stile zur Wahl: Nacht-Glas, Bernstein-LCD, Bernstein-VFD und Hell-LCD.
 
-![Frequenzanzeige](docs/vorschau/frequenzanzeige.png)
+![Zustände des Displays](docs/vorschau/display-zustand.png)
+![Stile des Displays](docs/vorschau/frequenzanzeige.png)
+
+**S-Meter** im eigenen Stil (Standard, Zeiger, LCD):
+
 ![S-Meter](docs/vorschau/s-meter.png)
 
 **Senden** mit ON AIR, Leistung, SWR und ALC · **CQ-Automatik** · eigene Sendung in eigener Zeile:

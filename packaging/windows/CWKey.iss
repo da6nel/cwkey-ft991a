@@ -49,9 +49,12 @@ de.LaunchApp=CWKey starten
 it.DesktopIcon=Icona sul desktop
 en.DesktopIcon=Desktop icon
 de.DesktopIcon=Desktop-Symbol
-it.Manual=Manuale di CWKey
-en.Manual=CWKey manual
-de.Manual=CWKey-Handbuch (englisch)
+it.Manual=Manuale di CWKey (tedesco)
+en.Manual=CWKey manual (German)
+de.Manual=CWKey-Handbuch
+it.Setup=Guida alla configurazione di CWKey (tedesco)
+en.Setup=CWKey setup guide (German)
+de.Setup=CWKey-Einrichtungsanleitung
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
@@ -60,8 +63,8 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 Source: "{#SrcDir}\CWKey.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\docs\CWKey-Manuale.pdf"; DestDir: "{app}"; Languages: it; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\..\docs\CWKey-Manual.pdf"; DestDir: "{app}"; Languages: en de; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\..\docs\CWKey-FT991A-Handbuch.pdf"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\docs\CWKey-FT991A-Einrichtung.pdf"; DestDir: "{app}"; Flags: ignoreversion
 
 [INI]
 ; lingua scelta nell'installer: CWKey la usa finché non se ne sceglie un'altra in ⚙
@@ -69,14 +72,20 @@ Filename: "{app}\language.ini"; Section: "CWKey"; Key: "language"; String: "{lan
 
 [Icons]
 Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manuale.pdf"; Languages: it
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-Manual.pdf"; Languages: en de
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-FT991A-Handbuch.pdf"
+Name: "{autoprograms}\{cm:Setup}"; Filename: "{app}\CWKey-FT991A-Einrichtung.pdf"
 Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\CWKey.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
 [InstallDelete]
+; altes Original-Handbuch und seine Verknüpfungen früherer Versionen
+Type: files; Name: "{app}\CWKey-Manuale.pdf"
+Type: files; Name: "{app}\CWKey-Manual.pdf"
+Type: files; Name: "{autoprograms}\CWKey-Handbuch (englisch).lnk"
+Type: files; Name: "{autoprograms}\Manuale di CWKey.lnk"
+Type: files; Name: "{autoprograms}\CWKey manual.lnk"
 ; SunKey (vecchio nome): eseguibile e collegamenti non servono più
 Type: files; Name: "{autopf}\SunKey\SunKey.exe"
 Type: files; Name: "{autopf}\SunKey\language.ini"

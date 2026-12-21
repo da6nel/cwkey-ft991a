@@ -18,12 +18,25 @@ jobs:
           dotnet-version: 8.0.x
       - name: Schriften für die Bildschirmfotos
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core fonts-noto-color-emoji > /dev/null
-      - run: dotnet run -c Release --project tools/UiShot -- design shots
-        timeout-minutes: 10
-      - name: Dieselben Bilder auf Englisch (für das englische Handbuch)
-        run: dotnet run -c Release --project tools/UiShot -- design shots/en
+      - name: Bilder erzeugen
         env:
-          UISHOT_LANG: en
+          DOTNET_DbgEnableMiniDump: 1
+          DOTNET_DbgMiniDumpType: 1
+          DOTNET_EnableCrashReport: 1
+          DOTNET_DbgMiniDumpName: /tmp/crash.dmp
+        run: dotnet run -c Release --project tools/UiShot -- design shots
+      - name: Absturzbericht
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import json,glob
+          for f in glob.glob('/tmp/*crashreport.json'):
+              d=json.load(open(f))['payload']
+              for t in d['threads']:
+                  if t.get('crashed')=='true' or any('HfSunSdr' in (x.get('method_name') or '') for x in t.get('stack_frames',[])):
+                      print('--- Thread',t.get('native_thread_id'),'crashed' if t.get('crashed')=='true' else '')
+                      for x in t.get('stack_frames',[])[:22]: print('  ',x.get('method_name') or x.get('unmanaged_name') or (x.get('native_module'),x.get('native_address')))
+          PY
         timeout-minutes: 10
       - uses: actions/upload-artifact@v4
         if: always()

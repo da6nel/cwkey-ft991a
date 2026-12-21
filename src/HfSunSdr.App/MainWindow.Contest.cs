@@ -246,19 +246,5 @@ namespace HfSunSdr.App
             if (c.Length < 3) return;
             CreditsWindow.Open(this, "https://www.qrz.com/db/" + Uri.EscapeDataString(c));
         }
-
-        // ================================================================ ruhiges Pulsieren beim Senden
-
-        private DateTime _pulseStart;
-
-        /// <summary>Frequenzfeld beim Senden: ruhig von Schwarz bis etwa 65 % Rot und zurück (Periode 2,4 s).</summary>
-        private void Pulse()
-        {
-            if (!_txShown) return;
-            double t = (DateTime.UtcNow - _pulseStart).TotalSeconds;
-            double k = 0.5 - 0.5 * Math.Cos(t * 2 * Math.PI / 2.4);   // 0 … 1
-            _pulseBrush.Color = Color.FromRgb((byte)Math.Round(166 * k), 0, 0);   // Spitze rgb(166, 0, 0) = 65 % Rot
-        }
-        private readonly SolidColorBrush _pulseBrush = new(Colors.Black);
     }
 }
