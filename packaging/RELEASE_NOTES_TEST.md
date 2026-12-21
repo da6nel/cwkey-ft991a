@@ -9,7 +9,9 @@ Für den **World Wide Award** (01.–31.01.2027, CW 10 Punkte, jede Station einm
 - **Fenster „Liste ›“:** alle gemeldeten Stationen als Tabelle – grün = heute auf diesem Band noch offen, grau = heute schon gearbeitet (Dupe), dunkel = für die eigene Zeugnisklasse nicht erlaubt. Spalte „Heute gearbeitet“ zeigt je Band ✓. Doppelklick = QSY und Rufzeichen.
 - **Quellen:** Reverse Beacon Network (CW-Skimmer weltweit, Login mit eigenem Rufzeichen), der eigene DX-Cluster und der eigene Decoder („gehört“). Nur CW, nur 80/40/20/15/10 m.
 - **Punkte vorläufig** aus dem eigenen Log mit Fortschritt Bronze 500 / Silber 2000 / Gold 4000. Gewertet wird nur, was auf hamaward.cloud unter dem eigenen Rufzeichen erscheint – Knopf „hamaward.cloud öffnen“.
-- **Einstellungen und Liste** (Reiter im Fenster): Aktion an/aus, RBN an/aus, Zeitraum, Rufzeichenliste bearbeitbar (eine Station je Zeile, Platzhalter `SN?WWA`), „Liste einfügen …“ übernimmt neue Rufzeichen aus dem kopierten Text der Teamseite. Gespeichert in **Dokumente › CWKey › Aktionen › WWA-2027-01.json** (weitergebbar, auch für das RTTY-Projekt).
+- **Einstellungen und Liste** (Reiter im Fenster): Aktion an/aus, RBN an/aus, Zeitraum, Rufzeichenliste bearbeitbar (eine Station je Zeile, alle 96 Stationsrufzeichen der Teamseite einzeln), „Liste einfügen …“ übernimmt neue Rufzeichen aus dem kopierten Text der Teamseite. Gespeichert in **Dokumente › CWKey › Aktionen › WWA-2027-01.json** (weitergebbar, auch für das RTTY-Projekt).
+- **Weitere Aktionen:** Im Reiter „Einstellungen und Liste“ lässt sich eine Aktion wählen oder mit **„Neue Aktion (Kopie) …“** eine neue anlegen (z. B. WWA im Juni: Liste und Regeln werden übernommen, Name und Zeitraum anpassen). Beim Start wählt CWKey selbst die laufende Aktion bzw. die, die in den nächsten 14 Tagen beginnt.
+- Der Knopf **„Liste ›“** in der Leiste hat jetzt dieselbe Farbe wie das Aktionsschild.
 - **Zum Ausprobieren schon jetzt:** Haken „Schon vor dem Beginn ausprobieren“ – dann alarmiert CWKey sofort; Punkte zählen erst ab 1.1. Zum Testen kann man auch ein beliebiges aktives Rufzeichen in die Liste schreiben.
 
 ### Neu: Einrichtung prüfen

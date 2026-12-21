@@ -190,6 +190,9 @@ public static class Design
             Run(0.8);
             var aw = (Window)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w)!;
             Save(aw, dir, "wwa-fenster");
+            ((AwardWindow)aw).ShowSettings();
+            Run(0.6);
+            Save(aw, dir, "wwa-einstellungen");
             aw.Close();
             s.AwardPreview = false;
         }

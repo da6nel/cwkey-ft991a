@@ -37,13 +37,58 @@ namespace HfSunSdr.App
         private AwardWindow? _awardWin;
         private static readonly TimeSpan AwardMaxAge = TimeSpan.FromMinutes(15);
 
-        private static string AwardPath => System.IO.Path.Combine(Engine.LogFolder, "Aktionen", "WWA-2027-01.json");
+        private static string AwardDir => System.IO.Path.Combine(Engine.LogFolder, "Aktionen");
+        private string _awardFile = "WWA-2027-01.json";
+        private string AwardPath => System.IO.Path.Combine(AwardDir, _awardFile);
+
+        /// <summary>Alle Aktionen im Ordner (Dateiname, Aktion).</summary>
+        private static List<(string file, AwardAction a)> AwardAll()
+        {
+            var list = new List<(string, AwardAction)>();
+            try
+            {
+                if (System.IO.Directory.Exists(AwardDir))
+                    foreach (var f in System.IO.Directory.GetFiles(AwardDir, "*.json").OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                        list.Add((System.IO.Path.GetFileName(f), AwardAction.Load(f)));
+            }
+            catch { }
+            return list;
+        }
+
+        /// <summary>
+        /// Aktion wählen: die gerade laufende, sonst die nächste innerhalb von 14 Tagen, sonst die zuletzt gewählte.
+        /// So ist im Januar automatisch WWA 01 aktiv und im Juni die Juni-Aktion.
+        /// </summary>
+        private void AwardLoadAuto()
+        {
+            var all = AwardAll();
+            if (all.Count == 0)
+            {
+                var d = AwardAction.WwaJan2027();
+                try { d.Save(System.IO.Path.Combine(AwardDir, "WWA-2027-01.json")); } catch { }
+                all.Add(("WWA-2027-01.json", d));
+            }
+            var now = DateTime.UtcNow;
+            var pick = all.FirstOrDefault(x => x.a.IsRunning(now));
+            if (pick.a == null) pick = all.Where(x => x.a.FromUtc > now && x.a.FromUtc <= now.AddDays(14)).OrderBy(x => x.a.FromUtc).FirstOrDefault();
+            if (pick.a == null) pick = all.FirstOrDefault(x => string.Equals(x.file, _s.AwardFile, StringComparison.OrdinalIgnoreCase));
+            if (pick.a == null) pick = all[0];
+            AwardSelect(pick.file, pick.a);
+        }
+
+        private void AwardSelect(string file, AwardAction a)
+        {
+            _awardFile = file;
+            _award = a;
+            _awardSeen.Clear();
+            // alte Liste (Platzhalter) gleich in der neuen Form speichern
+            try { if (a.Format >= 1) a.Save(AwardPath); } catch { }
+        }
 
         /// <summary>Alarmleiste bauen und die Aktion laden (einmal beim Start).</summary>
         private Control BuildAwardBar()
         {
-            _award = AwardAction.Load(AwardPath);
-            if (!System.IO.File.Exists(AwardPath)) { try { _award.Save(AwardPath); } catch { } }
+            AwardLoadAuto();
 
             _awardName = new TextBlock { FontSize = 11, FontFamily = Ui.DaMono, LetterSpacing = 1, Foreground = Ui.B(Ui.OnAccent), FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center };
             var nameBox = new Border { Child = _awardName, Background = Ui.B(Ui.Accent), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 2), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
@@ -52,7 +97,13 @@ namespace HfSunSdr.App
             ToolTip.SetTip(_awardAlertBox, Lang.T("Clic: QSY e nominativo", "Click: QSY and callsign", "Klick: Frequenz einstellen und Rufzeichen übernehmen"));
             _awardAlertBox.PointerPressed += (_, e) => { if (e.GetCurrentPoint(_awardAlertBox).Properties.IsLeftButtonPressed && _awardShown != null) AwardGo(_awardShown.Call, _awardShown.Hz); };
             _awardInfo = new TextBlock { FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
-            var listBtn = new Button { Content = Lang.T("Lista ›", "List ›", "Liste ›"), Padding = new Thickness(10, 2), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            // gleiche Farbe wie das Aktionsschild links: hier sind Liste und Einstellungen
+            var listBtn = new Button
+            {
+                Content = Lang.T("Lista ›", "List ›", "Liste ›"), Padding = new Thickness(12, 2), FontSize = 12, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center,
+                Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent),
+            };
+            ToolTip.SetTip(listBtn, Lang.T("Stazioni, punti, impostazioni e lista dei nominativi", "Stations, points, settings and callsign list", "Stationen, Punkte, Einstellungen und Rufzeichenliste"));
             listBtn.Click += (_, _) => OpenAwardWindow();
             var right = new StackPanel { Orientation = Orientation.Horizontal };
             right.Children.Add(_awardInfo); right.Children.Add(listBtn);
@@ -247,11 +298,40 @@ namespace HfSunSdr.App
             catch (Exception ex) { Engine.LogToFile("Aktion QSY: " + ex.Message); }
         }
 
+        private void ReopenAwardWindow(bool settingsTab)
+        {
+            var old = _awardWin;
+            _awardWin = null;
+            old?.Close();
+            OpenAwardWindow();
+            if (settingsTab) _awardWin?.ShowSettings();
+        }
+
         private void OpenAwardWindow()
         {
             if (_awardWin != null) { _awardWin.Activate(); return; }
-            var w = new AwardWindow(_award, _s);
+            var w = new AwardWindow(_award, _s, AwardAll().Select(x => (x.file, x.a.Name)).ToList(), _awardFile);
             w.RowChosen += r => AwardGo(r.Call, r.Hz);
+            w.ActionChosen += file =>
+            {
+                var a = AwardAction.Load(System.IO.Path.Combine(AwardDir, file));
+                _s.AwardFile = file; _dirty = true;
+                AwardSelect(file, a);
+                ReopenAwardWindow(false);
+            };
+            w.NewAction += () =>
+            {
+                // Kopie der aktuellen Aktion als Vorlage (z. B. WWA im Juni): gleiche Liste und Regeln, Name und Zeitraum anpassen
+                string json = System.Text.Json.JsonSerializer.Serialize(_award);
+                var a = System.Text.Json.JsonSerializer.Deserialize<AwardAction>(json) ?? new AwardAction();
+                a.Name = Lang.T("Nuova azione", "New action", "Neue Aktion");
+                a.Format = 1;
+                string file = "Aktion-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".json";
+                try { a.Save(System.IO.Path.Combine(AwardDir, file)); } catch (Exception ex) { Engine.LogToFile("Aktion anlegen: " + ex.Message); return; }
+                _s.AwardFile = file; _dirty = true;
+                AwardSelect(file, AwardAction.Load(System.IO.Path.Combine(AwardDir, file)));
+                ReopenAwardWindow(true);
+            };
             w.Saved += () =>
             {
                 try { _award.Save(AwardPath); } catch (Exception ex) { Engine.LogToFile("Aktion speichern: " + ex.Message); }

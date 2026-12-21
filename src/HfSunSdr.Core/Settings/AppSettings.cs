@@ -316,6 +316,8 @@ namespace HfSunSdr.Settings
         public bool AwardRbn { get; set; } = true;
         /// <summary>Zum Ausprobieren: Alarm schon vor dem Beginn der Aktion.</summary>
         public bool AwardPreview { get; set; }
+        /// <summary>Zuletzt gewählte Aktion (Dateiname in Dokumente › CWKey › Aktionen).</summary>
+        public string AwardFile { get; set; } = "";
         public double AwardWinW { get; set; } = 720;
         public double AwardWinH { get; set; } = 560;
 

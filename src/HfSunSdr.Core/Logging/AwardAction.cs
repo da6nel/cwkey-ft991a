@@ -22,6 +22,8 @@ namespace HfSunSdr.Logging
 
     public sealed class AwardAction
     {
+        /// <summary>Dateiformat: 0 = erste Testversion (Liste mit Platzhaltern wie HI?WWA), 1 = einzelne Rufzeichen.</summary>
+        public int Format { get; set; }
         public string Name { get; set; } = "WWA 01/2027";
         public string Url { get; set; } = "https://hamaward.cloud/wwa";
         /// <summary>Beginn und Ende in UTC (einschließlich).</summary>
@@ -80,12 +82,39 @@ namespace HfSunSdr.Logging
                         a.FromUtc = DateTime.SpecifyKind(a.FromUtc, DateTimeKind.Utc);
                         a.ToUtc = DateTime.SpecifyKind(a.ToUtc, DateTimeKind.Utc);
                         a.Points = new Dictionary<string, int>(a.Points, StringComparer.OrdinalIgnoreCase);
+                        if (a.Format < 1) a.Upgrade();
                         return a;
                     }
                 }
             }
             catch { }
             return WwaJan2027();
+        }
+
+        /// <summary>
+        /// Alte WWA-Liste der ersten Testversion: Platzhalter (HI?WWA, II?WWA, SN?WWA) durch die einzelnen Rufzeichen
+        /// der Teamseite ersetzen; selbst ergänzte Einträge bleiben.
+        /// </summary>
+        public void Upgrade()
+        {
+            if (Name.StartsWith("WWA", StringComparison.OrdinalIgnoreCase))
+            {
+                var def = WwaJan2027().Stations;
+                var list = new List<AwardStation>();
+                foreach (var st in Stations)
+                {
+                    if (st.Call.Contains('?') || st.Call.Contains('*'))
+                    {
+                        var rx = new Regex("^" + Regex.Escape(st.Call.ToUpperInvariant()).Replace(@"\?", ".").Replace(@"\*", ".*") + "$");
+                        foreach (var d in def.Where(d => rx.IsMatch(d.Call)))
+                            if (!list.Any(x => x.Call == d.Call)) list.Add(new AwardStation { Call = d.Call, Country = d.Country });
+                    }
+                    else if (!list.Any(x => x.Call == st.Call)) list.Add(st);
+                }
+                Stations = list;
+            }
+            Format = 1;
+            Changed();
         }
 
         public void Save(string path)
@@ -151,22 +180,108 @@ namespace HfSunSdr.Logging
             return added;
         }
 
-        /// <summary>Vorbelegung: Stationen der WWA-Teamseite (Stand 21.12.2026, nur Stationsrufzeichen).</summary>
+        /// <summary>Vorbelegung: Stationen der WWA-Teamseite (Stand 21.12.2026, nur Stationsrufzeichen, jedes einzeln – keine Platzhalter).</summary>
         public static AwardAction WwaJan2027()
         {
-            var a = new AwardAction();
+            var a = new AwardAction { Format = 1 };
             a.SetListText(string.Join("\n", new[]
             {
-                "3B8WWA Mauritius", "4M5A Venezuela", "4M5DX Venezuela", "8A1WWA Indonesien", "9M2WWA West-Malaysia", "9M4WWA West-Malaysia", "9M8WWA Ost-Malaysia",
-                "A43WWA Oman", "BA3RA China", "BA4OP China", "BA7CK China", "BH9CA China", "BI4SSB China", "BY0AB China", "BY1RX China", "BY2AA China", "BY4DX China",
-                "BY5EA China", "BY6SX China", "BY8GA China", "CB4WWA Chile", "CV1WWA Uruguay", "DA0WWA Deutschland", "DU0WWA Philippinen", "E2WWA Thailand",
-                "EG2WWA Spanien", "EG3WWA Spanien", "EG5WWA Spanien", "EG7WWA Spanien", "EG6WWA Balearen", "EG8WWA Kanaren", "EM0WWA Ukraine", "FR4KM Réunion",
-                "GB2WWA England", "GB4WWA Schottland", "GB6WWA Wales", "GB8WWA Nordirland", "GB9WWA Jersey", "HB9WWA Schweiz", "HI?WWA Dominikanische Republik",
-                "II?WWA Italien", "IR0WWA Italien", "IR1WWA Italien", "IR3WWA Italien", "KP4WWA Puerto Rico", "LA1WWA Norwegen", "LZ0WWA Bulgarien",
-                "N1W USA", "N4W USA", "N7W USA", "N8W USA", "N9W USA", "OH5WWA Finnland", "OL7WWA Tschechien", "OP0WWA Belgien", "OP5WWA Belgien",
-                "PA6WWA Niederlande", "PD27WWA Niederlande", "PF27WWA Niederlande", "RW1F Europ. Russland", "SB9WWA Schweden", "SC9WWA Schweden", "SK3WWA Schweden",
-                "SN?WWA Polen", "SX27W Griechenland", "TM1WWA Frankreich", "TM5WWA Frankreich", "TM9WWA Frankreich", "UP7WWA Kasachstan", "VE6WWA Kanada",
-                "VE9WWA Kanada", "YO0WWA Rumänien", "YT5WWA Serbien",
+                "3B8WWA Mauritius",
+                "4M5A Venezuela",
+                "4M5DX Venezuela",
+                "8A1WWA Indonesien",
+                "9M2WWA West-Malaysia",
+                "9M4WWA West-Malaysia",
+                "9M8WWA Ost-Malaysia",
+                "A43WWA Oman",
+                "BA3RA China",
+                "BA4OP China",
+                "BA7CK China",
+                "BH9CA China",
+                "BI4SSB China",
+                "BY0AB China",
+                "BY1RX China",
+                "BY2AA China",
+                "BY4DX China",
+                "BY5EA China",
+                "BY6SX China",
+                "BY8GA China",
+                "CB4WWA Chile",
+                "CV1WWA Uruguay",
+                "DA0WWA Deutschland",
+                "DU0WWA Philippinen",
+                "E2WWA Thailand",
+                "EG2WWA Spanien",
+                "EG3WWA Spanien",
+                "EG5WWA Spanien",
+                "EG7WWA Spanien",
+                "EG6WWA Balearen",
+                "EG8WWA Kanaren",
+                "EM0WWA Ukraine",
+                "FR4KM Réunion",
+                "GB2WWA England",
+                "GB4WWA Schottland",
+                "GB6WWA Wales",
+                "GB8WWA Nordirland",
+                "GB9WWA Jersey",
+                "HB9WWA Schweiz",
+                "HI0WWA Dominikanische Republik",
+                "HI3WWA Dominikanische Republik",
+                "HI4WWA Dominikanische Republik",
+                "HI5WWA Dominikanische Republik",
+                "HI6WWA Dominikanische Republik",
+                "HI7WWA Dominikanische Republik",
+                "HI8WWA Dominikanische Republik",
+                "HI9WWA Dominikanische Republik",
+                "II0WWA Italien",
+                "II1WWA Italien",
+                "II2WWA Italien",
+                "II3WWA Italien",
+                "II4WWA Italien",
+                "II5WWA Italien",
+                "II6WWA Italien",
+                "II7WWA Italien",
+                "II8WWA Italien",
+                "II9WWA Sizilien",
+                "IR0WWA Italien",
+                "IR1WWA Italien",
+                "IR3WWA Italien",
+                "KP4WWA Puerto Rico",
+                "LA1WWA Norwegen",
+                "LZ0WWA Bulgarien",
+                "N1W USA",
+                "N4W USA",
+                "N7W USA",
+                "N8W USA",
+                "N9W USA",
+                "OH5WWA Finnland",
+                "OL7WWA Tschechien",
+                "OP0WWA Belgien",
+                "OP5WWA Belgien",
+                "PA6WWA Niederlande",
+                "PD27WWA Niederlande",
+                "PF27WWA Niederlande",
+                "RW1F Europ. Russland",
+                "SB9WWA Schweden",
+                "SC9WWA Schweden",
+                "SK3WWA Schweden",
+                "SN0WWA Polen",
+                "SN1WWA Polen",
+                "SN2WWA Polen",
+                "SN3WWA Polen",
+                "SN4WWA Polen",
+                "SN5WWA Polen",
+                "SN6WWA Polen",
+                "SN7WWA Polen",
+                "SX27W Griechenland",
+                "TM1WWA Frankreich",
+                "TM5WWA Frankreich",
+                "TM9WWA Frankreich",
+                "UP7WWA Kasachstan",
+                "VE6WWA Kanada",
+                "VE9WWA Kanada",
+                "YO0WWA Rumänien",
+                "YT5WWA Serbien",
             }));
             return a;
         }

@@ -26,6 +26,14 @@ namespace HfSunSdr.App
         public event Action<AwardRow>? RowChosen;
         /// <summary>Einstellungen oder Liste geändert und gespeichert.</summary>
         public event Action? Saved;
+        /// <summary>Andere Aktion gewählt (Dateiname).</summary>
+        public event Action<string>? ActionChosen;
+        /// <summary>Neue Aktion als Kopie der aktuellen anlegen.</summary>
+        public event Action? NewAction;
+        private readonly List<(string file, string name)> _actions;
+        private readonly string _file;
+        private TabControl? _tabs;
+        public void ShowSettings() { if (_tabs != null) _tabs.SelectedIndex = 1; }
 
         private readonly AwardAction _a;
         private readonly HfSunSdr.Settings.AppSettings _s;
@@ -38,9 +46,9 @@ namespace HfSunSdr.App
         private readonly CheckBox _onlyActive = new() { Content = Lang.T("Solo stazioni segnalate", "Only reported stations", "Nur gemeldete Stationen"), IsChecked = true, FontSize = 11 };
         private static readonly string Cols = "92,*,92,52,62,70,120";
 
-        public AwardWindow(AwardAction a, HfSunSdr.Settings.AppSettings s)
+        public AwardWindow(AwardAction a, HfSunSdr.Settings.AppSettings s, List<(string file, string name)> actions, string file)
         {
-            _a = a; _s = s;
+            _a = a; _s = s; _actions = actions; _file = file;
             Title = a.Name + " – CWKey";
             Width = s.AwardWinW; Height = s.AwardWinH; MinWidth = 600; MinHeight = 360;
             Background = Ui.B(Ui.Panel);
@@ -89,7 +97,7 @@ namespace HfSunSdr.App
             listTop.Children.Add(new TextBlock { Text = Lang.T("STAZIONI", "STATIONS", "STATIONEN"), FontSize = 11, LetterSpacing = 1.5, Foreground = Ui.B(Ui.Muted), FontFamily = Ui.DaMono, VerticalAlignment = VerticalAlignment.Center });
             _onlyActive.Click += (_, _) => LastRows();
 
-            var tabs = new TabControl { Padding = new Thickness(0) };
+            var tabs = _tabs = new TabControl { Padding = new Thickness(0) };
             var listPanel = new DockPanel();
             DockPanel.SetDock(listTop, Dock.Top); DockPanel.SetDock(header, Dock.Top); DockPanel.SetDock(legend, Dock.Bottom);
             listPanel.Children.Add(listTop); listPanel.Children.Add(header); listPanel.Children.Add(legend); listPanel.Children.Add(scroll);
@@ -175,10 +183,30 @@ namespace HfSunSdr.App
             {
                 Text = Lang.T("Una stazione per riga: nominativo, poi paese. Segnaposto: ? = un carattere (SN?WWA), * = qualsiasi.",
                     "One station per line: callsign, then country. Wildcards: ? = one character (SN?WWA), * = any.",
-                    "Eine Station je Zeile: Rufzeichen, dann Land. Platzhalter: ? = ein Zeichen (SN?WWA = SN0WWA … SN9WWA), * = beliebig viele."),
+                    "Eine Station je Zeile: Rufzeichen, dann Land. Platzhalter möglich (? = ein Zeichen, * = beliebig viele), besser aber jedes Rufzeichen einzeln wie auf der Teamseite."),
+                FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap,
+            };
+            // Aktion wählen oder neue anlegen (z. B. WWA im Juni als Kopie von WWA 01)
+            var pick = new ComboBox { MinWidth = 220 };
+            foreach (var (f, n) in _actions) pick.Items.Add(new ComboBoxItem { Content = n, Tag = f });
+            pick.SelectedIndex = Math.Max(0, _actions.FindIndex(x => string.Equals(x.file, _file, StringComparison.OrdinalIgnoreCase)));
+            pick.SelectionChanged += (_, _) => { if (pick.SelectedItem is ComboBoxItem { Tag: string f } && !string.Equals(f, _file, StringComparison.OrdinalIgnoreCase)) ActionChosen?.Invoke(f); };
+            var newBtn = new Button { Content = Lang.T("Nuova azione (copia) …", "New action (copy) …", "Neue Aktion (Kopie) …"), Padding = new Thickness(10, 3) };
+            ToolTip.SetTip(newBtn, Lang.T("Copia lista e regole di questa azione; poi cambia nome e periodo", "Copies list and rules of this action; then change name and period", "Kopiert Liste und Regeln dieser Aktion, z. B. für WWA im Juni – danach Name und Zeitraum anpassen und speichern"));
+            newBtn.Click += (_, _) => NewAction?.Invoke();
+            var pickRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            pickRow.Children.Add(pick); pickRow.Children.Add(newBtn);
+            var autoHint = new TextBlock
+            {
+                Text = Lang.T("La barra mostra da sola l'azione in corso (o quella che inizia entro 14 giorni).",
+                    "The bar picks the running action by itself (or the one starting within 14 days).",
+                    "Beim Start wählt CWKey selbst die laufende Aktion (oder die, die in den nächsten 14 Tagen beginnt). Dateien: Dokumente › CWKey › Aktionen."),
                 FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap,
             };
             var p = new StackPanel { Spacing = 4, Margin = new Thickness(2, 8) };
+            p.Children.Add(Row(Lang.T("Azione", "Action", "Aktion"), pickRow));
+            p.Children.Add(autoHint);
+            p.Children.Add(new Border { Height = 1, Background = Ui.B(Ui.Line), Margin = new Thickness(0, 6) });
             p.Children.Add(on); p.Children.Add(rbn); p.Children.Add(prev);
             p.Children.Add(Row(Lang.T("Nome", "Name", "Name"), name));
             p.Children.Add(Row(Lang.T("Periodo", "Period", "Zeitraum"), period));
