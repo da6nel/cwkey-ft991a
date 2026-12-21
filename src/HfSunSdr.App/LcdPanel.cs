@@ -64,7 +64,7 @@ namespace HfSunSdr.App
         public LcdPanel(Control freqRow)
         {
             _freq = freqRow;
-            _freq.HorizontalAlignment = HorizontalAlignment.Right; _freq.VerticalAlignment = VerticalAlignment.Center;
+            _freq.HorizontalAlignment = HorizontalAlignment.Right; _freq.VerticalAlignment = VerticalAlignment.Center; _freq.Margin = new Thickness(0, 0, 0, 7);
             for (int i = 0; i < _top.Length; i++) { _top[i] = new Tag(); }
             Spread(_topRow, _top);
             for (int i = 0; i < _bot.Length; i++) _bot[i] = new TextBlock { FontFamily = Ui.DaMono, FontSize = 9, LetterSpacing = 0.8 };
