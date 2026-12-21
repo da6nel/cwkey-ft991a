@@ -149,6 +149,20 @@ namespace HfSunSdr.App
             Cluster = c;
         }
 
+        /// <summary>Reverse Beacon Network für Aktionen (CW-Skimmer weltweit, Login mit eigenem Rufzeichen).</summary>
+        public Spots.ClusterClient? Rbn { get; private set; }
+
+        public void StartRbn(bool on)
+        {
+            if (on && Rbn != null) return;
+            Rbn?.Dispose();
+            Rbn = null;
+            if (!on || string.IsNullOrWhiteSpace(Settings.MyCall)) return;
+            var c = new Spots.ClusterClient("telnet.reversebeacon.net", 7000, Settings.MyCall) { MaxAge = TimeSpan.FromMinutes(15) };
+            c.Start();
+            Rbn = c;
+        }
+
         public void StartSpotServer()
         {
             SpotServer?.Dispose();

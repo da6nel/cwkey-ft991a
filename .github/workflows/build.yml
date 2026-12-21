@@ -152,18 +152,17 @@ jobs:
         with:
           name: CWKey-win-x64
           path: dist
-      - name: Setup in CWKey-0.9.11-Test-Setup.exe umbenennen
+      - name: Setup in CWKey-0.9.11-Test2-Setup.exe umbenennen
         run: |
           test -s dist/CWKey-Setup.exe
-          mv dist/CWKey-Setup.exe dist/CWKey-0.9.11-Test-Setup.exe
+          mv dist/CWKey-Setup.exe dist/CWKey-0.9.11-Test2-Setup.exe
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.11-test
+          tag_name: v0.9.11-test2
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.11 FT-991A – Testversion (Einrichtung prüfen, Senden prüfen)
+          name: CWKey 0.9.11 FT-991A – Testversion 2 (WWA-Alarm, Einrichtung prüfen)
           prerelease: true
           make_latest: false
           body_path: packaging/RELEASE_NOTES_TEST.md
           files: |
-            dist/CWKey-0.9.11-Test-Setup.exe
-            packaging/test-0911/*.png
+            dist/CWKey-0.9.11-Test2-Setup.exe

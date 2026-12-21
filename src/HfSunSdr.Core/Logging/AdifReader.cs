@@ -45,6 +45,9 @@ namespace HfSunSdr.Logging
             }
         }
 
+        /// <summary>Alle QSOs (Kopie), z. B. für die Wertung einer Aktion.</summary>
+        public List<LoggedQso> All() { lock (_lock) return _all.ToList(); }
+
         /// <summary>Alle QSOs mit diesem Rufzeichen (auch mit /P, /M …), neueste zuerst.</summary>
         public List<LoggedQso> Worked(string call)
         {

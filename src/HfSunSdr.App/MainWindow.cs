@@ -653,6 +653,7 @@ namespace HfSunSdr.App
             var topStack = new StackPanel();
             topStack.Children.Add(top);
             topStack.Children.Add(rigRow);
+            topStack.Children.Add(BuildAwardBar());
             var topBox = new Border { Child = topStack, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
@@ -1544,6 +1545,7 @@ namespace HfSunSdr.App
             if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; UpdateSMeter(); }
             if (_ticks % 50 == 7) RememberBandSettings();
             if (_ticks % 250 == 11) UpdateLogDot();
+            if (_ticks % 50 == 25) AwardTick();
             if (_ticks % 5 == 2) CheckCallLookup();
             if (_ticks % 12 == 6 && _chipsDirty) UpdateChips();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
@@ -1555,7 +1557,7 @@ namespace HfSunSdr.App
             {
                 if (quiet && !_rxOwn) OpenOwnLine();
                 else if (!quiet && _rxOwn) CloseOwnLine();
-                _rxText.Append(t); _probeRx?.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true;
+                _rxText.Append(t); _probeRx?.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); AwardHeardText(t); } CqHeardText(t); txt = true;
             }
             // Sendung vorbei, aber noch nichts Neues gehört: Zeile trotzdem schließen, damit die Antwort unten neu beginnt
             if (!quiet && _rxOwn) { CloseOwnLine(); txt = true; }
