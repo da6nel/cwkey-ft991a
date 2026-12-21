@@ -198,6 +198,27 @@ public static class Design
             s.AwardPreview = false;
         }
         catch (Exception ex) { Console.WriteLine("  wwa: " + ex); }
+        // Titelbild für Handbuch und Einrichtungsanleitung: frisches Fenster (CW-Spur im Wasserfall), Bernstein-LCD + Zeiger,
+        // doppelte Auflösung über Zoom 200 %
+        try
+        {
+            s.AwardPreview = false; s.UiScale = 2; s.FreqLook = (int)FreqLook.BernsteinLcd; s.MeterLook = (int)MeterLook.Zeiger;
+            var w3 = new MainWindow(s) { Width = 2800, Height = 1640 };
+            w3.Show();
+            typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w3, true);
+            var eng3 = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w3)!;
+            eng3.RxText.Enqueue("CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n");
+            Run(9);
+            ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w3)!).Text = "DL1ABC";
+            Run(1.5);
+            Save(w3, dir, "titelbild");
+            Run(2.5);
+            Save(w3, dir, "titelbild-2");
+            w3.Close();
+            s.UiScale = 0; s.FreqLook = 0; s.MeterLook = 0;
+            Run(0.5);
+        }
+        catch (Exception ex) { Console.WriteLine("  titelbild: " + ex); }
         // WWA-Ablauf in sechs Bildern (eigenes, frisches Fenster)
         try
         {
