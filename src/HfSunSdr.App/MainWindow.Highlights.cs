@@ -428,8 +428,7 @@ namespace HfSunSdr.App
             if (tx != _txShown)
             {
                 _txShown = tx;
-                // beim Senden nur das Frequenzfeld rot, Schrift weiß
-                if (tx) { _pulseStart = DateTime.UtcNow; Pulse(); _freqCell.Background = _pulseBrush; } else _freqCell.Background = Ui.B(Ui.Box);
+                // beim Senden roter Rahmen; die Beleuchtung des Displays wechselt in LcdPanel
                 _freqCell.BorderBrush = tx ? Ui.B(Color.FromRgb(0xFF, 0x4D, 0x3D)) : Ui.B(Ui.Line);
                 _freqLabel.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
                 _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;

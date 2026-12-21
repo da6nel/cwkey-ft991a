@@ -193,13 +193,21 @@ h1, h2 { clear: both; }
 <h2>Kopfzeile</h2>
 <figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Frequenz · S-Meter · Band mit Lizenzzeile · Messwerte · UTC-Uhr · Geräteleiste</figcaption></figure>
 <h3>Frequenz</h3>
-<p>Frequenz und Uhr erscheinen im LCD-Stil in der Schrift DA6NEL Mono Light; blass steht hinter jeder Stelle eine 8. Zum <strong>Abstimmen</strong> die Maus über eine Ziffer halten – sie wird unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Beim Senden ist das Abstimmen gesperrt.</p>
+<p>Das Frequenzfeld ist wie das <strong>Display eines Funkgeräts</strong> aufgebaut, in der Schrift DA6NEL Mono Light: oben die Anzeigefelder (CAT, RX, TX, Betriebsart, SPLIT, Band), in der Mitte groß die Frequenz, unten Gerät, Schnittstelle, Geschwindigkeit und Abstimmschritt. Was gerade aktiv ist, erscheint hervorgehoben, der Rest blass.</p>
+<figure><img src="img/display-zustand.png" alt="Zustände des Displays"><figcaption>Das Display ohne Verbindung, beim Verbinden, beim Empfang und beim Senden</figcaption></figure>
+<ul>
+<li><strong>OFFLINE</strong> mit „NO LINK“: keine Verbindung – Gerät aus, Kabel ab, falsche Schnittstelle oder auf „Trennen“ geklickt. Unten steht, welche Schnittstelle CWKey benutzt.</li>
+<li><strong>CONNECTING</strong>: CWKey verbindet sich gerade. Antwortet das Gerät nach einigen Sekunden nicht, steht wieder OFFLINE; CWKey versucht es im Hintergrund weiter.</li>
+<li><strong>RX</strong>: Empfang mit Frequenz und Abstimmschritt („STEP 100 Hz“).</li>
+<li><strong>TX</strong>: Senden, siehe Kapitel 10.</li>
+</ul>
+<p>Zum <strong>Abstimmen</strong> die Maus über eine Ziffer halten – sie wird unterstrichen – und am Rad drehen: Genau diese Stelle ändert sich. Über der Tausenderstelle geht es in 1-kHz-Schritten, über der Hunderterstelle in 100-Hz-Schritten. Beim Senden ist das Abstimmen gesperrt.</p>
 <ul>
 <li><strong>Klick auf eine Ziffer</strong> setzt dort den <strong>Abstimmschritt</strong>; ein Strich unter der Ziffer zeigt ihn dauerhaft. Das <strong>Mausrad neben den Ziffern</strong> stimmt dann in diesem Schritt ab.</li>
 <li><strong>Rechtsklick auf eine Ziffer</strong> rundet ab dieser Stelle: aus 3.541.270 wird 3.541.000.</li>
 </ul>
-<p>Unter <strong>⚙ › Anzeige › „Frequenzanzeige“</strong> lässt sich das Aussehen wählen: <strong>Nacht-Glas</strong> (wie bisher), <strong>Bernstein-LCD</strong> (hinterleuchtetes Bernstein-Feld mit dunklen Ziffern), <strong>Bernstein-VFD</strong> (glühende Ziffern auf dunklem Glas) oder <strong>Hell-LCD</strong> (blasses Bernstein, gut bei Tageslicht). Es ändern sich nur die Farben, nie die Größe. Die Wahl gilt nach einem Neustart von CWKey.</p>
-<figure><img src="img/freq-stile.png" alt="Stile der Frequenzanzeige"><figcaption>Bernstein-LCD, Bernstein-VFD und Hell-LCD; der Strich unter der „0“ zeigt den Abstimmschritt 1 kHz</figcaption></figure>
+<p>Unter <strong>⚙ › Anzeige › „Frequenzanzeige“</strong> lässt sich das Aussehen wählen: <strong>Nacht-Glas</strong> (helle Ziffern auf dunklem Glas), <strong>Bernstein-LCD</strong> (hinterleuchtetes Bernstein-Feld mit dunklen Ziffern), <strong>Bernstein-VFD</strong> (glühende Ziffern auf dunklem Glas) oder <strong>Hell-LCD</strong> (blasses Bernstein, gut bei Tageslicht). Es ändern sich nur die Farben, nie die Größe. Die Wahl gilt nach einem Neustart von CWKey.</p>
+<figure><img src="img/freq-stile.png" alt="Stile der Frequenzanzeige"><figcaption>Bernstein-LCD, Bernstein-VFD und Hell-LCD, oben beim Empfang, unten beim Senden; der Strich unter der Ziffer zeigt den Abstimmschritt</figcaption></figure>
 <h3>Band</h3>
 <p>Die Liste <strong>BAND</strong> enthält alle Bänder des FT-991A von 160 m bis 70 cm. Beim Wechsel geht das Gerät auf die zuletzt benutzte Frequenz dieses Bands (beim ersten Mal an den Anfang des CW-Bereichs) und stellt auch <strong>Filter, Leistung und RF GAIN</strong> wieder ein, die dort zuletzt benutzt wurden. Der Balken darunter zeigt den CW-Bereich nach IARU-Region-1-Bandplan (Bernstein) und die aktuelle Frequenz (weißer Strich). Außerhalb des CW-Bereichs steht gelb <strong>„⚠ Kein CW · 3.500–3.570“</strong> (der ganze Satz beim Überfahren mit der Maus), außerhalb der Amateurfunkbänder rot. Darunter steht die Lizenzzeile (Kapitel 6).</p>
 <h3>S-Meter</h3>
@@ -317,9 +325,9 @@ h1, h2 { clear: both; }
 
 <h1><span class="n">10</span>Senden</h1>
 <p>Gesendet wird mit den Makrotasten <strong>F1–F8</strong> oder mit der <strong>Texteingabe</strong>: Text tippen, <span class="k">Enter</span>. Das Tempo steht im Feld <strong>WPM</strong> (Mausrad oder Pfeiltasten). <span class="k">Esc</span> oder <strong>Stop</strong> bricht ab. Vor jedem Senden prüft der Lizenzwächter die Frequenz.</p>
-<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Frequenzfeld pulsiert rot mit „ON AIR“, das S-Meter zeigt die Leistung, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
+<figure><img src="img/kopf-senden.png" alt="Kopfzeile beim Senden"><figcaption>Beim Senden: Display rötlich mit „TX“ und „ON AIR“, das S-Meter zeigt die Leistung, statt der Bandauswahl Leistung, SWR und ALC</figcaption></figure>
 <h2>ON AIR und Messwerte</h2>
-<p>Beim Senden pulsiert das Frequenzfeld ruhig von Schwarz nach Rot, darüber steht „● ON AIR · VFO A“. Abstimmen und Bandwechsel sind gesperrt. Das S-Meter heißt jetzt „PO · SWR · ALC“, sein Zeiger zeigt die Leistung (0–100 W), links unten stehen ALC und SWR. An der Stelle der Bandauswahl erscheinen drei Balken:</p>
+<p>Beim Senden wechselt die Beleuchtung des Displays ins Rötliche, der Rahmen wird rot, und „TX“ ist hervorgehoben. Unten stehen <strong>ON AIR, Leistung, SWR</strong> und die <strong>Sendezeit</strong>, darüber „● ON AIR · VFO A“. Leistung und SWR gibt es nur bei „CAT direkt“. Abstimmen und Bandwechsel sind gesperrt. Das S-Meter heißt jetzt „PO · SWR · ALC“, sein Zeiger zeigt die Leistung (0–100 W), links unten stehen ALC und SWR. An der Stelle der Bandauswahl erscheinen drei Balken:</p>
 <ul>
 <li><strong>PO</strong> – Ausgangsleistung in Watt,</li>
 <li><strong>SWR</strong> – Stehwellenverhältnis,</li>
