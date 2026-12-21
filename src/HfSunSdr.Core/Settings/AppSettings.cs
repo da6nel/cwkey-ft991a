@@ -310,6 +310,17 @@ namespace HfSunSdr.Settings
         public string OpName { get; set; } = "";
 
         // ---- Contest (Ebene 3)
+        /// <summary>Aktion mit Sonderstationen (z. B. WWA): Alarmleiste und Stationsliste.</summary>
+        public bool AwardOn { get; set; } = true;
+        /// <summary>Reverse Beacon Network (CW-Skimmer weltweit) als Quelle für die Aktion.</summary>
+        public bool AwardRbn { get; set; } = true;
+        /// <summary>Zum Ausprobieren: Alarm schon vor dem Beginn der Aktion.</summary>
+        public bool AwardPreview { get; set; }
+        /// <summary>Zuletzt gewählte Aktion (Dateiname in Dokumente › CWKey › Aktionen).</summary>
+        public string AwardFile { get; set; } = "";
+        public double AwardWinW { get; set; } = 720;
+        public double AwardWinH { get; set; } = 560;
+
         public string ContestPreset { get; set; } = "darc10";
         public string ContestId { get; set; } = "DARC-10";
         public string ContestTitle { get; set; } = "DARC 10m-Contest";

@@ -31,6 +31,14 @@ namespace HfSunSdr.App
         private readonly TextBlock _entity = new() { FontSize = 11, Foreground = Ui.B(Ui.Text), VerticalAlignment = VerticalAlignment.Center };
         private readonly Border _entityBox;
         private readonly WrapPanel _badges = new() { Orientation = Orientation.Horizontal };
+        // „Schon gearbeitet“: roter Balken über die ganze Breite mit weißer Schrift, damit man es sofort sieht
+        private static readonly IBrush WorkedRed = new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
+        private static readonly IBrush WorkedRedLine = new SolidColorBrush(Color.FromRgb(0xE5, 0x4B, 0x4B));
+        private readonly Border _workedBar = new()
+        {
+            Background = WorkedRed, BorderBrush = WorkedRedLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(10, 5), Margin = new Thickness(0, 0, 0, 4), IsVisible = false, HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
         private readonly TextBlock _name = Value(), _qth = Value(), _grid = Value(), _dist = Value();
         private readonly TextBlock _hint = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
         private readonly StackPanel _details = new() { Spacing = 7 };
@@ -126,7 +134,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(OpQth, Lang.T("QTH della stazione, va nel log (campo ADIF QTH)", "Station's QTH, goes into the log (ADIF field QTH)", "QTH der Gegenstation, geht ins Log (ADIF-Feld QTH)"));
             ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)"));
 
-            _details.Children.AddRange(new Control[] { callRow, _badges, grid, _fields, _hint, _qrzStatus });
+            _details.Children.AddRange(new Control[] { callRow, _badges, _workedBar, grid, _fields, _hint, _qrzStatus });
             var top = new StackPanel { Spacing = 7 };
             top.Children.Add(_title);
             top.Children.Add(_details);
@@ -257,6 +265,7 @@ namespace HfSunSdr.App
             _qrzStatus.IsVisible = false;
             _entityBox.IsVisible = false;
             _badges.Children.Clear();
+            _workedBar.IsVisible = false;
             _name.Text = _qth.Text = _grid.Text = _dist.Text = "—";
             _autoRcvd = "599"; _autoName = ""; _autoQth = "";
             RstRcvd.Text = "599"; OpName.Text = ""; OpQth.Text = "";
@@ -287,7 +296,9 @@ namespace HfSunSdr.App
             {
                 var bands = new List<string>();
                 foreach (var b in workedBands) if (!bands.Contains(b)) bands.Add(b);
-                _badges.Children.Add(Badge(Lang.T($"Già collegato: {workedBands.Count}× ({string.Join(", ", bands)})", $"Worked before: {workedBands.Count}× ({string.Join(", ", bands)})", $"Schon gearbeitet: {workedBands.Count}× ({string.Join(", ", bands)})"), Ui.B(Ui.Btn), Ui.B(Ui.Text), FieldLine));
+                string txt = Lang.T($"Già collegato: {workedBands.Count}× ({string.Join(", ", bands)})", $"Worked before: {workedBands.Count}× ({string.Join(", ", bands)})", $"Schon gearbeitet: {workedBands.Count}× ({string.Join(", ", bands)})");
+                _workedBar.Child = new TextBlock { Text = "⚠  " + txt, FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Brushes.White, LetterSpacing = 0.3, TextTrimming = TextTrimming.CharacterEllipsis };
+                _workedBar.IsVisible = true;
             }
             else
                 _badges.Children.Add(Badge(Lang.T("Primo QSO", "First QSO", "Erstes QSO"), Ui.B(Ui.Btn), Ui.B(Ui.Text), FieldLine));

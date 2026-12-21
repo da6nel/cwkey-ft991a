@@ -79,9 +79,10 @@ h1, h2 { clear: both; }
 <li><strong>Menü am FT-991A:</strong> 031 CAT RATE = <strong>38400</strong>, 021 CW MEMORY 5 = <strong>TEXT</strong>, 060 PC KEYING = <strong>OFF</strong>. <span class="small">(Schritt 3)</span></li>
 <li><strong>CWKey › ⚙ › Funkgerät:</strong> Yaesu FT-991A, CAT direkt, Enhanced-COM-Port, 38400, Audio-Eingang „USB Audio CODEC“, CW senden „Keyer des Geräts“. <span class="small">(Schritt 4)</span></li>
 <li><strong>CWKey › ⚙ › Operator:</strong> Rufzeichen, Name, QTH, Locator, <strong>Zeugnisklasse</strong>. Dann <strong>Speichern</strong>. <span class="small">(Schritt 4)</span></li>
+<li><strong>⚙ › Funkgerät › „Einrichtung prüfen“</strong> drücken: Alle Punkte grün? Bei Gelb oder Rot steht dort, was zu tun ist. <span class="small">(Schritt 5)</span></li>
 <li><strong>Erfolg 1 – CAT:</strong> Oben steht unter „Link“ ein grünes <strong>CAT</strong>, und die Frequenz folgt dem VFO-Knopf. <span class="small">(Schritt 4)</span></li>
-<li><strong>Erfolg 2 – Ton:</strong> Der Wasserfall zeigt leises, bläuliches Rauschen und helle Spuren bei CW-Signalen; im Fenster „Dekodiert“ erscheint Text. <span class="small">(Schritt 5)</span></li>
-<li><strong>Erfolg 3 – Senden:</strong> Auf freier Frequenz mit wenig Leistung „VVV“ senden: „ON AIR“ leuchtet, das S-Meter zeigt die Leistung. <span class="small">(Schritt 6)</span></li>
+<li><strong>Erfolg 2 – Ton:</strong> Der Wasserfall zeigt leises, bläuliches Rauschen und helle Spuren bei CW-Signalen; im Fenster „Dekodiert“ erscheint Text. <span class="small">(Schritt 6)</span></li>
+<li><strong>Erfolg 3 – Senden:</strong> Auf freier Frequenz mit wenig Leistung „VVV“ senden: „ON AIR“ leuchtet, das S-Meter zeigt die Leistung. <span class="small">(Schritt 7)</span></li>
 </ul>
 <div class="box">Ein externes Interface, ein zweites Kabel oder ein virtuelles Audiokabel braucht man <strong>nicht</strong>: Das FT-991A hat den USB-Wandler für CAT und die Soundkarte für den Ton schon eingebaut.</div>
 
@@ -162,7 +163,17 @@ h1, h2 { clear: both; }
 <tr><td>Die COM-Nummer fehlt in der Liste</td><td>Funkgerät aus- und einschalten oder USB neu stecken, dann ⚙ erneut öffnen.</td></tr>
 </table>
 
-<h1><span class="n">5</span>Ton prüfen</h1>
+<h1><span class="n">5</span>Einrichtung prüfen</h1>
+<p>Am schnellsten findet CWKey selbst heraus, ob alles stimmt: <strong>⚙ › Funkgerät</strong> öffnen und den grünen Knopf <strong>„Einrichtung prüfen“</strong> drücken. Geprüft wird die gespeicherte Einstellung – vorher also <strong>Speichern</strong>.</p>
+<figure class="narrow"><img src="img/pruefen-ok.png" alt="Einrichtung prüfen"><figcaption>So sieht es aus, wenn alles stimmt</figcaption></figure>
+<ul>
+<li>Für jeden Punkt eine Ampel: <strong>grün</strong> in Ordnung, <strong>gelb</strong> Hinweis, <strong>rot</strong> muss eingestellt werden – mit „→“ steht darunter, was zu tun ist.</li>
+<li>Geprüft werden Treiber, Enhanced-Port, Verbindung, die Menüs CW MEMORY, 059 und 060 (nur gelesen, nichts wird verstellt), der Audio-Eingang und 3 Sekunden lang der Empfangspegel.</li>
+<li>Rote Punkte zuerst beheben und dann <strong>„Erneut prüfen“</strong>. Erst wenn nichts mehr rot ist, lässt sich die Probe senden (Schritt 7).</li>
+</ul>
+<div class="box">Bei „Nur Audio“ prüft CWKey Audio, Pegel und die Frequenzdaten von N1MM; bei rigctld zeigt es die Menüs als Hinweis zum Nachsehen am Gerät.</div>
+
+<h1><span class="n">6</span>Ton prüfen</h1>
 <p>Die meisten Fragen drehen sich um den Ton. CWKey hört das FT-991A über die eingebaute Soundkarte „USB Audio CODEC“. So prüfst du, ob der Ton richtig ankommt:</p>
 <ol class="steps">
 <li>Am FT-991A ein Band mit CW-Betrieb wählen, Betriebsart CW, Filter auf 500 Hz oder breiter (für den Skimmer 3000 Hz).</li>
@@ -182,9 +193,10 @@ h1, h2 { clear: both; }
 <tr><td>Ton kommt und geht, knackt</td><td>Ein anderes Programm (Fldigi, WSJT-X …) benutzt dieselbe Soundkarte im exklusiven Modus: <em>Sound › Aufnahme › USB Audio CODEC › Eigenschaften › Erweitert</em> › „Anwendungen haben alleinige Kontrolle“ ausschalten.</td></tr>
 </table>
 
-<h1><span class="n">6</span>Probe senden</h1>
+<h1><span class="n">7</span>Probe senden</h1>
 <p>Zum Schluss ein kurzer Sendetest, der die ganze Kette prüft: CAT, Keyer, Sender und Messwerte.</p>
 <div class="box warn"><strong>Vorher:</strong> Antenne oder Kunstantenne anschließen und eine <strong>freie Frequenz</strong> im CW-Bereich der eigenen Zeugnisklasse wählen. Vorher kurz hören, ob die Frequenz frei ist.</div>
+<p>Am einfachsten geht das mit dem Knopf <strong>„Probe senden (5 W)“</strong> auf der Seite „Einrichtung prüfen“: CWKey sendet „VVV DE &lt;eigenes Rufzeichen&gt;“ mit 5 W, misst Leistung, SWR und ALC, prüft, ob der Decoder die Probe mitliest, und stellt danach die Leistung zurück. Von Hand geht es so:</p>
 <ol class="steps">
 <li>Die Leistung in der Geräteleiste mit dem Regler auf <strong>5–10 W</strong> stellen.</li>
 <li>Unten ins Feld „Text zum Senden“ <code>VVV</code> tippen und <strong>Enter</strong> drücken.</li>
@@ -200,14 +212,14 @@ h1, h2 { clear: both; }
 <tr><td>Frequenz im Log um 600–700 Hz versetzt</td><td>Menü 059 CW FREQ DISPLAY und das Häkchen „Menü 059 DIRECT FREQ“ in CWKey passen nicht zusammen.</td></tr>
 </table>
 
-<h1><span class="n">7</span>Hilfe bekommen</h1>
+<h1><span class="n">8</span>Hilfe bekommen</h1>
 <p>Klappt etwas trotzdem nicht, bitte an DA6NEL (da6nel@darc.de) oder als Issue auf GitHub schicken:</p>
 <ol>
 <li>die Datei <strong><code>cwkey-log.txt</code></strong> – zu finden unter ⚙ › System › „Protokollordner öffnen“ oder unter <strong>Dokumente › CWKey</strong>. Am besten gleich nach dem Fehler schicken.</li>
 <li>ein <strong>Bildschirmfoto</strong> vom Fehler,</li>
 <li>ein paar Zeilen: CWKey-Version (Titelleiste), Windows-Version, Verbindungsart, <strong>Uhrzeit des Fehlers</strong> und was gerade passiert ist.</li>
 </ol>
-<div class="box"><strong>Bitte nicht schicken:</strong> die Datei <code>settings.json</code> – darin stehen Zugangsdaten. Mehr dazu im Handbuch, Kapitel 16 „Hilfe bekommen – Fehler melden“.</div>
+<div class="box"><strong>Bitte nicht schicken:</strong> die Datei <code>settings.json</code> – darin stehen Zugangsdaten. Mehr dazu im Handbuch, Kapitel 17 „Hilfe bekommen – Fehler melden“.</div>
 <p class="small">Das ausführliche Handbuch (Deutsch und Englisch) steht auf <a href="https://github.com/da6nel/cwkey-ft991a">github.com/da6nel/cwkey-ft991a</a> und auf <a href="https://da6nel.darc.de/cwkey">da6nel.darc.de/cwkey</a>.</p>
 <p class="small">CWKey FT-991A Edition · Einrichtungsanleitung · Dezember 2026 · 73 de DA6NEL</p>
 </body>

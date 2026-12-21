@@ -211,8 +211,9 @@ namespace HfSunSdr.App
             ctx.FillRectangle(new SolidColorBrush(Color.FromArgb(40, 120, 170, 255)), new Rect(0, yd - band / 2, w, band));
             var green = new Pen(new SolidColorBrush(Color.FromArgb(230, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)), 2);
             double yp = Y(PitchHz, h);
-            ctx.DrawLine(green, new Point(0, yp), new Point(7, yp));
-            ctx.DrawLine(green, new Point(w - 7, yp), new Point(w, yp));
+            // Pitch-Marken links und rechts etwas länger: hier sitzt das Signal genau richtig
+            ctx.DrawLine(green, new Point(0, yp), new Point(24, yp));
+            ctx.DrawLine(green, new Point(w - 24, yp), new Point(w, yp));
             var tf = new Typeface(Ui.DaMono);
             var mut = new SolidColorBrush(Color.FromArgb(140, 255, 255, 255));
             foreach (int f in new[] { 400, 600, 800, 1000, 1200 })

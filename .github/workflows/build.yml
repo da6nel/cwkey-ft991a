@@ -118,14 +118,14 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-FT991A-Handbuch.pdf docs/CWKey-FT991A-Manual-EN.pdf docs/CWKey-FT991A-Einrichtung.pdf; do
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-FT991A-Handbuch.pdf docs/CWKey-FT991A-Einrichtung.pdf; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.10-ft991a
+          tag_name: v0.9.11-ft991a
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.10 FT-991A
+          name: CWKey 0.9.11 FT-991A – WWA-Alarm und Einrichtung prüfen
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
@@ -135,35 +135,4 @@ jobs:
             dist/CWKey-macOS-AppleSilicon.zip
             dist/CWKey-macOS-Intel.zip
             docs/CWKey-FT991A-Handbuch.pdf
-            docs/CWKey-FT991A-Manual-EN.pdf
             docs/CWKey-FT991A-Einrichtung.pdf
-
-
-  # Testversion zum Ausprobieren (Vorabversion, nie „Latest“): nur aus dem Testzweig, nur Windows-Installer
-  release-test:
-    runs-on: ubuntu-latest
-    needs: [windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/v0910-test2'
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: CWKey-win-x64
-          path: dist
-      - name: Setup in CWKey-0.9.10-Test2-Setup.exe umbenennen
-        run: |
-          test -s dist/CWKey-Setup.exe
-          mv dist/CWKey-Setup.exe dist/CWKey-0.9.10-Test2-Setup.exe
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v0.9.10-test2
-          target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.10 FT-991A – Testversion 2 (Anzeige, Contest, Dekodiert)
-          prerelease: true
-          make_latest: false
-          body_path: packaging/RELEASE_NOTES_TEST.md
-          files: |
-            dist/CWKey-0.9.10-Test2-Setup.exe
-            packaging/test-0910/*.png

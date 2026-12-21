@@ -1,3 +1,5 @@
+using HfSunSdr.Logging;
+using System.Collections.Generic;
 // Bildschirmfotos für die Gestaltung (FT-991A-Fassung): UiShot design <ordner>
 // Hauptfenster mit simulierter Radio, Einstellungen (jeder Bereich), Infoleiste in drei Zuständen.
 using System;
@@ -59,6 +61,46 @@ public static class Design
             Save(pw, dir, "settings-" + k);
         }
         pw.Close();
+
+        // 0.9.11: Einrichtung prüfen – alles gut und mit Fehlern (Beispielwerte)
+        foreach (bool good in new[] { true, false })
+        {
+            var v = new SetupCheckView();
+            var vw = new Window { Width = 600, Height = good ? 1180 : 1120, Content = v };
+            vw.Show();
+            CheckItem It(string t, Light l, string d, string f = "", double db = double.NaN) => new() { Title = t, State = l, Detail = d, Fix = f, LevelDb = db };
+            var setup = new List<CheckItem>
+            {
+                It("Treiber (Silicon Labs CP2105)", Light.Ok, "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6"),
+                It("CAT-Schnittstelle", Light.Ok, "COM5 ist der Enhanced COM Port – richtig"),
+                It("Verbindung zum FT-991A", Light.Ok, "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW"),
+                good ? It("Menü 021 CW MEMORY 5", Light.Ok, "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben")
+                     : It("Menü 021 CW MEMORY 5", Light.Bad, "MESSAGE – so wird nicht gesendet", "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“."),
+                It("Menü 059 CW FREQ DISPLAY", Light.Ok, "PITCH OFFSET – passt zur Einstellung in CWKey"),
+                good ? It("Menü 060 PC KEYING", Light.Ok, "OFF – richtig für „Keyer des Geräts“")
+                     : It("Menü 060 PC KEYING", Light.Warn, "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten", "Am FT-991A: MENU › 060 PC KEYING › OFF."),
+                It("Audio-Eingang", Light.Ok, "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt"),
+                good ? It("Empfangspegel (3 s gemessen)", Light.Ok, "−38 dBFS Rauschen, Spitzen −21 dBFS – gut", "", -38)
+                     : It("Empfangspegel (3 s gemessen)", Light.Warn, "−71 dBFS – sehr leise, der Decoder hört kaum etwas", "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus.", -71),
+            };
+            var probe = good ? new List<CheckItem>
+            {
+                It("Gesendet", Light.Ok, "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz"),
+                It("Ausgangsleistung", Light.Ok, "4,9 W gemessen"),
+                It("SWR", Light.Ok, "1,3 – Antenne passt"),
+                It("ALC", Light.Ok, "ruhig – kein Übersteuern"),
+                It("Mitgelesen", Light.Ok, "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt"),
+            } : new List<CheckItem>
+            {
+                It("Probe senden", Light.Skip, "Erst möglich, wenn Menü 021 auf TEXT steht"),
+            };
+            v.SetProbeInfo("Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer.");
+            if (good) v.SetProbeNote("Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt).");
+            else v.ProbeButton.IsEnabled = false;
+            v.Show(setup, probe);
+            Save(vw, dir, good ? "pruefen-ok" : "pruefen-fehler");
+            vw.Close();
+        }
 
         // Einrichtungsanleitung: empfohlene Einstellung „Keyer des Geräts“
         var sk2 = Yaesu();
@@ -132,6 +174,89 @@ public static class Design
             recent.Add((DateTime.UtcNow.Date.AddHours(19).AddMinutes(-i * 17), calls[i], i < 5 ? "80 m" : "10 m", i == 0 ? "QRZ ✓ HRD ✓" : "", true));
         typeof(MainWindow).GetMethod("ShowRecent", bf)!.Invoke(w, null);
         Run(2);
+        // 0.9.11: Aktion WWA – Alarmleiste und Stationsfenster (Beispielspots)
+        try
+        {
+            s.AwardPreview = true; s.AwardRbn = false;
+            var spot = typeof(MainWindow).GetMethod("AwardSpot", bf)!;
+            var now = DateTime.UtcNow;
+            spot.Invoke(w, new object[] { "DA0WWA", 3528500L, now.AddSeconds(-20), "CW 18 dB 24 WPM CQ", "RBN" });
+            spot.Invoke(w, new object[] { "GB2WWA", 14032100L, now.AddMinutes(-4), "CW 9 dB 26 WPM CQ", "RBN" });
+            spot.Invoke(w, new object[] { "SN3WWA", 3541000L, now.AddMinutes(-2), "", "Cluster" });
+            spot.Invoke(w, new object[] { "II9WWA", 7012000L, now.AddMinutes(-7), "CW 14 dB 28 WPM CQ", "RBN" });
+            typeof(MainWindow).GetMethod("AwardTick", bf)!.Invoke(w, null);
+            Run(0.5);
+            Save(w, dir, "wwa-leiste");
+            typeof(MainWindow).GetMethod("OpenAwardWindow", bf)!.Invoke(w, null);
+            Run(0.8);
+            var aw = (Window)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w)!;
+            Save(aw, dir, "wwa-fenster");
+            ((AwardWindow)aw).ShowSettings();
+            Run(0.6);
+            Save(aw, dir, "wwa-einstellungen");
+            aw.Close();
+            s.AwardPreview = false;
+        }
+        catch (Exception ex) { Console.WriteLine("  wwa: " + ex); }
+        // WWA-Ablauf in sechs Bildern (eigenes, frisches Fenster)
+        try
+        {
+            s.AwardPreview = true; s.AwardRbn = false; s.Call = "";
+            var w2 = new MainWindow(s) { Width = 1400, Height = 820 };
+            w2.Show();
+            typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w2, true);
+            Run(10);
+            var spot = typeof(MainWindow).GetMethod("AwardSpot", bf)!;
+            var tick = typeof(MainWindow).GetMethod("AwardTick", bf)!;
+            var adif = (AdifLog)typeof(MainWindow).GetField("_adif", bf)!.GetValue(w2)!;
+            var eng2 = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w2)!;
+            var now = DateTime.UtcNow;
+            // 1: RBN meldet DA0WWA auf 80 m – neu, Leiste leuchtet
+            spot.Invoke(w2, new object[] { "DA0WWA", 3528500L, now.AddSeconds(-15), "CW 18 dB 24 WPM CQ", "RBN" });
+            spot.Invoke(w2, new object[] { "GB2WWA", 14032100L, now.AddMinutes(-3), "CW 9 dB 26 WPM CQ", "RBN" });
+            tick.Invoke(w2, null); Run(0.5);
+            Save(w2, dir, "wwa-1-neu");
+            // 2: Klick auf die Leiste: Frequenz und Rufzeichen übernommen
+            typeof(MainWindow).GetMethod("AwardGo", bf)!.Invoke(w2, new object[] { "DA0WWA", 3528500L });
+            Run(2.5);
+            tick.Invoke(w2, null); Run(0.3);
+            Save(w2, dir, "wwa-2-klick");
+            // 3: selbst gehört: SN3WWA ruft CQ im Decoder
+            eng2.RxText.Enqueue("CQ CQ WWA DE SN3WWA SN3WWA WWA K\n");
+            Run(2.5);
+            tick.Invoke(w2, null); Run(0.3);
+            Save(w2, dir, "wwa-3-gehoert");
+            // 4: DA0WWA und SN3WWA heute auf 80 m geloggt, II1WWA auf 15 m neu gemeldet
+            adif.Add(new LoggedQso("DA0WWA", "80m", now.AddMinutes(-1), ""));
+            adif.Add(new LoggedQso("SN3WWA", "80m", now, ""));
+            spot.Invoke(w2, new object[] { "II1WWA", 21025000L, now, "CW 21 dB 27 WPM CQ", "RBN" });
+            tick.Invoke(w2, null); Run(0.5);
+            Save(w2, dir, "wwa-4-naechste");
+            // 5: Fenster „Liste ›“
+            typeof(MainWindow).GetMethod("OpenAwardWindow", bf)!.Invoke(w2, null);
+            Run(0.8);
+            var aw2 = (Window)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w2)!;
+            Save(aw2, dir, "wwa-5-liste");
+            aw2.Close();
+            Run(0.3);
+            // 6: alles Gemeldete heute schon gearbeitet
+            adif.Add(new LoggedQso("II1WWA", "15m", now, ""));
+            tick.Invoke(w2, null); Run(0.5);
+            Save(w2, dir, "wwa-6-alles-gearbeitet");
+            w2.Close();
+            s.AwardPreview = false;
+        }
+        catch (Exception ex) { Console.WriteLine("  wwa-ablauf: " + ex); }
+        // 0.9.11: „Schon gearbeitet“ als roter Balken
+        try
+        {
+            var asst = (QsoAssistant)typeof(MainWindow).GetField("_assist", bf)!.GetValue(w)!;
+            asst.SetCall("DM3A", "Germany", false, new[] { "80 m", "80 m", "40 m" }, "80 m");
+            Run(0.6);
+            Save(w, dir, "gearbeitet");
+            asst.SetCall("DL1ABC", "Germany", false, Array.Empty<string>(), "80 m");
+        }
+        catch (Exception ex) { Console.WriteLine("  gearbeitet: " + ex.Message); }
         // 0.9.8: Buchstaben mit Punkt/Strich unter dem Wasserfall (der Decoder ist headless zu langsam, also vorgeben)
         InjectLetters(w, "CQ CQ DE DL1ABC DL1ABC K");
         Run(0.3);

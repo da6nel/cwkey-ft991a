@@ -126,6 +126,25 @@ namespace HfSunSdr.App
             _rxOwn = true;
         }
 
+        /// <summary>
+        /// Nur der Text der Gegenstationen: eigene Sendung (zwischen den Markern) fällt heraus, damit z. B. FT991A oder G5RV
+        /// aus der eigenen Stationsbeschreibung nicht als Rufzeichen vorgeschlagen werden. Ein Ausschnitt kann mitten in
+        /// einer eigenen Zeile beginnen (nur Ende-Marker) oder enden (Anfang ohne Ende).
+        /// </summary>
+        internal static string OthersOnly(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            int firstOn = text.IndexOf(OwnOn), firstOff = text.IndexOf(OwnOff);
+            bool own = firstOff >= 0 && (firstOn < 0 || firstOff < firstOn);
+            foreach (char c in text)
+            {
+                if (c == OwnOn) { own = true; sb.Append(' '); }
+                else if (c == OwnOff) own = false;
+                else if (!own) sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
         private void CloseOwnLine()
         {
             _rxOwn = false;
@@ -634,6 +653,7 @@ namespace HfSunSdr.App
             var topStack = new StackPanel();
             topStack.Children.Add(top);
             topStack.Children.Add(rigRow);
+            topStack.Children.Add(BuildAwardBar());
             var topBox = new Border { Child = topStack, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
@@ -1149,6 +1169,7 @@ namespace HfSunSdr.App
             int oldIq = _s.IqRate;
             var panel = new SettingsPanel(_s);
             panel.MacrosChanged += () => { RefreshMacros(); _dirty = true; };
+            panel.SetupCheckRequested += () => { _settingsHost.Child = null; OpenSetupCheck(); };
             panel.Done += saved =>
             {
                 _settingsHost.Child = null;
@@ -1524,6 +1545,7 @@ namespace HfSunSdr.App
             if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; UpdateSMeter(); }
             if (_ticks % 50 == 7) RememberBandSettings();
             if (_ticks % 250 == 11) UpdateLogDot();
+            if (_ticks % 50 == 25) AwardTick();
             if (_ticks % 5 == 2) CheckCallLookup();
             if (_ticks % 12 == 6 && _chipsDirty) UpdateChips();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
@@ -1535,7 +1557,7 @@ namespace HfSunSdr.App
             {
                 if (quiet && !_rxOwn) OpenOwnLine();
                 else if (!quiet && _rxOwn) CloseOwnLine();
-                _rxText.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true;
+                _rxText.Append(t); _probeRx?.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); AwardHeardText(t); } CqHeardText(t); txt = true;
             }
             // Sendung vorbei, aber noch nichts Neues gehört: Zeile trotzdem schließen, damit die Antwort unten neu beginnt
             if (!quiet && _rxOwn) { CloseOwnLine(); txt = true; }
@@ -1785,7 +1807,7 @@ namespace HfSunSdr.App
             }
             // il decodificatore principale: l'ultimo nominativo nel testo recente, sul segnale che sta seguendo
             int n = Math.Min(_rxText.Length, 160);
-            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && _engine.MainCall(_rxText.ToString(_rxText.Length - n, n)) is { } mine
+            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && _engine.MainCall(OthersOnly(_rxText.ToString(_rxText.Length - n, n))) is { } mine
                 && !_wf.Labels.Any(l => !l.cluster && l.call == mine))
                 _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false));
             if (_decodePanel.IsVisible) _wf.InvalidateVisual();

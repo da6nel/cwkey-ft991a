@@ -72,6 +72,19 @@ namespace HfSunSdr.Yaesu
         public double TxSwr { get; private set; } = double.NaN;
         public double TxAlc { get; private set; } = double.NaN;
 
+        /// <summary>Gelesene Menüwerte (EX): Menünummer → Wert als Text, z. B. 21 → "0". Für „Einrichtung prüfen“.</summary>
+        public System.Collections.Concurrent.ConcurrentDictionary<int, string> Menus { get; } = new();
+        /// <summary>Rohe Antwort auf «ID;», z. B. „0670“ beim FT-991A.</summary>
+        public string RawId { get; private set; } = "";
+
+        /// <summary>Menüs nur lesen (EX nnn;), nichts verstellen. Die Antworten landen in <see cref="Menus"/>.</summary>
+        public bool RequestMenus(params int[] numbers)
+        {
+            var sb = new StringBuilder();
+            foreach (int n in numbers) { Menus.TryRemove(n, out _); sb.Append("EX").Append(n.ToString("000")).Append(';'); }
+            return Send(sb.ToString());
+        }
+
         public override string LinkName => "CAT";
         public override string Endpoint => $"{_catPort} {_baud}";
 
@@ -209,8 +222,13 @@ namespace HfSunSdr.Yaesu
             bool changed = false;
             switch (cmd)
             {
+                case "EX":
+                    // «EX» + 3 Stellen Menü + Wert (z. B. EX0210 = Menü 021, Wert 0)
+                    if (arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(0, 3), out int exn)) Menus[exn] = arg.Substring(3);
+                    break;
                 case "ID":
                     {
+                        RawId = arg.Trim();
                         string dev = YaesuCat.ModelName(arg.Trim());
                         if (dev != Device) { Device = dev; changed = true; Write(Lang.T($"Radio: {dev}", $"Radio: {dev}", $"Funkgerät: {dev}")); }
                         break;

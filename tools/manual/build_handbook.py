@@ -7,7 +7,7 @@ from pypdf import PdfWriter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 JOBS = [
-    ("docs/handbuch/titel.html", "docs/handbuch/handbuch.html", "docs/CWKey-FT991A-Handbuch.pdf", "Handbuch 0.9.10 · Seite"),
+    ("docs/handbuch/titel.html", "docs/handbuch/handbuch.html", "docs/CWKey-FT991A-Handbuch.pdf", "Handbuch 0.9.11 · Seite"),
     ("docs/handbook/title.html", "docs/handbook/handbook.html", "docs/CWKey-FT991A-Manual-EN.pdf", "Manual 0.9.10 · Page"),
     ("docs/einrichtung/titel.html", "docs/einrichtung/einrichtung.html", "docs/CWKey-FT991A-Einrichtung.pdf", "Einrichtungsanleitung · Seite"),
 ]

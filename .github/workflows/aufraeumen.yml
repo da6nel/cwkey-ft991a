@@ -1,7 +1,8 @@
 name: Alte Releases aufräumen
 
 # Wird nur von Hand gestartet: Actions › „Alte Releases aufräumen“ › „Run workflow“.
-# Löscht alle Releases außer dem aktuellen (Latest) und danach alle übrigen Tags, die zu keinem Release mehr gehören.
+# Löscht alle Releases außer dem aktuellen (Latest), danach alle übrigen Tags, die zu keinem Release mehr gehören,
+# und alle Hilfszweige außer main, design und screens.
 # Der Quellcode in main bleibt vollständig erhalten.
 on:
   workflow_dispatch:
@@ -35,5 +36,11 @@ jobs:
             [ "$t" = "$latest" ] && continue
             gh api -X DELETE "repos/$REPO/git/refs/tags/$t" >/dev/null && echo "Tag gelöscht: $t" || echo "FEHLER Tag: $t"
           done
+          # Hilfszweige (Tests, Entwürfe); main, design und screens bleiben
+          for b in $(gh api "repos/$REPO/branches?per_page=100" --paginate -q '.[].name'); do
+            case "$b" in main|design|screens) continue ;; esac
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" >/dev/null && echo "Zweig gelöscht: $b" || echo "FEHLER Zweig: $b"
+          done
           echo "Fertig. Übrig:"
           gh release list -R "$REPO"
+          gh api "repos/$REPO/branches" -q '.[].name'
