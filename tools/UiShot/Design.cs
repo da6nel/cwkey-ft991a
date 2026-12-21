@@ -316,13 +316,24 @@ public static class Design
                 Run(1.2);
                 Save(w, dir, $"freq-{fl.ToString().ToLowerInvariant()}");
             }
+            // Display in allen Zuständen und Stilen
+            var lp = typeof(MainWindow).GetField("LcdPreview", bf)!;
+            foreach (var md in new[] { LcdMode.Offline, LcdMode.Connecting, LcdMode.Rx, LcdMode.Tx })
+                foreach (var fl in new[] { FreqLook.NachtGlas, FreqLook.BernsteinLcd, FreqLook.BernsteinVfd, FreqLook.HellLcd })
+                {
+                    fd.TuneStep = 100;
+                    lp.SetValue(w, (LcdMode?)md); apply.Invoke(w, new object[] { fl });
+                    Run(0.6);
+                    Save(w, dir, $"lcd-{md}-{fl}".ToLowerInvariant());
+                }
+            lp.SetValue(w, null);
             // Vorschlag A beim Senden: Bernstein-LCD + Zeiger
             apply.Invoke(w, new object[] { FreqLook.BernsteinLcd });
             meter.Look = MeterLook.Zeiger;
-            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, true);
+            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, true); lp.SetValue(w, (LcdMode?)LcdMode.Tx);
             Run(1.2);
             Save(w, dir, "freq-bernsteinlcd-tx");
-            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false);
+            typeof(MainWindow).GetField("MeterTxPreview", bf)!.SetValue(w, false); lp.SetValue(w, null);
             apply.Invoke(w, new object[] { FreqLook.NachtGlas });
             meter.Look = MeterLook.Standard; fd.TuneStep = 100;
         }

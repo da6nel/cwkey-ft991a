@@ -86,7 +86,7 @@ namespace HfSunSdr.App
             _hz = nhz; Tune?.Invoke(nhz);
         }
 
-        /// <summary>Frequenz anzeigen; 0 oder weniger = «-.---.---».</summary>
+        /// <summary>Frequenz anzeigen (ohne Verbindung blendet das Display die Ziffern aus).</summary>
         public void Show(long hz, string text)
         {
             _hz = hz;

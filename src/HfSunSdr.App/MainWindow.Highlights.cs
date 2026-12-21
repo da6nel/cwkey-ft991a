@@ -430,11 +430,9 @@ namespace HfSunSdr.App
                 _txShown = tx;
                 // beim Senden nur das Frequenzfeld rot, Schrift weiß
                 if (tx) { _pulseStart = DateTime.UtcNow; Pulse(); _freqCell.Background = _pulseBrush; } else _freqCell.Background = Ui.B(Ui.Box);
-                _freqBig.GhostOpacity = _freqGhost >= 0.5 ? _freqGhost : tx ? _freqGhost + 0.05 : _freqGhost;
-                _freqCell.BorderBrush = tx ? Ui.B(Color.FromRgb(0x5A, 0x10, 0x10)) : Ui.B(Ui.Line);
+                _freqCell.BorderBrush = tx ? Ui.B(Color.FromRgb(0xFF, 0x4D, 0x3D)) : Ui.B(Ui.Line);
                 _freqLabel.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
                 _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;
-                if (_freqPanel.Background is null || _freqPanel.Background == Brushes.Transparent) _freqUnit.Foreground = tx ? Brushes.White : Ui.B(Ui.Muted);
                 _bandBox.IsVisible = !tx;
                 _meterBox.IsVisible = tx;
                 _swrOver = 0;

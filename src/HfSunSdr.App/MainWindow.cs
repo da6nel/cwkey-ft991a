@@ -243,7 +243,7 @@ namespace HfSunSdr.App
             // ---- Kopfbereich im Konsolenstil: große Frequenz, beschriftete Messfelder, rechts Kennzeichnung und Knöpfe
             var lineBrush = Ui.B(Ui.Line);
             _freqLabel = new TextBlock { Text = "VFO A" };   // gravierter Titel auf dem Rahmen (Ui.Titled)
-            _freqBig = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 44, Mask = "888.888.888", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Bottom };
+            _freqBig = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 40, Mask = "888.888.888", GhostOpacity = 0, VerticalAlignment = VerticalAlignment.Bottom };
             _freqBig.Show(0, "-.---.---");
             _freqBig.Tune += async hz =>
             {
@@ -252,14 +252,12 @@ namespace HfSunSdr.App
                 SelfQsy();
                 await t.SetFreqAAsync(hz);
             };
-            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMonoLight, FontSize = 14, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(8, 0, 0, 9), VerticalAlignment = VerticalAlignment.Bottom };
+            var freqUnit = _freqUnit = new TextBlock { Text = "Hz", FontFamily = Ui.DaMonoLight, FontSize = 14, Foreground = Ui.B(Ui.Muted), Margin = new Thickness(5, 0, 0, 9), VerticalAlignment = VerticalAlignment.Bottom };
             var freqRow = new StackPanel { Orientation = Orientation.Horizontal };
             freqRow.Children.Add(_freqBig); freqRow.Children.Add(freqUnit);
-            var freqBox = new StackPanel { Margin = new Thickness(12, 8, 12, 6), VerticalAlignment = VerticalAlignment.Center };
-            freqBox.Children.Add(freqRow);
-            ToolTip.SetTip(freqBox, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab. Klick auf eine Ziffer: Abstimmschritt (Strich), Mausrad daneben stimmt in diesem Schritt ab. Rechtsklick: ab dieser Stelle runden"));
-            // Stil der Frequenzanzeige (⚙ › Anzeige): Nacht-Glas wie bisher oder hinterleuchtetes Feld (LCD, VFD, Hell-LCD)
-            _freqPanel = new Border { Child = freqBox, CornerRadius = new CornerRadius(6) };
+            ToolTip.SetTip(freqRow, Lang.T("Frequenza del VFO A letta dalla radio. Rotella sopra una cifra: sintonia in quel passo (sulle migliaia 1 kHz)", "VFO A frequency read from the radio. Wheel over a digit: tunes in that step (over the thousands 1 kHz)", "Frequenz von VFO A, aus dem Funkgerät gelesen. Mausrad über einer Ziffer: stimmt in dieser Stelle ab. Klick auf eine Ziffer: Abstimmschritt (Strich), Mausrad daneben stimmt in diesem Schritt ab. Rechtsklick: ab dieser Stelle runden"));
+            // Funkgeräte-Display im Stil aus ⚙ › Anzeige (Nacht-Glas, Bernstein-LCD, Bernstein-VFD, Hell-LCD)
+            _freqPanel = new LcdPanel(freqRow) { Margin = new Thickness(5) };
             ApplyFreqLook((FreqLook)Math.Clamp(_s.FreqLook, 0, 3));
             _freqPanel.PointerWheelChanged += (_, e) =>
             {
@@ -733,9 +731,8 @@ namespace HfSunSdr.App
         }
 
         private FreqDisplay _freqBig = null!;
-        private Border _freqPanel = null!;
+        private LcdPanel _freqPanel = null!;
         private IBrush _freqDigit = Brushes.White;
-        private double _freqGhost = 0.07;
 
         /// <summary>Farben, Hintergrund und Schatten der Frequenzanzeige; Größen bleiben gleich, damit nichts springt.</summary>
         private void ApplyFreqLook(FreqLook look)
@@ -745,40 +742,20 @@ namespace HfSunSdr.App
                 StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.Parse(top), 0), new GradientStop(Color.Parse(bottom), 1) },
             };
-            var p = _freqPanel;
-            _freqBig.DigitEffect = null;
-            switch (look)
+            // Farbe der Zeichen, Schrift in hervorgehobenen Feldern, Hintergrund beim Empfang und beim Senden, Raster, Schatten/Glühen
+            var (ink, paper, bg, bgTx, raster, effect) = look switch
             {
-                case FreqLook.BernsteinLcd:
-                    p.Background = V("#F7A94C", "#E58322");
-                    _freqDigit = Ui.B(Color.Parse("#2A1604")); _freqBig.GhostBrush = _freqDigit; _freqGhost = 0.12;
-                    _freqBig.DigitEffect = new DropShadowEffect { OffsetX = 1, OffsetY = 2, BlurRadius = 0, Color = Color.Parse("#2A000000"), Opacity = 1 };
-                    _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#5A3410"));
-                    break;
-                case FreqLook.BernsteinVfd:
-                    p.Background = V("#0C0805", "#120B06");
-                    _freqDigit = Ui.B(Color.Parse("#FFB862")); _freqBig.GhostBrush = Ui.B(Color.Parse("#3A2410")); _freqGhost = 0.9;
-                    _freqBig.DigitEffect = new DropShadowEffect { OffsetX = 0, OffsetY = 0, BlurRadius = 12, Color = Color.Parse("#FF9A2E"), Opacity = 0.85 };
-                    _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#C98A40"));
-                    break;
-                case FreqLook.HellLcd:
-                    p.Background = V("#F8E3B4", "#EFCF8C");
-                    _freqDigit = Ui.B(Color.Parse("#151008")); _freqBig.GhostBrush = _freqDigit; _freqGhost = 0.10;
-                    _freqBig.StepBrush = _freqDigit; _freqUnit.Foreground = Ui.B(Color.Parse("#6B5530"));
-                    break;
-                default:
-                    p.Background = Brushes.Transparent; p.BorderThickness = new Thickness(0); p.Margin = new Thickness(0); p.BoxShadow = default;
-                    if (p.Child is Control fb0) fb0.Margin = new Thickness(12, 8, 12, 6);
-                    _freqDigit = Brushes.White; _freqBig.GhostBrush = Brushes.White; _freqGhost = 0.07;
-                    _freqBig.StepBrush = Ui.B(Ui.Accent);
-                    _freqBig.GhostOpacity = _freqGhost; _freqBig.DigitBrush = _freqDigit;
-                    return;
-            }
-            p.Margin = new Thickness(5); p.BorderThickness = new Thickness(1); p.BorderBrush = Ui.B(Color.Parse("#50000000"));
-            p.BoxShadow = BoxShadows.Parse("inset 0 3 4 0 #66000000");
-            // gleiche Außengröße wie Nacht-Glas: Rand des Feldes geht vom Innenabstand ab
-            if (p.Child is Control fb) fb.Margin = new Thickness(6, 2, 6, 0);
-            _freqBig.GhostOpacity = _freqGhost; _freqBig.DigitBrush = _freqDigit;
+                FreqLook.BernsteinLcd => ("#2A1604", "#F0993A", V("#F7A94C", "#E58322"), V("#FF8D4A", "#DF5A22"), "#1F783C00", Shadow("#2A000000")),
+                FreqLook.BernsteinVfd => ("#FFB862", "#0C0805", V("#0C0805", "#120B06"), V("#260803", "#180502"), "#50000000", Glow()),
+                FreqLook.HellLcd => ("#151008", "#F4D9A0", V("#F8E3B4", "#EFCF8C"), V("#FFC9A0", "#F3A473"), "#1A785A14", Shadow("#20000000")),
+                _ => ("#E9EEF5", "#0D1218", V("#10161F", "#0B1016"), V("#2B1014", "#1A090C"), "#40000000", (IEffect?)null),
+            };
+            static IEffect Shadow(string c) => new DropShadowEffect { OffsetX = 1, OffsetY = 1.5, BlurRadius = 0, Color = Color.Parse(c), Opacity = 1 };
+            static IEffect Glow() => new DropShadowEffect { OffsetX = 0, OffsetY = 0, BlurRadius = 9, Color = Color.Parse("#FF9A2E"), Opacity = 0.8 };
+            _freqDigit = Ui.B(Color.Parse(ink));
+            _freqBig.DigitBrush = _freqBig.StepBrush = _freqUnit.Foreground = _freqDigit;
+            _freqBig.DigitEffect = effect;
+            _freqPanel.SetLook(_freqDigit, Ui.B(Color.Parse(paper)), bg, bgTx, Color.Parse(raster), effect);
         }
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
 
@@ -813,15 +790,65 @@ namespace HfSunSdr.App
             new Avalonia.Controls.Documents.Run(" " + unit) { FontSize = 11, Foreground = UnitBrush },
         };
 
+        /// <summary>Nur für Bildschirmfotos: Zustand des Displays erzwingen.</summary>
+        internal LcdMode? LcdPreview;
+        private object? _linkSeen;
+        private bool _linkWasReady;
+        private DateTime _linkSince, _lcdTxStart, _lcdTxLast;
+
+        /// <summary>
+        /// Display: OFFLINE, CONNECTING (die ersten Sekunden eines Verbindungsversuchs), Empfang oder Senden. Antwortet das Gerät
+        /// nicht (aus, falsche Schnittstelle), steht danach OFFLINE; CWKey versucht es im Hintergrund weiter.
+        /// </summary>
+        private void ShowLcd(HfSunSdr.Rig.IRadio? t, bool ready)
+        {
+            var now = DateTime.UtcNow;
+            if (!ReferenceEquals(t, _linkSeen) || (_linkWasReady && !ready)) _linkSince = now;
+            _linkSeen = t; _linkWasReady = ready;
+            double wait = (now - _linkSince).TotalSeconds;
+            var mode = LcdPreview ?? (ready ? (t!.Trx ? LcdMode.Tx : LcdMode.Rx) : t != null && wait < 8 ? LcdMode.Connecting : LcdMode.Offline);
+            string link = _s.YaesuLink switch { 1 => "RIGCTL", 2 => "AUDIO", _ => "CAT" };
+            var (port, rate) = _s.YaesuLink switch
+            {
+                1 => ("TCP", _s.RigctldPort.ToString(CultureInfo.InvariantCulture)),
+                2 => _s.N1mmUdp ? ("N1MM", "UDP " + _s.N1mmPort.ToString(CultureInfo.InvariantCulture)) : ("USB", "AUDIO"),
+                _ => (_s.YaesuCatPort.ToUpperInvariant(), _s.YaesuBaud.ToString(CultureInfo.InvariantCulture) + " BD"),
+            };
+            string b1 = "FT-991A", b2 = port, b3 = rate, b4;
+            int progress = 0;
+            if (mode == LcdMode.Tx)
+            {
+                // kurze Pausen (BK-IN) zählen zur selben Sendung
+                if ((now - _lcdTxLast).TotalSeconds > 3) _lcdTxStart = now;
+                _lcdTxLast = now;
+                var m = t as HfSunSdr.Rig.ITxMeters;
+                double po = m?.TxPowerW ?? double.NaN, swr = m?.TxSwr ?? double.NaN;
+                if (LcdPreview != null && double.IsNaN(po)) { po = 50; swr = 1.2; }
+                var el = now - _lcdTxStart;
+                b1 = "ON AIR";
+                b2 = double.IsNaN(po) ? "" : $"{po:0} W";
+                b3 = double.IsNaN(swr) || swr < 1 ? "" : "SWR " + swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+                b4 = $"{(int)el.TotalMinutes:00}:{el.Seconds:00}";
+            }
+            else if (mode == LcdMode.Rx)
+            {
+                long st = _freqBig.TuneStep;
+                b4 = st <= 0 ? "" : st >= 1_000_000 ? $"STEP {st / 1_000_000} MHz" : st >= 1000 ? $"STEP {st / 1000} kHz" : $"STEP {st} Hz";
+            }
+            else { b4 = mode == LcdMode.Offline ? "--- Hz" : ""; progress = LcdPreview != null ? 2 : (int)(wait / 0.5) % 20; }
+            _freqPanel.Show(new LcdState(mode, link, ready ? t!.Modulation.ToUpperInvariant() : "CW", ready && t!.Split,
+                ready ? PrettyBand(HfSunSdr.Logging.Adif.Band(t!.FreqA)) : "", b1, b2, b3, b4, progress));
+        }
+
         /// <summary>Kopfbereich: Frequenz, VFO-Zeile, Betriebsart und Verbindung.</summary>
         private void ShowHead(HfSunSdr.Rig.IRadio? t)
         {
             bool ready = t != null && t.Ready;
-            _freqBig.Show(ready ? t!.FreqA : 0, ready ? BigQrg(t!.FreqA) : "-.---.---");
-            _freqBig.DigitBrush = ready ? _freqDigit : UnitBrush;
+            if (ready) _freqBig.Show(t!.FreqA, BigQrg(t.FreqA));
             _freqBig.CanTune = ready && !t!.Trx;
+            ShowLcd(t, ready);
             ShowBand(ready ? t!.FreqA : 0);
-            _freqLabel.Text = !ready ? "VFO A" : $"{(t!.Trx ? "● ON AIR · VFO A" : "VFO A · RX")}{(t.Split ? " · SPLIT " + BigQrg(t.FreqB) : "")}";
+            _freqLabel.Text = !ready ? "VFO A" : $"{(t!.Trx ? "● ON AIR · VFO A" : "VFO A")}{(t.Split ? " · SPLIT " + BigQrg(t.FreqB) : "")}";
             _fMode.Text = ready ? t!.Modulation.ToUpperInvariant() : "—";
             _fLink.Text = t == null ? Lang.T("off", "off", "aus") : t.LinkName;
             _fLink.Foreground = t == null ? UnitBrush : !t.Connected ? Ui.B(Ui.Bad) : ready ? Ui.B(Ui.Good) : Brushes.Orange;
