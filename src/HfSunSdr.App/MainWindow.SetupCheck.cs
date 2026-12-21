@@ -16,13 +16,17 @@ namespace HfSunSdr.App
         private SetupCheckView? _checkView;
         private List<CheckItem> _checkSetup = new(), _checkProbe = new();
         private bool _checkBusy;
+        private System.Threading.CancellationTokenSource? _checkCancel;
         /// <summary>Während „Senden prüfen“/„Mithören prüfen“: alles, was der Decoder in der Zeit liefert.</summary>
         private StringBuilder? _probeRx;
 
         private static CheckItem Item(string title, Light l, string detail, string fix = "", double db = double.NaN)
             => new() { Title = title, State = l, Detail = detail, Fix = fix, LevelDb = db };
 
-        private static string Khz(long hz) => (hz / 1000.0).ToString("#,0.000", CultureInfo.GetCultureInfo("de-DE"));
+        // Das Programm läuft mit InvariantGlobalization: keine Kulturen wie de-DE laden (wirft), sondern Zeichen tauschen
+        private static string Khz(long hz) => Swap((hz / 1000.0).ToString("#,0.000", CultureInfo.InvariantCulture));
+        private static string Dec(double v) => v.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+        private static string Swap(string s) => s.Replace(',', '\u0001').Replace('.', ',').Replace('\u0001', '.');
 
         /// <summary>Prüfseite statt der Einstellungen zeigen und gleich prüfen.</summary>
         private void OpenSetupCheck()
@@ -31,7 +35,9 @@ namespace HfSunSdr.App
             _checkView = v;
             v.CloseRequested += () =>
             {
-                if (_checkBusy) return;
+                // Schließen geht immer: laufende Prüfung abbrechen, eine laufende Probe sofort stoppen (Leistung stellt der finally-Block zurück)
+                _checkCancel?.Cancel();
+                if (_probeRx != null && !_s.AudioOnly) StopTx();
                 _checkView = null;
                 _settingsHost.Child = null; _settingsHost.IsVisible = false;
                 ToggleSettings();
@@ -67,6 +73,23 @@ namespace HfSunSdr.App
         {
             if (_checkBusy || _checkView == null) return;
             _checkBusy = true;
+            _checkCancel = new System.Threading.CancellationTokenSource();
+            try { await SetupCheckCoreAsync(); }
+            catch (Exception ex)
+            {
+                Engine.LogToFile("Einrichtung prüfen: " + ex);
+                foreach (var i in _checkSetup.Where(i => i.State == Light.Wait)) { i.State = Light.Warn; i.Detail = ex.Message; }
+            }
+            finally
+            {
+                _checkBusy = false;
+                LogChecks("Einrichtung prüfen – Ergebnis", _checkSetup);
+                ShowCheck();
+            }
+        }
+
+        private async Task SetupCheckCoreAsync()
+        {
             var t = _engine.Tci;
             int link = _s.YaesuLink;               // 0 CAT direkt, 1 rigctld, 2 Nur Audio
             var keying = (YaesuKeying)Math.Clamp(_s.YaesuKeying, 0, 3);
@@ -88,20 +111,20 @@ namespace HfSunSdr.App
             string probeText = ProbeText();
             if (link == 2)
             {
-                _checkView.ProbeButton.Content = Lang.T("Verifica ascolto (30 s)", "Check monitoring (30 s)", "Mithören prüfen (30 s)");
-                _checkView.SetProbeInfo(Lang.T("CWKey non trasmette in «Solo audio». Premi il tasto, poi trasmetti entro 30 s una breve prova dall'altro programma (es. N1MM): CWKey controlla se il decodificatore la legge.",
+                if (_checkView != null) _checkView.ProbeButton.Content = Lang.T("Verifica ascolto (30 s)", "Check monitoring (30 s)", "Mithören prüfen (30 s)");
+                _checkView?.SetProbeInfo(Lang.T("CWKey non trasmette in «Solo audio». Premi il tasto, poi trasmetti entro 30 s una breve prova dall'altro programma (es. N1MM): CWKey controlla se il decodificatore la legge.",
                     "CWKey never transmits in \"Audio only\". Press the button, then send a short test from the other program (e.g. N1MM) within 30 s: CWKey checks whether the decoder reads it.",
                     "In „Nur Audio“ sendet CWKey nie. Knopf drücken und dann innerhalb von 30 s im anderen Programm (z. B. N1MM) eine kurze Probe senden – CWKey prüft, ob der Decoder sie mitliest."));
             }
             else
             {
-                _checkView.ProbeButton.Content = Lang.T("Invia prova (5 W)", "Send test (5 W)", "Probe senden (5 W)");
+                if (_checkView != null) _checkView.ProbeButton.Content = Lang.T("Invia prova (5 W)", "Send test (5 W)", "Probe senden (5 W)");
                 long hz = t?.FreqA ?? 0;
-                _checkView.SetProbeInfo(Lang.T($"Invia «{probeText}» con 5 W sulla frequenza impostata{(hz > 0 ? $" ({Khz(hz)} kHz)" : "")}. Prima: antenna o carico fittizio collegati e ascolta se la frequenza è libera. Il controllo licenza vale come sempre.",
+                _checkView?.SetProbeInfo(Lang.T($"Invia «{probeText}» con 5 W sulla frequenza impostata{(hz > 0 ? $" ({Khz(hz)} kHz)" : "")}. Prima: antenna o carico fittizio collegati e ascolta se la frequenza è libera. Il controllo licenza vale come sempre.",
                     $"Sends \"{probeText}\" at 5 W on the current frequency{(hz > 0 ? $" ({Khz(hz)} kHz)" : "")}. First: antenna or dummy load connected, and listen whether the frequency is free. The licence guard applies as always.",
                     $"Sendet „{probeText}“ mit 5 W auf der eingestellten Frequenz{(hz > 0 ? $" ({Khz(hz)} kHz)" : "")}. Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer."));
             }
-            _checkView.SetProbeNote("");
+            _checkView?.SetProbeNote("");
             ShowCheck();
             Engine.LogToFile($"Einrichtung prüfen: CWKey {CreditsWindow.AppVersion}, Verbindung {(link == 0 ? "CAT direkt " + _s.YaesuCatPort + " " + _s.YaesuBaud : link == 1 ? "rigctld " + _s.RigctldHost + ":" + _s.RigctldPort : "Nur Audio")}, Senden {keying}, Audio „{_s.YaesuAudio}“");
 
@@ -263,17 +286,7 @@ namespace HfSunSdr.App
                     _checkProbe.Add(Item(Lang.T("Prova", "Test", "Probe senden"), Light.Skip,
                         _checkSetup.Any(i => i.State == Light.Bad) ? Lang.T("possibile dopo aver corretto i punti rossi", "possible once the red items are fixed", "erst möglich, wenn die roten Punkte behoben sind") : Lang.T("non ancora inviata", "not sent yet", "noch nicht gesendet")));
             }
-            catch (Exception ex)
-            {
-                foreach (var i in _checkSetup.Where(i => i.State == Light.Wait)) { i.State = Light.Warn; i.Detail = ex.Message; }
-                Engine.LogToFile("Einrichtung prüfen: " + ex);
-            }
-            finally
-            {
-                _checkBusy = false;
-                LogChecks("Einrichtung prüfen – Ergebnis", _checkSetup);
-                ShowCheck();
-            }
+            finally { }
         }
 
         private static string MenuValue(Ft991Client ft, int n, out bool known)
@@ -458,6 +471,8 @@ namespace HfSunSdr.App
                 return;
             }
             _checkBusy = true;
+            _checkCancel = new System.Threading.CancellationTokenSource();
+            var ct = _checkCancel.Token;
             ShowCheck();
             var rc = t as IRigControls;
             int oldPower = rc?.PowerW ?? -1;
@@ -472,7 +487,7 @@ namespace HfSunSdr.App
                 SendText(text);
                 var start = DateTime.UtcNow;
                 DateTime? endSeen = null;
-                while ((DateTime.UtcNow - start).TotalSeconds < 40)
+                while ((DateTime.UtcNow - start).TotalSeconds < 40 && !ct.IsCancellationRequested)
                 {
                     await Task.Delay(100);
                     if (t.Trx)
@@ -496,7 +511,8 @@ namespace HfSunSdr.App
             catch (Exception ex) { Engine.LogToFile("Senden prüfen: " + ex); }
             finally
             {
-                if (rc != null && oldPower > 0) await rc.SetPowerAsync(oldPower);
+                try { if (rc != null && oldPower > 0) await rc.SetPowerAsync(oldPower); } catch { }
+                _checkBusy = false;
             }
             string heard = OthersAndOwn(_probeRx?.ToString() ?? "");
             _probeRx = null;
@@ -516,12 +532,12 @@ namespace HfSunSdr.App
                 sent.Detail = Lang.T($"«{text}» con 5 W su {Khz(txHz)} kHz", $"\"{text}\" at 5 W on {Khz(txHz)} kHz", $"„{text}“ mit 5 W auf {Khz(txHz)} kHz");
                 if (meters != null)
                 {
-                    var po = Item(Lang.T("Potenza", "Output power", "Ausgangsleistung"), Light.Ok, maxW.ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + " W " + Lang.T("misurati", "measured", "gemessen"));
+                    var po = Item(Lang.T("Potenza", "Output power", "Ausgangsleistung"), Light.Ok, Dec(maxW) + " W " + Lang.T("misurati", "measured", "gemessen"));
                     if (maxW < 1) { po.State = Light.Bad; po.Fix = Lang.T("Antenna collegata? Potenza nella barra della radio? Con il tono: menu 070–072 e modo DATA.", "Antenna connected? Power in the rig bar? With tone: menus 070–072 and DATA mode.", "Antenne angeschlossen? Leistung in der Geräteleiste? Bei „Ton über Soundkarte“: Menüs 070–072 und Betriebsart DATA."); }
                     else if (maxW < 3 || maxW > 8) { po.State = Light.Warn; po.Fix = Lang.T("Atteso circa 5 W: controlla la potenza della radio.", "About 5 W expected: check the radio's power.", "Erwartet waren etwa 5 W – Leistungseinstellung am Gerät prüfen."); }
-                    var swr = Item("SWR", Light.Ok, maxSwr <= 0 ? "—" : maxSwr.ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + Lang.T(" – l'antenna va bene", " – antenna is fine", " – Antenne passt"));
-                    if (maxSwr > 3) { swr.State = Light.Bad; swr.Detail = maxSwr.ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + Lang.T(" – troppo alto", " – too high", " – zu hoch"); swr.Fix = Lang.T("Accorda con ⚡ TUNE o controlla l'antenna.", "Tune with ⚡ TUNE or check the antenna.", "Mit ⚡ TUNE in der Geräteleiste abstimmen oder die Antenne prüfen."); }
-                    else if (maxSwr > 2) { swr.State = Light.Warn; swr.Detail = maxSwr.ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + Lang.T(" – al limite", " – borderline", " – grenzwertig"); swr.Fix = Lang.T("Meglio accordare con ⚡ TUNE.", "Better tune with ⚡ TUNE.", "Besser mit ⚡ TUNE abstimmen."); }
+                    var swr = Item("SWR", Light.Ok, maxSwr <= 0 ? "—" : Dec(maxSwr) + Lang.T(" – l'antenna va bene", " – antenna is fine", " – Antenne passt"));
+                    if (maxSwr > 3) { swr.State = Light.Bad; swr.Detail = Dec(maxSwr) + Lang.T(" – troppo alto", " – too high", " – zu hoch"); swr.Fix = Lang.T("Accorda con ⚡ TUNE o controlla l'antenna.", "Tune with ⚡ TUNE or check the antenna.", "Mit ⚡ TUNE in der Geräteleiste abstimmen oder die Antenne prüfen."); }
+                    else if (maxSwr > 2) { swr.State = Light.Warn; swr.Detail = Dec(maxSwr) + Lang.T(" – al limite", " – borderline", " – grenzwertig"); swr.Fix = Lang.T("Meglio accordare con ⚡ TUNE.", "Better tune with ⚡ TUNE.", "Besser mit ⚡ TUNE abstimmen."); }
                     var alc = Item("ALC", maxAlc > 0.6 ? Light.Warn : Light.Ok, maxAlc > 0.6 ? Lang.T("alta – il segnale può allargarsi", "high – the signal may widen", "hoch – das Signal kann breit werden") : Lang.T("tranquilla – nessuna sovramodulazione", "quiet – no overdrive", "ruhig – kein Übersteuern"));
                     if (alc.State == Light.Warn) alc.Fix = Lang.T("Con il tono: abbassa il livello del tono in ⚙ › Radio.", "With tone: lower the tone level in ⚙ › Radio.", "Bei „Ton über Soundkarte“: Tonpegel in ⚙ › Funkgerät zurücknehmen.");
                     _checkProbe.AddRange(new[] { po, swr, alc });
@@ -587,10 +603,12 @@ namespace HfSunSdr.App
             _checkView.SetProbeNote("");
             ShowCheck();
             _probeRx = new StringBuilder();
+            _checkCancel = new System.Threading.CancellationTokenSource();
+            var ct = _checkCancel.Token;
             bool sawTx = false;
             var start = DateTime.UtcNow;
             DateTime? quietSince = null;
-            while ((DateTime.UtcNow - start).TotalSeconds < 30)
+            while ((DateTime.UtcNow - start).TotalSeconds < 30 && !ct.IsCancellationRequested)
             {
                 await Task.Delay(200);
                 int left = 30 - (int)(DateTime.UtcNow - start).TotalSeconds;
