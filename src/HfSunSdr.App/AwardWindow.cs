@@ -80,7 +80,7 @@ namespace HfSunSdr.App
             {
                 Text = Lang.T("Verde = oggi ancora aperta su questa banda · grigio = già collegata oggi (dupe) · doppio clic: QSY e nominativo",
                     "Green = still open today on this band · grey = already worked today (dupe) · double-click: QSY and callsign",
-                    "Grün = heute auf diesem Band noch offen · grau = heute schon gearbeitet (Dupe) · Doppelklick: QSY und Rufzeichen übernehmen"),
+                    "Grün = heute auf diesem Band noch offen · grau = heute schon gearbeitet (Dupe) oder für die eigene Klasse nicht erlaubt · Doppelklick: QSY und Rufzeichen übernehmen"),
                 FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0),
             };
             var listTop = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };

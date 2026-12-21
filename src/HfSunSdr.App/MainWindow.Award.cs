@@ -134,7 +134,7 @@ namespace HfSunSdr.App
                 rows.Add(new AwardRow
                 {
                     Call = s.Call, Country = s.Country, Hz = s.Hz, Freq = AwardKhz(s.Hz), Band = PrettyBand(band), Age = AwardAge(now - s.Utc), Source = s.Source,
-                    Today = AwardTodayText(s.Call, today), State = state,
+                    Today = state == 2 ? Lang.T($"non per classe {lc.ClassName}", $"not for class {lc.ClassName}", $"nicht für Klasse {lc.ClassName}") : AwardTodayText(s.Call, today), State = state,
                 });
             }
             // nicht gemeldete Stationen (für „alle zeigen“)
@@ -159,7 +159,7 @@ namespace HfSunSdr.App
                 else if (best != null)
                 {
                     string band = PrettyBand(Adif.Band(best.Hz));
-                    _awardAlert.Text = $"●  {best.Call}  ·  {best.Country}  ·  {AwardKhz(best.Hz)} kHz  ·  {band}  ·  {Lang.T("da", "", "vor")} {AwardAge(now - best.Utc)}  ·  {best.Source}  —  "
+                    _awardAlert.Text = $"●  {best.Call}  ·  {best.Country}  ·  {AwardKhz(best.Hz)} kHz  ·  {band}  ·  {((now - best.Utc).TotalSeconds < 60 ? Lang.T("ora", "now", "gerade") : Lang.T("da ", "", "vor ") + AwardAge(now - best.Utc))}  ·  {best.Source}  —  "
                                        + Lang.T($"oggi ancora aperta su {band}", $"still open today on {band}", $"heute auf {band} noch offen");
                     _awardAlert.Foreground = Ui.B(Ui.Good);
                     bool fresh = (now - best.FirstOpenUtc).TotalSeconds < 60;
