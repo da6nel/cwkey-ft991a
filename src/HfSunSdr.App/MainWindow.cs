@@ -1567,7 +1567,6 @@ namespace HfSunSdr.App
             if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
             if (_ticks % 3 == 0) { UpdateTx(); CqTick(); UpdateLogStopLeds(); }
-            Pulse();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 4) UpdateRigBar();
             if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; UpdateSMeter(); }
