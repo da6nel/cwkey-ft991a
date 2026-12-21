@@ -126,6 +126,25 @@ namespace HfSunSdr.App
             _rxOwn = true;
         }
 
+        /// <summary>
+        /// Nur der Text der Gegenstationen: eigene Sendung (zwischen den Markern) fällt heraus, damit z. B. FT991A oder G5RV
+        /// aus der eigenen Stationsbeschreibung nicht als Rufzeichen vorgeschlagen werden. Ein Ausschnitt kann mitten in
+        /// einer eigenen Zeile beginnen (nur Ende-Marker) oder enden (Anfang ohne Ende).
+        /// </summary>
+        internal static string OthersOnly(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            int firstOn = text.IndexOf(OwnOn), firstOff = text.IndexOf(OwnOff);
+            bool own = firstOff >= 0 && (firstOn < 0 || firstOff < firstOn);
+            foreach (char c in text)
+            {
+                if (c == OwnOn) { own = true; sb.Append(' '); }
+                else if (c == OwnOff) own = false;
+                else if (!own) sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
         private void CloseOwnLine()
         {
             _rxOwn = false;
@@ -1785,7 +1804,7 @@ namespace HfSunSdr.App
             }
             // il decodificatore principale: l'ultimo nominativo nel testo recente, sul segnale che sta seguendo
             int n = Math.Min(_rxText.Length, 160);
-            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && _engine.MainCall(_rxText.ToString(_rxText.Length - n, n)) is { } mine
+            if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && _engine.MainCall(OthersOnly(_rxText.ToString(_rxText.Length - n, n))) is { } mine
                 && !_wf.Labels.Any(l => !l.cluster && l.call == mine))
                 _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false));
             if (_decodePanel.IsVisible) _wf.InvalidateVisual();

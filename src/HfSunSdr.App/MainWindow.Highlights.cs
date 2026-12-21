@@ -494,7 +494,7 @@ namespace HfSunSdr.App
             var cty = _engine.Cty;
             var db = _engine.Calls;
             int n = Math.Min(_rxText.Length, 500);
-            string recent = _rxText.ToString(_rxText.Length - n, n);
+            string recent = OthersOnly(_rxText.ToString(_rxText.Length - n, n));
             // eigenes Rufzeichen, auch verlesen (DA6NED, DA6NEN beim Mitlesen des eigenen Signals), nicht vorschlagen
             var calls = cty == null ? new List<string>() : QsoText.Calls(recent, w => cty.Check(w).Valid && !(_s.MyCall.Length > 2 && Near(w, _s.MyCall)), _s.MyCall, 4);
             // neuer Motor (CWK 1.4): das aus den DeepCW-Wahrscheinlichkeiten nachgelesene Rufzeichen kommt nach vorn

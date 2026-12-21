@@ -221,6 +221,8 @@ namespace HfSunSdr.App
         public event Action<bool>? Done;
         /// <summary>Makros wurden geändert (gilt sofort, ohne Speichern).</summary>
         public event Action? MacrosChanged;
+        /// <summary>Knopf „Einrichtung prüfen“ (⚙ › Funkgerät): das Hauptfenster zeigt die Prüfseite.</summary>
+        public event Action? SetupCheckRequested;
         private static readonly IBrush PanelBg = Ui.B(Ui.Panel);
         private static readonly IBrush NavBg = Ui.B(Ui.Nav);
         private static readonly IBrush CardBg = Ui.B(Ui.Card);
@@ -439,6 +441,12 @@ namespace HfSunSdr.App
             if (!string.IsNullOrWhiteSpace(s.YaesuAudio) && !audioNames.Exists(a => a.Contains(s.YaesuAudio, StringComparison.OrdinalIgnoreCase))) audioNames.Insert(0, s.YaesuAudio);
             var ftAudio = Add(Lang.T("Ingresso audio", "Audio input", "Audio-Eingang"), new ComboBox { ItemsSource = audioNames.ToArray(), SelectedItem = audioNames.Find(a => a.Contains(s.YaesuAudio ?? "", StringComparison.OrdinalIgnoreCase)) ?? (audioNames.Count > 0 ? audioNames[0] : null) });
             ToolTip.SetTip(ftAudio, Lang.T("L'audio di ricezione della radio: «USB Audio CODEC»", "The radio's receive audio: \"USB Audio CODEC\"", "Das Empfangsaudio des Geräts: „USB Audio CODEC“"));
+            var ftCheck = Add(Lang.T("Verifica configurazione", "Check setup", "Einrichtung prüfen"), new Button
+            {
+                Content = Lang.T("🩺  Verifica …", "🩺  Check …", "🩺  Prüfen …"), HorizontalContentAlignment = HorizontalAlignment.Center,
+                Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White, FontWeight = FontWeight.SemiBold,
+            });
+            ((Button)ftCheck).Click += (_, _) => SetupCheckRequested?.Invoke();
             var n1mmOn = Add(Lang.T("Frequenza da N1MM", "Frequency from N1MM", "Frequenz von N1MM übernehmen"), Sw(s.N1mmUdp));
             ToolTip.SetTip(n1mmOn, Lang.T("N1MM Logger+ › Config › Configure Ports… › Broadcast Data › «Radio» acceso, indirizzo 127.0.0.1:12060. CWKey legge solo frequenza, modo e TX",
                 "N1MM Logger+ › Config › Configure Ports… › Broadcast Data › \"Radio\" on, address 127.0.0.1:12060. CWKey only reads frequency, mode and TX",
@@ -486,6 +494,7 @@ namespace HfSunSdr.App
                 bool cat = !rig && !audio;
                 SetRowVisible(ftPort, r == 2 && cat);
                 SetRowVisible(ftBaud, r == 2 && cat);
+                SetRowVisible(ftCheck, r == 2 && cat);
                 SetRowVisible(ftMem, r == 2 && cat && ftKeying.SelectedIndex == 0);
                 SetRowVisible(rigHost, r == 2 && rig);
                 SetRowVisible(rigPort, r == 2 && rig);
@@ -927,6 +936,9 @@ namespace HfSunSdr.App
             Desc(rigHost, Lang.T("PC su cui gira rigctld", "PC running rigctld", "PC, auf dem rigctld läuft"));
             Desc(rigPort, Lang.T("Porta di rigctld (di solito 4532)", "rigctld port (usually 4532)", "Port von rigctld (meist 4532)"));
             Desc(ftAudio, Lang.T("Audio di ricezione per decoder e cascata", "Receive audio for decoder and waterfall", "Empfangsaudio für Decoder und Wasserfall"));
+            Desc(ftCheck, Lang.T("Driver, CAT, menu 021/059/060, audio e una trasmissione di prova – con l'impostazione salvata",
+                "Driver, CAT, menus 021/059/060, audio and a test transmission – uses the saved setting",
+                "Treiber, CAT, Menüs 021/059/060, Ton und eine Probe-Sendung – prüft die gespeicherte Einstellung"));
             Desc(ftKeying, Lang.T("Come nasce il CW: keyer della radio, linea DTR/RTS o tono audio", "How CW is made: radio keyer, DTR/RTS line or audio tone", "Wie das CW entsteht: Keyer des Geräts, DTR/RTS-Leitung oder Ton"));
             Desc(ftKeyPort, Lang.T("«Standard COM Port»; nella radio menu 060 PC KEYING", "\"Standard COM Port\"; menu 060 PC KEYING on the radio", "„Standard COM Port“; am Gerät Menü 060 PC KEYING"));
             Desc(ftOut, Lang.T("Dove va il tono CW (USB Audio CODEC)", "Where the CW tone goes (USB Audio CODEC)", "Wohin der CW-Ton geht (USB Audio CODEC)"));
