@@ -1168,6 +1168,7 @@ namespace HfSunSdr.App
             int oldIq = _s.IqRate;
             var panel = new SettingsPanel(_s);
             panel.MacrosChanged += () => { RefreshMacros(); _dirty = true; };
+            panel.SetupCheckRequested += () => { _settingsHost.Child = null; OpenSetupCheck(); };
             panel.Done += saved =>
             {
                 _settingsHost.Child = null;
@@ -1554,7 +1555,7 @@ namespace HfSunSdr.App
             {
                 if (quiet && !_rxOwn) OpenOwnLine();
                 else if (!quiet && _rxOwn) CloseOwnLine();
-                _rxText.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true;
+                _rxText.Append(t); _probeRx?.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); } CqHeardText(t); txt = true;
             }
             // Sendung vorbei, aber noch nichts Neues gehört: Zeile trotzdem schließen, damit die Antwort unten neu beginnt
             if (!quiet && _rxOwn) { CloseOwnLine(); txt = true; }

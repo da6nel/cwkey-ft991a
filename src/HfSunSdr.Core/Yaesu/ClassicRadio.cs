@@ -47,6 +47,11 @@ namespace HfSunSdr.Yaesu
         protected readonly CancellationTokenSource Cts = new();
         private SerialPort? _key;
         private Audio.AudioInput? _audio;
+        /// <summary>Name des geöffneten Audio-Eingangs, leer wenn er sich nicht öffnen ließ (für „Einrichtung prüfen“).</summary>
+        public string AudioDeviceName => _audio?.DeviceName ?? "";
+        public bool AudioOpen => _audio != null;
+        /// <summary>Letzte Fehlermeldung beim Öffnen des Audio-Eingangs.</summary>
+        public string AudioError { get; private set; } = "";
         private Audio.AudioOutput? _out;
         private AudioToIq? _toIq;
 
@@ -190,6 +195,7 @@ namespace HfSunSdr.Yaesu
             }
             catch (Exception ex)
             {
+                AudioError = ex.Message;
                 Write($"Audio: {ex.Message} " + Lang.T("(scegli l'ingresso in ⚙ › Radio)", "(choose the input in ⚙ › Radio; on the FT-991A \"USB Audio CODEC\")", "(Eingang in ⚙ › Funkgerät wählen; beim FT-991A „USB Audio CODEC“)"));
             }
         }
