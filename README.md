@@ -4,7 +4,7 @@
 
 CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text mit, erkennt Rufzeichen, füllt die QSO-Daten aus, sendet CW über das Funkgerät und loggt das QSO – auf Wunsch gleich in mehrere Online-Logbücher. Deutsche Oberfläche, deutsche Zeugnisklassen, kostenlos und quelloffen (GPL-3.0).
 
-**[⬇ Download Version 0.9.11](https://github.com/da6nel/cwkey-ft991a/releases/latest)** &nbsp;·&nbsp; 🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** &nbsp;·&nbsp; 📘 **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** &nbsp;·&nbsp; 🌐 **[Infoseite](https://da6nel.darc.de/cwkey)**
+**[⬇ Download Version 0.9.11](https://github.com/da6nel/cwkey-ft991a/releases/latest)** &nbsp;·&nbsp; 🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** &nbsp;·&nbsp; 📘 **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** &nbsp;·&nbsp; 🔢 **[Erklärbilder (PDF)](docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf)** &nbsp;·&nbsp; 🌐 **[Infoseite](https://da6nel.darc.de/cwkey)**
 
 ![Hauptfenster](docs/vorschau/hauptfenster.png)
 
@@ -142,6 +142,8 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 Die **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** führt Schritt für Schritt durch alles, mit Schnellstart-Seite zum Abhaken und Hilfe bei Ton-Problemen. Das **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** erklärt jede Funktion. Beide gibt es auf Deutsch und als **französische Fassung** (französischer Text, Bilder der englischen Oberfläche):
 
 🇫🇷 **[Guide d’installation (PDF)](docs/CWKey-FT991A-Guide-Installation-FR.pdf)** · **[Manuel en français (PDF)](docs/CWKey-FT991A-Manuel-FR.pdf)**
+
+Auf einen Blick: Die **Erklärbilder** zeigen jede Taste und Anzeige mit Nummer und kurzer Erklärung: **[Hauptfenster](docs/erklaerbilder/CWKey-FT991A-Erklaerbild-1-Hauptfenster.png)** · **[Skimmer](docs/erklaerbilder/CWKey-FT991A-Erklaerbild-2-Skimmer.png)** · **[Contest](docs/erklaerbilder/CWKey-FT991A-Erklaerbild-3-Contest.png)**
 
 Ein Update wird einfach über die alte Version installiert – Einstellungen, Makros und Logbücher bleiben erhalten. CWKey meldet neue Versionen selbst.
 
