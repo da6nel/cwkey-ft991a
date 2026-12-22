@@ -33,7 +33,7 @@ namespace HfSunSdr.Yaesu
             _udpPort = Math.Clamp(udpPort, 1, 65535);
         }
 
-        public override string LinkName => Lang.T("Solo audio", "Audio only", "Nur Audio");
+        public override string LinkName => Lang.T("Solo audio", "Audio only", "Nur Audio", "Audio seul");
         public override string Endpoint => _n1mm ? $"UDP {_udpPort}" : "Audio";
         /// <summary>True, solange in den letzten 30 s ein RadioInfo von N1MM kam.</summary>
         public bool N1mmAlive => _n1mm && (DateTime.UtcNow - _lastInfo).TotalSeconds < 30;
@@ -46,8 +46,8 @@ namespace HfSunSdr.Yaesu
             StartAudio();
             Connected = true;
             Ready = true;
-            Status = Lang.T("Solo audio: CWKey decodifica soltanto", "Audio only: CWKey only decodes", "Nur Audio: CWKey dekodiert nur mit");
-            Write(Lang.T("Solo audio: nessuna porta COM, nessuna trasmissione", "Audio only: no COM port, never transmits", "Nur Audio: keine COM-Schnittstelle, CWKey sendet nicht"));
+            Status = Lang.T("Solo audio: CWKey decodifica soltanto", "Audio only: CWKey only decodes", "Nur Audio: CWKey dekodiert nur mit", "Audio seul : CWKey ne fait que décoder");
+            Write(Lang.T("Solo audio: nessuna porta COM, nessuna trasmissione", "Audio only: no COM port, never transmits", "Nur Audio: keine COM-Schnittstelle, CWKey sendet nicht", "Audio seul : pas de port COM, n’émet jamais"));
             OnReady();
             if (_n1mm) _loop ??= Task.Run(ListenAsync);
             Changed();
@@ -61,11 +61,11 @@ namespace HfSunSdr.Yaesu
                 u.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
                 u.Client.Bind(new IPEndPoint(IPAddress.Any, _udpPort));
                 _udp = u;
-                Write(Lang.T($"N1MM: ascolto RadioInfo su UDP {_udpPort}", $"N1MM: listening for RadioInfo on UDP {_udpPort}", $"N1MM: warte auf RadioInfo an UDP-Port {_udpPort}"));
+                Write(Lang.T($"N1MM: ascolto RadioInfo su UDP {_udpPort}", $"N1MM: listening for RadioInfo on UDP {_udpPort}", $"N1MM: warte auf RadioInfo an UDP-Port {_udpPort}", $"N1MM : attente de RadioInfo sur UDP {_udpPort}"));
             }
             catch (Exception ex)
             {
-                Write(Lang.T($"N1MM: porta UDP {_udpPort} non disponibile ({ex.Message})", $"N1MM: UDP port {_udpPort} not available ({ex.Message})", $"N1MM: UDP-Port {_udpPort} nicht verfügbar ({ex.Message})"));
+                Write(Lang.T($"N1MM: porta UDP {_udpPort} non disponibile ({ex.Message})", $"N1MM: UDP port {_udpPort} not available ({ex.Message})", $"N1MM: UDP-Port {_udpPort} nicht verfügbar ({ex.Message})", $"N1MM : port UDP {_udpPort} non disponible ({ex.Message})"));
                 return;
             }
             var ct = Cts.Token;
@@ -87,7 +87,7 @@ namespace HfSunSdr.Yaesu
         private void Apply(RadioInfo i)
         {
             _lastInfo = DateTime.UtcNow;
-            if (!_infoNoted) { _infoNoted = true; Write(Lang.T("N1MM: frequenza ricevuta", "N1MM: frequency received", "N1MM: Frequenz empfangen")); }
+            if (!_infoNoted) { _infoNoted = true; Write(Lang.T("N1MM: frequenza ricevuta", "N1MM: frequency received", "N1MM: Frequenz empfangen", "N1MM : fréquence reçue")); }
             bool changed = false;
             if (i.FreqHz > 0 && i.FreqHz != FreqA) { FreqA = i.FreqHz; changed = true; }
             long tx = i.TxFreqHz > 0 ? i.TxFreqHz : i.FreqHz;
@@ -149,7 +149,7 @@ namespace HfSunSdr.Yaesu
         private bool _sendNoted;
         protected override Task<bool> RadioSendCwAsync(string text, int wpm, CancellationToken ct)
         {
-            if (!_sendNoted) { _sendNoted = true; Write(Lang.T("Solo audio: CWKey non trasmette", "Audio only: CWKey does not transmit", "Nur Audio: CWKey sendet nicht – Senden im anderen Programm")); }
+            if (!_sendNoted) { _sendNoted = true; Write(Lang.T("Solo audio: CWKey non trasmette", "Audio only: CWKey does not transmit", "Nur Audio: CWKey sendet nicht – Senden im anderen Programm", "Audio seul : CWKey n’émet pas")); }
             return Task.FromResult(false);
         }
         protected override void RadioStopCw() { }

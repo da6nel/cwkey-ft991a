@@ -48,12 +48,12 @@ namespace HfSunSdr.App
         public SetupCheckView()
         {
             FontSize = 12;
-            var title = new TextBlock { Text = Lang.T("Verifica configurazione", "Check setup", "Einrichtung prüfen"), FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
+            var title = new TextBlock { Text = Lang.T("Verifica configurazione", "Check setup", "Einrichtung prüfen", "Vérifier l’installation"), FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
             var sub = new TextBlock
             {
                 Text = Lang.T("Driver, collegamento, menu della radio e audio – la radio non viene modificata.",
                               "Driver, connection, radio menus and audio – nothing on the radio is changed.",
-                              "Treiber, Verbindung, Menüs am Funkgerät und Ton – am Gerät wird dabei nichts verstellt."),
+                              "Treiber, Verbindung, Menüs am Funkgerät und Ton – am Gerät wird dabei nichts verstellt.", "Pilote, liaison, menus du transceiver et audio – rien n’est modifié sur le transceiver."),
                 FontSize = 11, Foreground = Muted, TextWrapping = TextWrapping.Wrap,
             };
             var headText = new StackPanel { Spacing = 1 };
@@ -66,21 +66,21 @@ namespace HfSunSdr.App
 
             _summary.Child = _summaryText;
 
-            RecheckButton = new Button { Content = Lang.T("↻ Verifica di nuovo", "↻ Check again", "↻ Erneut prüfen"), Padding = new Thickness(12, 4) };
+            RecheckButton = new Button { Content = Lang.T("↻ Verifica di nuovo", "↻ Check again", "↻ Erneut prüfen", "↻ Vérifier de nouveau"), Padding = new Thickness(12, 4) };
             RecheckButton.Click += (_, _) => RecheckRequested?.Invoke();
             ProbeButton = new Button
             {
-                Content = Lang.T("Invia prova (5 W)", "Send test (5 W)", "Probe senden (5 W)"),
+                Content = Lang.T("Invia prova (5 W)", "Send test (5 W)", "Probe senden (5 W)", "Essai d’émission (5 W)"),
                 Padding = new Thickness(14, 5), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), FontWeight = FontWeight.SemiBold,
             };
             ProbeButton.Click += (_, _) => ProbeRequested?.Invoke();
 
             var body = new StackPanel { Margin = new Thickness(16, 12, 16, 18), Spacing = 8 };
             body.Children.Add(_summary);
-            body.Children.Add(Section(Lang.T("Configurazione", "Setup", "Einrichtung")));
+            body.Children.Add(Section(Lang.T("Configurazione", "Setup", "Einrichtung", "Installation")));
             body.Children.Add(_setupRows);
             body.Children.Add(new Border { Child = RecheckButton, Margin = new Thickness(0, 2, 0, 6), HorizontalAlignment = HorizontalAlignment.Left });
-            body.Children.Add(Section(Lang.T("Verifica trasmissione", "Check sending", "Senden prüfen")));
+            body.Children.Add(Section(Lang.T("Verifica trasmissione", "Check sending", "Senden prüfen", "Vérifier l’émission")));
             body.Children.Add(_probeInfo);
             body.Children.Add(new Border { Child = ProbeButton, Margin = new Thickness(0, 2, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
             body.Children.Add(_probeRows);
@@ -116,15 +116,15 @@ namespace HfSunSdr.App
             foreach (var it in setup) { if (it.State == Light.Bad) bad++; else if (it.State == Light.Warn) warn++; else if (it.State == Light.Wait) wait++; }
             foreach (var it in probe) { if (it.State == Light.Bad) bad++; else if (it.State == Light.Warn) warn++; else if (it.State == Light.Wait) wait++; }
             Color c;
-            if (wait > 0) { c = Ui.Muted; _summaryText.Text = "● " + Lang.T("Verifica in corso …", "Checking …", "Wird geprüft …"); }
+            if (wait > 0) { c = Ui.Muted; _summaryText.Text = "● " + Lang.T("Verifica in corso …", "Checking …", "Wird geprüft …", "Vérification …"); }
             else if (bad > 0)
             {
                 c = Ui.Bad;
-                _summaryText.Text = "✕  " + Lang.T($"{bad} punto/i da correggere", $"{bad} item(s) to fix", bad == 1 ? "1 Punkt muss noch eingestellt werden" : $"{bad} Punkte müssen noch eingestellt werden")
-                                    + (warn > 0 ? Lang.T($", {warn} avviso/i", $", {warn} hint(s)", warn == 1 ? ", 1 Hinweis" : $", {warn} Hinweise") : "");
+                _summaryText.Text = "✕  " + Lang.T($"{bad} punto/i da correggere", $"{bad} item(s) to fix", bad == 1 ? "1 Punkt muss noch eingestellt werden" : $"{bad} Punkte müssen noch eingestellt werden", $"{bad} point(s) à régler")
+                                    + (warn > 0 ? Lang.T($", {warn} avviso/i", $", {warn} hint(s)", warn == 1 ? ", 1 Hinweis" : $", {warn} Hinweise", $", {warn} remarque(s)") : "");
             }
-            else if (warn > 0) { c = WarnC; _summaryText.Text = "●  " + Lang.T($"Pronto, con {warn} avviso/i", $"Ready, with {warn} hint(s)", warn == 1 ? "Bereit, 1 Hinweis beachten" : $"Bereit, {warn} Hinweise beachten"); }
-            else { c = Ui.Good; _summaryText.Text = "✓  " + Lang.T("Tutto pronto", "All set", "Alles bereit – CWKey ist richtig eingerichtet"); }
+            else if (warn > 0) { c = WarnC; _summaryText.Text = "●  " + Lang.T($"Pronto, con {warn} avviso/i", $"Ready, with {warn} hint(s)", warn == 1 ? "Bereit, 1 Hinweis beachten" : $"Bereit, {warn} Hinweise beachten", $"Prêt, avec {warn} remarque(s)"); }
+            else { c = Ui.Good; _summaryText.Text = "✓  " + Lang.T("Tutto pronto", "All set", "Alles bereit – CWKey ist richtig eingerichtet", "Tout est en ordre"); }
             _summaryText.Foreground = new SolidColorBrush(c);
             _summary.Background = new SolidColorBrush(Color.FromArgb(0x1E, c.R, c.G, c.B));
             _summary.BorderBrush = new SolidColorBrush(Color.FromArgb(0x70, c.R, c.G, c.B));
@@ -156,7 +156,7 @@ namespace HfSunSdr.App
             };
             var text = new StackPanel { Spacing = 2 };
             var titleRow = new DockPanel();
-            string mark = it.State switch { Light.Ok => "OK", Light.Warn => Lang.T("AVVISO", "HINT", "HINWEIS"), Light.Bad => Lang.T("CORREGGERE", "FIX", "EINSTELLEN"), Light.Skip => "—", _ => "…" };
+            string mark = it.State switch { Light.Ok => "OK", Light.Warn => Lang.T("AVVISO", "HINT", "HINWEIS", "REMARQUE"), Light.Bad => Lang.T("CORREGGERE", "FIX", "EINSTELLEN", "À RÉGLER"), Light.Skip => "—", _ => "…" };
             var tag = new TextBlock { Text = mark, FontSize = 10, FontFamily = Ui.DaMono, Foreground = new SolidColorBrush(c), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             DockPanel.SetDock(tag, Dock.Right);
             titleRow.Children.Add(tag);

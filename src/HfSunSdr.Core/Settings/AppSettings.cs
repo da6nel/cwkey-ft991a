@@ -287,13 +287,13 @@ namespace HfSunSdr.Settings
         {
             var names = new[]
             {
-                ("Risposta", "Answer", "Antwort"), ("Rapporto", "Report", "Rapport"), ("Scambio", "Exchange", "Austausch"), ("Nome/QTH", "Name/QTH", "Name/QTH"),
-                ("Saluto", "Greeting", "Begrüßung"), ("Stazione", "Station", "Station"), ("Meteo", "Weather", "Wetter"), ("Passo", "Over", "Übergabe"),
-                ("Grazie", "Thanks", "Danke"), ("Fine", "End", "Ende"), ("Scambio 2×", "Exchange 2×", "Austausch 2×"),
+                ("Risposta", "Answer", "Antwort", "Réponse"), ("Rapporto", "Report", "Rapport", "Report"), ("Scambio", "Exchange", "Austausch", "Échange"), ("Nome/QTH", "Name/QTH", "Name/QTH", "Nom/QTH"),
+                ("Saluto", "Greeting", "Begrüßung", "Salut"), ("Stazione", "Station", "Station", "Station"), ("Meteo", "Weather", "Wetter", "Météo"), ("Passo", "Over", "Übergabe", "À vous"),
+                ("Grazie", "Thanks", "Danke", "Merci"), ("Fine", "End", "Ende", "Fin"), ("Scambio 2×", "Exchange 2×", "Austausch 2×", "Échange 2×"),
             };
             foreach (var m in Macros)
-                foreach (var (it, en, de) in names)
-                    if (m.Name == it || m.Name == en || m.Name == de) m.Name = Lang.T(it, en, de);
+                foreach (var (it, en, de, fr) in names)
+                    if (m.Name == it || m.Name == en || m.Name == de || m.Name == fr) m.Name = Lang.T(it, en, de, fr);
         }
 
         /// <summary>Makros insgesamt: drei Ebenen zu je F1–F8.</summary>

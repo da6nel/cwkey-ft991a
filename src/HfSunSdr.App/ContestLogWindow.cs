@@ -41,16 +41,16 @@ namespace HfSunSdr.App
         public ContestLogWindow(AppSettings s, ContestLog log)
         {
             _s = s; _log = log;
-            Title = Lang.T("Log contest", "Contest log", "Contest-Logbuch");
+            Title = Lang.T("Log contest", "Contest log", "Contest-Logbuch", "Carnet de contest");
             Width = 1260; Height = 660; MinWidth = 760; MinHeight = 420;
             FontSize = 12;
             Background = Ui.B(Ui.Bg);
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-            var cab = new Button { Content = Lang.T("Esporta Cabrillo (.log)", "Export Cabrillo (.log)", "Export Cabrillo (.log)"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 5) };
-            var adi = new Button { Content = Lang.T("Esporta ADIF (.adi)", "Export ADIF (.adi)", "Export ADIF (.adi)"), Padding = new Thickness(12, 5) };
-            var fresh = new Button { Content = Lang.T("Nuovo contest", "New contest", "Neuen Contest beginnen"), Padding = new Thickness(12, 5) };
-            ToolTip.SetTip(fresh, Lang.T("Nuovo file di log e numero da capo (impostazioni in ⚙ › Contest)", "New log file and the number starts over (settings in ⚙ › Contest)", "Neue Logdatei, die Nummer beginnt von vorn (Einstellungen in ⚙ › Contest)"));
+            var cab = new Button { Content = Lang.T("Esporta Cabrillo (.log)", "Export Cabrillo (.log)", "Export Cabrillo (.log)", "Exporter Cabrillo (.log)"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 5) };
+            var adi = new Button { Content = Lang.T("Esporta ADIF (.adi)", "Export ADIF (.adi)", "Export ADIF (.adi)", "Exporter ADIF (.adi)"), Padding = new Thickness(12, 5) };
+            var fresh = new Button { Content = Lang.T("Nuovo contest", "New contest", "Neuen Contest beginnen", "Nouveau contest"), Padding = new Thickness(12, 5) };
+            ToolTip.SetTip(fresh, Lang.T("Nuovo file di log e numero da capo (impostazioni in ⚙ › Contest)", "New log file and the number starts over (settings in ⚙ › Contest)", "Neue Logdatei, die Nummer beginnt von vorn (Einstellungen in ⚙ › Contest)", "Nouveau fichier de carnet, le numéro repart au début (réglages sous ⚙ › Contest)"));
             cab.Click += async (_, _) => await ExportAsync(true);
             adi.Click += async (_, _) => await ExportAsync(false);
             fresh.Click += (_, _) =>
@@ -79,7 +79,7 @@ namespace HfSunSdr.App
             };
             TextBlock L(string t) => new() { Text = t, FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
             var period = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
-            period.Children.AddRange(new Control[] { L(Lang.T("Periodo del contest (UTC)", "Contest period (UTC)", "Contest-Zeitraum (UTC)")), _from, L(Lang.T("fino a", "to", "bis")), _to, _delOutside });
+            period.Children.AddRange(new Control[] { L(Lang.T("Periodo del contest (UTC)", "Contest period (UTC)", "Contest-Zeitraum (UTC)", "Période du contest (UTC)")), _from, L(Lang.T("fino a", "to", "bis", "à")), _to, _delOutside });
 
             var head = new DockPanel { Margin = new Thickness(16, 12, 16, 8) };
             DockPanel.SetDock(buttons, Dock.Right);
@@ -96,7 +96,7 @@ namespace HfSunSdr.App
 
             _preview = new TextBox { IsReadOnly = true, FontFamily = Ui.DaMono, FontSize = 11, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, Background = Ui.B(Ui.Panel), BorderBrush = Ui.B(Ui.Line) };
             var prevBox = new DockPanel { Width = 420, Margin = new Thickness(12, 0, 0, 0) };
-            var prevLabel = new TextBlock { Text = Lang.T("ANTEPRIMA CABRILLO 3.0", "CABRILLO 3.0 PREVIEW", "VORSCHAU CABRILLO 3.0"), FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8, Margin = new Thickness(0, 0, 0, 6) };
+            var prevLabel = new TextBlock { Text = Lang.T("ANTEPRIMA CABRILLO 3.0", "CABRILLO 3.0 PREVIEW", "VORSCHAU CABRILLO 3.0", "APERÇU CABRILLO 3.0"), FontSize = 10, Foreground = Ui.B(Ui.Muted), LetterSpacing = 0.8, Margin = new Thickness(0, 0, 0, 6) };
             DockPanel.SetDock(prevLabel, Dock.Top);
             prevBox.Children.Add(prevLabel); prevBox.Children.Add(_preview);
 
@@ -104,7 +104,7 @@ namespace HfSunSdr.App
             {
                 Text = Lang.T("Doppio clic o matita: modifica la riga. Cestino: cancella (con conferma). Grigio barrato = fuori dal periodo del contest. Le modifiche vanno subito nel file (copia .bak).",
                     "Double-click or pencil: edit the row. Bin: delete (with confirmation). Grey struck-through = outside the contest period. Changes go to the file at once (.bak copy).",
-                    "Doppelklick oder Stift: Zeile bearbeiten. Papierkorb: löschen (mit Rückfrage). Grau durchgestrichen = außerhalb des Contest-Zeitraums. Änderungen gehen sofort in die Datei (Sicherung .bak)."),
+                    "Doppelklick oder Stift: Zeile bearbeiten. Papierkorb: löschen (mit Rückfrage). Grau durchgestrichen = außerhalb des Contest-Zeitraums. Änderungen gehen sofort in die Datei (Sicherung .bak).", "Double-clic ou crayon : modifier la ligne. Corbeille : supprimer (avec confirmation). Gris barré = hors de la période du contest. Les changements vont aussitôt dans le fichier (copie .bak)."),
                 FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 0, 16, 12),
             };
             var body = new DockPanel { Margin = new Thickness(16, 0, 16, 8) };
@@ -128,7 +128,7 @@ namespace HfSunSdr.App
         private Grid HeaderRow()
         {
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions(Cols), Margin = new Thickness(12, 8, 12, 6) };
-            string[] v = { Lang.T("N.", "No.", "NR"), "UTC", "kHz", Lang.T("NOMINATIVO", "CALLSIGN", "RUFZEICHEN"), "RST S", Lang.T("INVIATO", "SENT", "GESENDET"), "RST E", Lang.T("RICEVUTO", "RCVD", "ERHALTEN") };
+            string[] v = { Lang.T("N.", "No.", "NR", "N°"), "UTC", "kHz", Lang.T("NOMINATIVO", "CALLSIGN", "RUFZEICHEN", "INDICATIF"), "RST S", Lang.T("INVIATO", "SENT", "GESENDET", "ENVOYÉ"), "RST E", Lang.T("RICEVUTO", "RCVD", "ERHALTEN", "REÇU") };
             for (int i = 0; i < v.Length; i++)
             {
                 var tb = new TextBlock { Text = v[i], FontSize = 10, Foreground = Ui.B(Ui.Muted) };
@@ -173,7 +173,7 @@ namespace HfSunSdr.App
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
             if (ReferenceEquals(_confirmDelete, x) || Equals(_confirmDelete, x))
             {
-                var yes = new Button { Content = Lang.T("Cancella", "Delete", "Löschen"), FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0, Background = Ui.B(Ui.BadFill), Foreground = Brushes.White };
+                var yes = new Button { Content = Lang.T("Cancella", "Delete", "Löschen", "Supprimer"), FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0, Background = Ui.B(Ui.BadFill), Foreground = Brushes.White };
                 var no = new Button { Content = "✕", FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0 };
                 yes.Click += (_, _) => { _confirmDelete = null; Save(() => _log.Remove(new[] { x }, _s.MyCall, _s.ContestId)); };
                 no.Click += (_, _) => { _confirmDelete = null; Fill(); };
@@ -181,8 +181,8 @@ namespace HfSunSdr.App
             }
             else
             {
-                var edit = IconButton("M4 20h4L19 9l-4-4L4 16z", Ui.B(Ui.Muted), Lang.T("Modifica", "Edit", "Bearbeiten"));
-                var del = IconButton("M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3", Ui.B(Ui.Bad), Lang.T("Cancella", "Delete", "Löschen"));
+                var edit = IconButton("M4 20h4L19 9l-4-4L4 16z", Ui.B(Ui.Muted), Lang.T("Modifica", "Edit", "Bearbeiten", "Modifier"));
+                var del = IconButton("M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3", Ui.B(Ui.Bad), Lang.T("Cancella", "Delete", "Löschen", "Supprimer"));
                 edit.Click += (_, _) => { _editing = x; _confirmDelete = null; Fill(); };
                 del.Click += (_, _) => { _confirmDelete = x; _editing = null; Fill(); };
                 actions.Children.AddRange(new Control[] { edit, del });
@@ -246,7 +246,7 @@ namespace HfSunSdr.App
         private void Save(Action change)
         {
             try { change(); }
-            catch (Exception ex) { _path.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+            catch (Exception ex) { _path.Text = Lang.T("Errore: ", "Error: ", "Fehler: ", "Erreur : ") + ex.Message; }
             Fill();
         }
 
@@ -266,7 +266,7 @@ namespace HfSunSdr.App
 
         private void Fill()
         {
-            _head.Text = Lang.T("Log contest · ", "Contest log · ", "Contest-Logbuch · ") + (string.IsNullOrWhiteSpace(_s.ContestTitle) ? _s.ContestId : _s.ContestTitle);
+            _head.Text = Lang.T("Log contest · ", "Contest log · ", "Contest-Logbuch · ", "Carnet de contest · ") + (string.IsNullOrWhiteSpace(_s.ContestTitle) ? _s.ContestId : _s.ContestTitle);
             var q = _log.Qsos;
             var outside = Outside();
             var keyCount = q.GroupBy(y => AdifLog.Base(y.Call) + "|" + y.Band).ToDictionary(gr => gr.Key, gr => gr.Count());
@@ -279,12 +279,12 @@ namespace HfSunSdr.App
             }
             _stats.Text = Lang.T($"{q.Count} QSO · prossimo n. {_s.ContestNr:000} · {_log.RatePerHour(DateTime.UtcNow)}/h · doppi {dupes} · fuori periodo {outside.Count}",
                 $"{q.Count} QSOs · next no. {_s.ContestNr:000} · {_log.RatePerHour(DateTime.UtcNow)}/h · dupes {dupes} · outside period {outside.Count}",
-                $"{q.Count} QSOs · nächste Nr. {_s.ContestNr:000} · {_log.RatePerHour(DateTime.UtcNow)}/h · doppelt {dupes} · außerhalb {outside.Count}");
+                $"{q.Count} QSOs · nächste Nr. {_s.ContestNr:000} · {_log.RatePerHour(DateTime.UtcNow)}/h · doppelt {dupes} · außerhalb {outside.Count}", $"{q.Count} QSO · prochain n° {_s.ContestNr:000} · {_log.RatePerHour(DateTime.UtcNow)}/h · doublons {dupes} · hors période {outside.Count}");
             _path.Text = _log.Path;
             _delOutside.IsEnabled = outside.Count > 0;
             _delOutside.Content = _confirmOutside
-                ? Lang.T($"Confermi? Cancella {outside.Count}", $"Sure? Delete {outside.Count}", $"Wirklich {outside.Count} löschen?")
-                : Lang.T($"Cancella fuori periodo ({outside.Count})", $"Delete outside ({outside.Count})", $"Außerhalb löschen ({outside.Count})");
+                ? Lang.T($"Confermi? Cancella {outside.Count}", $"Sure? Delete {outside.Count}", $"Wirklich {outside.Count} löschen?", $"Supprimer vraiment {outside.Count} ?")
+                : Lang.T($"Cancella fuori periodo ({outside.Count})", $"Delete outside ({outside.Count})", $"Außerhalb löschen ({outside.Count})", $"Supprimer hors période ({outside.Count})");
             _preview.Text = Cabrillo();
         }
 
@@ -297,13 +297,13 @@ namespace HfSunSdr.App
             var q = _log.Qsos;
             foreach (var x in q)
             {
-                if (x.Call.Contains('?') || !LogCheck.CallLooksValid(x.Call)) notes.Add(Lang.T($"{x.Call}: nominativo incerto", $"{x.Call}: uncertain callsign", $"{x.Call}: Rufzeichen unsicher"));
-                if (string.IsNullOrWhiteSpace(x.ExchRcvd)) notes.Add(Lang.T($"{x.Call}: scambio ricevuto mancante", $"{x.Call}: received exchange missing", $"{x.Call}: erhaltener Austausch fehlt"));
+                if (x.Call.Contains('?') || !LogCheck.CallLooksValid(x.Call)) notes.Add(Lang.T($"{x.Call}: nominativo incerto", $"{x.Call}: uncertain callsign", $"{x.Call}: Rufzeichen unsicher", $"{x.Call} : indicatif incertain"));
+                if (string.IsNullOrWhiteSpace(x.ExchRcvd)) notes.Add(Lang.T($"{x.Call}: scambio ricevuto mancante", $"{x.Call}: received exchange missing", $"{x.Call}: erhaltener Austausch fehlt", $"{x.Call} : échange reçu manquant"));
             }
             foreach (var d in q.GroupBy(y => AdifLog.Base(y.Call) + "|" + y.Band).Where(gr => gr.Count() > 1))
-                notes.Add(Lang.T($"{d.First().Call}: doppio su {d.First().Band}", $"{d.First().Call}: duplicate on {d.First().Band}", $"{d.First().Call}: doppelt auf {d.First().Band}"));
+                notes.Add(Lang.T($"{d.First().Call}: doppio su {d.First().Band}", $"{d.First().Call}: duplicate on {d.First().Band}", $"{d.First().Call}: doppelt auf {d.First().Band}", $"{d.First().Call} : doublon sur {d.First().Band}"));
             int outside = Outside().Count;
-            if (outside > 0) notes.Add(Lang.T($"{outside} QSO fuori periodo", $"{outside} QSOs outside the period", $"{outside} QSOs außerhalb des Zeitraums"));
+            if (outside > 0) notes.Add(Lang.T($"{outside} QSO fuori periodo", $"{outside} QSOs outside the period", $"{outside} QSOs außerhalb des Zeitraums", $"{outside} QSO hors période"));
             return notes;
         }
 
@@ -315,8 +315,8 @@ namespace HfSunSdr.App
                 if (notes.Count > 0)
                 {
                     _checked = true;
-                    _path.Text = Lang.T($"Controllo: {notes.Count} avvisi – ", $"Check: {notes.Count} notes – ", $"Prüfung: {notes.Count} Hinweise – ") + string.Join(" · ", notes.Take(6)) + (notes.Count > 6 ? " …" : "")
-                        + Lang.T(" · Clicca di nuovo per esportare comunque", " · Click again to export anyway", " · Nochmal klicken zum Exportieren");
+                    _path.Text = Lang.T($"Controllo: {notes.Count} avvisi – ", $"Check: {notes.Count} notes – ", $"Prüfung: {notes.Count} Hinweise – ", $"À vérifier : {notes.Count} remarques – ") + string.Join(" · ", notes.Take(6)) + (notes.Count > 6 ? " …" : "")
+                        + Lang.T(" · Clicca di nuovo per esportare comunque", " · Click again to export anyway", " · Nochmal klicken zum Exportieren", " · Cliquer encore pour exporter quand même");
                     return;
                 }
             }
@@ -336,9 +336,9 @@ namespace HfSunSdr.App
                 if (st.CanSeek) st.SetLength(0);
                 byte[] data = new UTF8Encoding(false).GetBytes(cabrillo ? Cabrillo() : _log.ToAdif(_s.MyCall, _s.ContestId));
                 await st.WriteAsync(data);
-                _path.Text = Lang.T("Salvato: ", "Saved: ", "Gespeichert: ") + file.Name + (cabrillo ? Lang.T(" – da caricare sul DARC Contest Hub", " – upload it on the DARC Contest Hub", " – zum Hochladen auf dem DARC Contest Hub") : "");
+                _path.Text = Lang.T("Salvato: ", "Saved: ", "Gespeichert: ", "Enregistré : ") + file.Name + (cabrillo ? Lang.T(" – da caricare sul DARC Contest Hub", " – upload it on the DARC Contest Hub", " – zum Hochladen auf dem DARC Contest Hub", " – à envoyer sur le DARC Contest Hub") : "");
             }
-            catch (Exception ex) { _path.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+            catch (Exception ex) { _path.Text = Lang.T("Errore: ", "Error: ", "Fehler: ", "Erreur : ") + ex.Message; }
         }
     }
 }

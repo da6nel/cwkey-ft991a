@@ -116,8 +116,8 @@ namespace HfSunSdr.Yaesu
 
         private void Open()
         {
-            if (_catPort.Length == 0) throw new InvalidOperationException(Lang.T("porta COM del CAT non impostata (⚙ › Radio)", "CAT COM port not set (⚙ › Radio)", "CAT-Schnittstelle nicht eingestellt (⚙ › Funkgerät)"));
-            Status = Lang.T($"apro {_catPort}…", $"opening {_catPort}…", $"öffne {_catPort}…");
+            if (_catPort.Length == 0) throw new InvalidOperationException(Lang.T("porta COM del CAT non impostata (⚙ › Radio)", "CAT COM port not set (⚙ › Radio)", "CAT-Schnittstelle nicht eingestellt (⚙ › Funkgerät)", "Port COM CAT non choisi (⚙ › Radio)"));
+            Status = Lang.T($"apro {_catPort}…", $"opening {_catPort}…", $"öffne {_catPort}…", $"ouverture de {_catPort}…");
             Changed();
             // 8 Datenbits, keine Parität, 2 Stoppbits (Hamlib); RTS an, weil Menü 033 CAT RTS = ENABLE die Antworten sonst zurückhält
             var sp = new SerialPort(_catPort, _baud, Parity.None, 8, StopBits.Two)
@@ -133,7 +133,7 @@ namespace HfSunSdr.Yaesu
             _sp = sp;
             Connected = true;
             _lastError = "";
-            Write(Lang.T($"CAT aperto su {_catPort} a {_baud} baud", $"CAT open on {_catPort} at {_baud} baud", $"CAT offen auf {_catPort} mit {_baud} Baud"));
+            Write(Lang.T($"CAT aperto su {_catPort} a {_baud} baud", $"CAT open on {_catPort} at {_baud} baud", $"CAT offen auf {_catPort} mit {_baud} Baud", $"CAT ouvert sur {_catPort} à {_baud} bauds"));
             OpenKeyPort();
             StartAudio();
         }
@@ -199,13 +199,13 @@ namespace HfSunSdr.Yaesu
                     if (tick % 5 == 2 && !Trx) q += "SH0;NA0;NB0;NR0;BC0;RA0;PA0;PC;RG0;IS0;CO02;CO03;GT0;NL0;RL0;BP00;BP01;";
                     if (Tuning) { q += "AC;"; TuneWatch(); }
                     if (!Ready && tick % 10 == 0) q += "ID;";
-                    if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen"));
+                    if (!Send(q)) throw new InvalidOperationException(Lang.T("porta chiusa", "port closed", "Schnittstelle geschlossen", "port fermé"));
                     if ((DateTime.UtcNow - _lastAnswer).TotalSeconds > 3)
                     {
                         if (Ready) { Ready = false; Changed(); }
-                        if (Status.Contains(Lang.T("nessuna risposta", "no answer", "keine Antwort")) == false)
-                            Write(Lang.T("CAT: la radio non risponde", $"CAT: no answer on {_catPort} – radio on? menu 031 CAT RATE = {_baud}? right port (Enhanced COM Port)?", $"CAT: keine Antwort auf {_catPort} – Gerät an? Menü 031 CAT RATE = {_baud}? Richtige Schnittstelle (Enhanced COM Port)?"));
-                        Status = Lang.T($"CAT {_catPort}: nessuna risposta", $"CAT {_catPort}: no answer", $"CAT {_catPort}: keine Antwort");
+                        if (Status.Contains(Lang.T("nessuna risposta", "no answer", "keine Antwort", "pas de réponse")) == false)
+                            Write(Lang.T("CAT: la radio non risponde", $"CAT: no answer on {_catPort} – radio on? menu 031 CAT RATE = {_baud}? right port (Enhanced COM Port)?", $"CAT: keine Antwort auf {_catPort} – Gerät an? Menü 031 CAT RATE = {_baud}? Richtige Schnittstelle (Enhanced COM Port)?", $"CAT : pas de réponse sur {_catPort} – transceiver allumé ? menu 031 CAT RATE = {_baud} ? bon port (Enhanced COM Port) ?"));
+                        Status = Lang.T($"CAT {_catPort}: nessuna risposta", $"CAT {_catPort}: no answer", $"CAT {_catPort}: keine Antwort", $"CAT {_catPort} : pas de réponse");
                         _lastAnswer = DateTime.UtcNow;
                     }
                 }
@@ -230,7 +230,7 @@ namespace HfSunSdr.Yaesu
                     {
                         RawId = arg.Trim();
                         string dev = YaesuCat.ModelName(arg.Trim());
-                        if (dev != Device) { Device = dev; changed = true; Write(Lang.T($"Radio: {dev}", $"Radio: {dev}", $"Funkgerät: {dev}")); }
+                        if (dev != Device) { Device = dev; changed = true; Write(Lang.T($"Radio: {dev}", $"Radio: {dev}", $"Funkgerät: {dev}", $"Transceiver : {dev}")); }
                         break;
                     }
                 case "FA":
@@ -358,7 +358,7 @@ namespace HfSunSdr.Yaesu
                 Ready = true;
                 changed = true;
                 if (Device.Length == 0) Device = "Yaesu";
-                Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} bereit: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
+                Write(Lang.T($"{Device} pronta: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} ready: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} bereit: {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}", $"{Device} prêt : {FreqA / 1000.0:0.000} kHz {Modulation.ToUpperInvariant()}"));
                 OnReady();
             }
             if (Ready) Status = $"{Device} {_catPort} · {FreqA / 1000.0:0.00} kHz {Modulation.ToUpperInvariant()}{(Trx ? " TX" : "")}";
@@ -471,7 +471,7 @@ namespace HfSunSdr.Yaesu
             if (Trx || Tuning) return Task.FromResult(false);
             Tuning = true; _tuneTx = false; LastTuneSwr = double.NaN; _tuneStart = DateTime.UtcNow;
             Changed();
-            Write(Lang.T("Accordatore: accordo…", "Tuner: tuning…", "Tuner: stimmt ab …"));
+            Write(Lang.T("Accordatore: accordo…", "Tuner: tuning…", "Tuner: stimmt ab …", "Coupleur : accord en cours…"));
             return Do("AC001;AC002;");
         }
 
@@ -485,8 +485,8 @@ namespace HfSunSdr.Yaesu
             if (!Tuning) return;
             Tuning = false;
             Write(double.IsNaN(LastTuneSwr)
-                ? Lang.T("Accordatore: fatto", "Tuner: done", "Tuner: fertig")
-                : Lang.T($"Accordatore: fatto, SWR {LastTuneSwr:0.0}", $"Tuner: done, SWR {LastTuneSwr:0.0}", $"Tuner: fertig, SWR {LastTuneSwr:0.0}"));
+                ? Lang.T("Accordatore: fatto", "Tuner: done", "Tuner: fertig", "Coupleur : terminé")
+                : Lang.T($"Accordatore: fatto, SWR {LastTuneSwr:0.0}", $"Tuner: done, SWR {LastTuneSwr:0.0}", $"Tuner: fertig, SWR {LastTuneSwr:0.0}", $"Coupleur : terminé, SWR {LastTuneSwr:0.0}"));
             Changed();
         }
 

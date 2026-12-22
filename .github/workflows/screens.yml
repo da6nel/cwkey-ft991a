@@ -38,10 +38,15 @@ jobs:
                       for x in t.get('stack_frames',[])[:22]: print('  ',x.get('method_name') or x.get('unmanaged_name') or (x.get('native_module'),x.get('native_address')))
           PY
         timeout-minutes: 10
-      - name: Dieselben Bilder auf Englisch (für die französischen PDFs)
+      - name: Dieselben Bilder auf Englisch
         run: dotnet run -c Release --project tools/UiShot -- design shots/en
         env:
           UISHOT_LANG: en
+        timeout-minutes: 12
+      - name: Dieselben Bilder auf Französisch
+        run: dotnet run -c Release --project tools/UiShot -- design shots/fr
+        env:
+          UISHOT_LANG: fr
         timeout-minutes: 12
       - uses: actions/upload-artifact@v4
         if: always()

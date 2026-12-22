@@ -24,9 +24,9 @@ namespace HfSunSdr.Logging
         public static string QrzReason(string reason)
         {
             string r = (reason ?? "").ToLowerInvariant();
-            if (r.Contains("duplicate")) return Lang.T("doppione", "duplicate", "Duplikat");
-            if (r.Contains("invalid api key") || r.Contains("access denied") || r.Contains("auth")) return Lang.T("chiave API non valida", "invalid API key", "API-Schlüssel ungültig");
-            if (r.Contains("subscription")) return Lang.T("serve un abbonamento QRZ", "QRZ subscription needed", "QRZ-Abo nötig");
+            if (r.Contains("duplicate")) return Lang.T("doppione", "duplicate", "Duplikat", "doublon");
+            if (r.Contains("invalid api key") || r.Contains("access denied") || r.Contains("auth")) return Lang.T("chiave API non valida", "invalid API key", "API-Schlüssel ungültig", "clé API non valable");
+            if (r.Contains("subscription")) return Lang.T("serve un abbonamento QRZ", "QRZ subscription needed", "QRZ-Abo nötig", "abonnement QRZ nécessaire");
             return reason ?? "";
         }
         private static readonly HttpClient Http = CreateClient();
@@ -65,7 +65,7 @@ namespace HfSunSdr.Logging
         /// <summary>Wie oben; <paramref name="replace"/> ersetzt ein gleiches QSO (OPTION=REPLACE) statt es als Duplikat abzulehnen.</summary>
         public static async Task<(bool ok, string message)> InsertAsync(string apiKey, string adifRecord, bool replace, CancellationToken ct = default)
         {
-            if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt"));
+            if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt", "clé API manquante"));
             var form = new List<KeyValuePair<string, string>>
             {
                 new("KEY", apiKey.Trim()),
@@ -89,7 +89,7 @@ namespace HfSunSdr.Logging
         /// <summary>Ein QSO über seine LOGID löschen (ACTION=DELETE).</summary>
         public static async Task<(bool ok, string message)> DeleteAsync(string apiKey, string logId, CancellationToken ct = default)
         {
-            if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt"));
+            if (string.IsNullOrWhiteSpace(apiKey)) return (false, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt", "clé API manquante"));
             if (string.IsNullOrWhiteSpace(logId)) return (false, "LOGID?");
             using var content = new FormUrlEncodedContent(new[]
             {

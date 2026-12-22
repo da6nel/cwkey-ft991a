@@ -156,13 +156,13 @@ namespace HfSunSdr.Morse
         public CtyResult Check(string text)
         {
             string call = (text ?? "").Trim().Trim('.', ',', ';', ':', '?', '!').ToUpperInvariant();
-            if (call.Length == 0) return new CtyResult(call, false, null, Lang.T("testo vuoto", "empty text", "leerer Text"));
+            if (call.Length == 0) return new CtyResult(call, false, null, Lang.T("testo vuoto", "empty text", "leerer Text", "texte vide"));
             if (_exact.TryGetValue(call, out var ex)) return new CtyResult(call, true, ex, "");
-            if (!Regex.IsMatch(call, @"^[A-Z0-9/]+$")) return new CtyResult(call, false, null, Lang.T("caratteri non ammessi", "characters not allowed", "unzulässige Zeichen"));
-            if (call.Split('/').Length > 3) return new CtyResult(call, false, null, Lang.T("troppe barre", "too many slashes", "zu viele Schrägstriche"));
-            if (!Shape.IsMatch(BaseCall(call))) return new CtyResult(call, false, null, Lang.T("non ha la forma di un nominativo", "not shaped like a callsign", "sieht nicht wie ein Rufzeichen aus"));
+            if (!Regex.IsMatch(call, @"^[A-Z0-9/]+$")) return new CtyResult(call, false, null, Lang.T("caratteri non ammessi", "characters not allowed", "unzulässige Zeichen", "caractères non autorisés"));
+            if (call.Split('/').Length > 3) return new CtyResult(call, false, null, Lang.T("troppe barre", "too many slashes", "zu viele Schrägstriche", "trop de barres obliques"));
+            if (!Shape.IsMatch(BaseCall(call))) return new CtyResult(call, false, null, Lang.T("non ha la forma di un nominativo", "not shaped like a callsign", "sieht nicht wie ein Rufzeichen aus", "n’a pas la forme d’un indicatif"));
             var e = Lookup(call);
-            return e == null ? new CtyResult(call, false, null, Lang.T("prefisso sconosciuto", "unknown prefix", "unbekanntes Präfix")) : new CtyResult(call, true, e, "");
+            return e == null ? new CtyResult(call, false, null, Lang.T("prefisso sconosciuto", "unknown prefix", "unbekanntes Präfix", "préfixe inconnu")) : new CtyResult(call, true, e, "");
         }
 
         /// <summary>

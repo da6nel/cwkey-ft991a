@@ -36,17 +36,17 @@ namespace HfSunSdr.Logging
             if (err.Success)
             {
                 string e = err.Groups[1].Value.Trim();
-                return (false, e.Length > 0 ? (e.Length > 160 ? e[..160] : e) : Lang.T("rifiutato", "refused", "abgelehnt"));
+                return (false, e.Length > 0 ? (e.Length > 160 ? e[..160] : e) : Lang.T("rifiutato", "refused", "abgelehnt", "refusé"));
             }
             var ins = Regex.Match(body, @"<insert>\s*(\d+)\s*</insert>", RegexOptions.IgnoreCase);
-            if (ins.Success && ins.Groups[1].Value == "0") return (true, Lang.T("già presente", "already there", "schon vorhanden"));
+            if (ins.Success && ins.Groups[1].Value == "0") return (true, Lang.T("già presente", "already there", "schon vorhanden", "déjà présent"));
             return (true, "OK");
         }
 
         public static async Task<(bool ok, string message)> UploadAsync(string call, string code, string adifRecord, CancellationToken ct = default)
         {
             call = (call ?? "").Trim().ToUpperInvariant(); code = (code ?? "").Trim();
-            if (call.Length == 0 || code.Length == 0) return (false, Lang.T("manca nominativo o codice di upload", "callsign or upload code missing", "Rufzeichen oder Upload-Code fehlt"));
+            if (call.Length == 0 || code.Length == 0) return (false, Lang.T("manca nominativo o codice di upload", "callsign or upload code missing", "Rufzeichen oder Upload-Code fehlt", "indicatif ou code d’envoi manquant"));
             using var content = new FormUrlEncodedContent(new[]
             {
                 new KeyValuePair<string, string>("Callsign", call),

@@ -70,7 +70,7 @@ namespace HfSunSdr.App
             // Filter: ein Knopf „FILTER 3000 ⌄“, Klick öffnet die Auswahl, Mausrad schmaler/breiter
             _fltText = new TextBlock { Text = "—", FontFamily = Ui.DaMono, Foreground = TogOnFg, VerticalAlignment = VerticalAlignment.Center };
             var fltContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-            fltContent.Children.Add(new TextBlock { Text = Lang.T("FILTRO", "FILTER", "FILTER"), VerticalAlignment = VerticalAlignment.Center });
+            fltContent.Children.Add(new TextBlock { Text = Lang.T("FILTRO", "FILTER", "FILTER", "FILTRE"), VerticalAlignment = VerticalAlignment.Center });
             fltContent.Children.Add(_fltText);
             fltContent.Children.Add(new TextBlock { Text = "⌄", FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) });
             _fltBtn = BarButton("", false);
@@ -89,7 +89,7 @@ namespace HfSunSdr.App
             _fltBtn.Flyout = menu;
             ToolTip.SetTip(_fltBtn, Lang.T("Filtro di ricezione (CAT SH/NA): clic per scegliere, rotella più stretto/largo. Lo skimmer lavora sull'audio: con 500 Hz vede solo quei 500 Hz",
                 "Receive filter (CAT SH/NA): click to choose, wheel narrower/wider. The skimmer works on the audio: with 500 Hz it only sees those 500 Hz",
-                "Empfangsfilter (CAT SH/NA): Klick zum Auswählen, Mausrad schmaler/breiter. Der Skimmer arbeitet auf dem Empfangsaudio: bei 500 Hz sieht er nur diese 500 Hz"));
+                "Empfangsfilter (CAT SH/NA): Klick zum Auswählen, Mausrad schmaler/breiter. Der Skimmer arbeitet auf dem Empfangsaudio: bei 500 Hz sieht er nur diese 500 Hz", "Filtre de réception (CAT SH/NA) : clic pour choisir, molette plus étroit/plus large. Le skimmer travaille sur l’audio : avec 500 Hz, il ne voit que ces 500 Hz"));
             _fltBtn.PointerWheelChanged += async (_, e) =>
             {
                 e.Handled = true;
@@ -103,10 +103,10 @@ namespace HfSunSdr.App
             _dnrBtn = BarButton("DNR", false);
             _notchBtn = BarButton("NOTCH", false);
             _attBtn = BarButton("ATT", false);
-            ToolTip.SetTip(_nbBtn, Lang.T("Noise blanker", "Noise blanker", "Störaustaster (NB)"));
-            ToolTip.SetTip(_dnrBtn, Lang.T("Riduzione digitale del rumore (DNR)", "Digital noise reduction (DNR)", "Digitale Rauschminderung (DNR)"));
-            ToolTip.SetTip(_notchBtn, Lang.T("Notch automatico (DNF): attenzione, in CW può togliere il segnale", "Automatic notch (DNF): careful, in CW it can remove the signal", "Automatisches Notch (DNF): Vorsicht, in CW kann es das Signal wegfiltern"));
-            ToolTip.SetTip(_attBtn, Lang.T("Attenuatore 12 dB", "12 dB attenuator", "Abschwächer 12 dB"));
+            ToolTip.SetTip(_nbBtn, Lang.T("Noise blanker", "Noise blanker", "Störaustaster (NB)", "Suppresseur de parasites (NB)"));
+            ToolTip.SetTip(_dnrBtn, Lang.T("Riduzione digitale del rumore (DNR)", "Digital noise reduction (DNR)", "Digitale Rauschminderung (DNR)", "Réduction numérique du bruit (DNR)"));
+            ToolTip.SetTip(_notchBtn, Lang.T("Notch automatico (DNF): attenzione, in CW può togliere il segnale", "Automatic notch (DNF): careful, in CW it can remove the signal", "Automatisches Notch (DNF): Vorsicht, in CW kann es das Signal wegfiltern", "Notch automatique (DNF) : prudence, en CW il peut supprimer le signal"));
+            ToolTip.SetTip(_attBtn, Lang.T("Attenuatore 12 dB", "12 dB attenuator", "Abschwächer 12 dB", "Atténuateur 12 dB"));
             _nbBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetNoiseBlankerAsync(!rc.NoiseBlanker); UpdateRigBar(); };
             _dnrBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetNoiseReductionAsync(!rc.NoiseReduction); UpdateRigBar(); };
             _notchBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetAutoNotchAsync(!rc.AutoNotch); UpdateRigBar(); };
@@ -116,7 +116,7 @@ namespace HfSunSdr.App
             _preBtn = BarButton("IPO", true);
             _preBtn.MinWidth = 58;
             _preBtn.HorizontalContentAlignment = HorizontalAlignment.Center;
-            ToolTip.SetTip(_preBtn, Lang.T("Preamplificatore, ogni clic passa al successivo: IPO (senza) → AMP1 → AMP2", "Preamp, each click moves on: IPO (none) → AMP1 → AMP2", "Vorverstärker, jeder Klick schaltet weiter: IPO (ohne) → AMP1 → AMP2"));
+            ToolTip.SetTip(_preBtn, Lang.T("Preamplificatore, ogni clic passa al successivo: IPO (senza) → AMP1 → AMP2", "Preamp, each click moves on: IPO (none) → AMP1 → AMP2", "Vorverstärker, jeder Klick schaltet weiter: IPO (ohne) → AMP1 → AMP2", "Préamplificateur, chaque clic avance : IPO (sans) → AMP1 → AMP2"));
             _preBtn.Click += async (_, _) => { if (_engine.Tci is IRigControls rc) await rc.SetPreampAsync((rc.Preamp + 1) % 3); UpdateRigBar(); };
 
             BuildRfButton();
@@ -124,7 +124,7 @@ namespace HfSunSdr.App
             _pwr = new Slider { Minimum = 5, Maximum = 100, Value = 100, TickFrequency = 5, IsSnapToTickEnabled = true, Width = 84, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -8) };
             _pwrText = new TextBlock { Text = "— W", FontFamily = Ui.DaMono, FontSize = 13, Width = 46, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
             _pwrMax = new TextBlock { FontSize = 10, Foreground = WarnFg, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
-            ToolTip.SetTip(_pwr, Lang.T("Potenza di trasmissione (CAT PC), 5–100 W, su 2 m e 70 cm al massimo 50 W. Rotella ±5 W", "Transmit power (CAT PC), 5–100 W, at most 50 W on 2 m and 70 cm. Wheel ±5 W", "Sendeleistung (CAT PC), 5–100 W, auf 2 m und 70 cm höchstens 50 W. Mausrad ±5 W. Gelb: Höchstwert deiner Klasse auf dieser Frequenz"));
+            ToolTip.SetTip(_pwr, Lang.T("Potenza di trasmissione (CAT PC), 5–100 W, su 2 m e 70 cm al massimo 50 W. Rotella ±5 W", "Transmit power (CAT PC), 5–100 W, at most 50 W on 2 m and 70 cm. Wheel ±5 W", "Sendeleistung (CAT PC), 5–100 W, auf 2 m und 70 cm höchstens 50 W. Mausrad ±5 W. Gelb: Höchstwert deiner Klasse auf dieser Frequenz", "Puissance d’émission (CAT PC), 5–100 W, au maximum 50 W sur 2 m et 70 cm. Molette ±5 W"));
             _pwr.PropertyChanged += (_, e) =>
             {
                 if (e.Property != Slider.ValueProperty || _rigUpdating) return;
@@ -143,7 +143,7 @@ namespace HfSunSdr.App
 
             _tuneBtn = BarButton("⚡ TUNE", false);
             _tuneBtn.Foreground = TogOnFg; _tuneBtn.BorderBrush = Ui.B(Ui.BtnEdge);
-            ToolTip.SetTip(_tuneBtn, Lang.T("Avvia l'accordatore interno (Ctrl + T)", "Start the internal tuner (Ctrl + T)", "Eingebauten Tuner starten (Strg + T)"));
+            ToolTip.SetTip(_tuneBtn, Lang.T("Avvia l'accordatore interno (Ctrl + T)", "Start the internal tuner (Ctrl + T)", "Eingebauten Tuner starten (Strg + T)", "Lancer le coupleur interne (Ctrl + T)"));
             _tuneBtn.Click += (_, _) => StartTune();
 
             _rigStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
@@ -173,7 +173,7 @@ namespace HfSunSdr.App
             _rfBtn.Foreground = Ui.B(Ui.Text);
             ToolTip.SetTip(_rfBtn, Lang.T("RF GAIN, guadagno del ricevitore (CAT RG): clic per il regolatore, rotella ±5 %. Con molto rumore abbassare un po'",
                 "RF GAIN, receiver gain (CAT RG): click for the slider, wheel ±5 %. Turn it down a little when there is a lot of noise",
-                "RF GAIN, Eingangsverstärkung des Empfängers (CAT RG): Klick öffnet den Regler, Mausrad ±5 %. Bei starkem Rauschen etwas zurücknehmen"));
+                "RF GAIN, Eingangsverstärkung des Empfängers (CAT RG): Klick öffnet den Regler, Mausrad ±5 %. Bei starkem Rauschen etwas zurücknehmen", "RF GAIN, gain du récepteur (CAT RG) : clic pour le curseur, molette ±5 %. Le réduire un peu en cas de bruit fort"));
 
             _rf = new Slider { Minimum = 0, Maximum = 100, Value = 100, TickFrequency = 1, IsSnapToTickEnabled = true, Width = 190, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -8) };
             _rfValue = new TextBlock { Text = "— %", FontFamily = Ui.DaMono, FontSize = 16, Width = 52, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
@@ -183,11 +183,11 @@ namespace HfSunSdr.App
                 SetRfShown((int)_rf.Value);
                 QueueRf();
             };
-            var full = new Button { Content = Lang.T("Pieno (100 %)", "Full (100 %)", "Voll (100 %)"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0 };
+            var full = new Button { Content = Lang.T("Pieno (100 %)", "Full (100 %)", "Voll (100 %)", "Plein (100 %)"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0 };
             full.Click += (_, _) => { _rf.Value = 100; };
             var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             head.Children.Add(new TextBlock { Text = "RF GAIN", FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
-            head.Children.Add(new TextBlock { Text = Lang.T("Guadagno del ricevitore", "Receiver gain", "Eingangsverstärkung des Empfängers"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
+            head.Children.Add(new TextBlock { Text = Lang.T("Guadagno del ricevitore", "Receiver gain", "Eingangsverstärkung des Empfängers", "Gain du récepteur"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
             row.Children.Add(new TextBlock { Text = "0", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(_rf);
@@ -269,7 +269,7 @@ namespace HfSunSdr.App
             if (_s.LicenseLimitPower && !c.Unset && c.Allowed && c.MaxW > 0 && w > c.MaxW)
             {
                 w = c.MaxW;
-                Flash(Lang.T($"Classe {c.ClassName}: al massimo {c.MaxW} W qui", $"Class {c.ClassName}: at most {c.MaxW} W here", $"Klasse {c.ClassName}: hier höchstens {c.MaxW} W"), 4, error: true);
+                Flash(Lang.T($"Classe {c.ClassName}: al massimo {c.MaxW} W qui", $"Class {c.ClassName}: at most {c.MaxW} W here", $"Klasse {c.ClassName}: hier höchstens {c.MaxW} W", $"Classe {c.ClassName} : au maximum {c.MaxW} W ici"), 4, error: true);
             }
             await rc.SetPowerAsync(w);
             _pwrUserAt = DateTime.UtcNow;
@@ -280,7 +280,7 @@ namespace HfSunSdr.App
         {
             if (_engine.Tci is not IRigControls rc || _engine.Tci is not { Ready: true } t || t.Trx || rc.Tuning) return;
             if (!await LicenseGateAsync("TUNE")) return;
-            if (await rc.StartTuneAsync()) Flash(Lang.T("Accordatore: accordo…", "Tuner: tuning…", "Tuner: stimmt ab …"), 3);
+            if (await rc.StartTuneAsync()) Flash(Lang.T("Accordatore: accordo…", "Tuner: tuning…", "Tuner: stimmt ab …", "Coupleur : accord en cours…"), 3);
             UpdateRigBar();
         }
 
@@ -323,13 +323,13 @@ namespace HfSunSdr.App
             _rigUpdating = false;
             UpdateFilterButtons();
             var c = License.Check(_s.LicenseClass, t.FreqA);
-            _pwrMax.Text = !c.Unset && c.Allowed && c.MaxW > 0 && c.MaxW < rc.MaxPowerW ? Lang.T($"max {c.MaxW}", $"max {c.MaxW}", $"max. {c.MaxW}") : "";
+            _pwrMax.Text = !c.Unset && c.Allowed && c.MaxW > 0 && c.MaxW < rc.MaxPowerW ? Lang.T($"max {c.MaxW}", $"max {c.MaxW}", $"max. {c.MaxW}", $"max {c.MaxW}") : "";
             _pwrMax.IsVisible = _pwrMax.Text.Length > 0;
 
             // TUNE: bereit → stimmt ab → SWR für 4 s
             if (rc.Tuning)
             {
-                _tuneBtn.Content = Lang.T("⚡ Accordo …", "⚡ Tuning …", "⚡ Stimmt ab …");
+                _tuneBtn.Content = Lang.T("⚡ Accordo …", "⚡ Tuning …", "⚡ Stimmt ab …", "⚡ Accord …");
                 _tuneBtn.Background = TuneBusyBg; _tuneBtn.Foreground = Brushes.White; _tuneBtn.BorderBrush = WarnFg;
                 _wasTuning = true;
                 if (!double.IsNaN(rc.LastTuneSwr)) _lastTuneSwr = rc.LastTuneSwr;
@@ -344,7 +344,7 @@ namespace HfSunSdr.App
             bool blocked = !c.Unset && !c.Allowed;
             if (DateTime.UtcNow < _tuneDoneUntil)
             {
-                _tuneBtn.Content = double.IsNaN(_lastTuneSwr) ? Lang.T("✓ Fatto", "✓ Done", "✓ Fertig") : $"✓ SWR {_lastTuneSwr.ToString("0.0", CultureInfo.CurrentCulture)}";
+                _tuneBtn.Content = double.IsNaN(_lastTuneSwr) ? Lang.T("✓ Fatto", "✓ Done", "✓ Fertig", "✓ Terminé") : $"✓ SWR {_lastTuneSwr.ToString("0.0", CultureInfo.CurrentCulture)}";
                 _tuneBtn.Background = Ui.BtnFace; _tuneBtn.Foreground = LicOkFg; _tuneBtn.BorderBrush = LicOkFg;
             }
             else
@@ -369,7 +369,7 @@ namespace HfSunSdr.App
             g.Children.Add(Ui.Icon("notebook", 14));
             g.Children.Add(_logDot);
             _logBtn = new Button { Content = g, Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
-            ToolTip.SetTip(_logBtn, Lang.T("Log: vedere, modificare, controllare ed esportare i QSO (Ctrl + L)", "Logbook: view, edit, check and export QSOs (Ctrl + L)", "Logbuch: QSOs ansehen, bearbeiten, prüfen und exportieren (Strg + L)"));
+            ToolTip.SetTip(_logBtn, Lang.T("Log: vedere, modificare, controllare ed esportare i QSO (Ctrl + L)", "Logbook: view, edit, check and export QSOs (Ctrl + L)", "Logbuch: QSOs ansehen, bearbeiten, prüfen und exportieren (Strg + L)", "Carnet de trafic : voir, modifier, vérifier et exporter les QSO (Ctrl + L)"));
             _logBtn.Click += (_, _) => OpenLogbook();
             return _logBtn;
         }

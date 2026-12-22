@@ -16,8 +16,10 @@ using HfSunSdr.Tci;
 
 public static class Design
 {
-    /// <summary>UISHOT_LANG=en: dieselben Bilder mit englischer Oberfläche (für das englische Handbuch).</summary>
-    private static readonly bool English = Environment.GetEnvironmentVariable("UISHOT_LANG") == "en";
+    /// <summary>UISHOT_LANG=en oder fr: dieselben Bilder mit englischer bzw. französischer Oberfläche.</summary>
+    private static readonly string UiLang = Environment.GetEnvironmentVariable("UISHOT_LANG") is "en" or "fr" ? Environment.GetEnvironmentVariable("UISHOT_LANG")! : "de";
+    private static readonly bool English = UiLang == "en";
+    private static readonly bool French = UiLang == "fr";
     private static void Run(double seconds)
     {
         using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(seconds));
@@ -45,13 +47,13 @@ public static class Design
     {
         Radio = "ft991", YaesuLink = 0, YaesuCatPort = "COM5", YaesuBaud = 38400, YaesuKeying = 3, YaesuAutoCw = 2,
         MyCall = "DA6NEL", Name = "DANIEL", QrzOn = true, HrdLogOn = true, HrdLogCall = "DA6NEL",
-        CheckUpdates = false, UiScale = 1, Language = English ? "en" : "de",
+        CheckUpdates = false, UiScale = 1, Language = UiLang,
     };
 
     public static void Make(string dir)
     {
         Directory.CreateDirectory(dir);
-        Lang.German = !English; Lang.English = true;
+        Lang.German = UiLang == "de"; Lang.French = French; Lang.English = true;
         AppBuilder.Configure<App>().UseSkia().WithInterFont().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
 
         // Einstellungen: jeder Bereich für sich
@@ -76,31 +78,31 @@ public static class Design
             CheckItem It(string t, Light l, string d, string f = "", double db = double.NaN) => new() { Title = t, State = l, Detail = d, Fix = f, LevelDb = db };
             var setup = new List<CheckItem>
             {
-                It((English ? "Driver (Silicon Labs CP2105)" : "Treiber (Silicon Labs CP2105)"), Light.Ok, (English ? "Found: Enhanced = COM5, Standard = COM6" : "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6")),
-                It((English ? "CAT port" : "CAT-Schnittstelle"), Light.Ok, (English ? "COM5 is the Enhanced COM Port – correct" : "COM5 ist der Enhanced COM Port – richtig")),
-                It((English ? "Connection to the FT-991A" : "Verbindung zum FT-991A"), Light.Ok, (English ? "Radio answers: FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW")),
-                good ? It((English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Ok, (English ? "TEXT – CWKey can write the text into memory 5" : "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben"))
-                     : It((English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Bad, (English ? "MESSAGE (value 1) – nothing gets sent like this" : "MESSAGE – so wird nicht gesendet"), (English ? "On the radio: MENU › 021 › TEXT, then \"Check again\"." : "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“.")),
-                It((English ? "Menu 059 CW FREQ DISPLAY" : "Menü 059 CW FREQ DISPLAY"), Light.Ok, (English ? "PITCH OFFSET – matches CWKey" : "PITCH OFFSET – passt zur Einstellung in CWKey")),
-                good ? It((English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Ok, (English ? "OFF – correct" : "OFF – richtig für „Keyer des Geräts“"))
-                     : It((English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Warn, (English ? "DTR – only needed for DTR/RTS keying; an open line can key by mistake" : "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten"), (English ? "On the radio: MENU › 060 PC KEYING › OFF." : "Am FT-991A: MENU › 060 PC KEYING › OFF.")),
-                It((English ? "Audio input" : "Audio-Eingang"), Light.Ok, (English ? "Open: \"Microphone (USB Audio CODEC)\"" : "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt")),
-                good ? It((English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Ok, (English ? "−38 dBFS, peaks −21 dBFS – good" : "−38 dBFS Rauschen, Spitzen −21 dBFS – gut"), "", -38)
-                     : It((English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Warn, (English ? "−71 dBFS – very quiet, the decoder hears little" : "−71 dBFS – sehr leise, der Decoder hört kaum etwas"), (English ? "Windows › Sound › Recording › \"USB Audio CODEC\" › Properties › Levels higher; on the radio RF GAIN up and ATT off." : "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus."), -71),
+                It((French ? "Pilote (Silicon Labs CP2105)" : English ? "Driver (Silicon Labs CP2105)" : "Treiber (Silicon Labs CP2105)"), Light.Ok, (French ? "Trouvé : Enhanced = COM5, Standard = COM6" : English ? "Found: Enhanced = COM5, Standard = COM6" : "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6")),
+                It((French ? "Port COM CAT" : English ? "CAT port" : "CAT-Schnittstelle"), Light.Ok, (French ? "COM5 est le Enhanced COM Port – correct" : English ? "COM5 is the Enhanced COM Port – correct" : "COM5 ist der Enhanced COM Port – richtig")),
+                It((French ? "Liaison avec le FT-991A" : English ? "Connection to the FT-991A" : "Verbindung zum FT-991A"), Light.Ok, (French ? "Le transceiver répond : FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : English ? "Radio answers: FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW")),
+                good ? It((French ? "Menu 021 CW MEMORY 5" : English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Ok, (French ? "TEXT – CWKey peut écrire le texte dans la mémoire 5" : English ? "TEXT – CWKey can write the text into memory 5" : "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben"))
+                     : It((French ? "Menu 021 CW MEMORY 5" : English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Bad, (French ? "MESSAGE (valeur 1) – ainsi, rien n’est émis" : English ? "MESSAGE (value 1) – nothing gets sent like this" : "MESSAGE – so wird nicht gesendet"), (French ? "Sur le transceiver : MENU › 021 › TEXT, puis « Vérifier de nouveau »." : English ? "On the radio: MENU › 021 › TEXT, then \"Check again\"." : "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“.")),
+                It((French ? "Menu 059 CW FREQ DISPLAY" : English ? "Menu 059 CW FREQ DISPLAY" : "Menü 059 CW FREQ DISPLAY"), Light.Ok, (French ? "PITCH OFFSET – correspond à CWKey" : English ? "PITCH OFFSET – matches CWKey" : "PITCH OFFSET – passt zur Einstellung in CWKey")),
+                good ? It((French ? "Menu 060 PC KEYING" : English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Ok, (French ? "OFF – correct" : English ? "OFF – correct" : "OFF – richtig für „Keyer des Geräts“"))
+                     : It((French ? "Menu 060 PC KEYING" : English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Warn, (French ? "DTR – nécessaire seulement pour la manipulation DTR/RTS ; une ligne ouverte peut manipuler par erreur" : English ? "DTR – only needed for DTR/RTS keying; an open line can key by mistake" : "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten"), (French ? "Sur le transceiver : MENU › 060 PC KEYING › OFF." : English ? "On the radio: MENU › 060 PC KEYING › OFF." : "Am FT-991A: MENU › 060 PC KEYING › OFF.")),
+                It((French ? "Entrée audio" : English ? "Audio input" : "Audio-Eingang"), Light.Ok, (French ? "Ouvert : « Microphone (USB Audio CODEC) »" : English ? "Open: \"Microphone (USB Audio CODEC)\"" : "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt")),
+                good ? It((French ? "Niveau de réception (3 s)" : English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Ok, (French ? "−38 dBFS, crêtes −21 dBFS – bon" : English ? "−38 dBFS, peaks −21 dBFS – good" : "−38 dBFS Rauschen, Spitzen −21 dBFS – gut"), "", -38)
+                     : It((French ? "Niveau de réception (3 s)" : English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Warn, (French ? "−71 dBFS – très faible, le décodeur entend peu de chose" : English ? "−71 dBFS – very quiet, the decoder hears little" : "−71 dBFS – sehr leise, der Decoder hört kaum etwas"), (French ? "Windows › Son › Enregistrement › « USB Audio CODEC » › Propriétés › Niveaux : augmenter ; sur le transceiver, RF GAIN plus haut et ATT coupé." : English ? "Windows › Sound › Recording › \"USB Audio CODEC\" › Properties › Levels higher; on the radio RF GAIN up and ATT off." : "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus."), -71),
             };
             var probe = good ? new List<CheckItem>
             {
-                It((English ? "Sent" : "Gesendet"), Light.Ok, (English ? "\"VVV DE DA6NEL\" at 5 W on 3.540,000 kHz" : "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz")),
-                It((English ? "Output power" : "Ausgangsleistung"), Light.Ok, (English ? "4,9 W measured" : "4,9 W gemessen")),
-                It("SWR", Light.Ok, (English ? "1,3 – antenna is fine" : "1,3 – Antenne passt")),
-                It("ALC", Light.Ok, (English ? "quiet – no overdrive" : "ruhig – kein Übersteuern")),
-                It((English ? "Read by the decoder" : "Mitgelesen"), Light.Ok, (English ? "The decoder read \"VVV DE DA6NEL\" in the sidetone" : "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt")),
+                It((French ? "Envoyé" : English ? "Sent" : "Gesendet"), Light.Ok, (French ? "« VVV DE DA6NEL » avec 5 W sur 3.540,000 kHz" : English ? "\"VVV DE DA6NEL\" at 5 W on 3.540,000 kHz" : "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz")),
+                It((French ? "Puissance de sortie" : English ? "Output power" : "Ausgangsleistung"), Light.Ok, (French ? "4,9 W mesurés" : English ? "4,9 W measured" : "4,9 W gemessen")),
+                It("SWR", Light.Ok, (French ? "1,3 – l’antenne convient" : English ? "1,3 – antenna is fine" : "1,3 – Antenne passt")),
+                It("ALC", Light.Ok, (French ? "calme – pas de saturation" : English ? "quiet – no overdrive" : "ruhig – kein Übersteuern")),
+                It((French ? "Lu par le décodeur" : English ? "Read by the decoder" : "Mitgelesen"), Light.Ok, (French ? "Le décodeur a lu « VVV DE DA6NEL » dans l’écoute locale" : English ? "The decoder read \"VVV DE DA6NEL\" in the sidetone" : "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt")),
             } : new List<CheckItem>
             {
-                It((English ? "Test" : "Probe senden"), Light.Skip, (English ? "possible once the red items are fixed" : "Erst möglich, wenn Menü 021 auf TEXT steht")),
+                It((French ? "Essai" : English ? "Test" : "Probe senden"), Light.Skip, (French ? "possible quand les points rouges sont réglés" : English ? "possible once the red items are fixed" : "Erst möglich, wenn Menü 021 auf TEXT steht")),
             };
-            v.SetProbeInfo((English ? "Sends \"VVV DE DA6NEL\" at 5 W on the current frequency (3.540,000 kHz). First: antenna or dummy load connected, and listen whether the frequency is free. The licence guard applies as always." : "Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer."));
-            if (good) v.SetProbeNote((English ? "Power set back to 100 W. The result is also in the log (cwkey-log.txt)." : "Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt)."));
+            v.SetProbeInfo((French ? "Envoie « VVV DE DA6NEL » avec 5 W sur la fréquence actuelle (3.540,000 kHz). Auparavant : antenne ou charge fictive branchée, et écouter si la fréquence est libre. La surveillance de licence s’applique comme toujours." : English ? "Sends \"VVV DE DA6NEL\" at 5 W on the current frequency (3.540,000 kHz). First: antenna or dummy load connected, and listen whether the frequency is free. The licence guard applies as always." : "Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer."));
+            if (good) v.SetProbeNote((French ? "Puissance remise à 100 W. Le résultat figure aussi dans le journal (cwkey-log.txt)." : English ? "Power set back to 100 W. The result is also in the log (cwkey-log.txt)." : "Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt)."));
             else v.ProbeButton.IsEnabled = false;
             v.Show(setup, probe);
             Save(vw, dir, good ? "pruefen-ok" : "pruefen-fehler");
@@ -134,8 +136,8 @@ public static class Design
         var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Ui.B(Ui.Bg), Padding = new Thickness(8), Child = bar } };
         bw.Show();
         bar.Start("OK2IT", "80 m · CW · 18:52 UTC");
-        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
-        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
+        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, French ? "envoyé" : English ? "uploaded" : "hochgeladen")));
+        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, French ? "envoyé" : English ? "uploaded" : "hochgeladen")));
         bar.Finish();
         Save(bw, dir, "infobar-ok");
         bar.Start("VK2BJ", "80 m · CW · 19:05 UTC");
@@ -151,7 +153,7 @@ public static class Design
         // 80 m (3,540 MHz, CW-Bereich): eine Frequenz, die auch mit Klasse E erlaubt ist
         using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
         sim.Start();
-        var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
+        var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = UiLang };
         s.LocalizeMacroNames();
         // 0.9.7: Zeugnisklasse E (Lizenzzeile im Band-Feld) und ein kleines Logbuch für Logbuch- und Prüfen-Fenster
         s.LicenseClass = "E";

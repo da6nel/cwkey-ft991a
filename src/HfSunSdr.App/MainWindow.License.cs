@@ -60,7 +60,7 @@ namespace HfSunSdr.App
             {
                 bool locked = cls.Length > 0 && !License.BandAllowed(cls, b);
                 string right = locked
-                    ? Lang.T("solo classe A", "class A only", "nur Klasse A")
+                    ? Lang.T("solo classe A", "class A only", "nur Klasse A", "classe A seulement")
                     : _s.BandFreqs.TryGetValue(b.Name, out long hz) && b.Contains(hz) ? BandPlan.Mhz(hz) : "";
                 return new BandItem(b.Name, right, locked);
             }).ToList();
@@ -87,11 +87,11 @@ namespace HfSunSdr.App
             };
             _licFix.Click += async (_, _) =>
             {
-                if (_engine.Tci is IRigControls rc && _licFixW > 0) { await rc.SetPowerAsync(_licFixW); Flash(Lang.T($"Potenza ridotta a {_licFixW} W", $"Power reduced to {_licFixW} W", $"Leistung auf {_licFixW} W gestellt"), 4); }
+                if (_engine.Tci is IRigControls rc && _licFixW > 0) { await rc.SetPowerAsync(_licFixW); Flash(Lang.T($"Potenza ridotta a {_licFixW} W", $"Power reduced to {_licFixW} W", $"Leistung auf {_licFixW} W gestellt", $"Puissance réduite à {_licFixW} W"), 4); }
             };
             _licLine = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
             _licLine.Children.AddRange(new Control[] { _licPill, _licInfo, _licFix });
-            ToolTip.SetTip(_licLine, Lang.T("Guardiano della licenza (⚙ › Operatore)", "Licence guard (⚙ › Operator)", "Lizenzwächter: Zeugnisklasse und Verhalten in ⚙ › Operator. Grundlage: AFuV Anlage 1 (Stand 2024)"));
+            ToolTip.SetTip(_licLine, Lang.T("Guardiano della licenza (⚙ › Operatore)", "Licence guard (⚙ › Operator)", "Lizenzwächter: Zeugnisklasse und Verhalten in ⚙ › Operator. Grundlage: AFuV Anlage 1 (Stand 2024)", "Surveillance de licence (⚙ › Opérateur)"));
             return _licLine;
         }
 
@@ -108,27 +108,27 @@ namespace HfSunSdr.App
             _licFix.IsVisible = false;
             if (!c.Allowed)
             {
-                _licPillText.Text = Lang.T($"CLASSE {cls} ✕", $"CLASS {cls} ✕", $"KLASSE {cls} ✕");
+                _licPillText.Text = Lang.T($"CLASSE {cls} ✕", $"CLASS {cls} ✕", $"KLASSE {cls} ✕", $"CLASSE {cls} ✕");
                 _licPillText.Foreground = LicBadFg; _licPill.Background = LicBadBg;
-                _licInfo.Text = _s.LicenseMode == 2 ? Lang.T("trasmissione bloccata", "sending blocked", "Senden gesperrt") : Lang.T("non consentito", "not permitted", "nicht freigegeben");
+                _licInfo.Text = _s.LicenseMode == 2 ? Lang.T("trasmissione bloccata", "sending blocked", "Senden gesperrt", "émission bloquée") : Lang.T("non consentito", "not permitted", "nicht freigegeben", "non autorisé");
                 _licInfo.Foreground = LicBadFg;
                 return;
             }
             int pw = _engine.Tci is IRigControls rc ? rc.PowerW : -1;
             if (pw > c.MaxW && c.MaxW > 0)
             {
-                _licPillText.Text = Lang.T($"CLASSE {cls} · max {c.MaxW} W", $"CLASS {cls} · max {c.MaxW} W", $"KLASSE {cls} · max. {c.MaxW} W");
+                _licPillText.Text = Lang.T($"CLASSE {cls} · max {c.MaxW} W", $"CLASS {cls} · max {c.MaxW} W", $"KLASSE {cls} · max. {c.MaxW} W", $"CLASSE {cls} · max {c.MaxW} W");
                 _licPillText.Foreground = WarnFg; _licPill.Background = LicWarnBg;
-                _licInfo.Text = Lang.T($"impostati {pw} W", $"set {pw} W", $"eingestellt {pw} W");
+                _licInfo.Text = Lang.T($"impostati {pw} W", $"set {pw} W", $"eingestellt {pw} W", $"réglé {pw} W");
                 _licInfo.Foreground = WarnFg;
                 _licFixW = c.MaxW;
                 _licFix.Content = $"→ {c.MaxW} W";
                 _licFix.IsVisible = true;
                 return;
             }
-            _licPillText.Text = Lang.T($"CLASSE {cls} ✓", $"CLASS {cls} ✓", $"KLASSE {cls} ✓");
+            _licPillText.Text = Lang.T($"CLASSE {cls} ✓", $"CLASS {cls} ✓", $"KLASSE {cls} ✓", $"CLASSE {cls} ✓");
             _licPillText.Foreground = LicOkFg; _licPill.Background = LicOkBg;
-            _licInfo.Text = Lang.T($"max {c.MaxW} W PEP", $"max {c.MaxW} W PEP", $"max. {c.MaxW} W PEP");
+            _licInfo.Text = Lang.T($"max {c.MaxW} W PEP", $"max {c.MaxW} W PEP", $"max. {c.MaxW} W PEP", $"max {c.MaxW} W PEP");
             _licInfo.Foreground = Ui.B(Ui.Muted);
         }
 
@@ -146,7 +146,7 @@ namespace HfSunSdr.App
                 if (_s.LicenseLimitPower && !c.Unset && c.Allowed && c.MaxW > 0)
                 {
                     int now = want > 0 ? want : rc.PowerW;
-                    if (now > c.MaxW) { want = c.MaxW; Flash(Lang.T($"{b.Name}: potenza limitata a {c.MaxW} W (classe {c.ClassName})", $"{b.Name}: power limited to {c.MaxW} W (class {c.ClassName})", $"{b.Name}: Leistung auf {c.MaxW} W begrenzt (Klasse {c.ClassName})"), 5); }
+                    if (now > c.MaxW) { want = c.MaxW; Flash(Lang.T($"{b.Name}: potenza limitata a {c.MaxW} W (classe {c.ClassName})", $"{b.Name}: power limited to {c.MaxW} W (class {c.ClassName})", $"{b.Name}: Leistung auf {c.MaxW} W begrenzt (Klasse {c.ClassName})", $"{b.Name} : puissance limitée à {c.MaxW} W (classe {c.ClassName})"), 5); }
                 }
                 if (want > 0 && want != rc.PowerW) await rc.SetPowerAsync(want);
                 if (_s.BandRfGain.TryGetValue(b.Name, out int rg) && rg >= 0 && rg != rc.RfGain) await rc.SetRfGainAsync(rg);
@@ -182,7 +182,7 @@ namespace HfSunSdr.App
             string mhz = (txHz / 1e6).ToString("0.000", CultureInfo.InvariantCulture).Replace('.', ',');
             if (_s.LicenseMode == 0)
             {
-                Flash(Lang.T($"Attenzione: {mhz} MHz fuori dalla classe {c.ClassName}", $"Note: {mhz} MHz is outside class {c.ClassName}", $"Achtung: {mhz} MHz ist für Klasse {c.ClassName} nicht freigegeben"), 6, error: true);
+                Flash(Lang.T($"Attenzione: {mhz} MHz fuori dalla classe {c.ClassName}", $"Note: {mhz} MHz is outside class {c.ClassName}", $"Achtung: {mhz} MHz ist für Klasse {c.ClassName} nicht freigegeben", $"Remarque : {mhz} MHz est hors de la classe {c.ClassName}"), 6, error: true);
                 return true;
             }
             _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.User);
@@ -196,7 +196,7 @@ namespace HfSunSdr.App
                 SelfQsy();
                 await t.SetFreqAAsync(hz);
             }
-            Flash(Lang.T($"Non trasmesso: {mhz} MHz fuori dalla classe {c.ClassName}", $"Not sent: {mhz} MHz outside class {c.ClassName}", $"Nicht gesendet: {mhz} MHz ist für Klasse {c.ClassName} nicht freigegeben"), 6, error: true);
+            Flash(Lang.T($"Non trasmesso: {mhz} MHz fuori dalla classe {c.ClassName}", $"Not sent: {mhz} MHz outside class {c.ClassName}", $"Nicht gesendet: {mhz} MHz ist für Klasse {c.ClassName} nicht freigegeben", $"Non émis : {mhz} MHz hors de la classe {c.ClassName}"), 6, error: true);
             return false;
         }
 
@@ -216,7 +216,7 @@ namespace HfSunSdr.App
 
         public LicenseWindow(string cls, string mhz, string band, string what, bool warn, string? targetBand)
         {
-            Title = Lang.T("Guardiano della licenza", "Licence guard", "Lizenzwächter");
+            Title = Lang.T("Guardiano della licenza", "Licence guard", "Lizenzwächter", "Surveillance de licence");
             Width = 470; SizeToContent = SizeToContent.Height; CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             Background = new SolidColorBrush(Color.FromRgb(0x2D, 0x12, 0x14));
@@ -224,31 +224,31 @@ namespace HfSunSdr.App
             var head = new TextBlock
             {
                 Text = warn
-                    ? Lang.T($"{mhz} MHz non è consentito con la classe {cls}", $"{mhz} MHz is not permitted for class {cls}", $"{mhz} MHz ist für Klasse {cls} nicht freigegeben")
-                    : Lang.T($"Non trasmesso: {mhz} MHz non consentito con la classe {cls}", $"Not sent: {mhz} MHz is not permitted for class {cls}", $"Nicht gesendet: {mhz} MHz ist für Klasse {cls} nicht freigegeben"),
+                    ? Lang.T($"{mhz} MHz non è consentito con la classe {cls}", $"{mhz} MHz is not permitted for class {cls}", $"{mhz} MHz ist für Klasse {cls} nicht freigegeben", $"{mhz} MHz n’est pas autorisé pour la classe {cls}")
+                    : Lang.T($"Non trasmesso: {mhz} MHz non consentito con la classe {cls}", $"Not sent: {mhz} MHz is not permitted for class {cls}", $"Nicht gesendet: {mhz} MHz ist für Klasse {cls} nicht freigegeben", $"Non émis : {mhz} MHz n’est pas autorisé pour la classe {cls}"),
                 FontWeight = FontWeight.Bold, FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0xA1, 0x98)), TextWrapping = TextWrapping.Wrap,
             };
             var body = new TextBlock
             {
                 Text = (band.Length > 0
-                        ? Lang.T($"{band} non è nella classe {cls} (AFuV allegato 1). ", $"{band} is not part of class {cls} (AFuV annex 1). ", $"{band} ist für Klasse {cls} nicht vorgesehen (AFuV Anlage 1). ")
-                        : Lang.T("Fuori dalle frequenze consentite. ", "Outside the permitted frequencies. ", "Außerhalb der freigegebenen Frequenzen. "))
-                    + (warn ? Lang.T($"Trasmettere comunque «{what}»?", $"Send \"{what}\" anyway?", $"„{what}“ trotzdem senden?") : Lang.T($"«{what}» non è stato trasmesso.", $"\"{what}\" was not sent.", $"„{what}“ wurde nicht gesendet.")),
+                        ? Lang.T($"{band} non è nella classe {cls} (AFuV allegato 1). ", $"{band} is not part of class {cls} (AFuV annex 1). ", $"{band} ist für Klasse {cls} nicht vorgesehen (AFuV Anlage 1). ", $"{band} ne fait pas partie de la classe {cls} (AFuV, annexe 1). ")
+                        : Lang.T("Fuori dalle frequenze consentite. ", "Outside the permitted frequencies. ", "Außerhalb der freigegebenen Frequenzen. ", "Hors des fréquences autorisées. "))
+                    + (warn ? Lang.T($"Trasmettere comunque «{what}»?", $"Send \"{what}\" anyway?", $"„{what}“ trotzdem senden?", $"Émettre « {what} » quand même ?") : Lang.T($"«{what}» non è stato trasmesso.", $"\"{what}\" was not sent.", $"„{what}“ wurde nicht gesendet.", $"« {what} » n’a pas été émis.")),
                 TextWrapping = TextWrapping.Wrap, Foreground = Ui.B(Ui.Text), Margin = new Thickness(0, 4, 0, 0),
             };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 12, 0, 0) };
             if (targetBand != null)
             {
-                var sw = new Button { Content = Lang.T($"Passa a {targetBand}", $"Switch to {targetBand}", $"Zu {targetBand} wechseln"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 5) };
+                var sw = new Button { Content = Lang.T($"Passa a {targetBand}", $"Switch to {targetBand}", $"Zu {targetBand} wechseln", $"Passer sur {targetBand}"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 5) };
                 sw.Click += (_, _) => Close(Choice.SwitchBand);
                 buttons.Children.Add(sw);
             }
-            var close = new Button { Content = warn ? Lang.T("Annulla", "Cancel", "Abbrechen") : Lang.T("Chiudi", "Close", "Schließen"), Padding = new Thickness(12, 5) };
+            var close = new Button { Content = warn ? Lang.T("Annulla", "Cancel", "Abbrechen", "Annuler") : Lang.T("Chiudi", "Close", "Schließen", "Fermer"), Padding = new Thickness(12, 5) };
             close.Click += (_, _) => Close(Choice.Close);
             buttons.Children.Add(close);
             if (warn)
             {
-                var any = new Button { Content = Lang.T("Trasmetti comunque", "Send anyway", "Trotzdem senden"), Background = Ui.B(Ui.BadFill), Foreground = Brushes.White, Padding = new Thickness(12, 5) };
+                var any = new Button { Content = Lang.T("Trasmetti comunque", "Send anyway", "Trotzdem senden", "Émettre quand même"), Background = Ui.B(Ui.BadFill), Foreground = Brushes.White, Padding = new Thickness(12, 5) };
                 any.Click += (_, _) => Close(Choice.SendAnyway);
                 buttons.Children.Add(any);
             }

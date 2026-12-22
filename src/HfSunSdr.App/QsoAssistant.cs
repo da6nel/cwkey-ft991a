@@ -87,16 +87,16 @@ namespace HfSunSdr.App
                 Content = "QRZ.com ↗", FontSize = 11, Padding = new Thickness(7, 1), MinHeight = 0, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                 Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), IsVisible = false,
             };
-            ToolTip.SetTip(_qrzButton, Lang.T("Apre la pagina del nominativo su qrz.com nel browser", "Opens the callsign page on qrz.com in the browser", "Öffnet die Seite des Rufzeichens auf qrz.com im Browser"));
+            ToolTip.SetTip(_qrzButton, Lang.T("Apre la pagina del nominativo su qrz.com nel browser", "Opens the callsign page on qrz.com in the browser", "Öffnet die Seite des Rufzeichens auf qrz.com im Browser", "Ouvre la page de l’indicatif sur qrz.com dans le navigateur"));
             _qrzButton.Click += (_, _) => { if (CurrentCall.Length > 0) OpenQrz?.Invoke(CurrentCall); };
             _call.PointerPressed += (_, e) =>
             {
                 if (CurrentCall.Length > 0 && e.GetCurrentPoint(_call).Properties.IsRightButtonPressed) { OpenQrz?.Invoke(CurrentCall); e.Handled = true; }
             };
-            ToolTip.SetTip(_call, Lang.T("Clic destro: apre qrz.com", "Right-click: opens qrz.com", "Rechtsklick: öffnet qrz.com"));
+            ToolTip.SetTip(_call, Lang.T("Clic destro: apre qrz.com", "Right-click: opens qrz.com", "Rechtsklick: öffnet qrz.com", "Clic droit : ouvre qrz.com"));
             _dupe = new Border
             {
-                Child = new TextBlock { Text = Lang.T("DOPPIO", "DUPE", "DOPPELT"), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = Brushes.White },
+                Child = new TextBlock { Text = Lang.T("DOPPIO", "DUPE", "DOPPELT", "DOUBLON"), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = Brushes.White },
                 Background = Ui.B(Ui.BadFill), CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 2), Margin = new Thickness(0, 0, 6, 4), IsVisible = false,
             };
             var callRow = new DockPanel();
@@ -113,10 +113,10 @@ namespace HfSunSdr.App
                 Grid.SetRow(p, r); Grid.SetColumn(p, c);
                 grid.Children.Add(p);
             }
-            Cell(Lang.T("Nome", "Name", "Name"), _name, 0, 0);
+            Cell(Lang.T("Nome", "Name", "Name", "Nom"), _name, 0, 0);
             Cell("QTH", _qth, 0, 1);
             Cell("Locator", _grid, 1, 0);
-            Cell(Lang.T("Distanza · direzione", "Distance · bearing", "Entfernung · Richtung"), _dist, 1, 1);
+            Cell(Lang.T("Distanza · direzione", "Distance · bearing", "Entfernung · Richtung", "Distance · azimut"), _dist, 1, 1);
             _grid.FontFamily = Ui.DaMono; _dist.FontFamily = Ui.DaMono;
 
             RstSent = Box("599"); RstRcvd = Box("599"); OpName = Box(""); OpQth = Box("");
@@ -126,13 +126,13 @@ namespace HfSunSdr.App
             OpQth.TextChanged += (_, _) => { if (OpQth.Text != _autoQth) { QthManual = true; _qthAuto = false; Mark(); } };
             // normal zwei Zeilen: oben die Rapporte, darunter Name und QTH nebeneinander;
             // im Contest eine Zeile wie bisher: RST gesendet · RST erhalten · Austausch, kein QTH
-            Field(Lang.T("RST dato", "RST sent", "RST gesendet"), RstSent);
-            Field(Lang.T("RST ricevuto", "RST rcvd", "RST erhalten"), RstRcvd);
-            Field(Lang.T("Nome", "Name", "Name"), OpName);
+            Field(Lang.T("RST dato", "RST sent", "RST gesendet", "RST envoyé"), RstSent);
+            Field(Lang.T("RST ricevuto", "RST rcvd", "RST erhalten", "RST reçu"), RstRcvd);
+            Field(Lang.T("Nome", "Name", "Name", "Nom"), OpName);
             Field("QTH", OpQth);
             LayoutFields();
-            ToolTip.SetTip(OpQth, Lang.T("QTH della stazione, va nel log (campo ADIF QTH)", "Station's QTH, goes into the log (ADIF field QTH)", "QTH der Gegenstation, geht ins Log (ADIF-Feld QTH)"));
-            ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)"));
+            ToolTip.SetTip(OpQth, Lang.T("QTH della stazione, va nel log (campo ADIF QTH)", "Station's QTH, goes into the log (ADIF field QTH)", "QTH der Gegenstation, geht ins Log (ADIF-Feld QTH)", "QTH de la station, va dans le carnet (champ ADIF QTH)"));
+            ToolTip.SetTip(RstSent, Lang.T("Il rapporto che dai ({RST} nelle macro)", "The report you give ({RST} in the macros)", "Der Rapport, den du gibst ({RST} in den Makros)", "Le report que vous donnez ({RST} dans les macros)"));
 
             _details.Children.AddRange(new Control[] { callRow, _badges, _workedBar, grid, _fields, _hint, _qrzStatus });
             var top = new StackPanel { Spacing = 7 };
@@ -147,7 +147,7 @@ namespace HfSunSdr.App
             };
             foreach (var k in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" }) _recentLink.Resources[k] = Brushes.Transparent;
             _recentLink.Resources["ButtonForegroundPointerOver"] = Ui.B(Ui.AccentHover);
-            ToolTip.SetTip(_recentLink, Lang.T("Mostra gli ultimi QSO", "Shows the recent QSOs", "Zeigt die letzten QSOs"));
+            ToolTip.SetTip(_recentLink, Lang.T("Mostra gli ultimi QSO", "Shows the recent QSOs", "Zeigt die letzten QSOs", "Affiche les derniers QSO"));
             var linkRow = new Border { Child = _recentLink, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 1, 0, 0), Margin = new Thickness(0, 6, 0, 0) };
             var topDock = new DockPanel();
             DockPanel.SetDock(linkRow, Dock.Bottom);
@@ -158,14 +158,14 @@ namespace HfSunSdr.App
             Grid.SetRowSpan(topCard, 2);
             Children.Add(topCard);
 
-            _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt"), FontSize = 11, Foreground = Muted };
-            var recentTitle = Ui.Engraved(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs"), VerticalAlignment = VerticalAlignment.Center });
+            _recentEmpty = new TextBlock { Text = Lang.T("Nessun QSO registrato", "No QSOs logged yet", "Noch keine QSOs geloggt", "Aucun QSO enregistré"), FontSize = 11, Foreground = Muted };
+            var recentTitle = Ui.Engraved(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs", "DERNIERS QSO"), VerticalAlignment = VerticalAlignment.Center });
             var allLink = new Button
             {
-                Content = Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›"), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,
+                Content = Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›", "tous dans le carnet ›"), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center,
             };
-            ToolTip.SetTip(allLink, Lang.T("Apre il log: tutti i QSO, modificare, controllare, esportare (Ctrl + L)", "Opens the logbook: all QSOs, edit, check, export (Ctrl + L)", "Öffnet das Logbuch: alle QSOs, bearbeiten, prüfen, exportieren (Strg + L)"));
+            ToolTip.SetTip(allLink, Lang.T("Apre il log: tutti i QSO, modificare, controllare, esportare (Ctrl + L)", "Opens the logbook: all QSOs, edit, check, export (Ctrl + L)", "Öffnet das Logbuch: alle QSOs, bearbeiten, prüfen, exportieren (Strg + L)", "Ouvre le carnet de trafic : tous les QSO, modifier, vérifier, exporter (Ctrl + L)"));
             var recentHead = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             DockPanel.SetDock(allLink, Dock.Right);
             recentHead.Children.Add(allLink); recentHead.Children.Add(recentTitle);
@@ -188,8 +188,8 @@ namespace HfSunSdr.App
         {
             if (_contest == on) return;
             _contest = on;
-            _thirdLabel.Text = on ? Lang.T("Ricevuto", "Received", "Erhalten") : Lang.T("Nome", "Name", "Name");
-            ToolTip.SetTip(OpName, on ? Lang.T("Scambio ricevuto (numero, DOK …), preso dal testo", "Received exchange (number, DOK …), taken from the text", "Erhaltener Austausch (Nummer, DOK …), aus dem Text übernommen") : null);
+            _thirdLabel.Text = on ? Lang.T("Ricevuto", "Received", "Erhalten", "Reçu") : Lang.T("Nome", "Name", "Name", "Nom");
+            ToolTip.SetTip(OpName, on ? Lang.T("Scambio ricevuto (numero, DOK …), preso dal testo", "Received exchange (number, DOK …), taken from the text", "Erhaltener Austausch (Nummer, DOK …), aus dem Text übernommen", "Échange reçu (numéro, DOK …), relevé dans le texte") : null);
             LayoutFields();
         }
 
@@ -250,14 +250,14 @@ namespace HfSunSdr.App
             OpName.BorderBrush = _nameAuto ? AutoLine : FieldLine;
             OpQth.BorderBrush = _qthAuto ? AutoLine : FieldLine;
             _hint.IsVisible = _rcvdAuto || _nameAuto || _qthAuto;
-            _hint.Text = Lang.T("Bordo verde: preso dal testo decodificato", "Green border: taken from the decoded text", "Grün umrandet: aus dem dekodierten Text übernommen");
+            _hint.Text = Lang.T("Bordo verde: preso dal testo decodificato", "Green border: taken from the decoded text", "Grün umrandet: aus dem dekodierten Text übernommen", "Bordure verte : repris du texte décodé");
             ToolTip.SetTip(_hint, null);
         }
 
         /// <summary>Kein Rufzeichen: leere Karte mit Hinweis.</summary>
         public void Clear(bool qrzActive)
         {
-            _title.Text = qrzActive ? Lang.T("ASSISTENTE QSO · QRZ.COM", "QSO ASSISTANT · QRZ.COM", "QSO-ASSISTENT · QRZ.COM") : Lang.T("ASSISTENTE QSO", "QSO ASSISTANT", "QSO-ASSISTENT");
+            _title.Text = qrzActive ? Lang.T("ASSISTENTE QSO · QRZ.COM", "QSO ASSISTANT · QRZ.COM", "QSO-ASSISTENT · QRZ.COM", "ASSISTANT QSO · QRZ.COM") : Lang.T("ASSISTENTE QSO", "QSO ASSISTANT", "QSO-ASSISTENT", "ASSISTANT QSO");
             _call.Text = "—";
             _call.Foreground = Muted;
             _qrzButton.IsVisible = false;
@@ -273,8 +273,8 @@ namespace HfSunSdr.App
             _rcvdAuto = _nameAuto = _qthAuto = false;
             Mark();
             _hint.IsVisible = true;
-            _hint.Text = Lang.T("Nominativo → nome, QTH, QSO precedenti", "Callsign → name, QTH, earlier QSOs", "Rufzeichen eingeben → Name, QTH, frühere QSOs");
-            ToolTip.SetTip(_hint, Lang.T("Scrivi o scegli un nominativo: qui compaiono nome, QTH, distanza e i QSO già fatti", "Type or pick a callsign: name, QTH, distance and earlier QSOs appear here", "Rufzeichen eingeben oder übernehmen: hier erscheinen Name, QTH, Entfernung und frühere QSOs"));
+            _hint.Text = Lang.T("Nominativo → nome, QTH, QSO precedenti", "Callsign → name, QTH, earlier QSOs", "Rufzeichen eingeben → Name, QTH, frühere QSOs", "Indicatif → prénom, QTH, QSO précédents");
+            ToolTip.SetTip(_hint, Lang.T("Scrivi o scegli un nominativo: qui compaiono nome, QTH, distanza e i QSO già fatti", "Type or pick a callsign: name, QTH, distance and earlier QSOs appear here", "Rufzeichen eingeben oder übernehmen: hier erscheinen Name, QTH, Entfernung und frühere QSOs", "Saisir ou choisir un indicatif : prénom, QTH, distance et QSO précédents s’affichent ici"));
         }
 
         /// <summary>Neues Rufzeichen: Land aus cty.dat, frühere QSOs; die QRZ-Daten kommen mit <see cref="SetDetails"/>.</summary>
@@ -291,17 +291,17 @@ namespace HfSunSdr.App
             _badges.Children.Add(_dupe);
             bool onBand = band != null && workedBands.Contains(band);
             if (band != null && !onBand)
-                _badges.Children.Add(Badge(Lang.T($"Nuovo su {band}", $"New on {band}", $"Neu auf {band}"), NewBg, NewFg, null));
+                _badges.Children.Add(Badge(Lang.T($"Nuovo su {band}", $"New on {band}", $"Neu auf {band}", $"Nouveau sur {band}"), NewBg, NewFg, null));
             if (workedBands.Count > 0)
             {
                 var bands = new List<string>();
                 foreach (var b in workedBands) if (!bands.Contains(b)) bands.Add(b);
-                string txt = Lang.T($"Già collegato: {workedBands.Count}× ({string.Join(", ", bands)})", $"Worked before: {workedBands.Count}× ({string.Join(", ", bands)})", $"Schon gearbeitet: {workedBands.Count}× ({string.Join(", ", bands)})");
+                string txt = Lang.T($"Già collegato: {workedBands.Count}× ({string.Join(", ", bands)})", $"Worked before: {workedBands.Count}× ({string.Join(", ", bands)})", $"Schon gearbeitet: {workedBands.Count}× ({string.Join(", ", bands)})", $"Déjà contacté : {workedBands.Count}× ({string.Join(", ", bands)})");
                 _workedBar.Child = new TextBlock { Text = "⚠  " + txt, FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Brushes.White, LetterSpacing = 0.3, TextTrimming = TextTrimming.CharacterEllipsis };
                 _workedBar.IsVisible = true;
             }
             else
-                _badges.Children.Add(Badge(Lang.T("Primo QSO", "First QSO", "Erstes QSO"), Ui.B(Ui.Btn), Ui.B(Ui.Text), FieldLine));
+                _badges.Children.Add(Badge(Lang.T("Primo QSO", "First QSO", "Erstes QSO", "Premier QSO"), Ui.B(Ui.Btn), Ui.B(Ui.Text), FieldLine));
         }
 
         private static Border Badge(string text, IBrush bg, IBrush fg, IBrush? line) => new()
@@ -337,8 +337,8 @@ namespace HfSunSdr.App
             _recentRows.RowDefinitions.Clear();
             var list = rows.Take(RecentMax).ToList();
             for (int r = 0; r < list.Count; r++) _recentRows.RowDefinitions.Add(new RowDefinition(new GridLength(22)));
-            _recentLink.Content = list.Count == 0 ? Lang.T("Ultimi QSO ›", "Recent QSOs ›", "Letzte QSOs ›")
-                : Lang.T($"Ultimi QSO ({list.Count}) · {list[0].call} ›", $"Recent QSOs ({list.Count}) · {list[0].call} ›", $"Letzte QSOs ({list.Count}) · zuletzt {list[0].call} ›");
+            _recentLink.Content = list.Count == 0 ? Lang.T("Ultimi QSO ›", "Recent QSOs ›", "Letzte QSOs ›", "Derniers QSO ›")
+                : Lang.T($"Ultimi QSO ({list.Count}) · {list[0].call} ›", $"Recent QSOs ({list.Count}) · {list[0].call} ›", $"Letzte QSOs ({list.Count}) · zuletzt {list[0].call} ›", $"Derniers QSO ({list.Count}) · {list[0].call} ›");
             for (int i = 0; i < list.Count; i++)
             {
                 var (utc, call, band, status, ok) = list[i];

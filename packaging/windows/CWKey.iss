@@ -1,4 +1,4 @@
-; Installer di CWKey per Windows (Inno Setup 6): sceglie la lingua (italiano o inglese) e la scrive per il programma.
+﻿; Installer di CWKey per Windows (Inno Setup 6): sceglie la lingua (italiano o inglese) e la scrive per il programma.
 ; iscc /DMyVersion=0.5.0 /DSrcDir=..\..\publish packaging\windows\CWKey.iss
 
 #ifndef MyVersion
@@ -41,20 +41,25 @@ UsePreviousLanguage=no
 Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [CustomMessages]
 it.LaunchApp=Avvia CWKey
 en.LaunchApp=Start CWKey
 de.LaunchApp=CWKey starten
+fr.LaunchApp=Démarrer CWKey
 it.DesktopIcon=Icona sul desktop
 en.DesktopIcon=Desktop icon
 de.DesktopIcon=Desktop-Symbol
+fr.DesktopIcon=Icône sur le bureau
 it.Manual=Manuale di CWKey (tedesco)
 en.Manual=CWKey manual (German)
 de.Manual=CWKey-Handbuch
+fr.Manual=Manuel de CWKey
 it.Setup=Guida alla configurazione di CWKey (tedesco)
 en.Setup=CWKey setup guide (German)
 de.Setup=CWKey-Einrichtungsanleitung
+fr.Setup=Guide d’installation de CWKey
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
@@ -63,8 +68,10 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 Source: "{#SrcDir}\CWKey.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\docs\CWKey-FT991A-Handbuch.pdf"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\docs\CWKey-FT991A-Einrichtung.pdf"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\docs\CWKey-FT991A-Handbuch.pdf"; DestDir: "{app}"; Flags: ignoreversion; Languages: not fr
+Source: "..\..\docs\CWKey-FT991A-Einrichtung.pdf"; DestDir: "{app}"; Flags: ignoreversion; Languages: not fr
+Source: "..\..\docs\CWKey-FT991A-Manuel-FR.pdf"; DestDir: "{app}"; Flags: ignoreversion; Languages: fr
+Source: "..\..\docs\CWKey-FT991A-Guide-Installation-FR.pdf"; DestDir: "{app}"; Flags: ignoreversion; Languages: fr
 
 [INI]
 ; lingua scelta nell'installer: CWKey la usa finché non se ne sceglie un'altra in ⚙
@@ -72,8 +79,10 @@ Filename: "{app}\language.ini"; Section: "CWKey"; Key: "language"; String: "{lan
 
 [Icons]
 Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"
-Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-FT991A-Handbuch.pdf"
-Name: "{autoprograms}\{cm:Setup}"; Filename: "{app}\CWKey-FT991A-Einrichtung.pdf"
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-FT991A-Handbuch.pdf"; Languages: not fr
+Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-FT991A-Manuel-FR.pdf"; Languages: fr
+Name: "{autoprograms}\{cm:Setup}"; Filename: "{app}\CWKey-FT991A-Einrichtung.pdf"; Languages: not fr
+Name: "{autoprograms}\{cm:Setup}"; Filename: "{app}\CWKey-FT991A-Guide-Installation-FR.pdf"; Languages: fr
 Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; Tasks: desktopicon
 
 [Run]

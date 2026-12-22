@@ -55,7 +55,7 @@ namespace HfSunSdr.App
             foreach (var k in new[] { "ButtonBorderBrushPointerOver", "ButtonBorderBrushPressed" }) pen.Resources[k] = Brushes.Transparent;
             pen.PointerEntered += (_, _) => pen.Content = PenIcon(Ui.B(Ui.AccentText), CqIconSize);
             pen.PointerExited += (_, _) => pen.Content = PenIcon(PenFaint, CqIconSize);
-            Hint(pen, Lang.T("Modifica questa macro (anche clic destro sul tasto)", "Edit this macro (also right-click on the key)", "Dieses Makro bearbeiten (auch Rechtsklick auf die Taste)"));
+            Hint(pen, Lang.T("Modifica questa macro (anche clic destro sul tasto)", "Edit this macro (also right-click on the key)", "Dieses Makro bearbeiten (auch Rechtsklick auf die Taste)", "Modifier cette macro (aussi clic droit sur la touche)"));
             pen.Click += (_, e) => { e.Handled = true; OpenMacroEditor(i); };
             b.ContextRequested += (_, e) => { e.Handled = true; OpenMacroEditor(i); };
             _penButtons[i] = pen;
@@ -89,7 +89,7 @@ namespace HfSunSdr.App
         {
             _mpKey = new TextBlock { FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.AccentText) };
             _mpKeyBox = new Border { Child = _mpKey, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Padding = new Thickness(5, 0), VerticalAlignment = VerticalAlignment.Center };
-            var title = new TextBlock { Text = Lang.T("Modifica macro", "Edit macro", "Makro bearbeiten"), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            var title = new TextBlock { Text = Lang.T("Modifica macro", "Edit macro", "Makro bearbeiten", "Modifier la macro"), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             _mpBank = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
             var head = new DockPanel();
             DockPanel.SetDock(_mpKeyBox, Dock.Left); DockPanel.SetDock(title, Dock.Left);
@@ -101,7 +101,7 @@ namespace HfSunSdr.App
             var form = new Grid { ColumnDefinitions = new ColumnDefinitions("52,*"), RowDefinitions = new RowDefinitions("Auto,Auto") };
             TextBlock L(string t, int row) { var l = new TextBlock { Text = t, FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = row == 0 ? VerticalAlignment.Center : VerticalAlignment.Top, Margin = new Thickness(0, row == 0 ? 0 : 13, 0, 0) }; Grid.SetRow(l, row); return l; }
             Grid.SetColumn(_mpName, 1); Grid.SetColumn(_mpText, 1); Grid.SetRow(_mpText, 1); _mpText.Margin = new Thickness(0, 6, 0, 0);
-            form.Children.AddRange(new Control[] { L(Lang.T("Nome", "Name", "Name"), 0), _mpName, L(Lang.T("Testo", "Text", "Text"), 1), _mpText });
+            form.Children.AddRange(new Control[] { L(Lang.T("Nome", "Name", "Name", "Nom"), 0), _mpName, L(Lang.T("Testo", "Text", "Text", "Texte"), 1), _mpText });
 
             var chips = new WrapPanel { Margin = new Thickness(52, 0, 0, 0) };
             foreach (var ph in MacroPlaceholders)
@@ -112,14 +112,14 @@ namespace HfSunSdr.App
             }
             _mpPreview = new TextBlock { FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.Good), TextWrapping = TextWrapping.Wrap };
             var prev = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(52, 0, 0, 0), Spacing = 4 };
-            prev.Children.Add(new TextBlock { Text = Lang.T("Trasmette:", "Sends:", "Wird gesendet:"), FontSize = 11, Foreground = Ui.B(Ui.Muted) });
+            prev.Children.Add(new TextBlock { Text = Lang.T("Trasmette:", "Sends:", "Wird gesendet:", "Envoie :"), FontSize = 11, Foreground = Ui.B(Ui.Muted) });
             prev.Children.Add(_mpPreview);
 
-            var all = new Button { Content = Lang.T("Tutte le macro …", "All macros …", "Alle Makros …"), FontSize = 11, Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
+            var all = new Button { Content = Lang.T("Tutte le macro …", "All macros …", "Alle Makros …", "Toutes les macros …"), FontSize = 11, Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
             all.Click += (_, _) => { CloseMacroEditor(); OpenMacroSettings(); };
-            var cancel = new Button { Content = Lang.T("Annulla (Esc)", "Cancel (Esc)", "Abbrechen (Esc)"), FontSize = 12, Padding = new Thickness(10, 3) };
+            var cancel = new Button { Content = Lang.T("Annulla (Esc)", "Cancel (Esc)", "Abbrechen (Esc)", "Annuler (Échap)"), FontSize = 12, Padding = new Thickness(10, 3) };
             cancel.Click += (_, _) => CloseMacroEditor();
-            var save = new Button { Content = Lang.T("Salva (Invio)", "Save (Enter)", "Speichern (Enter)"), FontSize = 12, FontWeight = FontWeight.SemiBold, Padding = new Thickness(12, 3), Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
+            var save = new Button { Content = Lang.T("Salva (Invio)", "Save (Enter)", "Speichern (Enter)", "Enregistrer (Entrée)"), FontSize = 12, FontWeight = FontWeight.SemiBold, Padding = new Thickness(12, 3), Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
             save.Click += (_, _) => SaveMacroEditor();
             var foot = new DockPanel();
             DockPanel.SetDock(all, Dock.Left); DockPanel.SetDock(save, Dock.Right); DockPanel.SetDock(cancel, Dock.Right);

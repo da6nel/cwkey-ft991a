@@ -94,16 +94,16 @@ namespace HfSunSdr.App
             var nameBox = new Border { Child = _awardName, Background = Ui.B(Ui.Accent), CornerRadius = new CornerRadius(4), Padding = new Thickness(7, 2), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
             _awardAlert = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             _awardAlertBox = new Border { Child = _awardAlert, Background = Brushes.Transparent, CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 2), Cursor = new Cursor(StandardCursorType.Hand) };
-            ToolTip.SetTip(_awardAlertBox, Lang.T("Clic: QSY e nominativo", "Click: QSY and callsign", "Klick: Frequenz einstellen und Rufzeichen übernehmen"));
+            ToolTip.SetTip(_awardAlertBox, Lang.T("Clic: QSY e nominativo", "Click: QSY and callsign", "Klick: Frequenz einstellen und Rufzeichen übernehmen", "Clic : QSY et indicatif"));
             _awardAlertBox.PointerPressed += (_, e) => { if (e.GetCurrentPoint(_awardAlertBox).Properties.IsLeftButtonPressed && _awardShown != null) AwardGo(_awardShown.Call, _awardShown.Hz); };
             _awardInfo = new TextBlock { FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
             // im Stil der übrigen Knöpfe (Leuchtstrich oben, DA6NEL Mono), Schrift in Aktionsfarbe: hier sind Liste und Einstellungen
             var listBtn = new Button
             {
-                Content = Lang.T("Lista ›", "List ›", "Liste ›"), Padding = new Thickness(10, 8, 10, 3), FontSize = 11, FontFamily = Ui.DaMono,
+                Content = Lang.T("Lista ›", "List ›", "Liste ›", "Liste ›"), Padding = new Thickness(10, 8, 10, 3), FontSize = 11, FontFamily = Ui.DaMono,
                 Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center, Classes = { "led" },
             };
-            ToolTip.SetTip(listBtn, Lang.T("Stazioni, punti, impostazioni e lista dei nominativi", "Stations, points, settings and callsign list", "Stationen, Punkte, Einstellungen und Rufzeichenliste"));
+            ToolTip.SetTip(listBtn, Lang.T("Stazioni, punti, impostazioni e lista dei nominativi", "Stations, points, settings and callsign list", "Stationen, Punkte, Einstellungen und Rufzeichenliste", "Stations, points, réglages et liste d’indicatifs"));
             listBtn.Click += (_, _) => OpenAwardWindow();
             var right = new StackPanel { Orientation = Orientation.Horizontal };
             right.Children.Add(_awardInfo); right.Children.Add(listBtn);
@@ -155,7 +155,7 @@ namespace HfSunSdr.App
                     string txt = _awardHeard.ToString().ToUpperInvariant();
                     _awardHeard.Clear();
                     foreach (Match m in AwardToken.Matches(txt))
-                        if (_award.Match(m.Value) != null) AwardSpot(m.Value, _engine.Tci.FreqA, now, "CW", Lang.T("sentito", "heard", "gehört"));
+                        if (_award.Match(m.Value) != null) AwardSpot(m.Value, _engine.Tci.FreqA, now, "CW", Lang.T("sentito", "heard", "gehört", "entendu"));
                 }
             }
             foreach (var k in _awardSeen.Where(p => now - p.Value.Utc > AwardMaxAge).Select(p => p.Key).ToList()) _awardSeen.Remove(k);
@@ -185,7 +185,7 @@ namespace HfSunSdr.App
                 rows.Add(new AwardRow
                 {
                     Call = s.Call, Country = s.Country, Hz = s.Hz, Freq = AwardKhz(s.Hz), Band = PrettyBand(band), Age = AwardAge(now - s.Utc), Source = s.Source,
-                    Today = state == 2 ? Lang.T($"non per classe {lc.ClassName}", $"not for class {lc.ClassName}", $"nicht für Klasse {lc.ClassName}") : AwardTodayText(s.Call, today), State = state,
+                    Today = state == 2 ? Lang.T($"non per classe {lc.ClassName}", $"not for class {lc.ClassName}", $"nicht für Klasse {lc.ClassName}", $"pas pour la classe {lc.ClassName}") : AwardTodayText(s.Call, today), State = state,
                 });
             }
             // nicht gemeldete Stationen (für „alle zeigen“)
@@ -203,15 +203,15 @@ namespace HfSunSdr.App
             {
                 if (!alarm)
                 {
-                    _awardAlert.Text = Lang.T($"Inizia il {_award.FromUtc:dd.MM.yyyy} alle {_award.FromUtc:HH:mm} UTC", $"Starts {_award.FromUtc:yyyy-MM-dd} at {_award.FromUtc:HH:mm} UTC", $"Beginnt am {_award.FromUtc:dd.MM.yyyy} um {_award.FromUtc:HH:mm} UTC – Liste und Einstellungen unter „Liste ›“");
+                    _awardAlert.Text = Lang.T($"Inizia il {_award.FromUtc:dd.MM.yyyy} alle {_award.FromUtc:HH:mm} UTC", $"Starts {_award.FromUtc:yyyy-MM-dd} at {_award.FromUtc:HH:mm} UTC", $"Beginnt am {_award.FromUtc:dd.MM.yyyy} um {_award.FromUtc:HH:mm} UTC – Liste und Einstellungen unter „Liste ›“", $"Début le {_award.FromUtc:dd/MM/yyyy} à {_award.FromUtc:HH:mm} UTC");
                     _awardAlert.Foreground = Ui.B(Ui.Muted);
                     _awardAlertBox.Background = Brushes.Transparent;
                 }
                 else if (best != null)
                 {
                     string band = PrettyBand(Adif.Band(best.Hz));
-                    _awardAlert.Text = $"●  {best.Call}  ·  {best.Country}  ·  {AwardKhz(best.Hz)} kHz  ·  {band}  ·  {((now - best.Utc).TotalSeconds < 60 ? Lang.T("ora", "now", "gerade") : Lang.T("da ", "", "vor ") + AwardAge(now - best.Utc))}  ·  {best.Source}  —  "
-                                       + Lang.T($"oggi ancora aperta su {band}", $"still open today on {band}", $"heute auf {band} noch offen");
+                    _awardAlert.Text = $"●  {best.Call}  ·  {best.Country}  ·  {AwardKhz(best.Hz)} kHz  ·  {band}  ·  {((now - best.Utc).TotalSeconds < 60 ? Lang.T("ora", "now", "gerade", "maintenant") : Lang.T("da ", "", "vor ", "") + AwardAge(now - best.Utc))}  ·  {best.Source}  —  "
+                                       + Lang.T($"oggi ancora aperta su {band}", $"still open today on {band}", $"heute auf {band} noch offen", $"encore à contacter aujourd’hui sur {band}");
                     _awardAlert.Foreground = Ui.B(Ui.Good);
                     bool fresh = (now - best.FirstOpenUtc).TotalSeconds < 60;
                     _awardAlertBox.Background = new SolidColorBrush(Color.FromArgb(fresh ? (byte)0x40 : (byte)0x1C, Ui.Good.R, Ui.Good.G, Ui.Good.B));
@@ -220,25 +220,25 @@ namespace HfSunSdr.App
                 else
                 {
                     _awardAlert.Text = active > 0
-                        ? Lang.T("Tutte le stazioni segnalate sono già collegate oggi su quella banda", "All reported stations already worked today on that band", "Alle gemeldeten Stationen sind heute auf ihrem Band schon gearbeitet")
-                        : Lang.T("Nessuna stazione della lista segnalata in CW al momento", "No station from the list reported in CW right now", "Gerade keine Station der Liste in CW gemeldet");
+                        ? Lang.T("Tutte le stazioni segnalate sono già collegate oggi su quella banda", "All reported stations already worked today on that band", "Alle gemeldeten Stationen sind heute auf ihrem Band schon gearbeitet", "Toutes les stations signalées sont déjà contactées aujourd’hui sur leur bande")
+                        : Lang.T("Nessuna stazione della lista segnalata in CW al momento", "No station from the list reported in CW right now", "Gerade keine Station der Liste in CW gemeldet", "Aucune station de la liste signalée en CW en ce moment");
                     _awardAlert.Foreground = Ui.B(Ui.Muted);
                     _awardAlertBox.Background = Brushes.Transparent;
                     _awardBar.BorderBrush = Ui.B(Ui.Line);
                 }
             }
-            string ptsText = Lang.T($"{pts} punti (provvisori)", $"{pts} points (provisional)", $"{pts} Punkte (vorläufig)");
+            string ptsText = Lang.T($"{pts} punti (provvisori)", $"{pts} points (provisional)", $"{pts} Punkte (vorläufig)", $"{pts} points (provisoires)");
             if (_awardInfo != null)
-                _awardInfo.Text = alarm ? Lang.T($"{open} aperte · {active} attive · ", $"{open} open · {active} active · ", $"{open} offen · {active} aktiv · ") + ptsText : ptsText;
+                _awardInfo.Text = alarm ? Lang.T($"{open} aperte · {active} attive · ", $"{open} open · {active} active · ", $"{open} offen · {active} aktiv · ", $"{open} à contacter · {active} actives · ") + ptsText : ptsText;
 
             if (_awardWin != null)
             {
                 int next = _award.Levels.FirstOrDefault(l => l > pts);
                 int idx = _award.Levels.IndexOf(next);
                 string reached = string.Join(", ", _award.Levels.Select((l, i) => (l, i)).Where(x => pts >= x.l).Select(x => (x.i < _award.LevelNames.Count ? _award.LevelNames[x.i] : x.l.ToString(CultureInfo.InvariantCulture)) + " ✓"));
-                string head = Lang.T($"{pts} punti provvisori · {counted.Count} QSO validi", $"{pts} provisional points · {counted.Count} valid QSOs", $"{pts} Punkte vorläufig · {counted.Count} gültige QSOs")
+                string head = Lang.T($"{pts} punti provvisori · {counted.Count} QSO validi", $"{pts} provisional points · {counted.Count} valid QSOs", $"{pts} Punkte vorläufig · {counted.Count} gültige QSOs", $"{pts} points provisoires · {counted.Count} QSO valables")
                               + (reached.Length > 0 ? " · " + reached : "")
-                              + (next > 0 ? Lang.T($" · prossimo livello {next}", $" · next level {next}", $" · {(idx >= 0 && idx < _award.LevelNames.Count ? _award.LevelNames[idx] : "nächste Stufe")} bei {next}") : "");
+                              + (next > 0 ? Lang.T($" · prossimo livello {next}", $" · next level {next}", $" · {(idx >= 0 && idx < _award.LevelNames.Count ? _award.LevelNames[idx] : "nächste Stufe")} bei {next}", $" · niveau suivant {next}") : "");
                 double prog = next > 0 ? pts / (double)next : 1;
                 _awardWin.Show(head, prog, rows);
             }
@@ -286,7 +286,7 @@ namespace HfSunSdr.App
 
         private static string AwardKhz(long hz) => (hz / 1000.0).ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
 
-        private static string AwardAge(TimeSpan t) => t.TotalSeconds < 60 ? Lang.T("ora", "now", "gerade") : $"{(int)t.TotalMinutes} min";
+        private static string AwardAge(TimeSpan t) => t.TotalSeconds < 60 ? Lang.T("ora", "now", "gerade", "maintenant") : $"{(int)t.TotalMinutes} min";
 
         private async void AwardGo(string call, long hz)
         {
@@ -324,7 +324,7 @@ namespace HfSunSdr.App
                 // Kopie der aktuellen Aktion als Vorlage (z. B. WWA im Juni): gleiche Liste und Regeln, Name und Zeitraum anpassen
                 string json = System.Text.Json.JsonSerializer.Serialize(_award);
                 var a = System.Text.Json.JsonSerializer.Deserialize<AwardAction>(json) ?? new AwardAction();
-                a.Name = Lang.T("Nuova azione", "New action", "Neue Aktion");
+                a.Name = Lang.T("Nuova azione", "New action", "Neue Aktion", "Nouvelle action");
                 a.Format = 1;
                 string file = "Aktion-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".json";
                 try { a.Save(System.IO.Path.Combine(AwardDir, file)); } catch (Exception ex) { Engine.LogToFile("Aktion anlegen: " + ex.Message); return; }

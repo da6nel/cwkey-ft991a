@@ -369,7 +369,7 @@ namespace HfSunSdr.App
                 Text(_read, 14, h - 22, _valid ? (_pos > S9Pos ? OverBrush : SegOn) : Faint, 11.5, f: bold);
                 var rdW = new FormattedText(_read, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, bold, 11.5, SegOn).Width;
                 Text(dbmT, 14 + rdW, h - 21, ScaleBrush, 10);
-                if (_peakSeg >= 0) Text("Spitze " + (_peakSeg <= 8 ? "S" + (_peakSeg + 1) : "S9+" + (_peakSeg - 8) * 10), w - 14, h - 21, Faint, 10, right: true);
+                if (_peakSeg >= 0) Text(Lang.T("Picco ", "Peak ", "Spitze ", "Crête ") + (_peakSeg <= 8 ? "S" + (_peakSeg + 1) : "S9+" + (_peakSeg - 8) * 10), w - 14, h - 21, Faint, 10, right: true);
             }
             else
             {

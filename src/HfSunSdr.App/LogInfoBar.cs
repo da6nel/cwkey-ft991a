@@ -51,11 +51,11 @@ namespace HfSunSdr.App
             IsVisible = false;
             Background = Bg; BorderBrush = Line; BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(6);
             Padding = new Thickness(10, 3); Margin = new Thickness(0, 3, 0, 0);
-            _retry = new Button { Content = "⟳ " + Lang.T("Reinvia", "Retry", "Erneut senden"), FontSize = 11, Padding = new Thickness(8, 1), IsVisible = false, Margin = new Thickness(0, 0, 4, 0) };
-            ToolTip.SetTip(_retry, Lang.T("Ripete gli invii non riusciti", "Repeats the failed uploads", "Wiederholt die fehlgeschlagenen Uploads"));
+            _retry = new Button { Content = "⟳ " + Lang.T("Reinvia", "Retry", "Erneut senden", "Réessayer"), FontSize = 11, Padding = new Thickness(8, 1), IsVisible = false, Margin = new Thickness(0, 0, 4, 0) };
+            ToolTip.SetTip(_retry, Lang.T("Ripete gli invii non riusciti", "Repeats the failed uploads", "Wiederholt die fehlgeschlagenen Uploads", "Répète les envois en échec"));
             _retry.Click += async (_, _) => await RetryAsync();
             var close = new Button { Content = "✕", FontSize = 11, Padding = new Thickness(6, 1), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
-            ToolTip.SetTip(close, Lang.T("Chiudi", "Close", "Schließen"));
+            ToolTip.SetTip(close, Lang.T("Chiudi", "Close", "Schließen", "Fermer"));
             close.Click += (_, _) => Hide();
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             right.Children.Add(_countdown); right.Children.Add(_retry); right.Children.Add(close);
@@ -122,7 +122,7 @@ namespace HfSunSdr.App
         {
             e.Done = false;
             e.Icon.Text = "…"; e.Icon.Foreground = Muted;
-            e.Text.Text = Lang.T("invio…", "sending…", "sende…"); e.Text.Foreground = Muted;
+            e.Text.Text = Lang.T("invio…", "sending…", "sende…", "envoi…"); e.Text.Foreground = Muted;
             bool ok; string msg;
             try { (ok, msg) = await e.Job!(); }
             catch (Exception ex) { ok = false; msg = ex.Message.Length > 80 ? ex.Message[..80] : ex.Message; }
@@ -146,12 +146,12 @@ namespace HfSunSdr.App
             if (!allOk) { _countdown.Text = ""; return; }
             StopTimer();
             _left = 8;
-            _countdown.Text = Lang.T($"si chiude tra {_left} s", $"closes in {_left} s", $"schließt in {_left} s");
+            _countdown.Text = Lang.T($"si chiude tra {_left} s", $"closes in {_left} s", $"schließt in {_left} s", $"se ferme dans {_left} s");
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _timer.Tick += (_, _) =>
             {
                 if (--_left <= 0) { Hide(); return; }
-                _countdown.Text = Lang.T($"si chiude tra {_left} s", $"closes in {_left} s", $"schließt in {_left} s");
+                _countdown.Text = Lang.T($"si chiude tra {_left} s", $"closes in {_left} s", $"schließt in {_left} s", $"se ferme dans {_left} s");
             };
             _timer.Start();
         }

@@ -41,7 +41,7 @@ namespace HfSunSdr.App
             int n = 0;
             try { n = UploadState.Load(CurrentLogFile).Failed(); } catch { }
             _logDot.IsVisible = n > 0;
-            ToolTip.SetTip(_logBtn, Lang.T("Log (Ctrl + L)", "Logbook (Ctrl + L)", "Logbuch (Strg + L)") + (n > 0 ? Lang.T($" · {n} upload falliti", $" · {n} failed uploads", $" · {n} fehlgeschlagene Uploads") : ""));
+            ToolTip.SetTip(_logBtn, Lang.T("Log (Ctrl + L)", "Logbook (Ctrl + L)", "Logbuch (Strg + L)", "Carnet de trafic (Ctrl + L)") + (n > 0 ? Lang.T($" · {n} upload falliti", $" · {n} failed uploads", $" · {n} fehlgeschlagene Uploads", $" · {n} envois en échec") : ""));
         }
 
         /// <summary>Nach dem Bearbeiten: „schon gearbeitet“ des QSO-Assistenten aus der Datei neu laden.</summary>
@@ -80,7 +80,7 @@ namespace HfSunSdr.App
                 {
                     var (ok, msg) = await HrdLog.UploadAsync(HrdCall(s), s.HrdLogCode, rec);
                     up.Hrd = ok ? "ok" : "fail";
-                    up.HrdMsg = ok ? (old != null && old.Key != e.Key ? Lang.T("vecchia voce da cancellare su HRDLog", "delete the old entry on HRDLog", "alten Eintrag auf HRDLog.net löschen") : "") : msg;
+                    up.HrdMsg = ok ? (old != null && old.Key != e.Key ? Lang.T("vecchia voce da cancellare su HRDLog", "delete the old entry on HRDLog", "alten Eintrag auf HRDLog.net löschen", "supprimer l’ancienne entrée sur HRDLog") : "") : msg;
                     parts.Add("HRD " + (ok ? "✓" : "✕"));
                 }
                 catch (Exception ex) { up.Hrd = "fail"; up.HrdMsg = ex.Message; parts.Add("HRD ✕"); }
@@ -96,7 +96,7 @@ namespace HfSunSdr.App
             {
                 try { var (ok, _) = await QrzLogbook.DeleteAsync(s.QrzApiKey, up.QrzId); parts.Add("QRZ " + (ok ? "✓" : "✕")); } catch { parts.Add("QRZ ✕"); }
             }
-            if (s.HrdLogOn && up.Hrd == "ok") parts.Add(Lang.T("HRDLog: cancellare a mano", "HRDLog: delete by hand", "HRDLog: bitte online löschen"));
+            if (s.HrdLogOn && up.Hrd == "ok") parts.Add(Lang.T("HRDLog: cancellare a mano", "HRDLog: delete by hand", "HRDLog: bitte online löschen", "HRDLog : supprimer à la main"));
             return string.Join(" · ", parts);
         }
     }
@@ -127,23 +127,23 @@ namespace HfSunSdr.App
             _s = s; _file = file; _log = log;
             _book = LogBook.Load(file);
             _up = UploadState.Load(file);
-            Title = Lang.T("Log", "Logbook", "Logbuch");
+            Title = Lang.T("Log", "Logbook", "Logbuch", "Carnet de trafic");
             Width = 1240; Height = 680; MinWidth = 900; MinHeight = 420;
             FontSize = 12;
             Background = Ui.B(Ui.Bg);
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-            var tabAll = new Button { Content = Lang.T("Generale", "General", "Allgemein"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(10, 3), FontWeight = FontWeight.SemiBold };
-            var tabContest = new Button { Content = Lang.T("Contest …", "Contest …", "Contest …"), Padding = new Thickness(10, 3) };
-            ToolTip.SetTip(tabContest, Lang.T("Apre il log del contest (modifica, Cabrillo)", "Opens the contest log (edit, Cabrillo)", "Öffnet das Contest-Logbuch (bearbeiten, Cabrillo)"));
+            var tabAll = new Button { Content = Lang.T("Generale", "General", "Allgemein", "Général"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(10, 3), FontWeight = FontWeight.SemiBold };
+            var tabContest = new Button { Content = Lang.T("Contest …", "Contest …", "Contest …", "Contest …"), Padding = new Thickness(10, 3) };
+            ToolTip.SetTip(tabContest, Lang.T("Apre il log del contest (modifica, Cabrillo)", "Opens the contest log (edit, Cabrillo)", "Öffnet das Contest-Logbuch (bearbeiten, Cabrillo)", "Ouvre le carnet de contest (modifier, Cabrillo)"));
             tabContest.Click += (_, _) => openContest();
-            _search = new TextBox { Watermark = Lang.T("🔍 Nominativo, nome, QTH …", "🔍 Callsign, name, QTH …", "🔍 Rufzeichen, Name, QTH …"), Width = 210, MinHeight = 26, Padding = new Thickness(6, 2) };
+            _search = new TextBox { Watermark = Lang.T("🔍 Nominativo, nome, QTH …", "🔍 Callsign, name, QTH …", "🔍 Rufzeichen, Name, QTH …", "🔍 Indicatif, prénom, QTH …"), Width = 210, MinHeight = 26, Padding = new Thickness(6, 2) };
             _search.TextChanged += (_, _) => Fill();
-            var bands = new List<string> { Lang.T("Tutte le bande", "All bands", "Alle Bänder") };
+            var bands = new List<string> { Lang.T("Tutte le bande", "All bands", "Alle Bänder", "Toutes les bandes") };
             bands.AddRange(HfSunSdr.Rig.BandPlan.Bands.Select(b => b.Name));
             _bandFilter = new ComboBox { ItemsSource = bands, SelectedIndex = 0, MinHeight = 26 };
             _bandFilter.SelectionChanged += (_, _) => Fill();
-            _period = new ComboBox { ItemsSource = new[] { Lang.T("Sempre", "All time", "Gesamter Zeitraum"), Lang.T("Questo mese", "This month", "Dieser Monat"), Lang.T("Quest'anno", "This year", "Dieses Jahr"), Lang.T("Ultimi 7 giorni", "Last 7 days", "Letzte 7 Tage") }, SelectedIndex = 0, MinHeight = 26 };
+            _period = new ComboBox { ItemsSource = new[] { Lang.T("Sempre", "All time", "Gesamter Zeitraum", "Toute la période"), Lang.T("Questo mese", "This month", "Dieser Monat", "Ce mois"), Lang.T("Quest'anno", "This year", "Dieses Jahr", "Cette année"), Lang.T("Ultimi 7 giorni", "Last 7 days", "Letzte 7 Tage", "7 derniers jours") }, SelectedIndex = 0, MinHeight = 26 };
             _period.SelectionChanged += (_, _) => Fill();
             var top = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
             top.Children.AddRange(new Control[] { _head, tabAll, tabContest });
@@ -159,11 +159,11 @@ namespace HfSunSdr.App
             tableGrid.Children.Add(HeaderRow()); tableGrid.Children.Add(list);
             var table = new Border { Child = tableGrid, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), ClipToBounds = true, Margin = new Thickness(16, 0, 16, 0) };
 
-            var add = new Button { Content = Lang.T("＋ Aggiungi QSO", "＋ Add QSO", "＋ QSO nachtragen"), Padding = new Thickness(10, 4) };
+            var add = new Button { Content = Lang.T("＋ Aggiungi QSO", "＋ Add QSO", "＋ QSO nachtragen", "＋ Ajouter un QSO"), Padding = new Thickness(10, 4) };
             add.Click += (_, _) => { _adding = true; _editing = null; _confirmDelete = null; Fill(); };
             _retry = new Button { Padding = new Thickness(10, 4) };
             _retry.Click += async (_, _) => await RetryFailedAsync();
-            var check = new Button { Content = Lang.T("Controlla ed esporta …", "Check and export …", "Prüfen und exportieren …"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 4) };
+            var check = new Button { Content = Lang.T("Controlla ed esporta …", "Check and export …", "Prüfen und exportieren …", "Vérifier et exporter …"), Background = Ui.B(Ui.Accent), Foreground = Ui.B(Ui.OnAccent), Padding = new Thickness(12, 4) };
             check.Click += async (_, _) => await new ExportCheckWindow(_s, Visible(), _file, this).ShowDialog(this);
             var leftButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             leftButtons.Children.AddRange(new Control[] { add, _retry, _status });
@@ -174,7 +174,7 @@ namespace HfSunSdr.App
             {
                 Text = Lang.T("✓ caricato · ↻ modifica in invio · ✕ fallito (il mouse mostra il motivo) · – non attivo. Doppio clic: modifica la riga. Le modifiche vanno nel file (copia .bak) e ai log online.",
                     "✓ uploaded · ↻ change being sent · ✕ failed (hover for the reason) · – not set up. Double-click: edit the row. Changes go to the file (.bak copy) and to the online logs.",
-                    "✓ hochgeladen · ↻ Änderung wird übertragen · ✕ fehlgeschlagen (Maus darüber zeigt den Grund) · – nicht eingerichtet. Doppelklick: Zeile bearbeiten. Änderungen gehen in die Datei (Sicherung .bak) und an die Online-Logbücher."),
+                    "✓ hochgeladen · ↻ Änderung wird übertragen · ✕ fehlgeschlagen (Maus darüber zeigt den Grund) · – nicht eingerichtet. Doppelklick: Zeile bearbeiten. Änderungen gehen in die Datei (Sicherung .bak) und an die Online-Logbücher.", "✓ envoyé · ↻ modification en cours d’envoi · ✕ échec (raison au survol) · – non configuré. Double-clic : modifier la ligne. Les changements vont dans le fichier (copie .bak) et dans les carnets en ligne."),
                 FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 0, 16, 10),
             };
             var root = new DockPanel();
@@ -190,7 +190,7 @@ namespace HfSunSdr.App
         private Grid HeaderRow()
         {
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions(Cols), Margin = new Thickness(12, 8, 12, 6) };
-            string[] v = { Lang.T("DATA", "DATE", "DATUM"), "UTC", Lang.T("NOMINATIVO", "CALLSIGN", "RUFZEICHEN"), "BAND", "kHz", "RST S", "RST E", Lang.T("NOME", "NAME", "NAME"), "QTH", "LOCATOR", Lang.T("CARICATO", "UPLOADED", "HOCHGELADEN") };
+            string[] v = { Lang.T("DATA", "DATE", "DATUM", "DATE"), "UTC", Lang.T("NOMINATIVO", "CALLSIGN", "RUFZEICHEN", "INDICATIF"), "BAND", "kHz", "RST S", "RST E", Lang.T("NOME", "NAME", "NAME", "PRÉNOM"), "QTH", "LOCATOR", Lang.T("CARICATO", "UPLOADED", "HOCHGELADEN", "ENVOIS") };
             for (int i = 0; i < v.Length; i++)
             {
                 var tb = new TextBlock { Text = v[i], FontSize = 10, Foreground = Ui.B(Ui.Muted) };
@@ -276,7 +276,7 @@ namespace HfSunSdr.App
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right };
             if (ReferenceEquals(_confirmDelete, e))
             {
-                var yes = new Button { Content = Lang.T("Cancella", "Delete", "Löschen"), FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0, Background = Ui.B(Ui.BadFill), Foreground = Brushes.White };
+                var yes = new Button { Content = Lang.T("Cancella", "Delete", "Löschen", "Supprimer"), FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0, Background = Ui.B(Ui.BadFill), Foreground = Brushes.White };
                 var no = new Button { Content = "✕", FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0 };
                 yes.Click += async (_, _) => { _confirmDelete = null; await DeleteAsync(e); };
                 no.Click += (_, _) => { _confirmDelete = null; Fill(); };
@@ -284,8 +284,8 @@ namespace HfSunSdr.App
             }
             else
             {
-                var edit = IconButton("M4 20h4L19 9l-4-4L4 16z", Ui.B(Ui.Muted), Lang.T("Modifica", "Edit", "Bearbeiten"));
-                var del = IconButton("M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3", Ui.B(Ui.Bad), Lang.T("Cancella", "Delete", "Löschen"));
+                var edit = IconButton("M4 20h4L19 9l-4-4L4 16z", Ui.B(Ui.Muted), Lang.T("Modifica", "Edit", "Bearbeiten", "Modifier"));
+                var del = IconButton("M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3", Ui.B(Ui.Bad), Lang.T("Cancella", "Delete", "Löschen", "Supprimer"));
                 edit.Click += (_, _) => { _editing = e; _adding = false; _confirmDelete = null; Fill(); };
                 del.Click += (_, _) => { _confirmDelete = e; _editing = null; Fill(); };
                 actions.Children.AddRange(new Control[] { edit, del });
@@ -320,10 +320,10 @@ namespace HfSunSdr.App
             var name = Box(e?.Name ?? "", 7, false);
             var qth = Box(e?.Qth ?? "", 8, false);
             var loc = Box(e?.Locator ?? "", 9);
-            ToolTip.SetTip(band, Lang.T("Si ricava dalla frequenza, se c'è", "Derived from the frequency if given", "Ergibt sich aus der Frequenz, falls angegeben"));
+            ToolTip.SetTip(band, Lang.T("Si ricava dalla frequenza, se c'è", "Derived from the frequency if given", "Ergibt sich aus der Frequenz, falls angegeben", "Déduite de la fréquence si elle est saisie"));
             var ok = new Button { Content = "✓", FontSize = 11, Padding = new Thickness(7, 1), MinHeight = 0, Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White };
             var cancel = new Button { Content = "✕", FontSize = 11, Padding = new Thickness(7, 1), MinHeight = 0 };
-            ToolTip.SetTip(ok, Lang.T("Salva (Invio) e aggiorna i log online", "Save (Enter) and update the online logs", "Speichern (Enter), danach auch online ändern"));
+            ToolTip.SetTip(ok, Lang.T("Salva (Invio) e aggiorna i log online", "Save (Enter) and update the online logs", "Speichern (Enter), danach auch online ändern", "Enregistrer (Entrée) et mettre à jour les carnets en ligne"));
             async void Apply()
             {
                 var n = e?.Clone() ?? new LogEntry();
@@ -341,7 +341,7 @@ namespace HfSunSdr.App
                 n.Locator = loc.Text ?? "";
                 if (n.Mode.Length == 0) n.Set("MODE", "CW");
                 if (n.Get("STATION_CALLSIGN").Length == 0 && _s.MyCall.Length > 0) { n.Set("STATION_CALLSIGN", _s.MyCall.ToUpperInvariant()); n.Set("OPERATOR", _s.MyCall.ToUpperInvariant()); }
-                if (n.Call.Length < 3) { _status.Text = Lang.T("Manca il nominativo", "Callsign missing", "Rufzeichen fehlt"); return; }
+                if (n.Call.Length < 3) { _status.Text = Lang.T("Manca il nominativo", "Callsign missing", "Rufzeichen fehlt", "Indicatif manquant"); return; }
                 _editing = null; _adding = false;
                 await SaveAsync(e, n);
             }
@@ -373,13 +373,13 @@ namespace HfSunSdr.App
                     if (_s.HrdLogOn) up.Hrd = "pending";
                     Fill();
                     string r = await LogSync.UploadAsync(_s, up, now, old);
-                    _status.Text = Lang.T($"{now.Call} salvato · {r}", $"{now.Call} saved · {r}", $"{now.Call} gespeichert · {r}");
+                    _status.Text = Lang.T($"{now.Call} salvato · {r}", $"{now.Call} saved · {r}", $"{now.Call} gespeichert · {r}", $"{now.Call} enregistré · {r}");
                     _log($"Logbuch: {now.Call} {(old == null ? "nachgetragen" : "geändert")} · {r}");
                 }
-                else _status.Text = Lang.T($"{now.Call} salvato", $"{now.Call} saved", $"{now.Call} gespeichert");
+                else _status.Text = Lang.T($"{now.Call} salvato", $"{now.Call} saved", $"{now.Call} gespeichert", $"{now.Call} enregistré");
                 _up.Save();
             }
-            catch (Exception ex) { _status.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+            catch (Exception ex) { _status.Text = Lang.T("Errore: ", "Error: ", "Fehler: ", "Erreur : ") + ex.Message; }
             Fill();
         }
 
@@ -391,10 +391,10 @@ namespace HfSunSdr.App
                 _book.Save();
                 string r = "";
                 if (_up.Has(e.Key)) { r = await LogSync.DeleteAsync(_s, _up.Get(e.Key), e); _up.Remove(e.Key); _up.Save(); }
-                _status.Text = Lang.T($"{e.Call} cancellato", $"{e.Call} deleted", $"{e.Call} gelöscht") + (r.Length > 0 ? " · " + r : "");
+                _status.Text = Lang.T($"{e.Call} cancellato", $"{e.Call} deleted", $"{e.Call} gelöscht", $"{e.Call} supprimé") + (r.Length > 0 ? " · " + r : "");
                 _log($"Logbuch: {e.Call} gelöscht {r}");
             }
-            catch (Exception ex) { _status.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+            catch (Exception ex) { _status.Text = Lang.T("Errore: ", "Error: ", "Fehler: ", "Erreur : ") + ex.Message; }
             Fill();
         }
 
@@ -414,7 +414,7 @@ namespace HfSunSdr.App
                 };
                 await LogSync.UploadAsync(s2, u, e, null);
                 done++;
-                _status.Text = Lang.T($"Ricarico {done}/{failed.Count} …", $"Retrying {done}/{failed.Count} …", $"Lade erneut hoch {done}/{failed.Count} …");
+                _status.Text = Lang.T($"Ricarico {done}/{failed.Count} …", $"Retrying {done}/{failed.Count} …", $"Lade erneut hoch {done}/{failed.Count} …", $"Nouvel essai {done}/{failed.Count} …");
             }
             _up.Save();
             Fill();
@@ -423,14 +423,14 @@ namespace HfSunSdr.App
         public void Fill()
         {
             var vis = Visible();
-            _head.Text = Lang.T($"Log · {_book.Entries.Count} QSO", $"Logbook · {_book.Entries.Count} QSOs", $"Logbuch · {_book.Entries.Count} QSOs");
+            _head.Text = Lang.T($"Log · {_book.Entries.Count} QSO", $"Logbook · {_book.Entries.Count} QSOs", $"Logbuch · {_book.Entries.Count} QSOs", $"Carnet de trafic · {_book.Entries.Count} QSO");
             _rows.Children.Clear();
             if (_adding) _rows.Children.Add(EditRow(null));
             foreach (var e in vis.Take(1000))
                 _rows.Children.Add(_editing != null && ReferenceEquals(_editing, e) ? EditRow(e) : ViewRow(e));
-            if (vis.Count > 1000) _rows.Children.Add(new TextBlock { Text = Lang.T($"… altri {vis.Count - 1000} (usa la ricerca)", $"… {vis.Count - 1000} more (use the search)", $"… {vis.Count - 1000} weitere (Suche benutzen)"), Foreground = Ui.B(Ui.Muted), Margin = new Thickness(12, 6) });
+            if (vis.Count > 1000) _rows.Children.Add(new TextBlock { Text = Lang.T($"… altri {vis.Count - 1000} (usa la ricerca)", $"… {vis.Count - 1000} more (use the search)", $"… {vis.Count - 1000} weitere (Suche benutzen)", $"… {vis.Count - 1000} de plus (utiliser la recherche)"), Foreground = Ui.B(Ui.Muted), Margin = new Thickness(12, 6) });
             int failed = _book.Entries.Count(e => _up.Has(e.Key) && _up.Get(e.Key) is var u && (u.Qrz == "fail" || u.Hrd == "fail"));
-            _retry.Content = Lang.T($"↻ Ricarica i falliti ({failed})", $"↻ Retry failed uploads ({failed})", $"↻ Fehlgeschlagene erneut hochladen ({failed})");
+            _retry.Content = Lang.T($"↻ Ricarica i falliti ({failed})", $"↻ Retry failed uploads ({failed})", $"↻ Fehlgeschlagene erneut hochladen ({failed})", $"↻ Renvoyer les échecs ({failed})");
             _retry.IsEnabled = failed > 0;
             if (_status.Text is null or "") _status.Text = _file;
         }
@@ -441,7 +441,7 @@ namespace HfSunSdr.App
     {
         public ExportCheckWindow(AppSettings s, List<LogEntry> entries, string file, LogbookWindow owner)
         {
-            Title = Lang.T("Controllo prima dell'esportazione", "Check before export", "Export prüfen");
+            Title = Lang.T("Controllo prima dell'esportazione", "Check before export", "Export prüfen", "Vérifier avant l’export");
             Width = 560; Height = 560; MinHeight = 360;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             Background = Ui.B(Ui.Bg);
@@ -449,9 +449,9 @@ namespace HfSunSdr.App
             var issues = LogCheck.Run(entries, s.LicenseClass);
             int bad = issues.Select(i => i.Entry).Distinct().Count();
             var sum = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-            sum.Children.Add(new TextBlock { Text = Lang.T($"✓ {entries.Count - bad} a posto", $"✓ {entries.Count - bad} fine", $"✓ {entries.Count - bad} in Ordnung"), Foreground = new SolidColorBrush(Color.FromRgb(0x3F, 0xB9, 0x50)), FontWeight = FontWeight.Bold });
-            sum.Children.Add(new TextBlock { Text = Lang.T($"{issues.Count} avvisi", $"{issues.Count} notes", $"{issues.Count} Hinweise"), Foreground = issues.Count > 0 ? new SolidColorBrush(Color.FromRgb(0xE3, 0xB3, 0x41)) : Ui.B(Ui.Muted), FontWeight = FontWeight.Bold });
-            sum.Children.Add(new TextBlock { Text = Lang.T($"{entries.Count} QSO nella vista attuale", $"{entries.Count} QSOs in the current view", $"{entries.Count} QSOs in der aktuellen Ansicht (Suche, Band, Zeitraum)"), Foreground = Ui.B(Ui.Muted) });
+            sum.Children.Add(new TextBlock { Text = Lang.T($"✓ {entries.Count - bad} a posto", $"✓ {entries.Count - bad} fine", $"✓ {entries.Count - bad} in Ordnung", $"✓ {entries.Count - bad} en ordre"), Foreground = new SolidColorBrush(Color.FromRgb(0x3F, 0xB9, 0x50)), FontWeight = FontWeight.Bold });
+            sum.Children.Add(new TextBlock { Text = Lang.T($"{issues.Count} avvisi", $"{issues.Count} notes", $"{issues.Count} Hinweise", $"{issues.Count} remarques"), Foreground = issues.Count > 0 ? new SolidColorBrush(Color.FromRgb(0xE3, 0xB3, 0x41)) : Ui.B(Ui.Muted), FontWeight = FontWeight.Bold });
+            sum.Children.Add(new TextBlock { Text = Lang.T($"{entries.Count} QSO nella vista attuale", $"{entries.Count} QSOs in the current view", $"{entries.Count} QSOs in der aktuellen Ansicht (Suche, Band, Zeitraum)", $"{entries.Count} QSO dans la vue actuelle"), Foreground = Ui.B(Ui.Muted) });
             var list = new StackPanel { Spacing = 6 };
             foreach (var i in issues.Take(200))
             {
@@ -459,7 +459,7 @@ namespace HfSunSdr.App
                 var txt = new StackPanel();
                 txt.Children.Add(new TextBlock { Text = $"{i.Entry.Call} · {i.Entry.Utc:dd.MM. HH:mm} · {i.Entry.Band}", FontFamily = Ui.DaMono, FontWeight = FontWeight.Bold, Foreground = Brushes.White });
                 txt.Children.Add(new TextBlock { Text = i.Text, FontSize = 11, Foreground = Ui.B(Ui.Muted) });
-                var edit = new Button { Content = Lang.T("Modifica", "Edit", "Bearbeiten"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center };
+                var edit = new Button { Content = Lang.T("Modifica", "Edit", "Bearbeiten", "Modifier"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center };
                 var entry = i.Entry;
                 edit.Click += (_, _) => { owner.EditFromCheck(entry); Close(); };
                 var row = new DockPanel();
@@ -467,11 +467,11 @@ namespace HfSunSdr.App
                 row.Children.Add(dot); row.Children.Add(edit); row.Children.Add(txt);
                 list.Children.Add(new Border { Child = row, Background = Ui.B(Ui.Card), BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6) });
             }
-            if (issues.Count == 0) list.Children.Add(new TextBlock { Text = Lang.T("Nessun avviso: tutto pronto per l'esportazione.", "No notes: ready to export.", "Keine Hinweise: alles bereit für den Export."), Foreground = Ui.B(Ui.Text) });
+            if (issues.Count == 0) list.Children.Add(new TextBlock { Text = Lang.T("Nessun avviso: tutto pronto per l'esportazione.", "No notes: ready to export.", "Keine Hinweise: alles bereit für den Export.", "Aucune remarque : prêt pour l’export."), Foreground = Ui.B(Ui.Text) });
             var fmt = new ComboBox { ItemsSource = new[] { "ADIF (.adi)", "CSV (.csv)" }, SelectedIndex = 0 };
             var status = new TextBlock { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap };
-            var export = new Button { Content = issues.Count > 0 ? Lang.T("Esporta comunque", "Export anyway", "Trotzdem exportieren") : Lang.T("Esporta", "Export", "Exportieren"), Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White, Padding = new Thickness(12, 5) };
-            var back = new Button { Content = Lang.T("Indietro", "Back", "Zurück"), Padding = new Thickness(12, 5) };
+            var export = new Button { Content = issues.Count > 0 ? Lang.T("Esporta comunque", "Export anyway", "Trotzdem exportieren", "Exporter quand même") : Lang.T("Esporta", "Export", "Exportieren", "Exporter"), Background = Ui.B(Ui.GoodFill), Foreground = Brushes.White, Padding = new Thickness(12, 5) };
+            var back = new Button { Content = Lang.T("Indietro", "Back", "Zurück", "Retour"), Padding = new Thickness(12, 5) };
             back.Click += (_, _) => Close();
             export.Click += async (_, _) =>
             {
@@ -491,19 +491,19 @@ namespace HfSunSdr.App
                     var ordered = entries.OrderBy(e => e.Utc).ToList();
                     byte[] data = csv ? new UTF8Encoding(true).GetBytes(LogBook.ToCsv(ordered)) : new UTF8Encoding(false).GetBytes(LogBook.ToAdif(ordered));
                     await st.WriteAsync(data);
-                    status.Text = Lang.T($"Salvato: {f.Name} ({ordered.Count} QSO)", $"Saved: {f.Name} ({ordered.Count} QSOs)", $"Gespeichert: {f.Name} ({ordered.Count} QSOs)");
+                    status.Text = Lang.T($"Salvato: {f.Name} ({ordered.Count} QSO)", $"Saved: {f.Name} ({ordered.Count} QSOs)", $"Gespeichert: {f.Name} ({ordered.Count} QSOs)", $"Enregistré : {f.Name} ({ordered.Count} QSO)");
                 }
-                catch (Exception ex) { status.Text = Lang.T("Errore: ", "Error: ", "Fehler: ") + ex.Message; }
+                catch (Exception ex) { status.Text = Lang.T("Errore: ", "Error: ", "Fehler: ", "Erreur : ") + ex.Message; }
             };
             var hint = new TextBlock
             {
                 Text = Lang.T("Si controllano: nominativi incerti, RST mancanti, doppi in 10 minuti, frequenza fuori banda, frequenza fuori dalla tua licenza.",
                     "Checked: uncertain callsigns, missing RST, duplicates within 10 minutes, frequency off the band, frequency outside your licence.",
-                    "Geprüft wird: unsichere Rufzeichen, fehlende RST, Doppel-QSOs innerhalb 10 Minuten, Frequenz passt nicht zum Band, Frequenz außerhalb deiner Lizenz."),
+                    "Geprüft wird: unsichere Rufzeichen, fehlende RST, Doppel-QSOs innerhalb 10 Minuten, Frequenz passt nicht zum Band, Frequenz außerhalb deiner Lizenz.", "Contrôlé : indicatifs incertains, RST manquants, doublons en moins de 10 minutes, fréquence hors de la bande, fréquence hors licence."),
                 FontSize = 11, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap,
             };
             var fmtRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            fmtRow.Children.Add(new TextBlock { Text = Lang.T("Formato", "Format", "Format"), Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
+            fmtRow.Children.Add(new TextBlock { Text = Lang.T("Formato", "Format", "Format", "Format"), Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
             fmtRow.Children.Add(fmt);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
             btns.Children.AddRange(new Control[] { back, export });

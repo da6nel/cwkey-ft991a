@@ -32,9 +32,9 @@ namespace HfSunSdr.App
 
         private static string BankName(int bank) => bank switch
         {
-            1 => Lang.T("Livello 2 · Ragchew", "Level 2 · Ragchew", "Ebene 2 · Ragchew"),
-            2 => Lang.T("Livello 3 · Contest", "Level 3 · Contest", "Ebene 3 · Contest"),
-            _ => Lang.T("Livello 1 · Standard", "Level 1 · Standard", "Ebene 1 · Standard"),
+            1 => Lang.T("Livello 2 · Ragchew", "Level 2 · Ragchew", "Ebene 2 · Ragchew", "Niveau 2 · Bavardage"),
+            2 => Lang.T("Livello 3 · Contest", "Level 3 · Contest", "Ebene 3 · Contest", "Niveau 3 · Contest"),
+            _ => Lang.T("Livello 1 · Standard", "Level 1 · Standard", "Ebene 1 · Standard", "Niveau 1 · Standard"),
         };
 
         // ================================================================ Ebenen-Wahl
@@ -53,7 +53,7 @@ namespace HfSunSdr.App
                     CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1),
                 };
                 b.Click += (_, _) => SetBank(bank);
-                Hint(b, BankName(bank) + " · " + Lang.T($"Ctrl + {i + 1}", $"Ctrl + {i + 1}", $"Strg + {i + 1}"));
+                Hint(b, BankName(bank) + " · " + Lang.T($"Ctrl + {i + 1}", $"Ctrl + {i + 1}", $"Strg + {i + 1}", $"Ctrl + {i + 1}"));
                 _bankButtons[i] = b;
                 p.Children.Add(b);
             }
@@ -71,7 +71,7 @@ namespace HfSunSdr.App
                 b.BorderBrush = on ? new SolidColorBrush(BankColor(i)) : Brushes.Transparent;
                 b.Foreground = on ? Ui.B(Ui.Text) : new SolidColorBrush(Color.FromRgb(0x6E, 0x76, 0x81));
             }
-            if (_macroTitle != null) _macroTitle.Text = Lang.T("MACRO · LIVELLO ", "MACROS · LEVEL ", "MAKROS · EBENE ") + (_s.MacroBank + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (_macroTitle != null) _macroTitle.Text = Lang.T("MACRO · LIVELLO ", "MACROS · LEVEL ", "MAKROS · EBENE ", "MACROS · NIVEAU ") + (_s.MacroBank + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (_contestBar != null) { _contestBar.IsVisible = _s.ContestMode; UpdateContestBar(); }
             if (_contestKeys != null) _contestKeys.IsVisible = _s.ContestMode;
             _assist?.SetContestMode(_s.ContestMode);
@@ -103,13 +103,13 @@ namespace HfSunSdr.App
                 if (_cNrUpdating) return;
                 _s.ContestNr = (int)(_cNr.Value ?? 1); _dirty = true; UpdateContestBar();
             };
-            Hint(_cNr, Lang.T("Prossimo numero progressivo: si cambia a mano (rotella, frecce) e sale da solo a ogni QSO registrato", "Next serial number: change it by hand (wheel, arrows); it goes up by itself with every logged QSO", "Nächste laufende Nummer: von Hand änderbar (Mausrad, Pfeiltasten), steigt mit jedem geloggten QSO von selbst"));
-            var log = new Button { Content = Lang.T("Log del contest", "Contest logbook", "Contest-Logbuch"), FontSize = 11, Padding = new Thickness(9, 2), MinHeight = 0 };
+            Hint(_cNr, Lang.T("Prossimo numero progressivo: si cambia a mano (rotella, frecce) e sale da solo a ogni QSO registrato", "Next serial number: change it by hand (wheel, arrows); it goes up by itself with every logged QSO", "Nächste laufende Nummer: von Hand änderbar (Mausrad, Pfeiltasten), steigt mit jedem geloggten QSO von selbst", "Prochain numéro de série : modifiable à la main (molette, flèches) ; il augmente de lui-même à chaque QSO enregistré"));
+            var log = new Button { Content = Lang.T("Log del contest", "Contest logbook", "Contest-Logbuch", "Carnet de contest"), FontSize = 11, Padding = new Thickness(9, 2), MinHeight = 0 };
             log.Click += async (_, _) => { EnsureContest(); await new ContestLogWindow(_s, _contest!).ShowDialog(this); EnsureContest(); };
             var label = new TextBlock { Text = "CONTEST", FontWeight = FontWeight.Bold, FontSize = 11, LetterSpacing = 1, Foreground = new SolidColorBrush(Color.FromRgb(0xD2, 0xA8, 0xFF)), VerticalAlignment = VerticalAlignment.Center };
             TextBlock L(string t) => new() { Text = t, FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-            row.Children.AddRange(new Control[] { label, _cTitle, L(Lang.T("Prossimo n.", "Next no.", "Nächste Nr.")), _cNr, L(Lang.T("Scambio", "Exchange", "Austausch")), _cExch, _cCount });
+            row.Children.AddRange(new Control[] { label, _cTitle, L(Lang.T("Prossimo n.", "Next no.", "Nächste Nr.", "Prochain n°")), _cNr, L(Lang.T("Scambio", "Exchange", "Austausch", "Échange")), _cExch, _cCount });
             var dock = new DockPanel();
             DockPanel.SetDock(log, Dock.Right);
             dock.Children.Add(log); dock.Children.Add(row);
@@ -132,7 +132,7 @@ namespace HfSunSdr.App
             _cNr.IsEnabled = _s.ExchNr;
             _cExch.Text = "5NN " + string.Join(' ', _s.ExchangeParts(cut: true));
             int n = _contest?.Qsos.Count ?? 0;
-            _cCount.Text = Lang.T($"Log: {n} QSO", $"Log: {n} QSOs", $"Log: {n} QSOs") + (_contest != null && n > 0 ? Lang.T($" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h") : "");
+            _cCount.Text = Lang.T($"Log: {n} QSO", $"Log: {n} QSOs", $"Log: {n} QSOs", $"Carnet : {n} QSO") + (_contest != null && n > 0 ? Lang.T($" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h", $" · {_contest.RatePerHour(DateTime.UtcNow)}/h") : "");
         }
 
         /// <summary>Contest-Datei öffnen oder neu anlegen (Dokumente › CWKey › Contest › KENNUNG_Datum.adi).</summary>
@@ -161,15 +161,15 @@ namespace HfSunSdr.App
             var cq = new ContestQso(q.EndUtc, hz, q.Call, q.RstSent, sent, q.RstRcvd, rcvd, _s.ExchNr ? nr : 0);
             bool dupe = _contest!.IsDupe(q.Call, hz);
             try { _contest.Add(cq, _s.MyCall, _s.ContestId); }
-            catch (Exception ex) { Flash(Lang.T("Log contest: ", "Contest log: ", "Contest-Log: ") + ex.Message, 8, error: true); return; }
+            catch (Exception ex) { Flash(Lang.T("Log contest: ", "Contest log: ", "Contest-Log: ", "Carnet de contest : ") + ex.Message, 8, error: true); return; }
             if (_s.ExchNr) _s.ContestNr = nr + 1;
             _dirty = true;
             q.SerialSent = _s.ExchNr ? nr.ToString(CultureInfo.InvariantCulture) : "";
             q.Name = "";
             q.Qth = "";
             q.Comment = $"{_s.ContestId} {sent} / {rcvd}".Trim();
-            AddRecent(q, new[] { (Lang.T("Contest", "Contest", "Contest"), true) });
-            Flash(Lang.T($"Contest: {q.Call} registrato con n. {nr}", $"Contest: {q.Call} logged with no. {nr}", $"Contest: {q.Call} geloggt mit Nr. {nr}") + (dupe ? Lang.T(" (doppio)", " (dupe)", " (doppelt)") : ""), 5, error: dupe);
+            AddRecent(q, new[] { (Lang.T("Contest", "Contest", "Contest", "Contest"), true) });
+            Flash(Lang.T($"Contest: {q.Call} registrato con n. {nr}", $"Contest: {q.Call} logged with no. {nr}", $"Contest: {q.Call} geloggt mit Nr. {nr}", $"Contest : {q.Call} enregistré avec le n° {nr}") + (dupe ? Lang.T(" (doppio)", " (dupe)", " (doppelt)", " (doublon)") : ""), 5, error: dupe);
             UpdateContestBar();
         }
 
@@ -200,11 +200,11 @@ namespace HfSunSdr.App
                 return b;
             }
             var plus = _contestPlus = Key("F9", "LOG QSO +", Ui.B(Ui.LogText), "green");
-            var del = Key("F10", Lang.T("SCARTA", "DISCARD", "VERWERFEN"), Brushes.White, null);
+            var del = Key("F10", Lang.T("SCARTA", "DISCARD", "VERWERFEN", "REJETER"), Brushes.White, null);
             plus.Click += (_, _) => ContestLogNext();
             del.Click += (_, _) => ContestDiscard();
-            Hint(plus, Lang.T("F9: registra il QSO nel log del contest, il numero sale e i campi si svuotano per il prossimo QSO", "F9: logs the QSO in the contest log, the number goes up and the fields are cleared for the next QSO", "F9: QSO ins Contest-Logbuch, Nummer zählt weiter, Felder werden fürs nächste QSO geleert"));
-            Hint(del, Lang.T("F10: QSO non riuscito – niente nel log, campi vuoti, il numero resta per la prossima stazione", "F10: QSO not completed – nothing logged, fields cleared, the number stays for the next station", "F10: QSO nicht zustande gekommen – nichts geloggt, Felder geleert, die Nummer bleibt für die nächste Station"));
+            Hint(plus, Lang.T("F9: registra il QSO nel log del contest, il numero sale e i campi si svuotano per il prossimo QSO", "F9: logs the QSO in the contest log, the number goes up and the fields are cleared for the next QSO", "F9: QSO ins Contest-Logbuch, Nummer zählt weiter, Felder werden fürs nächste QSO geleert", "F9 : enregistre le QSO dans le carnet de contest, le numéro augmente et les champs se vident pour le QSO suivant"));
+            Hint(del, Lang.T("F10: QSO non riuscito – niente nel log, campi vuoti, il numero resta per la prossima stazione", "F10: QSO not completed – nothing logged, fields cleared, the number stays for the next station", "F10: QSO nicht zustande gekommen – nichts geloggt, Felder geleert, die Nummer bleibt für die nächste Station", "F10 : QSO non abouti – rien n’est enregistré, les champs se vident, le numéro reste pour la station suivante"));
             _contestKeys = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, -4, 0), IsVisible = _s.ContestMode };
             _contestKeys.Children.AddRange(new Control[] { plus, del });
             return _contestKeys;
@@ -216,7 +216,7 @@ namespace HfSunSdr.App
         private void ContestLogNext()
         {
             if (!_s.ContestMode) return;
-            if ((_s.Call ?? "").Trim().Length < 3) { Flash(Lang.T("Manca il nominativo", "Callsign missing", "Rufzeichen fehlt"), 3, error: true); return; }
+            if ((_s.Call ?? "").Trim().Length < 3) { Flash(Lang.T("Manca il nominativo", "Callsign missing", "Rufzeichen fehlt", "Indicatif manquant"), 3, error: true); return; }
             LogQso();
             ClearQsoFields();
         }
@@ -227,7 +227,7 @@ namespace HfSunSdr.App
             if (!_s.ContestMode) return;
             string c = (_s.Call ?? "").Trim();
             ClearQsoFields();
-            Flash(Lang.T($"{c} scartato – il n. {_s.ContestNr:000} resta libero", $"{c} discarded – no. {_s.ContestNr:000} stays free", $"{c} verworfen – Nr. {_s.ContestNr:000} bleibt frei").Trim(), 4);
+            Flash(Lang.T($"{c} scartato – il n. {_s.ContestNr:000} resta libero", $"{c} discarded – no. {_s.ContestNr:000} stays free", $"{c} verworfen – Nr. {_s.ContestNr:000} bleibt frei", $"{c} rejeté – le n° {_s.ContestNr:000} reste libre").Trim(), 4);
         }
 
         private void ClearQsoFields()
