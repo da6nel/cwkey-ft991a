@@ -20,6 +20,8 @@
 | CWKey-macOS-AppleSilicon.zip / -Intel.zip | macOS |
 | **CWKey-FT991A-Einrichtung.pdf** | Installationsanleitung Schritt für Schritt (Deutsch) |
 | **CWKey-FT991A-Handbuch.pdf** | Handbuch (Deutsch) |
+| **CWKey-FT991A-Erklaerbilder.pdf** | Erklärbilder zum Drucken: jede Taste und Anzeige nummeriert und kurz erklärt (Deutsch) |
+| CWKey-FT991A-Erklaerbild-1-Hauptfenster.png / -2-Skimmer.png / -3-Contest.png | dieselben Erklärbilder einzeln als Bild |
 | 🇫🇷 **CWKey-FT991A-Guide-Installation-FR.pdf** | **Französische Fassung** der Einrichtungsanleitung · *Guide d’installation en français* |
 | 🇫🇷 **CWKey-FT991A-Manuel-FR.pdf** | **Französische Fassung** des Handbuchs · *Manuel en français* |
 

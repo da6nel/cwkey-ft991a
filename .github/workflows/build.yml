@@ -118,7 +118,7 @@ jobs:
             test -s "$f" || { echo "::error::manca $f: niente release senza"; exit 1; }
           done
           test $(stat -c %s data/SCP.DB) -gt 100000 || { echo "::error::data/SCP.DB troppo piccolo"; exit 1; }
-          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-FT991A-Handbuch.pdf docs/CWKey-FT991A-Einrichtung.pdf docs/CWKey-FT991A-Manuel-FR.pdf docs/CWKey-FT991A-Guide-Installation-FR.pdf; do
+          for f in dist/CWKey-Setup.exe dist/CWKey-x86_64.AppImage dist/CWKey-macOS-AppleSilicon.zip dist/CWKey-macOS-Intel.zip docs/CWKey-FT991A-Handbuch.pdf docs/CWKey-FT991A-Einrichtung.pdf docs/CWKey-FT991A-Manuel-FR.pdf docs/CWKey-FT991A-Guide-Installation-FR.pdf docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf docs/erklaerbilder/CWKey-FT991A-Erklaerbild-1-Hauptfenster.png docs/erklaerbilder/CWKey-FT991A-Erklaerbild-2-Skimmer.png docs/erklaerbilder/CWKey-FT991A-Erklaerbild-3-Contest.png; do
             test -s "$f" || { echo "::error::manca $f"; exit 1; }
           done
       - uses: softprops/action-gh-release@v2
@@ -138,3 +138,7 @@ jobs:
             docs/CWKey-FT991A-Einrichtung.pdf
             docs/CWKey-FT991A-Guide-Installation-FR.pdf
             docs/CWKey-FT991A-Manuel-FR.pdf
+            docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf
+            docs/erklaerbilder/CWKey-FT991A-Erklaerbild-1-Hauptfenster.png
+            docs/erklaerbilder/CWKey-FT991A-Erklaerbild-2-Skimmer.png
+            docs/erklaerbilder/CWKey-FT991A-Erklaerbild-3-Contest.png
