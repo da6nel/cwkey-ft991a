@@ -210,7 +210,7 @@ namespace HfSunSdr.App
                 else if (best != null)
                 {
                     string band = PrettyBand(Adif.Band(best.Hz));
-                    _awardAlert.Text = $"●  {best.Call}  ·  {best.Country}  ·  {AwardKhz(best.Hz)} kHz  ·  {band}  ·  {((now - best.Utc).TotalSeconds < 60 ? Lang.T("ora", "now", "gerade", "maintenant") : Lang.T("da ", "", "vor ", "") + AwardAge(now - best.Utc))}  ·  {best.Source}  —  "
+                    _awardAlert.Text = $"●  {best.Call}  ·  {best.Country}  ·  {AwardKhz(best.Hz)} kHz  ·  {band}  ·  {((now - best.Utc).TotalSeconds < 60 ? Lang.T("ora", "now", "gerade", "0 min") : Lang.T("da ", "", "vor ", "") + AwardAge(now - best.Utc))}  ·  {best.Source}  —  "
                                        + Lang.T($"oggi ancora aperta su {band}", $"still open today on {band}", $"heute auf {band} noch offen", $"encore à contacter aujourd’hui sur {band}");
                     _awardAlert.Foreground = Ui.B(Ui.Good);
                     bool fresh = (now - best.FirstOpenUtc).TotalSeconds < 60;
@@ -286,7 +286,7 @@ namespace HfSunSdr.App
 
         private static string AwardKhz(long hz) => (hz / 1000.0).ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
 
-        private static string AwardAge(TimeSpan t) => t.TotalSeconds < 60 ? Lang.T("ora", "now", "gerade", "maintenant") : $"{(int)t.TotalMinutes} min";
+        private static string AwardAge(TimeSpan t) => t.TotalSeconds < 60 ? Lang.T("ora", "now", "gerade", "0 min") : $"{(int)t.TotalMinutes} min";
 
         private async void AwardGo(string call, long hz)
         {

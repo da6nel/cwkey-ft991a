@@ -190,7 +190,7 @@ namespace HfSunSdr.App
         private Grid HeaderRow()
         {
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions(Cols), Margin = new Thickness(12, 8, 12, 6) };
-            string[] v = { Lang.T("DATA", "DATE", "DATUM", "DATE"), "UTC", Lang.T("NOMINATIVO", "CALLSIGN", "RUFZEICHEN", "INDICATIF"), "BAND", "kHz", "RST S", "RST E", Lang.T("NOME", "NAME", "NAME", "PRÉNOM"), "QTH", "LOCATOR", Lang.T("CARICATO", "UPLOADED", "HOCHGELADEN", "ENVOIS") };
+            string[] v = { Lang.T("DATA", "DATE", "DATUM", "DATE"), "UTC", Lang.T("NOMINATIVO", "CALLSIGN", "RUFZEICHEN", "INDICATIF"), "BAND", "kHz", Lang.T("RST I", "RST S", "RST S", "RST É"), Lang.T("RST R", "RST R", "RST E", "RST R"), Lang.T("NOME", "NAME", "NAME", "PRÉNOM"), "QTH", "LOCATOR", Lang.T("CARICATO", "UPLOADED", "HOCHGELADEN", "ENVOIS") };
             for (int i = 0; i < v.Length; i++)
             {
                 var tb = new TextBlock { Text = v[i], FontSize = 10, Foreground = Ui.B(Ui.Muted) };

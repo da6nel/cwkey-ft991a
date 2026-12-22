@@ -142,3 +142,32 @@ jobs:
             docs/erklaerbilder/CWKey-FT991A-Erklaerbild-1-Hauptfenster.png
             docs/erklaerbilder/CWKey-FT991A-Erklaerbild-2-Skimmer.png
             docs/erklaerbilder/CWKey-FT991A-Erklaerbild-3-Contest.png
+
+  # Testversion zum Ausprobieren (Vorabversion, nie „Latest“): nur aus dem Testzweig, nur Windows-Installer
+  release-test:
+    runs-on: ubuntu-latest
+    needs: [windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/franzoesisch'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CWKey-win-x64
+          path: dist
+      - name: Setup in CWKey-0.9.12-Test-Setup.exe umbenennen
+        run: |
+          test -s dist/CWKey-Setup.exe
+          mv dist/CWKey-Setup.exe dist/CWKey-0.9.12-Test-Setup.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.9.12-test
+          target_commitish: ${{ github.sha }}
+          name: CWKey 0.9.12 FT-991A – Testversion (Französisch)
+          prerelease: true
+          make_latest: false
+          body_path: packaging/RELEASE_NOTES_TEST.md
+          files: |
+            dist/CWKey-0.9.12-Test-Setup.exe
+            packaging/test-0912/*.png

@@ -199,7 +199,7 @@ namespace HfSunSdr.App
             string seg = $"{BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)}";
             // außerhalb kurz, damit es ins Feld passt; der ganze Satz steht im Hinweis beim Überfahren
             _bandCaption.Text = cw
-                ? Lang.T($"Nel segmento CW ({seg})", $"In the CW segment ({seg})", $"Im CW-Bereich ({seg})", $"Dans le segment CW ({seg})")
+                ? Lang.T($"Nel segmento CW ({seg})", $"In the CW segment ({seg})", $"Im CW-Bereich ({seg})", $"Segment CW ({seg})")
                 : Lang.T($"⚠ No CW · {seg}", $"⚠ No CW · {seg}", $"⚠ Kein CW · {seg}", $"⚠ Pas de CW · {seg}");
             ToolTip.SetTip(_bandCaption, cw ? null : Lang.T($"Fuori dal segmento CW del band plan IARU ({seg} MHz)", $"Outside the CW segment of the IARU band plan ({seg} MHz)", $"Außerhalb des CW-Bereichs im IARU-Bandplan ({seg} MHz)", $"Hors du segment CW du plan de bandes IARU ({seg} MHz)"));
             _bandCaption.Foreground = cw ? Ui.B(Ui.Muted) : WarnFg;

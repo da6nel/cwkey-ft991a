@@ -113,7 +113,7 @@ namespace HfSunSdr.App
                 Grid.SetRow(p, r); Grid.SetColumn(p, c);
                 grid.Children.Add(p);
             }
-            Cell(Lang.T("Nome", "Name", "Name", "Nom"), _name, 0, 0);
+            Cell(Lang.T("Nome", "Name", "Name", "Prénom"), _name, 0, 0);
             Cell("QTH", _qth, 0, 1);
             Cell("Locator", _grid, 1, 0);
             Cell(Lang.T("Distanza · direzione", "Distance · bearing", "Entfernung · Richtung", "Distance · azimut"), _dist, 1, 1);
@@ -128,7 +128,7 @@ namespace HfSunSdr.App
             // im Contest eine Zeile wie bisher: RST gesendet · RST erhalten · Austausch, kein QTH
             Field(Lang.T("RST dato", "RST sent", "RST gesendet", "RST envoyé"), RstSent);
             Field(Lang.T("RST ricevuto", "RST rcvd", "RST erhalten", "RST reçu"), RstRcvd);
-            Field(Lang.T("Nome", "Name", "Name", "Nom"), OpName);
+            Field(Lang.T("Nome", "Name", "Name", "Prénom"), OpName);
             Field("QTH", OpQth);
             LayoutFields();
             ToolTip.SetTip(OpQth, Lang.T("QTH della stazione, va nel log (campo ADIF QTH)", "Station's QTH, goes into the log (ADIF field QTH)", "QTH der Gegenstation, geht ins Log (ADIF-Feld QTH)", "QTH de la station, va dans le carnet (champ ADIF QTH)"));
@@ -188,7 +188,7 @@ namespace HfSunSdr.App
         {
             if (_contest == on) return;
             _contest = on;
-            _thirdLabel.Text = on ? Lang.T("Ricevuto", "Received", "Erhalten", "Reçu") : Lang.T("Nome", "Name", "Name", "Nom");
+            _thirdLabel.Text = on ? Lang.T("Ricevuto", "Received", "Erhalten", "Reçu") : Lang.T("Nome", "Name", "Name", "Prénom");
             ToolTip.SetTip(OpName, on ? Lang.T("Scambio ricevuto (numero, DOK …), preso dal testo", "Received exchange (number, DOK …), taken from the text", "Erhaltener Austausch (Nummer, DOK …), aus dem Text übernommen", "Échange reçu (numéro, DOK …), relevé dans le texte") : null);
             LayoutFields();
         }

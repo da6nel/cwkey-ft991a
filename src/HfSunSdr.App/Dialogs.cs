@@ -178,7 +178,7 @@ namespace HfSunSdr.App
             var call = Add(Lang.T("Nominativo", "Callsign", "Rufzeichen", "Indicatif"), q.Call);
             var sent = Add(Lang.T("RST dato", "RST sent", "RST gesendet", "RST envoyé"), q.RstSent);
             var rcvd = Add(Lang.T("RST ricevuto", "RST received", "RST empfangen", "RST reçu"), q.RstRcvd);
-            var name = Add(Lang.T("Nome", "Name", "Name", "Nom"), q.Name);
+            var name = Add(Lang.T("Nome", "Name", "Name", "Prénom"), q.Name);
             var qth = Add("QTH", q.Qth);
             var comment = Add(Lang.T("Note", "Notes", "Notizen", "Remarques"), q.Comment);
             string qrg = (q.FrequencyHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
