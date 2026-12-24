@@ -12,5 +12,7 @@ namespace HfSunSdr.Rig
         double TxPowerW { get; }
         double TxSwr { get; }
         double TxAlc { get; }
+        /// <summary>Laufende Nummer der SWR-Messung; −1, wenn das Gerät keine zählt.</summary>
+        long TxSwrReading => -1;
     }
 }

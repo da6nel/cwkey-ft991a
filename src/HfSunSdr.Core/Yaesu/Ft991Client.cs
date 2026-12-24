@@ -71,6 +71,8 @@ namespace HfSunSdr.Yaesu
         public double TxPowerW { get; private set; } = double.NaN;
         public double TxSwr { get; private set; } = double.NaN;
         public double TxAlc { get; private set; } = double.NaN;
+        public long TxSwrReading { get; private set; }
+        private int _poRaw;
 
         /// <summary>Gelesene Menüwerte (EX): Menünummer → Wert als Text, z. B. 21 → "0". Für „Einrichtung prüfen“.</summary>
         public System.Collections.Concurrent.ConcurrentDictionary<int, string> Menus { get; } = new();
@@ -265,7 +267,7 @@ namespace HfSunSdr.Yaesu
                         if (tx != Trx) { Trx = tx; changed = true; }
                         if (tx && Tuning) { _tuneTx = true; _tuneTxSeen = DateTime.UtcNow; }
                         if (!tx && Tuning && _tuneTx) EndTune();
-                        if (!tx) TxPowerW = TxSwr = TxAlc = double.NaN;
+                        if (!tx) { TxPowerW = TxSwr = TxAlc = double.NaN; _poRaw = 0; }
                     }
                     break;
                 case "FT":
@@ -288,8 +290,13 @@ namespace HfSunSdr.Yaesu
                     if (Trx && arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1, 3), out int rm))
                     {
                         if (arg[0] == '4') TxAlc = YaesuCat.Alc(rm);
-                        else if (arg[0] == '5') TxPowerW = YaesuCat.PowerW(rm);
-                        else if (arg[0] == '6') { TxSwr = YaesuCat.Swr(rm); if (Tuning) LastTuneSwr = TxSwr; }
+                        else if (arg[0] == '5') { TxPowerW = YaesuCat.PowerW(rm); _poRaw = rm; }
+                        else if (arg[0] == '6')
+                        {
+                            if (Tuning) LastTuneSwr = YaesuCat.Swr(rm);
+                            // ohne Leistung (Pause zwischen zwei Zeichen) ist der SWR-Wert unbrauchbar, das Gerät meldet dann auch 255
+                            if (_poRaw > 0) { TxSwr = YaesuCat.Swr(rm); TxSwrReading++; }
+                        }
                     }
                     break;
                 case "SH":
