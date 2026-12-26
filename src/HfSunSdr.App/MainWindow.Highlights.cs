@@ -303,9 +303,17 @@ namespace HfSunSdr.App
         {
             if (_utcMiniHost == null || _utcMiniRow == null || _utcMiniSub == null || !_utcMiniHost.IsVisible) return;
             _utcMiniSub.IsVisible = !shared;
+            _utcMiniRow.Children[0].IsVisible = true;
             _utcMiniRow.Measure(Size.Infinity);
             double need = _utcMiniRow.DesiredSize.Width;
             bool low = shared && need > left;
+            // sehr schmal: nur die Ziffern, ohne „UTC“ davor
+            if (low && need * 0.8 > beside)
+            {
+                _utcMiniRow.Children[0].IsVisible = false;
+                _utcMiniRow.Measure(Size.Infinity);
+                need = _utcMiniRow.DesiredSize.Width;
+            }
             Panel to = low ? _headRow! : _headCol!;
             if (!ReferenceEquals(_utcMiniHost.Parent, to))
             {
