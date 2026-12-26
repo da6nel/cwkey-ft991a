@@ -43,3 +43,5 @@ SunKey (HF-Sun-SDR) — componenti e codice di terzi
 
 12. Tabler Icons — https://tabler.io/icons — Copyright (c) 2020-2024 Paweł Kuna — licenza MIT (simboli dell'interfaccia).
 13. DA6NEL Mono — Copyright (c) 2026 Daniel Gappel (DA6NEL) — Schrift für Frequenzanzeige, Messwerte und dekodierten Text, mit Erlaubnis des Urhebers eingebettet.
+
+14. NLayer 3.1 — https://github.com/naudio/NLayer — Copyright (c) Mark Heath, Andrew Ward — licenza MIT (lettura dei file MP3).

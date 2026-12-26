@@ -199,6 +199,8 @@ namespace HfSunSdr.App
         // Liniensymbole (Tabler Icons, MIT), Pfade im 24×24-Raster
         private static readonly Dictionary<string, string> Icons = new()
         {
+            ["maximize"] = "M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2",
+            ["minus"] = "M5 12l14 0",
             ["pin"] = "M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4 M9 15l-4.5 4.5 M14.5 4l5.5 5.5",
             ["info-circle"] = "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 9h.01 M11 12h1v4h1",
             ["contrast"] = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 17a5 5 0 0 0 0 -10v10",

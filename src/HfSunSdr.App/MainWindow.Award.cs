@@ -141,13 +141,13 @@ namespace HfSunSdr.App
             bool bar = AwardBarVisible(now);
             _awardBar.IsVisible = bar;
             bool alarm = AwardAlarmOn(now);
-            _engine.StartRbn(alarm && _s.AwardRbn);
+            _engine.StartRbn((alarm && _s.AwardRbn) || (DxActive && _s.DxAlertRbn));
             if (!bar && _awardWin == null) return;
 
             if (alarm)
             {
                 // RBN und eigener Cluster: die gemerkten Spots der letzten Minuten
-                if (_engine.Rbn is { } rbn) foreach (var sp in rbn.Spots(1_000_000, 60_000_000)) AwardSpot(sp.Call, sp.FrequencyHz, sp.Utc, sp.Comment, "RBN");
+                if (_s.AwardRbn && _engine.Rbn is { } rbn) foreach (var sp in rbn.Spots(1_000_000, 60_000_000)) AwardSpot(sp.Call, sp.FrequencyHz, sp.Utc, sp.Comment, "RBN");
                 if (_engine.Cluster is { } cl) foreach (var sp in cl.Spots(1_000_000, 60_000_000)) AwardSpot(sp.Call, sp.FrequencyHz, sp.Utc, sp.Comment, "Cluster");
                 // selbst gehört: Rufzeichen der Liste im Text der Gegenstationen
                 if (_awardHeard.Length > 0 && _engine.Tci?.Ready == true)
@@ -251,6 +251,10 @@ namespace HfSunSdr.App
         private static readonly Regex OtherMode = new(@"\b(RTTY|FT8|FT4|PSK\d*|SSB|USB|LSB|AM|FM|JT65|MSK|DIGI|BPSK)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex CwWord = new(@"\bCW\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        /// <summary>CW laut Kommentar oder, ohne Angabe einer anderen Betriebsart, laut Bandplan.</summary>
+        private static bool IsCwSpot(long hz, string comment)
+            => CwWord.IsMatch(comment) || (!OtherMode.IsMatch(comment) && CwParts.Any(p => hz >= p.lo * 1e6 && hz <= p.hi * 1e6));
+
         /// <summary>Ein Spot: nur Stationen der Liste, nur CW, nur die Bänder der Aktion.</summary>
         private void AwardSpot(string call, long hz, DateTime utc, string comment, string source)
         {
@@ -258,8 +262,7 @@ namespace HfSunSdr.App
             if (st == null || hz <= 0) return;
             string band = Adif.Band(hz);
             if (!_award.Bands.Contains(band, StringComparer.OrdinalIgnoreCase)) return;
-            bool cw = CwWord.IsMatch(comment) || (!OtherMode.IsMatch(comment) && CwParts.Any(p => hz >= p.lo * 1e6 && hz <= p.hi * 1e6));
-            if (_award.Modes.Contains("CW", StringComparer.OrdinalIgnoreCase) && !cw) return;
+            if (_award.Modes.Contains("CW", StringComparer.OrdinalIgnoreCase) && !IsCwSpot(hz, comment)) return;
             string key = call.ToUpperInvariant();
             if (_awardSeen.TryGetValue(key, out var old))
             {

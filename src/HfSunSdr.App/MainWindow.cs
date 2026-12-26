@@ -37,6 +37,13 @@ namespace HfSunSdr.App
         public string Mark2 { get => _m2; set => Set(ref _m2, value, nameof(Mark2)); }
         public string Freq { get => _freq; set => Set(ref _freq, value, nameof(Freq)); }
         public string Call { get => _call; set => Set(ref _call, value, nameof(Call)); }
+        private IBrush _callBrush = Brushes.Gold;
+        /// <summary>Farbe des Rufzeichens: neu, auf anderem oder auf diesem Band gearbeitet.</summary>
+        public IBrush CallBrush
+        {
+            get => _callBrush;
+            set { if (!ReferenceEquals(_callBrush, value)) { _callBrush = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CallBrush))); } }
+        }
         public string Wpm { get => _wpm; set => Set(ref _wpm, value, nameof(Wpm)); }
         public string Text { get => _text; set => Set(ref _text, value, nameof(Text)); }
         /// <summary>Tutto il testo decodificato dallo skimmer per questo segnale (si riporta nella decodifica).</summary>
@@ -318,7 +325,9 @@ namespace HfSunSdr.App
             // 0.9.10: Info steht jetzt in den Einstellungen (⚙ › Info); das Zahnrad sitzt ganz rechts
             right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro });
             var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(4, 0, 0, 0) };
-            icons.Children.AddRange(new Control[] { BuildLogButton(), _opacity, _pin, gear });
+            icons.Children.AddRange(new Control[] { BuildLogButton(), _opacity, _pin });
+            icons.Children.AddRange(BuildFullButtons());
+            icons.Children.Add(gear);
             // Statuszeile (Meldungen, Fehler, Gerät) links neben der Kennzeichnung
             _status.FontFamily = FontFamily.Default; _status.FontSize = 11; _status.Foreground = Ui.B(Ui.Muted);
             _status.Margin = new Thickness(0, 0, 10, 0);
@@ -408,7 +417,7 @@ namespace HfSunSdr.App
             ToolTip.SetTip(clear, Lang.T("Pulisce lo schermo di decodifica: testo e lettere sotto la cascata (Ctrl + Canc)", "Clears the decode screen: text and letters under the waterfall (Ctrl + Del)", "Leert das Dekodierfenster: Text und Buchstaben unter dem Wasserfall (Strg + Entf)", "Efface l’écran de décodage : texte et lettres sous la cascade (Ctrl + Suppr)"));
             clear.Click += (_, _) => ClearDecode();
             _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
-            ToolTip.SetTip(_afc, Lang.T("Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch", "Auto-centering: the radio follows the decoded signal and keeps it on the pitch", "Automatische Mitte: das Gerät folgt dem dekodierten Signal und hält es auf dem Pitch", "Centrage automatique : le transceiver suit le signal décodé et le garde sur le pitch"));
+            ToolTip.SetTip(_afc, Lang.T("Autocentratura: la radio segue il segnale decodificato e lo tiene sul pitch. In pausa con split e XIT", "Auto-centering: the radio follows the decoded signal and keeps it on the pitch. Pauses with split and XIT", "Automatische Mitte: das Gerät folgt dem dekodierten Signal und hält es auf dem Pitch. Pausiert bei Split und XIT", "Centrage automatique : le transceiver suit le signal décodé et le garde sur le pitch. En pause avec split et XIT"));
             _afc.Click += (_, _) => { _s.AutoCenter = _afc.IsChecked == true; _dirty = true; };
             _cluster = new ToggleButton { Content = "Cluster", IsChecked = s.ClusterOn, Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(_cluster, Lang.T("Cluster sì / no: nominativi del DX cluster (via Log4OM) sulla cascata in azzurro ◆, accanto a quelli decodificati in verde. Indirizzo e porta in ⚙", "Cluster on / off: DX cluster callsigns (via Log4OM) on the waterfall in light blue ◆, next to the decoded ones in green. Address and port in ⚙", "Cluster an/aus: DX-Cluster-Rufzeichen (über Log4OM) hellblau ◆ auf dem Wasserfall, neben den dekodierten in Grün. Adresse und Port in ⚙", "Cluster marche/arrêt : indicatifs du DX-cluster (par Log4OM) sur la cascade en bleu clair ◆, à côté des indicatifs décodés en vert. Adresse et port sous ⚙"));
@@ -422,10 +431,13 @@ namespace HfSunSdr.App
             var rec = new Button { Content = "● Rec", Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Foreground = Brushes.IndianRed, Classes = { "led" } };
             ToolTip.SetTip(rec, Lang.T($"Salva l'ultimo minuto di audio in un file WAV (Documenti › {HfSunSdr.Brand.Name}): mandalo se qualcosa non decodifica bene", $"Saves the last minute of audio to a WAV file (Documents › {HfSunSdr.Brand.Name}): send it if something does not decode well", $"Speichert die letzte Minute Audio als WAV-Datei (Dokumente › {HfSunSdr.Brand.Name}): schick sie, wenn etwas schlecht dekodiert wird", $"Enregistre la dernière minute d’audio dans un fichier WAV (Documents › {HfSunSdr.Brand.Name}) : à envoyer si quelque chose se décode mal"));
             rec.Click += (_, _) => SaveRecording();
+            var open = new Button { Content = Lang.T("Apri …", "Open …", "Öffnen …", "Ouvrir …"), Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
+            ToolTip.SetTip(open, Lang.T("Apre una registrazione (WAV o MP3) e la decodifica, anche senza radio", "Opens a recording (WAV or MP3) and decodes it, also without a radio", "Öffnet eine Aufnahme (WAV oder MP3) und dekodiert sie, auch ohne Funkgerät", "Ouvre un enregistrement (WAV ou MP3) et le décode, même sans transceiver"));
+            open.Click += (_, _) => OpenRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
             clear.Margin = new Thickness(0);
             var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
-            tools.Children.AddRange(new Control[] { whiteLabel, _white, morse, _cluster, _afc, rec, clear });
+            tools.Children.AddRange(new Control[] { whiteLabel, _white, morse, _cluster, BuildDxButton(), _afc, rec, open, clear });
             // cascata | bordo da trascinare | livello | testo
             var dp = new Grid { RowDefinitions = new RowDefinitions($"{s.WaterfallHeight.ToString(CultureInfo.InvariantCulture)},5,Auto,*") };
             var split = new GridSplitter { ResizeDirection = GridResizeDirection.Rows, Background = Brushes.Transparent, MinHeight = 5, Cursor = new Cursor(StandardCursorType.SizeNorthSouth) };
@@ -503,7 +515,9 @@ namespace HfSunSdr.App
                 g.Children.Add(Cell("Mark1", 0, BandStrip.LastBrush));
                 g.Children.Add(Cell("Mark2", 0, BandStrip.PrevBrush));
                 g.Children.Add(Cell("Freq", 1, Brushes.LightSkyBlue));
-                g.Children.Add(Cell("Call", 2, Brushes.Gold));
+                var callCell = Cell("Call", 2, Brushes.Gold);
+                callCell.Bind(TextBlock.ForegroundProperty, new Avalonia.Data.Binding("CallBrush"));
+                g.Children.Add(callCell);
                 g.Children.Add(Cell("Wpm", 3, Brushes.Gray));
                 g.Children.Add(Cell("Text", 4, _textBrush));
                 return g;
@@ -652,6 +666,7 @@ namespace HfSunSdr.App
             topStack.Children.Add(top);
             topStack.Children.Add(rigRow);
             topStack.Children.Add(BuildAwardBar());
+            topStack.Children.Add(BuildDxBar());
             var topBox = new Border { Child = topStack, Background = Ui.B(Ui.Panel) };
             DockPanel.SetDock(topBox, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
@@ -672,8 +687,8 @@ namespace HfSunSdr.App
             outer.Children.Add(_settingsHost);
             _zoomHost = new LayoutTransformControl { Child = outer };
             Content = _zoomHost;
-            Opened += (_, _) => { ApplyZoom(); FitWidth(); };
-            SizeChanged += (_, _) => FitWidth();
+            Opened += (_, _) => { ApplyZoom(); FitWidth(); RestoreFullScreen(); };
+            SizeChanged += (_, _) => { FitWidth(); UpdateFullButtons(); };
 
             _opacityValue = s.BackgroundOpacity;
             ApplyOpacity();
@@ -699,7 +714,8 @@ namespace HfSunSdr.App
             ShowTab(0);
             Closing += (_, _) =>
             {
-                _s.WinX = Position.X; _s.WinY = Position.Y; _s.WinW = Width; _s.WinH = Height;
+                var b = BoundsToSave();
+                _s.WinX = b.pos.X; _s.WinY = b.pos.Y; _s.WinW = b.w; _s.WinH = b.h;
                 _s.Save();
                 if (_s.AutoBackup && !_s.Frozen)
                     try { HfSunSdr.Settings.Backup.Auto(_s, string.IsNullOrWhiteSpace(_s.LogFile) ? DefaultLogFile() : _s.LogFile, CreditsWindow.AppVersion.ToString(3)); } catch (Exception ex) { Log("Sicherung: " + ex.Message); }
@@ -1066,6 +1082,7 @@ namespace HfSunSdr.App
                 SetBank(e.Key is Key.D1 or Key.NumPad1 ? 0 : e.Key is Key.D2 or Key.NumPad2 ? 1 : 2);
                 e.Handled = true;
             }
+            else if (e.Key == Key.F11) { ToggleFullScreen(); e.Handled = true; }
             else if (e.Key == Key.Escape) { StopTx(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.T) { StartTune(); e.Handled = true; }
             else if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key == Key.L) { OpenLogbook(); e.Handled = true; }
@@ -1129,6 +1146,7 @@ namespace HfSunSdr.App
             BeginTx(text);
             if (_sentWpm != _s.TxWpm || t.CwMacrosSpeed != _s.TxWpm)
             {
+                HoldSpeed();
                 await t.SetCwMacrosSpeedAsync(_s.TxWpm);
                 _sentWpm = _s.TxWpm;
             }
@@ -1168,11 +1186,28 @@ namespace HfSunSdr.App
             catch (OperationCanceledException) { }
             finally
             {
+                HoldSpeed();
                 if (_sentWpm != t.CwMacrosSpeed) await t.SetCwMacrosSpeedAsync(_s.TxWpm);
                 if (ReferenceEquals(_txSeq, cts)) _txSeq = null;
             }
         }
         private System.Threading.CancellationTokenSource? _txSeq;
+
+        private readonly HfSunSdr.Rig.SpeedFollow _speed = new();
+        /// <summary>CWKey hat gerade selbst ein Tempo gesetzt: die nächsten Meldungen des Geräts können noch das alte sein.</summary>
+        private void HoldSpeed() => _speed.Set(_s.TxWpm, DateTime.UtcNow);
+
+        /// <summary>Tempo am Funkgerät verstellt: das WPM-Feld folgt (Idee von JI0VIF). Beim Verbinden gilt das Tempo des Geräts.</summary>
+        private void FollowRadioSpeed(HfSunSdr.Rig.IRadio? t)
+        {
+            bool ready = t?.Ready == true && !_s.AudioOnly;
+            if (_speed.Next(ready, ready ? t!.CwMacrosSpeed : 0, _txSeq != null || _txPlan.Length > 0, DateTime.UtcNow) is not { } wpm) return;
+            wpm = Math.Clamp(wpm, 5, 60);
+            _sentWpm = wpm;
+            if (wpm == _s.TxWpm) return;
+            _txWpm.Value = wpm;
+            _dirty = true;
+        }
         private void StopTx() { _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.User); _txSeq?.Cancel(); _ = _engine.Tci?.StopCwAsync(); EndTx(); }
 
         private readonly LogInfoBar _logBar = new();
@@ -1572,7 +1607,8 @@ namespace HfSunSdr.App
             if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; UpdateSMeter(); }
             if (_ticks % 50 == 7) RememberBandSettings();
             if (_ticks % 250 == 11) UpdateLogDot();
-            if (_ticks % 50 == 25) AwardTick();
+            if (_ticks % 50 == 25) { AwardTick(); DxTick(); }
+            if (_ticks % 25 == 9) WatchChipBand();
             if (_ticks % 5 == 2) CheckCallLookup();
             if (_ticks % 12 == 6 && _chipsDirty) UpdateChips();
             if (any && _decodePanel.IsVisible) _wf.InvalidateVisual();
@@ -1584,7 +1620,7 @@ namespace HfSunSdr.App
             {
                 if (quiet && !_rxOwn) OpenOwnLine();
                 else if (!quiet && _rxOwn) CloseOwnLine();
-                _rxText.Append(t); _probeRx?.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); AwardHeardText(t); } CqHeardText(t); txt = true;
+                _rxText.Append(t); _probeRx?.Append(t); if (!quiet) { _qsoText.Append(t); _rxHeard.Append(t); AwardHeardText(t); DxHeardText(t); } CqHeardText(t); txt = true;
             }
             // Sendung vorbei, aber noch nichts Neues gehört: Zeile trotzdem schließen, damit die Antwort unten neu beginnt
             if (!quiet && _rxOwn) { CloseOwnLine(); txt = true; }
@@ -1665,6 +1701,8 @@ namespace HfSunSdr.App
             var t = _engine.Tci;
             var rx = _engine.Receiver;
             if (!_s.AutoCenter || t == null || !t.Ready || !t.IsCw || t.Trx || DateTime.UtcNow < _afcHold) { _afcSame = 0; return; }
+            // Senden mit Versatz (Split, XIT) oder gerade in Sendung: das VFO bleibt stehen, sonst wandert die Sendefrequenz mit (Idee von JI0VIF)
+            if (t.Split || _xitSplit || (_s.XitOn && _s.XitHz != 0) || _txPlan.Length > 0) { _afcSame = 0; _afcLast = double.NaN; return; }
             double off = rx.DecodeHz - rx.PitchHz;
             if (Math.Abs(off) < 8 || rx.Decoder.SnrDb < 8) { _afcSame = 0; _afcLast = double.NaN; return; }
             _afcSame = !double.IsNaN(_afcLast) && Math.Abs(off - _afcLast) < 6 ? _afcSame + 1 : 0;
@@ -1674,6 +1712,15 @@ namespace HfSunSdr.App
             _afcHold = DateTime.UtcNow.AddSeconds(1.5);
             rx.SetPitch(rx.PitchHz);   // il decodificatore torna sul pitch: il segnale ci arriva con la radio
             SelfQsy(); await t.SetFreqAAsync(t.FreqA + (long)Math.Round(t.IsCwLower ? -off : off));
+        }
+
+        private RecordingWindow? _recWin;
+        private void OpenRecording()
+        {
+            if (_recWin != null) { _recWin.Activate(); return; }
+            _recWin = new RecordingWindow(_engine, _s.MyCall);
+            _recWin.Closed += (_, _) => _recWin = null;
+            _recWin.Show(this);
         }
 
         private void SaveRecording()
@@ -1762,6 +1809,7 @@ namespace HfSunSdr.App
         private void UpdateStatus()
         {
             var t = _engine.Tci;
+            FollowRadioSpeed(t);
             while (_engine.LogLines.TryDequeue(out var l)) _lastLog = l;
             if (t == null)
             {
@@ -1821,7 +1869,7 @@ namespace HfSunSdr.App
                     foreach (var sp in cl.Spots(dial - span, dial + span))
                     {
                         double a = Audio(sp.FrequencyHz);
-                        if (a >= HWaterfall.MinHz && a <= HWaterfall.MaxHz) _wf.Labels.Add((a, sp.Call, true));
+                        if (a >= HWaterfall.MinHz && a <= HWaterfall.MaxHz) _wf.Labels.Add((a, sp.Call, true, StateOf(sp.Call, sp.FrequencyHz, out var _)));
                     }
                 bool show = AppSettings.InSunKey(_s.SpotsWhere);
                 if (_engine.Skimmer is { } sk)
@@ -1829,14 +1877,14 @@ namespace HfSunSdr.App
                     {
                         double a = Audio(c.FrequencyHz);
                         if (a < HWaterfall.MinHz || a > HWaterfall.MaxHz) continue;
-                        if (show && _engine.CallOf(c, c.Text) is { } call) _wf.Labels.Add((a, call, false));
+                        if (show && _engine.CallOf(c, c.Text) is { } call) _wf.Labels.Add((a, call, false, StateOf(call, c.FrequencyHz, out var _)));
                     }
             }
             // il decodificatore principale: l'ultimo nominativo nel testo recente, sul segnale che sta seguendo
             int n = Math.Min(_rxText.Length, 160);
             if (n > 0 && AppSettings.InSunKey(_s.SpotsWhere) && _engine.MainCall(OthersOnly(_rxText.ToString(_rxText.Length - n, n))) is { } mine
                 && !_wf.Labels.Any(l => !l.cluster && l.call == mine))
-                _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false));
+                _wf.Labels.Add((_engine.Receiver.DecodeHz, mine, false, StateOf(mine, dial, out var _)));
             if (_decodePanel.IsVisible) _wf.InvalidateVisual();
         }
 
@@ -1872,6 +1920,7 @@ namespace HfSunSdr.App
                 string text = c.Text.Trim();
                 string? call = call0;
                 r.Call = call ?? "";
+                r.CallBrush = !_s.WorkedColors || call == null ? Brushes.Gold : HWaterfall.WorkedBrush(StateOf(call, c.FrequencyHz, out var _), HWaterfall.DecodedBrush);
                 r.Wpm = c.Wpm.ToString("0", CultureInfo.InvariantCulture);
                 r.Text = text.Length > 60 ? text[^60..] : text;
                 r.FullText = text;

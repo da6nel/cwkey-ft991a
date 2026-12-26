@@ -275,6 +275,55 @@ public static class Design
             s.AwardPreview = false;
         }
         catch (Exception ex) { Console.WriteLine("  wwa-ablauf: " + ex); }
+        // 0.9.12: DX-Alarm, Farben für gearbeitete Stationen, Vollbild-Knöpfe, Aufnahme öffnen
+        try
+        {
+            s.AwardPreview = false; s.Call = ""; s.DxAlertRbn = false;
+            s.DxAlertList = "3Y0K  Bouvet\nVP8*  Falkland\nZS6BKW\nDL0ABC  Clubstation";
+            var w5 = new MainWindow(s) { Width = 1920, Height = 1040 };
+            w5.Show();
+            typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w5, true);
+            Run(9);
+            var eng5 = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w5)!;
+            eng5.RxText.Enqueue("CQ CQ DE OE5CSP OE5CSP K\nOE5CSP DE PA7RA PA7RA K\nCQ CQ DE DL1ABC DL1ABC K\n");
+            var dx = typeof(MainWindow).GetMethod("DxSpot", bf)!;
+            var dxTick = typeof(MainWindow).GetMethod("DxTick", bf)!;
+            var now5 = DateTime.UtcNow;
+            dx.Invoke(w5, new object[] { "ZS6BKW", 14021000L, now5.AddMinutes(-6), "CW 7 dB 24 WPM CQ", "RBN" });
+            dx.Invoke(w5, new object[] { "3Y0K", 3505000L, now5.AddSeconds(-20), "CW 12 dB 22 WPM CQ", "RBN" });
+            typeof(MainWindow).GetField("FullPreview", bf)!.SetValue(w5, true);
+            typeof(MainWindow).GetMethod("UpdateFullButtons", bf)!.Invoke(w5, null);
+            Run(2.5);
+            dxTick.Invoke(w5, null); Run(0.5);
+            Save(w5, dir, "neu-vollbild");
+            typeof(MainWindow).GetMethod("OpenDxWindow", bf)!.Invoke(w5, null);
+            Run(0.8);
+            var dw = (Window)typeof(MainWindow).GetField("_dxWin", bf)!.GetValue(w5)!;
+            Save(dw, dir, "neu-dx-fenster");
+            dw.Close();
+            typeof(MainWindow).GetField("FullPreview", bf)!.SetValue(w5, false);
+            w5.Width = 1400; w5.Height = 820;
+            Run(1); dxTick.Invoke(w5, null); Run(0.5);
+            Save(w5, dir, "neu-fenster");
+            var eng = eng5;
+            string wav = Path.Combine(Path.GetTempPath(), "rx-20261226-1405-3540.00kHz.wav");
+            var a1 = new HfSunSdr.Morse.MorseSynth { Wpm = 22, PitchHz = 700, SnrDb = 18, Seed = 3 }.Generate("CQ CQ DE DL1ABC DL1ABC K");
+            var a2 = new HfSunSdr.Morse.MorseSynth { Wpm = 18, PitchHz = 1040, Amplitude = 0.15, Seed = 5 }.Generate("DL1ABC DE PA7RA PA7RA KN");
+            var mix = new float[a1.Length + a2.Length + 60000];
+            for (int i = 0; i < a1.Length; i++) mix[i] += a1[i];
+            for (int i = 0; i < a2.Length; i++) mix[i + a1.Length / 2] += a2[i];
+            var a3 = new HfSunSdr.Morse.MorseSynth { Wpm = 22, PitchHz = 700, SnrDb = 18, Seed = 9 }.Generate("PA7RA DE DL1ABC R");
+            for (int i = 0; i < a3.Length && i + a1.Length + 60000 < mix.Length; i++) mix[i + a1.Length + 60000] += a3[i];
+            HfSunSdr.Dsp.WavFile.WriteMono16(wav, mix, 8000);
+            var rw = new RecordingWindow(eng, "DA6NEL");
+            rw.Show();
+            var job = rw.OpenAsync(wav);
+            for (int i = 0; i < 90 && !job.IsCompleted; i++) Run(1);
+            Save(rw, dir, "neu-aufnahme");
+            rw.Close(); w5.Close();
+            s.DxAlertList = "";
+        }
+        catch (Exception ex) { Console.WriteLine("  neu 0.9.12: " + ex); }
         // 0.9.11: „Schon gearbeitet“ als roter Balken
         try
         {

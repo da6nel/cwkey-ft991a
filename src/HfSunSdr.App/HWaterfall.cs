@@ -58,9 +58,16 @@ namespace HfSunSdr.App
 
         public double PitchHz { get; set; } = 600;
         /// <summary>Nominativi da scrivere sulla cascata alla loro frequenza audio: decodificati (verdi) o dal cluster (azzurri).</summary>
-        public List<(double hz, string call, bool cluster)> Labels { get; } = new();
-        private static readonly IBrush DecodedBrush = new SolidColorBrush(Color.FromRgb(120, 255, 140));
+        public List<(double hz, string call, bool cluster, HfSunSdr.Logging.WorkedState worked)> Labels { get; } = new();
+        internal static readonly IBrush DecodedBrush = new SolidColorBrush(Color.FromRgb(120, 255, 140));
         private static readonly IBrush ClusterBrush = new SolidColorBrush(Color.FromRgb(90, 210, 255));
+        private static readonly IBrush OtherBandBrush = Ui.B(MainWindow.WorkedOther), ThisBandBrush = Ui.B(MainWindow.WorkedHere);
+        /// <summary>Farbe eines Rufzeichens: neu = <paramref name="normal"/>, anderes Band = gelb, dieses Band = rot.</summary>
+        internal static IBrush WorkedBrush(HfSunSdr.Logging.WorkedState st, IBrush normal)
+            => st == HfSunSdr.Logging.WorkedState.ThisBand ? ThisBandBrush : st == HfSunSdr.Logging.WorkedState.OtherBand ? OtherBandBrush : normal;
+        private static readonly int[] SharedPalette = BuildPalette();
+        /// <summary>Farbe der Tafel für 0…1 (Übersicht einer Aufnahme).</summary>
+        internal static int PaletteColor(double x) => SharedPalette[_gamma[(int)(Math.Clamp(x, 0, 1) * 255)]];
         public double DecodeHz { get; set; } = 600;
         /// <summary>Intensità 0…100 (Ctrl + rotella): vale subito anche per la cascata già disegnata.</summary>
         public double Intensity { get; set; } = 50;
@@ -229,17 +236,18 @@ namespace HfSunSdr.App
                 foreach (bool cl in new[] { true, false })
                 {
                     double lastY = double.NegativeInfinity, colRight = cl ? w - 2 : w - 78;
-                    foreach (var (hz, call, isCl) in Labels.Where(l => l.cluster == cl).OrderByDescending(l => l.hz))
+                    foreach (var (hz, call, isCl, worked) in Labels.Where(l => l.cluster == cl).OrderByDescending(l => l.hz))
                     {
                         if (hz < MinHz || hz > MaxHz) continue;
                         double y = Y(hz, h);
-                        var ft = new FormattedText((cl ? "◆" : "") + call, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, small, 10, cl ? ClusterBrush : DecodedBrush);
+                        var brush = WorkedBrush(worked, cl ? ClusterBrush : DecodedBrush);
+                        var ft = new FormattedText((cl ? "◆" : "") + call, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, small, 10, brush);
                         double ty = Math.Max(y - ft.Height / 2, lastY + ft.Height - 1);   // non si sovrappongono
                         if (ty + ft.Height > h) continue;
                         double x = colRight - ft.Width;
                         ctx.FillRectangle(shade, new Rect(x - 1, ty, ft.Width + 2, ft.Height));
                         ctx.DrawText(ft, new Point(x, ty));
-                        ctx.DrawLine(new Pen(cl ? ClusterBrush : DecodedBrush, 1), new Point(x - 6, y), new Point(x - 1, y));
+                        ctx.DrawLine(new Pen(brush, 1), new Point(x - 6, y), new Point(x - 1, y));
                         lastY = ty;
                     }
                 }

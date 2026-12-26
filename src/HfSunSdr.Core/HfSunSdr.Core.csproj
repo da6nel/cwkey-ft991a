@@ -9,6 +9,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
     <!-- Yaesu FT-991A: CAT und DTR/RTS über die virtuellen COM-Schnittstellen, Empfangsaudio mit PortAudio (Windows/Linux/macOS) -->
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <!-- MP3-Aufnahmen lesen -->
+    <PackageReference Include="NLayer" Version="3.1.1" />
     <PackageReference Include="PortAudioSharp2" Version="1.0.*" />
   </ItemGroup>
   <!-- modello DeepCW (MIT, e04) dentro la DLL: l'eseguibile resta un file solo -->

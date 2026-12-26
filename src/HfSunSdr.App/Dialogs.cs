@@ -555,6 +555,8 @@ namespace HfSunSdr.App
             Head(Lang.T("Assistente QSO", "QSO assistant", "QSO-Assistent", "Assistant QSO"));
             var assistOn = Add(Lang.T("Assistente QSO", "QSO assistant", "QSO-Assistent", "Assistant QSO"), Sw(s.QsoAssistOn));
             Desc(assistOn, Lang.T("Accanto al testo: dati della stazione, QSO già fatti, rapporto e nome per il log, ultimi QSO", "Next to the text: station details, earlier QSOs, report and name for the log, recent QSOs", "Neben dem Text: Daten der Gegenstation, frühere QSOs, Rapport und Name fürs Log, letzte QSOs", "À côté du texte : données de la station, QSO précédents, report et prénom pour le carnet, derniers QSO"));
+            var workedCol = Add(Lang.T("Colori per stazioni collegate", "Colours for worked stations", "Farben für gearbeitete Stationen", "Couleurs des stations contactées"), Sw(s.WorkedColors));
+            Desc(workedCol, Lang.T("Nominativi riconosciuti: verde = nuova, giallo = collegata su un'altra banda, rosso = già collegata su questa banda", "Recognised callsigns: green = new, yellow = worked on another band, red = already worked on this band", "Erkannte Rufzeichen: grün = neu, gelb = auf einem anderen Band gearbeitet, rot = auf diesem Band schon gearbeitet", "Indicatifs reconnus : vert = nouveau, jaune = contacté sur une autre bande, rouge = déjà contacté sur cette bande"));
             var myLoc = Add(Lang.T("Il mio locator", "My locator", "Mein Locator", "Mon locator"), new TextBox { Text = s.MyLocator, Watermark = "JO60PU" });
             Desc(myLoc, Lang.T("Per distanza e direzione verso la stazione", "For distance and bearing to the station", "Für Entfernung und Richtung zur Gegenstation", "Pour la distance et l’azimut de la station"));
 
@@ -1043,7 +1045,7 @@ namespace HfSunSdr.App
                 s.CqMaxMin = (int)(cqMin.Value ?? 10);
                 s.CqStopOnAnswer = cqAnswer.IsChecked == true;
                 s.CqAllBanks = cqBanks.IsChecked == true;
-                s.QsoAssistOn = assistOn.IsChecked == true;
+                s.QsoAssistOn = assistOn.IsChecked == true; s.WorkedColors = workedCol.IsChecked == true;
                 s.MyLocator = (myLoc.Text ?? "").Trim().ToUpperInvariant();
                 s.LogUdpOn = logUdp.IsChecked == true;
                 s.LogFormat = Math.Max(0, logFmt.SelectedIndex);

@@ -481,7 +481,7 @@ namespace HfSunSdr.App
             DockPanel.SetDock(label, Dock.Left);
             row.Children.Add(label); row.Children.Add(_chips);
             _chipBar = new Border { Child = row, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 1, 0, 0), IsVisible = false };
-            ToolTip.SetTip(_chipBar, Lang.T("Clic: il nominativo va nella casella (verde = nel database SCP, «?» = correzione proposta)", "Click: the callsign goes to the box (green = in the SCP database, \"?\" = suggested correction)", "Klick: Rufzeichen ins Feld übernehmen (grün = in der SCP-Datenbank, „?“ = vorgeschlagene Korrektur)", "Clic : l’indicatif va dans le champ (vert = dans la base SCP, « ? » = correction proposée)"));
+            ToolTip.SetTip(_chipBar, Lang.T("Clic: il nominativo va nella casella. Verde = nuova, giallo ✓ = già collegata su un'altra banda, rosso ⚠ = già collegata su questa banda, grigio = non nel database SCP, «?» = correzione proposta", "Click: the callsign goes to the box. Green = new, yellow ✓ = worked on another band, red ⚠ = already worked on this band, grey = not in the SCP database, \"?\" = suggested correction", "Klick: Rufzeichen in das Feld übernehmen. Grün = neu, gelb ✓ = auf einem anderen Band gearbeitet, rot ⚠ = auf diesem Band schon gearbeitet, grau = nicht in der SCP-Datenbank, „?“ = Korrekturvorschlag", "Clic : l’indicatif va dans le champ. Vert = nouveau, jaune ✓ = contacté sur une autre bande, rouge ⚠ = déjà contacté sur cette bande, gris = absent de la base SCP, « ? » = correction proposée"));
             return _chipBar;
         }
 
@@ -513,13 +513,18 @@ namespace HfSunSdr.App
             foreach (var (call, kind) in items.Take(5))
             {
                 bool cur = string.Equals(call, _s.Call, StringComparison.OrdinalIgnoreCase);
+                // neu = grün (unbekannt grau), auf anderem Band gearbeitet = gelb, auf diesem Band oder Contest-Dupe = rot
+                var worked = StateOf(call, _engine.Tci?.Ready == true ? _engine.Tci.FreqA : 0, out var bands);
+                Color? wc = worked == WorkedState.ThisBand ? WorkedHere : worked == WorkedState.OtherBand ? WorkedOther : null;
+                string mark = worked == WorkedState.ThisBand ? "  ⚠ " + (_s.ContestMode ? "DUPE" : PrettyBand(Adif.Band(_engine.Tci!.FreqA)))
+                    : worked == WorkedState.OtherBand ? "  ✓ " + string.Join(" ", bands.Take(2).Select(PrettyBand)) + (bands.Count > 2 ? " …" : "") : "";
                 var b = new Button
                 {
-                    Content = kind == 2 ? call + " ?" : call, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
+                    Content = (kind == 2 ? call + " ?" : call) + mark, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
                     CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1),
-                    Background = cur ? new SolidColorBrush(Color.FromArgb(0x26, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
-                    BorderBrush = cur ? Ui.B(Ui.Accent) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
-                    Foreground = cur ? Ui.B(Ui.AccentText) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
+                    Background = cur ? new SolidColorBrush(Color.FromArgb(0x26, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)) : wc is { } bg ? new SolidColorBrush(Color.FromArgb(0x26, bg.R, bg.G, bg.B)) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
+                    BorderBrush = cur ? Ui.B(Ui.Accent) : wc is { } bd ? Ui.B(bd) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
+                    Foreground = wc is { } fg ? Ui.B(fg) : cur ? Ui.B(Ui.AccentText) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
                 };
                 string pick = call;
                 b.Click += (_, _) => { _call.Text = pick; _chipsDirty = true; };
@@ -713,6 +718,7 @@ namespace HfSunSdr.App
             long hz = q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz;
             string band = Adif.Band(hz);
             _adif.Add(new LoggedQso(q.Call, band, q.StartUtc, q.Name));
+            _chipsDirty = true;
             static string Short(string n) => n switch { "QRZ.com" => "QRZ", "Log4OM" => "L4OM", _ => n };
             string status = results.Count == 0 ? Lang.T("file ✓", "file ✓", "Datei ✓", "fichier ✓") : string.Join(" ", results.Select(r => Short(r.name) + (r.ok ? " ✓" : " ✗")));
             _recent.Insert(0, (q.StartUtc, q.Call, PrettyBand(band), status, results.All(r => r.ok)));

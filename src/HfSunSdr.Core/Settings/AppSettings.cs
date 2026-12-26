@@ -318,6 +318,16 @@ namespace HfSunSdr.Settings
         public bool AwardPreview { get; set; }
         /// <summary>Zuletzt gewählte Aktion (Dateiname in Dokumente › CWKey › Aktionen).</summary>
         public string AwardFile { get; set; } = "";
+        /// <summary>DX-Alarm: eigene Wunschliste (nur optisch).</summary>
+        public bool DxAlertOn { get; set; } = true;
+        /// <summary>Reverse Beacon Network als Quelle für den DX-Alarm.</summary>
+        public bool DxAlertRbn { get; set; } = true;
+        /// <summary>Wunschliste, eine Station je Zeile: Rufzeichen (auch mit ? und *), dahinter eine Notiz.</summary>
+        public string DxAlertList { get; set; } = "";
+        /// <summary>Rufzeichen einfärben: neu, auf anderem Band gearbeitet, auf diesem Band gearbeitet.</summary>
+        public bool WorkedColors { get; set; } = true;
+        /// <summary>Vollbild (F11), gilt auch beim nächsten Start.</summary>
+        public bool FullScreen { get; set; }
         public double AwardWinW { get; set; } = 720;
         public double AwardWinH { get; set; } = 560;
 
