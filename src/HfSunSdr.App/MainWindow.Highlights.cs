@@ -90,7 +90,7 @@ namespace HfSunSdr.App
             Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
         }
 
-        private int _swrOver;
+        private readonly SwrGuard _swrGuard = new();
         private readonly StringBuilder _txPlan = new();
         private int _txDone;
         private DateTime _txActive;
@@ -383,7 +383,7 @@ namespace HfSunSdr.App
         private void BeginTx(string text)
         {
             bool idle = _txPlan.Length == 0 || _txDone >= NonSpace(_txPlan.ToString());
-            if (idle) { _txPlan.Clear(); _txDone = 0; }
+            if (idle) { _txPlan.Clear(); _txDone = 0; _swrGuard.Reset(); }
             if (_txPlan.Length > 0) _txPlan.Append(' ');
             _txPlan.Append(text.ToUpperInvariant().Replace("|", ""));
             _txActive = DateTime.UtcNow;
@@ -483,7 +483,6 @@ namespace HfSunSdr.App
                 _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;
                 _bandBox.IsVisible = !tx;
                 _meterBox.IsVisible = tx;
-                _swrOver = 0;
                 _swrNote.IsVisible = false;
             }
             if (tx)
@@ -504,10 +503,8 @@ namespace HfSunSdr.App
                     _swrNote.IsVisible = swr >= lim * 0.8;
                     _swrNote.Text = Lang.T($"SWR alto – limite {lim:0.0}", $"High SWR – limit {lim:0.0}", $"SWR hoch – Grenze {lim:0.0}".Replace('.', ','), $"SWR élevé – limite {lim:0.0}");
                     // zwei Messungen hintereinander über der Grenze: Senden abbrechen
-                    _swrOver = swr > lim ? _swrOver + 1 : 0;
-                    if (_swrOver >= 2)
+                    if (_swrGuard.Trips(swr, lim, m?.TxSwrReading ?? -1))
                     {
-                        _swrOver = 0;
                         _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.Swr);
                         StopTx();
                         string v = swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');

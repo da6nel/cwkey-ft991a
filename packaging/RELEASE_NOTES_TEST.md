@@ -9,8 +9,10 @@
 - **Aufnahme öffnen:** Mit **„Öffnen …“** über dem dekodierten Text liest CWKey WAV- und MP3-Dateien, auch ohne Funkgerät, zum Beispiel die eigenen „● Rec“-Aufnahmen. Es dekodiert zuerst das stärkste Signal; ein Klick auf eine andere Spur dekodiert diese. Der Text lässt sich kopieren und speichern.
 - **DX-Alarm mit eigener Wunschliste:** Knopf **„DX“**, eine Station je Zeile, auch mit Platzhaltern (`VP8*`). Wird eine davon in CW gemeldet (Reverse Beacon Network, Cluster oder selbst gehört) und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Klick stellt Frequenz und Rufzeichen ein. Nur optisch, kein Ton.
 - **Farben für gearbeitete Stationen:** Erkannte Rufzeichen sind **grün** (neu), **gelb mit ✓** (auf einem anderen Band gearbeitet) oder **rot mit ⚠** (auf diesem Band schon gearbeitet, im Contest Dupe). Grau heißt: nicht in der Rufzeichen-Datenbank. Die Farben gelten auch im Wasserfall und im Skimmer; abschalten unter ⚙ › Operator › QSO-Assistent › „Farben für gearbeitete Stationen“.
+- **Lange CW-Texte:** Texte über 49 Zeichen (zum Beispiel ein ausführlicher Rapport) gehen in Stücken an das FT-991A. CWKey wartet jetzt vor jedem Stück, bis das Gerät fertig gesendet hat, und wiederholt es einmal, wenn das Gerät nicht sendet. Zwischen den Stücken entsteht eine kurze Pause.
+- **SWR-Abschaltung:** Ein einzelner falscher Messwert bricht das Senden nicht mehr ab. Zwei echte Messungen hintereinander über der Grenze stoppen es weiterhin.
 
-**Noch nicht am echten FT-991A geprüft** sind vor allem Tempo, AFC-Pause und das Vollbild unter Windows mit zwei Monitoren. Rückmeldungen dazu helfen am meisten.
+**Noch nicht am echten FT-991A geprüft** sind vor allem lange Texte, SWR-Abschaltung, Tempo, AFC-Pause und das Vollbild unter Windows mit zwei Monitoren. Rückmeldungen dazu helfen am meisten.
 
 *Dank an Ivan IZ0JNY (Aufnahmen öffnen in CWK Aurora) und Yasu JI0VIF (Tempo vom Gerät, AFC-Pause), von denen diese Ideen stammen.*
 

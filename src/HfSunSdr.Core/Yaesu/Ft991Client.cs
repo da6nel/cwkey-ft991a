@@ -71,6 +71,8 @@ namespace HfSunSdr.Yaesu
         public double TxPowerW { get; private set; } = double.NaN;
         public double TxSwr { get; private set; } = double.NaN;
         public double TxAlc { get; private set; } = double.NaN;
+        public long TxSwrReading { get; private set; }
+        private int _poRaw;
 
         /// <summary>Gelesene Menüwerte (EX): Menünummer → Wert als Text, z. B. 21 → "0". Für „Einrichtung prüfen“.</summary>
         public System.Collections.Concurrent.ConcurrentDictionary<int, string> Menus { get; } = new();
@@ -149,6 +151,7 @@ namespace HfSunSdr.Yaesu
         /// <summary>Befehl(e) schicken, z. B. «FA;MD0;». false, wenn die Schnittstelle zu ist.</summary>
         public bool Send(string cmd)
         {
+            if (Link is { } link) { TraceLine("> " + cmd); return link(cmd); }
             var sp = _sp;
             if (sp == null || !sp.IsOpen) return false;
             try
@@ -159,6 +162,9 @@ namespace HfSunSdr.Yaesu
             }
             catch (Exception ex) { TraceLine("! " + ex.Message); return false; }
         }
+
+        /// <summary>Ersatz für die Schnittstelle in den Tests (simuliertes Funkgerät).</summary>
+        internal Func<string, bool>? Link;
 
         private readonly StringBuilder _rx = new();
 
@@ -257,10 +263,11 @@ namespace HfSunSdr.Yaesu
                     if (arg.Length >= 1)
                     {
                         bool tx = arg[0] != '0';
+                        NoteTx(tx);
                         if (tx != Trx) { Trx = tx; changed = true; }
                         if (tx && Tuning) { _tuneTx = true; _tuneTxSeen = DateTime.UtcNow; }
                         if (!tx && Tuning && _tuneTx) EndTune();
-                        if (!tx) TxPowerW = TxSwr = TxAlc = double.NaN;
+                        if (!tx) { TxPowerW = TxSwr = TxAlc = double.NaN; _poRaw = 0; }
                     }
                     break;
                 case "FT":
@@ -283,8 +290,13 @@ namespace HfSunSdr.Yaesu
                     if (Trx && arg.Length >= 4 && YaesuCat.TryInt(arg.Substring(1, 3), out int rm))
                     {
                         if (arg[0] == '4') TxAlc = YaesuCat.Alc(rm);
-                        else if (arg[0] == '5') TxPowerW = YaesuCat.PowerW(rm);
-                        else if (arg[0] == '6') { TxSwr = YaesuCat.Swr(rm); if (Tuning) LastTuneSwr = TxSwr; }
+                        else if (arg[0] == '5') { TxPowerW = YaesuCat.PowerW(rm); _poRaw = rm; }
+                        else if (arg[0] == '6')
+                        {
+                            if (Tuning) LastTuneSwr = YaesuCat.Swr(rm);
+                            // ohne Leistung (Pause zwischen zwei Zeichen) ist der SWR-Wert unbrauchbar, das Gerät meldet dann auch 255
+                            if (_poRaw > 0) { TxSwr = YaesuCat.Swr(rm); TxSwrReading++; }
+                        }
                     }
                     break;
                 case "SH":
@@ -490,18 +502,86 @@ namespace HfSunSdr.Yaesu
             Changed();
         }
 
-        /// <summary>Text in Stücken zu höchstens 49 Zeichen in den Textspeicher schreiben, abspielen und das Echo mitlaufen lassen.</summary>
+        // Senden laut Funkgerät (Antworten auf «TX;»), in Stopwatch-Ticks; 0 = noch nichts gehört
+        private long _txOnAt, _txOffSince;
+        private long _keyerUsed;
+
+        private void NoteTx(bool tx)
+        {
+            long now = Stopwatch.GetTimestamp();
+            if (tx) { Volatile.Write(ref _txOnAt, now); Volatile.Write(ref _txOffSince, 0); }
+            else if (Volatile.Read(ref _txOffSince) == 0) Volatile.Write(ref _txOffSince, now);
+        }
+
+        /// <summary>
+        /// Wartet, bis das Gerät den vorigen Text fertig gesendet hat. Bei FULL-BK-IN fällt der Sender auch in den Pausen ab, deshalb
+        /// muss er etwas länger als eine Wortpause aus sein (mindestens 300 ms). Nach 5 s geht es trotzdem weiter (Menü 057 erlaubt bis 3 s Verzögerung).
+        /// </summary>
+        private async Task WaitKeyerIdleAsync(int wpm, CancellationToken ct)
+        {
+            double quiet = Math.Max(300, 7.5 * 1200.0 / Math.Max(4, wpm));
+            var sw = Stopwatch.StartNew();
+            // nur zählen, was ab jetzt dicht abgefragt wird: die normale Abfrage (200 ms) kann kurze Zeichen übersehen
+            Volatile.Write(ref _txOffSince, 0);
+            while (sw.ElapsedMilliseconds < 5000)
+            {
+                Send("TX;");
+                await Task.Delay(40, ct);
+                long off = Volatile.Read(ref _txOffSince);
+                if (off != 0 && Stopwatch.GetElapsedTime(off).TotalMilliseconds >= quiet) return;
+            }
+        }
+
+        /// <summary>Text in den Speicher schreiben und abspielen; true, sobald das Gerät innerhalb einer Sekunde sendet.</summary>
+        private async Task<bool> PlayConfirmedAsync(string cmd, CancellationToken ct)
+        {
+            long start = Stopwatch.GetTimestamp();
+            Send(cmd);
+            while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1000)
+            {
+                Send("TX;");
+                await Task.Delay(40, ct);
+                if (Volatile.Read(ref _txOnAt) > start) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Text in Stücken zu höchstens 49 Zeichen in den Textspeicher schreiben, abspielen und das Echo mitlaufen lassen.
+        /// Solange das Gerät noch sendet, nimmt es keinen neuen Text an: Jedes weitere Stück wartet deshalb auf das Ende
+        /// des vorigen und wird einmal wiederholt, wenn das Gerät danach nicht sendet.
+        /// </summary>
         protected override async Task<bool> RadioSendCwAsync(string text, int wpm, CancellationToken ct)
         {
             string t = YaesuCat.MemoryText(text);
             if (t.Length == 0) return false;
             if (!_breakIn) { Send("BI1;"); _breakIn = true; }
-            foreach (string chunk in YaesuCat.Chunks(t))
+            var chunks = YaesuCat.Chunks(t);
+            try
             {
-                ct.ThrowIfCancellationRequested();
-                Send(YaesuCat.KeyerMemory(_memorySlot, chunk) + YaesuCat.PlayMemory(_memorySlot));
-                await EchoTimedAsync(chunk, wpm, 80, ct);
+                for (int i = 0; i < chunks.Count; i++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    // das Leerzeichen an der Trennstelle nicht mitsenden: die Wortpause entsteht schon beim Warten
+                    string part = i < chunks.Count - 1 ? chunks[i].TrimEnd() : chunks[i];
+                    string cmd = YaesuCat.KeyerMemory(_memorySlot, part) + YaesuCat.PlayMemory(_memorySlot);
+                    // auch wenn gerade erst ein anderes Makro lief
+                    bool follows = i > 0 || (_keyerUsed != 0 && Stopwatch.GetElapsedTime(_keyerUsed).TotalSeconds < 5);
+                    if (!follows) Send(cmd);
+                    else
+                    {
+                        await WaitKeyerIdleAsync(wpm, ct);
+                        if (!await PlayConfirmedAsync(cmd, ct) && !await PlayConfirmedAsync(cmd, ct))
+                        {
+                            Write(Lang.T("CW: la radio non ha accettato il resto del testo", "CW: the radio did not accept the rest of the text", "CW: Das Funkgerät hat den Rest des Textes nicht angenommen", "CW : le transceiver n’a pas accepté la suite du texte"));
+                            return false;
+                        }
+                    }
+                    await EchoTimedAsync(part, wpm, 80, ct);
+                    if (part.Length < chunks[i].Length) Echo(" ");
+                }
             }
+            finally { _keyerUsed = Stopwatch.GetTimestamp(); }
             return true;
         }
 
