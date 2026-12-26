@@ -267,6 +267,9 @@ namespace HfSunSdr.App
         /// <summary>Alle Symbolknöpfe oben rechts (Logbuch, Deckkraft, Pinnnadel, Zahnrad) im Stil der Pinnnadel: Leuchtstrich oben.</summary>
         private static readonly Thickness HeadIconPad = new(8, 8, 8, 3);
 
+        /// <summary>Erst nach dem laufenden Layout: mittendrin dürfen keine Knöpfe umziehen.</summary>
+        private void PostFitHead() => Avalonia.Threading.Dispatcher.UIThread.Post(FitHeadButtons, Avalonia.Threading.DispatcherPriority.Background);
+
         /// <summary>Trennen/Dekodieren/Skimmer verkleinern, wenn ihr Feld schmaler ist als sie selbst.</summary>
         private void FitHeadButtons()
         {

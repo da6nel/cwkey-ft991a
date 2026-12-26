@@ -342,14 +342,14 @@ namespace HfSunSdr.App
             _headRight = right;
             _headFit = new LayoutTransformControl { HorizontalAlignment = HorizontalAlignment.Right, Child = right };
             var segCell = new Border { ClipToBounds = true, Child = _headFit };
-            segCell.SizeChanged += (_, _) => FitHeadButtons();
+            segCell.SizeChanged += (_, _) => PostFitHead();
             var rightFit = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             Grid.SetColumn(icons, 1);
             rightFit.Children.Add(segCell); rightFit.Children.Add(icons);
             Grid.SetRow(rightTop, 0); Grid.SetRow(rightFit, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(rightFit);
             _headCol = rightCol; _headRow = rightFit; _headIcons = icons; _headSeg = segCell;
-            rightCol.SizeChanged += (_, _) => FitHeadButtons();
+            rightCol.SizeChanged += (_, _) => PostFitHead();
             // kleine UTC-Uhr ohne Rahmen im freien Feld zwischen Statuszeile und Knöpfen (wenn die UTC-Gruppe keinen Platz hat)
             var utcMini = BuildUtcMini();
             Grid.SetRow(utcMini, 1);
