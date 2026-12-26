@@ -1,8 +1,24 @@
-## CWKey 0.9.12 FT-991A – Testversion mit französischer Oberfläche
+## CWKey 0.9.12 FT-991A – Testversion
 
 **Vorabversion zum Ausprobieren.** Die aktuelle Vollversion bleibt 0.9.11. Die Testversion wird über die bestehende Version installiert; Einstellungen, Makros und Logbuch bleiben erhalten.
 
-### Neu
+### Neu seit dem 26. Dezember
+- **Vollbild:** **F11** oder der Knopf ⛶ oben rechts. Titelzeile und Windows-Leiste verschwinden, nur der Bildschirm mit CWKey wird gefüllt. Zurück geht es mit **„Vollbild beenden“** an derselben Stelle oder wieder mit F11; daneben sitzt „–“ zum Minimieren. **Esc** bleibt allein für den Sende-Stopp. CWKey startet beim nächsten Mal so, wie du es verlassen hast.
+- **Tempo vom Funkgerät:** Das WPM-Feld übernimmt beim Verbinden das Tempo des FT-991A und folgt, wenn du es am Gerät verstellst. Änderst du es in CWKey, stellt CWKey das Gerät wie bisher beim nächsten Senden um.
+- **AFC pausiert bei Split und XIT** und während des Sendens, damit die Sendefrequenz nicht mitwandert.
+- **Aufnahme öffnen:** Mit **„Öffnen …“** über dem dekodierten Text liest CWKey WAV- und MP3-Dateien, auch ohne Funkgerät, zum Beispiel die eigenen „● Rec“-Aufnahmen. Es dekodiert zuerst das stärkste Signal; ein Klick auf eine andere Spur dekodiert diese. Der Text lässt sich kopieren und speichern.
+- **DX-Alarm mit eigener Wunschliste:** Knopf **„DX“**, eine Station je Zeile, auch mit Platzhaltern (`VP8*`). Wird eine davon in CW gemeldet (Reverse Beacon Network, Cluster oder selbst gehört) und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Klick stellt Frequenz und Rufzeichen ein. Nur optisch, kein Ton.
+- **Farben für gearbeitete Stationen:** Erkannte Rufzeichen sind **grün** (neu), **gelb mit ✓** (auf einem anderen Band gearbeitet) oder **rot mit ⚠** (auf diesem Band schon gearbeitet, im Contest Dupe). Grau heißt: nicht in der Rufzeichen-Datenbank. Die Farben gelten auch im Wasserfall und im Skimmer; abschalten unter ⚙ › Operator › QSO-Assistent › „Farben für gearbeitete Stationen“.
+
+**Noch nicht am echten FT-991A geprüft** sind vor allem Tempo, AFC-Pause und das Vollbild unter Windows mit zwei Monitoren. Rückmeldungen dazu helfen am meisten.
+
+*Dank an Ivan IZ0JNY (Aufnahmen öffnen in CWK Aurora) und Yasu JI0VIF (Tempo vom Gerät, AFC-Pause), von denen diese Ideen stammen.*
+
+![Vollbild mit DX-Alarm und farbigen Rufzeichen](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-1-vollbild.png)
+![Aufnahme öffnen](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-2-aufnahme.png)
+![DX-Alarm](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-3-dx-alarm.png)
+
+### Neu seit dem 22. Dezember
 - **🇫🇷 Französisch als vierte Sprache** neben Deutsch, Englisch und Italienisch: Hauptfenster, Einstellungen, Hinweise, „Einrichtung prüfen“, Logbuch, Contest, WWA-Aktion und Meldungen.
 - **Installer auf Französisch:** Wer dort „Français“ wählt, bekommt CWKey auf Französisch sowie die französische Einrichtungsanleitung und das französische Handbuch im Startmenü.
 - **DA6NEL Mono mit französischen Zeichen:** à â ç é è ê ë î ï ô ù û ÿ œ æ « », groß und klein, in allen drei Stärken.
@@ -22,9 +38,9 @@
 ---
 
 ### 🇫🇷 En français
-**Version d’essai avec interface française.** Télécharger `CWKey-0.9.12-Test-Setup.exe`, choisir « Français » à l’installation, ou plus tard ⚙ › « Lingua / Language / Sprache / Langue » › **Français**, puis enregistrer et redémarrer CWKey. Les réglages, les macros et le carnet sont conservés. Hors d’Allemagne, laisser la classe de licence sur « non choisie ». Les corrections de traduction sont les bienvenues : da6nel@darc.de
+**Version d’essai avec interface française.** Télécharger `CWKey-0.9.12-Test-Setup.exe`, choisir « Français » à l’installation, ou plus tard ⚙ › « Lingua / Language / Sprache / Langue » › **Français**, puis enregistrer et redémarrer CWKey. Les réglages, les macros et le carnet sont conservés. Nouveau aussi : plein écran (F11), vitesse reprise du transceiver, ouverture d’enregistrements WAV et MP3, alerte DX avec liste de souhaits et couleurs pour les stations déjà contactées. Hors d’Allemagne, laisser la classe de licence sur « non choisie ». Les corrections de traduction sont les bienvenues : da6nel@darc.de
 
-### So sieht es aus
+### So sieht die französische Oberfläche aus
 *Die Bilder sind am Rechner mit einem nachgebildeten Funkgerät aufgenommen, deshalb steht oben „TCI“ statt „CAT“.*
 
 ![Hauptfenster](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/fr-1-fenetre-principale.png)

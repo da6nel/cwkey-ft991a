@@ -84,7 +84,10 @@ namespace HfSunSdr.App
             if (_fullBtn == null) return;
             bool f = _full || FullPreview;
             Ui.SetLed(_fullBtn, f);
-            _fullText.IsVisible = f && Bounds.Width / Math.Max(0.5, SafeZoom()) >= 1525;
+            bool wide = Bounds.Width / Math.Max(0.5, SafeZoom()) >= 1525;
+            _fullText.IsVisible = f && wide;
+            // kleiner Bildschirm im Vollbild: Pinnnadel und Deckkraft machen der UTC-Uhr Platz (die Windows-Uhr ist verdeckt)
+            _pin.IsVisible = _opacity.IsVisible = !f || wide;
             _minBtn.IsVisible = f;
             ToolTip.SetTip(_fullBtn, f
                 ? Lang.T("Esci da schermo intero (F11)", "Exit full screen (F11)", "Vollbild beenden (F11)", "Quitter le plein écran (F11)")
