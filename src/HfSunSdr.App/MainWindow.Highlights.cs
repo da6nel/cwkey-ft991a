@@ -233,18 +233,19 @@ namespace HfSunSdr.App
         // Uhr ohne Rahmen rechts im Kopf (zwischen Statuszeile und Knöpfen), wenn für die UTC-Gruppe kein Platz ist
         private FreqDisplay? _utcMini;
         private TextBlock? _utcMiniSub;
-        private Control? _utcMiniHost;
+        private StackPanel? _utcMiniRow;
+        private LayoutTransformControl? _utcMiniHost;
 
         private Control BuildUtcMini()
         {
             _utcMini = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 20, Mask = "88:88:88", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Center };
             _utcMiniSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 3, 0, 0) };
             var label = Ui.Engraved(new TextBlock { Text = "UTC", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 10, 0) });
-            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2), IsVisible = false };
+            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2) };
             p.Children.Add(label); p.Children.Add(_utcMini); p.Children.Add(_utcMiniSub);
             ToolTip.SetTip(p, Lang.T("Ora UTC per il log; accanto l'ora locale e il tuo locator", "UTC time for the log; next to it local time and your locator", "UTC-Zeit fürs Log; daneben Ortszeit und dein Locator", "Heure UTC pour le carnet ; à côté l’heure locale et votre locator"));
-            _utcMiniHost = p;
-            return p;
+            _utcMiniRow = p;
+            return _utcMiniHost = new LayoutTransformControl { Child = p, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
         }
 
         /// <summary>Kleine Uhr zeigen, wenn die UTC-Gruppe ausgeblendet ist und die Geräteleiste nicht in der Kopfzeile steht.</summary>
@@ -279,18 +280,43 @@ namespace HfSunSdr.App
             _headRight.Measure(Size.Infinity);
             double need = _headRight.DesiredSize.Width;
             // neben den Symbolen zu eng und die Zeile darüber ist frei: dorthin, in voller Größe
-            bool above = need > beside && !_rigInHead && _utcMiniHost?.IsVisible != true;
+            bool above = need > beside && !_rigInHead;
             if (above != ReferenceEquals(_headSeg.Parent, _headCol))
             {
                 ((Panel)_headSeg.Parent!).Children.Remove(_headSeg);
                 if (above) { Grid.SetRow(_headSeg, 1); _headSeg.VerticalAlignment = VerticalAlignment.Center; _headCol.Children.Add(_headSeg); }
                 else { Grid.SetRow(_headSeg, 0); _headSeg.VerticalAlignment = VerticalAlignment.Stretch; _headRow.Children.Add(_headSeg); }
             }
+            FitUtcMini(above, col - need - 8, beside);
             double avail = Math.Max(1, above ? col : beside);
             double scale = need > avail ? Math.Max(0.5, Math.Floor(avail / need * 100) / 100) : 1;
             double cur = _headFit.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
             if (Math.Abs(cur - scale) < 0.005) return;
             _headFit.LayoutTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
+        }
+
+        /// <summary>
+        /// Kleine Uhr: links neben Trennen/Dekodieren/Skimmer; reicht der Platz nicht, eine Zeile tiefer neben den Symbolen
+        /// (notfalls etwas kleiner). Ortszeit und Locator nur, wenn sie die Zeile für sich hat.
+        /// </summary>
+        private void FitUtcMini(bool shared, double left, double beside)
+        {
+            if (_utcMiniHost == null || _utcMiniRow == null || _utcMiniSub == null || !_utcMiniHost.IsVisible) return;
+            _utcMiniSub.IsVisible = !shared;
+            _utcMiniRow.Measure(Size.Infinity);
+            double need = _utcMiniRow.DesiredSize.Width;
+            bool low = shared && need > left;
+            Panel to = low ? _headRow! : _headCol!;
+            if (!ReferenceEquals(_utcMiniHost.Parent, to))
+            {
+                ((Panel)_utcMiniHost.Parent!).Children.Remove(_utcMiniHost);
+                Grid.SetRow(_utcMiniHost, low ? 0 : 1);
+                to.Children.Add(_utcMiniHost);
+            }
+            double scale = low && need > beside ? Math.Max(0.1, Math.Floor(beside / need * 100) / 100) : 1;
+            _utcMiniRow.Opacity = scale < 0.6 ? 0 : 1;   // zu klein zum Lesen: weglassen
+            double cur = _utcMiniHost.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
+            if (Math.Abs(cur - scale) >= 0.005) _utcMiniHost.LayoutTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
         }
 
         private void FitWidth()

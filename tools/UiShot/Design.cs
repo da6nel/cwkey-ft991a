@@ -305,7 +305,16 @@ public static class Design
             var dw = (Window)typeof(MainWindow).GetField("_dxWin", bf)!.GetValue(w5)!;
             Save(dw, dir, "neu-dx-fenster");
             dw.Close();
+            w5.Width = 1536; w5.Height = 864;
+            Run(1.5);
+            Save(w5, dir, "neu-vollbild-1536");
             typeof(MainWindow).GetField("FullPreview", bf)!.SetValue(w5, false);
+            w5.Width = 1366; w5.Height = 768;
+            Run(1.5);
+            Save(w5, dir, "neu-fenster-1366");
+            w5.Width = 1120;
+            Run(1.5);
+            Save(w5, dir, "neu-fenster-1120");
             w5.Width = 1400; w5.Height = 820;
             Run(1); dxTick.Invoke(w5, null); Run(0.5);
             Save(w5, dir, "neu-fenster");
