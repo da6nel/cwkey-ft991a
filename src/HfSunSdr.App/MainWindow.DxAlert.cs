@@ -209,17 +209,17 @@ namespace HfSunSdr.App
         public event Action? Saved;
         private readonly StackPanel _rows = new() { Spacing = 1 };
         private readonly TextBlock _empty = new() { FontSize = 12, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6) };
-        private const string Cols = "100,*,88,52,62,70,110";
+        private const string Cols = "100,*,88,58,62,76,150";
 
         public DxWindow(HfSunSdr.Settings.AppSettings s)
         {
             Title = Lang.T("Allarme DX – CWKey", "DX alert – CWKey", "DX-Alarm – CWKey", "Alerte DX – CWKey");
-            Width = 720; Height = 600; MinWidth = 600; MinHeight = 420;
+            Width = 760; Height = 600; MinWidth = 660; MinHeight = 420;
             Background = Ui.B(Ui.Panel); FontSize = 12;
 
             TextBlock Cap(string t) => new() { Text = t, FontSize = 11, LetterSpacing = 1.5, Foreground = Ui.B(Ui.Muted), FontFamily = Ui.DaMono, Margin = new Thickness(0, 10, 0, 4) };
             var head = new Grid { ColumnDefinitions = new ColumnDefinitions(Cols), Margin = new Thickness(8, 0, 8, 2) };
-            string[] hs = { Lang.T("Nominativo", "Callsign", "Rufzeichen", "Indicatif"), Lang.T("Nota", "Note", "Notiz", "Note"), Lang.T("Frequenza", "Frequency", "Frequenz", "Fréquence"), "Band", Lang.T("da", "ago", "vor", "il y a"), Lang.T("Fonte", "Source", "Quelle", "Source"), Lang.T("Collegata", "Worked", "Gearbeitet", "Contactée") };
+            string[] hs = { Lang.T("Nominativo", "Callsign", "Rufzeichen", "Indicatif"), Lang.T("Nota", "Note", "Notiz", "Note"), Lang.T("Frequenza", "Frequency", "Frequenz", "Fréquence"), Lang.T("Banda", "Band", "Band", "Bande"), Lang.T("da", "ago", "vor", "il y a"), Lang.T("Fonte", "Source", "Quelle", "Source"), Lang.T("Collegata", "Worked", "Gearbeitet", "Contactée") };
             for (int i = 0; i < hs.Length; i++)
             {
                 var t = new TextBlock { Text = hs[i].ToUpperInvariant(), FontSize = 10, LetterSpacing = 1, Foreground = Ui.B(Ui.Muted), FontFamily = Ui.DaMono, TextTrimming = TextTrimming.CharacterEllipsis };

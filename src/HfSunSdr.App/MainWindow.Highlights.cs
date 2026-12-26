@@ -260,6 +260,9 @@ namespace HfSunSdr.App
         /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
         private StackPanel? _headRight;
         private LayoutTransformControl? _headFit;
+        private Grid? _headCol, _headRow;
+        private StackPanel? _headIcons;
+        private Border? _headSeg;
         private Button? _gearBtn;
         /// <summary>Alle Symbolknöpfe oben rechts (Logbuch, Deckkraft, Pinnnadel, Zahnrad) im Stil der Pinnnadel: Leuchtstrich oben.</summary>
         private static readonly Thickness HeadIconPad = new(8, 8, 8, 3);
@@ -267,11 +270,20 @@ namespace HfSunSdr.App
         /// <summary>Trennen/Dekodieren/Skimmer verkleinern, wenn ihr Feld schmaler ist als sie selbst.</summary>
         private void FitHeadButtons()
         {
-            if (_headRight == null || _headFit?.Parent is not Control cell) return;
-            double avail = cell.Bounds.Width;
-            if (avail <= 0) return;
+            if (_headRight == null || _headFit == null || _headCol == null || _headRow == null || _headIcons == null || _headSeg == null) return;
+            double col = _headCol.Bounds.Width, beside = col - _headIcons.DesiredSize.Width - 4;
+            if (col <= 0) return;
             _headRight.Measure(Size.Infinity);
             double need = _headRight.DesiredSize.Width;
+            // neben den Symbolen zu eng und die Zeile darüber ist frei: dorthin, in voller Größe
+            bool above = need > beside && !_rigInHead && _utcMiniHost?.IsVisible != true;
+            if (above != ReferenceEquals(_headSeg.Parent, _headCol))
+            {
+                ((Panel)_headSeg.Parent!).Children.Remove(_headSeg);
+                if (above) { Grid.SetRow(_headSeg, 1); _headSeg.VerticalAlignment = VerticalAlignment.Center; _headCol.Children.Add(_headSeg); }
+                else { Grid.SetRow(_headSeg, 0); _headSeg.VerticalAlignment = VerticalAlignment.Stretch; _headRow.Children.Add(_headSeg); }
+            }
+            double avail = Math.Max(1, above ? col : beside);
             double scale = need > avail ? Math.Max(0.5, Math.Floor(avail / need * 100) / 100) : 1;
             double cur = _headFit.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
             if (Math.Abs(cur - scale) < 0.005) return;

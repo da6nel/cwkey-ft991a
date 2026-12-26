@@ -348,6 +348,8 @@ namespace HfSunSdr.App
             rightFit.Children.Add(segCell); rightFit.Children.Add(icons);
             Grid.SetRow(rightTop, 0); Grid.SetRow(rightFit, 2);
             rightCol.Children.Add(rightTop); rightCol.Children.Add(rightFit);
+            _headCol = rightCol; _headRow = rightFit; _headIcons = icons; _headSeg = segCell;
+            rightCol.SizeChanged += (_, _) => FitHeadButtons();
             // kleine UTC-Uhr ohne Rahmen im freien Feld zwischen Statuszeile und Knöpfen (wenn die UTC-Gruppe keinen Platz hat)
             var utcMini = BuildUtcMini();
             Grid.SetRow(utcMini, 1);

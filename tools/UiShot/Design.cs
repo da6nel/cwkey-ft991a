@@ -279,6 +279,10 @@ public static class Design
         try
         {
             s.AwardPreview = false; s.Call = ""; s.DxAlertRbn = false;
+            // kleine SCP-Datei, damit das Beispielrufzeichen als bekannt gilt
+            string scp5 = Path.Combine(Path.GetTempPath(), "cwkey-design.scp"), oldScp = s.ScpPath;
+            File.WriteAllText(scp5, "DL1ABC\nPA7RA\nOE5CSP\n");
+            s.ScpPath = scp5;
             s.DxAlertList = "3Y0K  Bouvet\nVP8*  Falkland\nZS6BKW\nDL0ABC  Clubstation";
             var w5 = new MainWindow(s) { Width = 1920, Height = 1040 };
             w5.Show();
@@ -321,7 +325,7 @@ public static class Design
             for (int i = 0; i < 90 && !job.IsCompleted; i++) Run(1);
             Save(rw, dir, "neu-aufnahme");
             rw.Close(); w5.Close();
-            s.DxAlertList = "";
+            s.DxAlertList = ""; s.ScpPath = oldScp;
         }
         catch (Exception ex) { Console.WriteLine("  neu 0.9.12: " + ex); }
         // 0.9.11: „Schon gearbeitet“ als roter Balken
