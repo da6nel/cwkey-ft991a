@@ -164,7 +164,7 @@ jobs:
         with:
           tag_name: v0.9.12-test
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.12 FT-991A – Testversion (Französisch)
+          name: CWKey 0.9.12 FT-991A – Testversion
           prerelease: true
           make_latest: false
           body_path: packaging/RELEASE_NOTES_TEST.md
