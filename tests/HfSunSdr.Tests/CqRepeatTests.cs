@@ -119,6 +119,8 @@ namespace HfSunSdr.Tests
             var heard = new System.Text.StringBuilder();
             var rx = new HfSunSdr.Dsp.CwReceiver(700, 100, HfSunSdr.Dsp.DeepCwModel.TryLoad());
             if (rx.Deep is { } d) d.Text += t => heard.Append(t); else rx.Decoder.Text += t => heard.Append(t);
+            string preview = "", seen = "";   // graue Vorschau, wie im Programm
+            if (rx.Deep is { } dp) dp.PendingChanged += (t, _) => preview = t.Trim();
             var (cq, _) = Make();
             cq.Start(T0);
             cq.TxFinished(T0);
@@ -126,6 +128,7 @@ namespace HfSunSdr.Tests
             {
                 rx.Process(x[i..(i + step)], step, rate);
                 var now = T0.AddSeconds((i + step) / (double)rate);
+                if (preview != seen) { seen = preview; if (preview.Length > 0) cq.Receiving(now); }
                 cq.Heard(heard.ToString(), now, t => QsoText.Calls(t, w => cty.Check(w).Valid, "DA6NEL", 1) is { Count: > 0 } l ? l[0] : null);
                 cq.Tick(now);
             }
