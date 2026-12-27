@@ -108,6 +108,9 @@ namespace HfSunSdr.Tests
         [InlineData("OE5CSP OE5CSP", 25, 0.5)]
         [InlineData("DL0ABC", 20, 1.5)]
         [InlineData("SP9XYZ SP9XYZ", 24, 2.0)]
+        [InlineData("EA8ARI", 18, 2.0)]
+        [InlineData("EA8ARI EA8ARI", 15, 1.0)]
+        [InlineData("DL1ABC", 25, 3.5)]
         [InlineData("IZ0JNY IZ0JNY", 28, 1.0)]
         public void AntwortMitEchtemDecoder(string text, int wpm, double delayS)
         {
@@ -119,16 +122,17 @@ namespace HfSunSdr.Tests
             var heard = new System.Text.StringBuilder();
             var rx = new HfSunSdr.Dsp.CwReceiver(700, 100, HfSunSdr.Dsp.DeepCwModel.TryLoad());
             if (rx.Deep is { } d) d.Text += t => heard.Append(t); else rx.Decoder.Text += t => heard.Append(t);
-            string preview = "", seen = "";   // graue Vorschau, wie im Programm
+            string preview = "";   // graue Vorschau, wie im Programm
             if (rx.Deep is { } dp) dp.PendingChanged += (t, _) => preview = t.Trim();
             var (cq, _) = Make();
+            if (rx.Deep != null) cq.Quiet = TimeSpan.FromSeconds(0.7);
             cq.Start(T0);
             cq.TxFinished(T0);
             for (int i = 0; i + step <= x.Length && cq.Current == CqRepeat.Phase.Waiting; i += step)
             {
                 rx.Process(x[i..(i + step)], step, rate);
                 var now = T0.AddSeconds((i + step) / (double)rate);
-                if (preview != seen) { seen = preview; if (preview.Length > 0) cq.Receiving(now); }
+                if (preview.Length > 0) cq.Receiving(now);
                 cq.Heard(heard.ToString(), now, t => QsoText.Calls(t, w => cty.Check(w).Valid, "DA6NEL", 1) is { Count: > 0 } l ? l[0] : null);
                 cq.Tick(now);
             }
