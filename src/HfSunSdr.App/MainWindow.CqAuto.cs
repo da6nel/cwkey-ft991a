@@ -22,7 +22,8 @@ namespace HfSunSdr.App
     public sealed partial class MainWindow
     {
         private readonly CqRepeat _cq = new();
-        private readonly StringBuilder _cqHeard = new();
+        private readonly CqListen _cqHeard = new();
+        private DateTime _cqDue;
         private int _cqMacro = -1;            // Index des wiederholten Makros (0, 8 oder 16)
         private long _cqFreq;                 // Frequenz beim Start: Abstimmen beendet die Automatik
         private ToggleButton _cqToggle = null!;
@@ -150,14 +151,18 @@ namespace HfSunSdr.App
         {
             if (!_cq.Active) return;
             _cqHeard.Clear();
+            _cqDue = DateTime.UtcNow;
             _cq.TxFinished(DateTime.UtcNow);
         }
 
         /// <summary>Neuer dekodierter Text (aus Tick).</summary>
         private void CqHeardText(string text)
         {
-            if (_cq.Current == CqRepeat.Phase.Waiting) _cqHeard.Append(text);
+            if (_cq.Current == CqRepeat.Phase.Waiting) _cqHeard.Add(text, DateTime.UtcNow);
         }
+
+        private string CqWithoutOwn(string text) => _s.MyCall.Length < 3 ? text
+            : string.Join(" ", text.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Where(w => !Near(w, _s.MyCall))) + " ";
 
         /// <summary>Alle 120 ms: nächster Ruf, Antwort, Abstimmen, Anzeige.</summary>
         private void CqTick()
@@ -167,16 +172,19 @@ namespace HfSunSdr.App
             {
                 var t = _engine.Tci;
                 if (t?.Ready == true && _cqFreq > 0 && Math.Abs(t.FreqA - _cqFreq) > 100) { _cq.Stop(CqRepeat.StopReason.Tuned); return; }
-                // In der grauen Vorschau steht noch etwas: Der Decoder gibt es erst rund 2 s später endgültig frei, also abwarten.
-                // Ist sie leer, war schon so lange nichts mehr zu hören; dann genügt eine kürzere Ruhe.
-                if (!string.IsNullOrWhiteSpace(_rxPending.Text)) _cq.Receiving(now);
-                _cq.Quiet = TimeSpan.FromSeconds(_engine.DeepActive ? 0.7 : 1.5);
-                if (_cq.Current == CqRepeat.Phase.Waiting && _cqHeard.Length > 0)
+                if (_cq.Current == CqRepeat.Phase.Waiting)
                 {
+                    // Ivans Regeln (CqListen): nur fertige Wörter zählen, das letzte erst nach 2,5 s Ruhe und leerer grauer Vorschau
                     var cty = _engine.Cty;
+                    bool pending = _engine.DeepActive && !string.IsNullOrWhiteSpace(_rxPending.Text);
+                    bool finished = _cqHeard.Finished(now, pending);
                     // das eigene, beim Senden mitgelesene Rufzeichen (auch verlesen, z. B. DA6NED) ist keine Antwort
-                    _cq.Heard(_cqHeard.ToString(), now, text => cty == null ? null : QsoText.Calls(text, w => cty.Check(w).Valid && !Near(w, _s.MyCall), _s.MyCall, 1).FirstOrDefault());
+                    _cq.Heard(_cqHeard.Complete(now, pending), now, text => cty == null ? null : CqListen.Answer(CqWithoutOwn(text), _engine.Calls, finished,
+                        c => !Near(c, _s.MyCall) && cty.Check(c).Valid, _s.Expand(_s.Macros[_cqMacro].Text).Replace("|", "").Replace(">", "").Replace("<", "")));
                     if (!_cq.Active) return;
+                    // es kommt noch Text an: der nächste Ruf wartet, höchstens 10 s über die Pause hinaus
+                    if (_cq.PauseLeft(now) > TimeSpan.Zero) _cqDue = now;
+                    if (_cq.StopOnAnswer && _cqHeard.Hold(now, pending, now - _cqDue)) { UpdateCqLook(); return; }
                 }
                 _cq.Tick(now);
                 UpdateCqLook();

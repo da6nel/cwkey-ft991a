@@ -57,11 +57,6 @@ namespace HfSunSdr.Morse
         /// <summary>Text unmittelbar nach dem Senden nicht als Antwort werten (Nachlauf des Decoders).</summary>
         public TimeSpan Settle { get; set; } = TimeSpan.FromMilliseconds(700);
 
-        /// <summary>So lange ohne neuen Text gilt das letzte Wort als fertig, auch ohne Leerzeichen dahinter.</summary>
-        public TimeSpan Quiet { get; set; } = TimeSpan.FromMilliseconds(1500);
-        /// <summary>Kommt am Ende der Pause noch Text an, wartet der nächste Ruf höchstens so lange länger.</summary>
-        public TimeSpan MaxExtend { get; set; } = TimeSpan.FromSeconds(5);
-
         public Phase Current { get; private set; } = Phase.Off;
         public bool Active => Current != Phase.Off;
         /// <summary>Nummer des laufenden bzw. letzten Rufs (1 = erster).</summary>
@@ -71,8 +66,7 @@ namespace HfSunSdr.Morse
         public string AnswerCall { get; private set; } = "";
         public StopReason? LastStop { get; private set; }
 
-        private DateTime _pauseStart, _pauseEnd, _lastText;
-        private int _heardLength;
+        private DateTime _pauseStart, _pauseEnd;
 
         /// <summary>Jetzt den Ruf senden (Makro auslösen).</summary>
         public event Action? SendRequested;
@@ -102,8 +96,6 @@ namespace HfSunSdr.Morse
             Current = Phase.Waiting;
             _pauseStart = nowUtc;
             _pauseEnd = nowUtc + Pause;
-            _lastText = DateTime.MinValue;
-            _heardLength = 0;
             Changed?.Invoke();
         }
 
@@ -112,8 +104,6 @@ namespace HfSunSdr.Morse
         {
             if (Current != Phase.Waiting || nowUtc < _pauseEnd) return;
             if (nowUtc - StartedUtc >= MaxTime) { Stop(StopReason.MaxTime); return; }
-            // es kommt noch Text an: nicht dazwischenrufen (nur wenn auf Antworten geachtet wird)
-            if (StopOnAnswer && nowUtc < _pauseEnd + MaxExtend && nowUtc - _lastText < Quiet) return;
             Calls++;
             Current = Phase.Sending;
             Changed?.Invoke();
@@ -123,34 +113,16 @@ namespace HfSunSdr.Morse
         /// <summary>
         /// Dekodierter Text seit dem Ende des Rufs. <paramref name="answerCall"/> liefert das Rufzeichen einer Antwort
         /// oder null (das Programm entscheidet, was als Rufzeichen gilt, z. B. mit cty.dat und ohne das eigene).
-        /// Regelmäßig mit dem ganzen bisherigen Text aufrufen, auch wenn nichts Neues dazukam: Das letzte Wort zählt erst,
-        /// wenn ein Leerzeichen folgt oder <see cref="Quiet"/> lang nichts mehr kommt (sonst würde aus EA8ARI schon EA8A).
         /// </summary>
         public void Heard(string textSinceTxEnd, DateTime nowUtc, Func<string, string?> answerCall)
         {
-            if (!StopOnAnswer || Current != Phase.Waiting) return;
-            int length = (textSinceTxEnd ?? "").TrimEnd().Length;
-            if (length != _heardLength) { _heardLength = length; _lastText = nowUtc; }
-            if (length == 0 || nowUtc - _pauseStart < Settle) return;
-            string text = textSinceTxEnd!;
-            if (nowUtc - _lastText < Quiet)
-            {
-                int end = text.Length;
-                while (end > 0 && !char.IsWhiteSpace(text[end - 1])) end--;
-                text = text.Substring(0, end);
-                if (string.IsNullOrWhiteSpace(text)) return;
-            }
-            if (answerCall(text) is { Length: > 2 } call)
+            if (!StopOnAnswer || Current != Phase.Waiting || nowUtc - _pauseStart < Settle) return;
+            if (string.IsNullOrWhiteSpace(textSinceTxEnd)) return;
+            if (answerCall(textSinceTxEnd) is { Length: > 2 } call)
             {
                 AnswerCall = call;
                 Stop(StopReason.Answer);
             }
-        }
-
-        /// <summary>Der Decoder liest gerade etwas, das noch nicht fertig ist (Vorschau): zählt wie neuer Text.</summary>
-        public void Receiving(DateTime nowUtc)
-        {
-            if (Current == Phase.Waiting) _lastText = nowUtc;
         }
 
         /// <summary>Automatik beenden (ohne Wirkung, wenn sie nicht läuft).</summary>
