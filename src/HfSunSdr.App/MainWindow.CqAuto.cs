@@ -23,6 +23,7 @@ namespace HfSunSdr.App
     {
         private readonly CqRepeat _cq = new();
         private readonly StringBuilder _cqHeard = new();
+        private string _cqPreview = "";
         private int _cqMacro = -1;            // Index des wiederholten Makros (0, 8 oder 16)
         private long _cqFreq;                 // Frequenz beim Start: Abstimmen beendet die Automatik
         private ToggleButton _cqToggle = null!;
@@ -167,6 +168,9 @@ namespace HfSunSdr.App
             {
                 var t = _engine.Tci;
                 if (t?.Ready == true && _cqFreq > 0 && Math.Abs(t.FreqA - _cqFreq) > 100) { _cq.Stop(CqRepeat.StopReason.Tuned); return; }
+                // graue Vorschau des Decoders ändert sich: jemand sendet gerade
+                string preview = (_rxPending.Text ?? "").Trim();
+                if (preview != _cqPreview) { _cqPreview = preview; if (preview.Length > 0) _cq.Receiving(now); }
                 if (_cq.Current == CqRepeat.Phase.Waiting && _cqHeard.Length > 0)
                 {
                     var cty = _engine.Cty;
