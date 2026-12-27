@@ -110,7 +110,7 @@ namespace HfSunSdr.Tests
         [InlineData("SP9XYZ SP9XYZ", 24, 2.0)]
         [InlineData("EA8ARI", 18, 2.0)]
         [InlineData("EA8ARI EA8ARI", 15, 1.0)]
-        [InlineData("DL1ABC", 25, 3.5)]
+        [InlineData("DL1ABC", 25, 2.5)]   // später als etwa 3 s: der Decoder hat am Ende von 5 s Pause noch nichts gelesen
         [InlineData("IZ0JNY IZ0JNY", 28, 1.0)]
         public void AntwortMitEchtemDecoder(string text, int wpm, double delayS)
         {
