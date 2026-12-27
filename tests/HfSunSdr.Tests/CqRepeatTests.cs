@@ -117,9 +117,12 @@ namespace HfSunSdr.Tests
                 var now = T0.AddSeconds((i + step) / (double)rate);
                 listen.Add(fresh, now); fresh = "";
                 bool pending = preview.Length > 0, finished = listen.Finished(now, pending);
-                cq.Heard(listen.Complete(now, pending), now, t => CqListen.Answer(t, null, finished, c => cty.Check(c).Valid, "CQ CQ DE DA6NEL DA6NEL K"));
+                void Check(bool done) => cq.Heard(listen.Complete(now, pending), now, t => CqListen.Answer(t, null, done, c => cty.Check(c).Valid, "CQ CQ DE DA6NEL DA6NEL K"));
+                Check(finished);
                 if (cq.PauseLeft(now) > TimeSpan.Zero) due = now;
-                if (!listen.Hold(now, pending, now - due)) cq.Tick(now);
+                if (listen.Hold(now, pending, now - due)) continue;
+                if (cq.PauseLeft(now) == TimeSpan.Zero) Check(true);   // letzte Prüfung vor dem nächsten Ruf
+                cq.Tick(now);
             }
             Assert.Equal(1, cq.Calls);   // kein zweiter CQ dazwischen
             Assert.Equal(text.Split(' ')[0], cq.AnswerCall);

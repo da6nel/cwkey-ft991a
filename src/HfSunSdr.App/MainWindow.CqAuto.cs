@@ -179,12 +179,15 @@ namespace HfSunSdr.App
                     bool pending = _engine.DeepActive && !string.IsNullOrWhiteSpace(_rxPending.Text);
                     bool finished = _cqHeard.Finished(now, pending);
                     // das eigene, beim Senden mitgelesene Rufzeichen (auch verlesen, z. B. DA6NED) ist keine Antwort
-                    _cq.Heard(_cqHeard.Complete(now, pending), now, text => cty == null ? null : CqListen.Answer(CqWithoutOwn(text), _engine.Calls, finished,
+                    void Check(bool done) => _cq.Heard(_cqHeard.Complete(now, pending), now, text => cty == null ? null : CqListen.Answer(CqWithoutOwn(text), _engine.Calls, done,
                         c => !Near(c, _s.MyCall) && cty.Check(c).Valid, _s.Expand(_s.Macros[_cqMacro].Text).Replace("|", "").Replace(">", "").Replace("<", "")));
+                    Check(finished);
                     if (!_cq.Active) return;
                     // es kommt noch Text an: der nächste Ruf wartet, höchstens 10 s über die Pause hinaus
                     if (_cq.PauseLeft(now) > TimeSpan.Zero) _cqDue = now;
                     if (_cq.StopOnAnswer && _cqHeard.Hold(now, pending, now - _cqDue)) { UpdateCqLook(); return; }
+                    // Letzte Prüfung vor dem nächsten Ruf: Ein fertig gelesenes Rufzeichen genügt jetzt, auch wenn die Station noch sendet
+                    if (_cq.PauseLeft(now) == TimeSpan.Zero) { Check(true); if (!_cq.Active) return; }
                 }
                 _cq.Tick(now);
                 UpdateCqLook();
