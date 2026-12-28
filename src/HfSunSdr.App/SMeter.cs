@@ -338,7 +338,7 @@ namespace HfSunSdr.App
             double w = Bounds.Width;
             IBrush ink = _eInk, red = _eRed;
             // Feld genau wie die Frequenzanzeige: gleiche Höhe, Rundung, Hintergrund, Innenschatten und Raster
-            var dial = new RoundedRect(new Rect(5, 4.5, w - 10, 88), 6);
+            var dial = new RoundedRect(new Rect(5, 5.5, w - 10, 88.5), 6);
             var d = dial.Rect;
             ctx.DrawRectangle(_tx ? _eBgTx : _eBg, null, dial, BoxShadows.Parse("inset 0 3 4 0 #66000000"));
             double x0 = d.X + 15, x1 = d.Right - 17, line = d.Y + 27;
@@ -398,8 +398,8 @@ namespace HfSunSdr.App
                 }
             }
             // unterste Zeile: Ablesung links, Einzelheiten rechts
-            var rd = Ft(_read, _tx || (_valid && _pos > S9Pos) ? red : ink, 12);
-            Put(_read, d.X + 9, d.Bottom - rd.Height - 4, _tx || (_valid && _pos > S9Pos) ? red : ink, 12);
+            var rd = Ft(_read, !_tx && _valid && _pos > S9Pos ? red : ink, 12);
+            Put(_read, d.X + 9, d.Bottom - rd.Height - 4, !_tx && _valid && _pos > S9Pos ? red : ink, 12);
             string right = _tx ? "SWR " + _swr + "  ALC " + _alc : _valid ? $"≈ {_dbm:0} dBm".Replace('-', '−') : "";
             var rt = Ft(right, _tx && _swrHigh ? red : ink, 9.5);
             Put(right, d.Right - rt.Width - 9, d.Bottom - rt.Height - 5, _tx && _swrHigh ? red : ink, 9.5);
