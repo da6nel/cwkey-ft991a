@@ -186,7 +186,9 @@ namespace HfSunSdr.App
             _engine = new Engine(s);
             Title = $"{HfSunSdr.Brand.Name} {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)} · {HfSunSdr.Brand.Edition} " + Lang.T("di", "by", "von", "par") + $" {HfSunSdr.Brand.Editor}";
             Width = s.WinW; Height = s.WinH;
-            try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("SunKey.icon.png"); if (ico != null) Icon = new WindowIcon(ico); } catch { }
+            // Windows: ICO mit eigens gezeichneten kleinen Größen für Titelzeile und Taskleiste; sonst (oder wenn das scheitert) das PNG
+            foreach (var res in OperatingSystem.IsWindows() ? new[] { "SunKey.icon.ico", "SunKey.icon.png" } : new[] { "SunKey.icon.png" })
+                try { using var ico = typeof(MainWindow).Assembly.GetManifestResourceStream(res); if (ico != null) { Icon = new WindowIcon(ico); break; } } catch { }
             MinWidth = 400; MinHeight = 300;
             FontSize = 12;
             Topmost = s.Topmost;

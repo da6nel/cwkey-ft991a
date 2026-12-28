@@ -234,7 +234,7 @@ namespace HfSunSdr.App
         private static TextBlock Value() => new() { FontSize = 12, Foreground = Ui.B(Ui.Text), TextTrimming = TextTrimming.CharacterEllipsis, Text = "—" };
 
         private static TextBox Box(string text) => new()
-        {
+        { VerticalContentAlignment = VerticalAlignment.Center,
             Text = text, FontFamily = Ui.DaMono, Padding = new Thickness(6, 3), MinHeight = 26, HorizontalAlignment = HorizontalAlignment.Stretch,
         };
 

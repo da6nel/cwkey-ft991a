@@ -3,6 +3,8 @@
 **Vorabversion zum Ausprobieren.** Die aktuelle Vollversion bleibt 0.9.11. Die Testversion wird über die bestehende Version installiert; Einstellungen, Makros und Logbuch bleiben erhalten.
 
 ### Neu am 28. Dezember
+- **Neues Logo:** das beleuchtete S-Meter mit rotem Zeiger, auf Desktop, Taskleiste, Titelzeile und im Installer.
+- **Eingabefelder:** Sendetext, Rufzeichen, WPM und die Felder im QSO-Assistenten stehen jetzt senkrecht mittig.
 - **Knöpfe in Großbuchstaben:** im ganzen Programm und in allen vier Sprachen. „Leeren“ über dem dekodierten Text sieht jetzt aus wie die Knöpfe daneben.
 - **DX-Alarm, WWA-Liste und „Aufnahme öffnen“:** Auch dahinter wird das Hauptfenster abgedunkelt. Ein Doppelklick auf eine gemeldete Station stellt Frequenz und Rufzeichen ein und schließt das Fenster. **Esc** stoppt auch hier das Senden.
 - **Leere Wunschliste:** Die Beispielzeilen sind jetzt deutlich als Beispiel gekennzeichnet.
