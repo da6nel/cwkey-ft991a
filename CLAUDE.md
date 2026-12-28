@@ -30,6 +30,7 @@ bleibt so, sonst verlieren Nutzer beim Update ihre Einstellungen.
 dotnet test -c Release
 dotnet run -c Release --project tools/UiShot -- design shots
 python3 tools/manual/build_handbook.py    # braucht playwright und pypdf
+dotnet run -c Release --project tools/UiShot -- erklaer shots && python3 tools/manual/erklaerbilder.py shots    # Erklärbilder, braucht auch pillow
 ```
 
 UiShot nimmt mit `UISHOT_LANG=en` englische Bilder auf. Ein Push auf `design` erzeugt
@@ -64,7 +65,7 @@ Tests ohne Funkgerät sagen nichts über das Verhalten am echten FT-991A. Das of
 3. `packaging/RELEASE_NOTES.md` und `README.md`; für eine Testversion `packaging/RELEASE_NOTES_TEST.md`
 4. `docs/handbuch`, `docs/handbuch-fr`: Titelseite und Text
 5. `docs/einrichtung`, `docs/einrichtung-fr`: Titelseite
-6. `tools/manual/build_handbook.py`: Fußzeilen, danach PDFs neu bauen
+6. `tools/manual/build_handbook.py`: Fußzeilen, danach PDFs neu bauen. Erklärbilder neu bauen
 7. Mit `grep -rnI "<alte Version>" .` nach Resten suchen
 
 Inhaltliche Änderungen an Handbuch und Anleitung immer in Deutsch und Französisch.

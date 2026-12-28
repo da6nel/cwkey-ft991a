@@ -118,9 +118,10 @@ h1, h2 { clear: both; }
 <ol class="steps">
 <li>Auf <a href="https://github.com/da6nel/cwkey-ft991a/releases/latest">github.com/da6nel/cwkey-ft991a/releases/latest</a> unter „Assets“ die Datei <code>CWKey-Setup.exe</code> laden.</li>
 <li>Starten. Zeigt Windows „Der Computer wurde durch Windows geschützt“, auf <strong>Weitere Informationen</strong> und dann <strong>Trotzdem ausführen</strong> klicken. Das Programm ist nicht kostenpflichtig signiert, der Quelltext ist aber offen einsehbar.</li>
+<li>Beim Setup die Sprache wählen. Später lässt sie sich unter ⚙ › Anzeige › <strong>„Lingua / Language / Sprache / Langue“</strong> ändern, danach CWKey neu starten.</li>
 <li>Die Installation legt eine Verknüpfung <strong>CWKey</strong> auf dem Desktop und im Startmenü an.</li>
 </ol>
-<div class="box">Ein Update wird später einfach über die alte Version installiert – Einstellungen, Makros und Logbücher bleiben erhalten.</div>
+<div class="box">Gibt es eine neue Version, meldet sich CWKey mit einer grünen Leiste. Das Update wird einfach über die alte Version installiert – Einstellungen, Makros und Logbücher bleiben erhalten.</div>
 
 <h1><span class="n">3</span>Menü am FT-991A einstellen</h1>
 <p>Im Menü des FT-991A (Bedienung siehe Bedienungsanleitung des Geräts) diese Punkte prüfen. Die drei <strong>fett</strong> markierten sind Pflicht, der Rest ist meist schon richtig ab Werk.</p>
@@ -155,7 +156,7 @@ h1, h2 { clear: both; }
 <p>Rufzeichen, Name, QTH, Locator und die <strong>Zeugnisklasse</strong> (A, E oder N) eintragen. Erst mit der Zeugnisklasse sperrt der Lizenzwächter das Senden außerhalb der erlaubten Bereiche.</p>
 <p>Dann unten rechts <strong>Speichern</strong>.</p>
 <div class="box ok-box"><strong>So sieht es richtig aus:</strong> In der Kopfzeile steht unter „Link“ ein grünes <strong>● CAT</strong>, oben rechts „FT-991A · CAT COM5 38400 · CW“, und die große Frequenz folgt sofort, wenn man am VFO-Knopf dreht.</div>
-<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Kopfzeile mit Frequenz, S-Meter, Band und Link (im Bild ein nachgebildetes Funkgerät, daher „TCI“ statt „CAT“)</figcaption></figure>
+<figure><img src="img/kopf.png" alt="Kopfzeile"><figcaption>Kopfzeile mit Frequenz, S-Meter, Band und Link</figcaption></figure>
 <table class="fix">
 <tr><th>Was nicht klappt</th><th>Was zu tun ist</th></tr>
 <tr><td>„Link“ bleibt orange oder rot</td><td>Meist die falsche Schnittstelle: Es muss der <strong>Enhanced</strong> COM Port sein. Geschwindigkeit genau wie Menü 031 (38400). Funkgerät eingeschaltet?</td></tr>
@@ -164,7 +165,7 @@ h1, h2 { clear: both; }
 </table>
 
 <h1><span class="n">5</span>Einrichtung prüfen</h1>
-<p>Am schnellsten findet CWKey selbst heraus, ob alles stimmt: <strong>⚙ › Funkgerät</strong> öffnen und den grünen Knopf <strong>„Einrichtung prüfen“</strong> drücken. Geprüft wird die gespeicherte Einstellung – vorher also <strong>Speichern</strong>.</p>
+<p>Am schnellsten findet CWKey selbst heraus, ob alles stimmt: <strong>⚙ › Funkgerät</strong> öffnen und in der Zeile <strong>„Einrichtung prüfen“</strong> den grünen Knopf <strong>„Prüfen …“</strong> drücken. Geprüft wird die gespeicherte Einstellung – vorher also <strong>Speichern</strong>.</p>
 <figure class="narrow"><img src="img/pruefen-ok.png" alt="Einrichtung prüfen"><figcaption>So sieht es aus, wenn alles stimmt</figcaption></figure>
 <ul>
 <li>Für jeden Punkt eine Ampel: <strong>grün</strong> in Ordnung, <strong>gelb</strong> Hinweis, <strong>rot</strong> muss eingestellt werden – mit „→“ steht darunter, was zu tun ist.</li>
@@ -220,7 +221,7 @@ h1, h2 { clear: both; }
 <li>ein paar Zeilen: CWKey-Version (Titelleiste), Windows-Version, Verbindungsart, <strong>Uhrzeit des Fehlers</strong> und was gerade passiert ist.</li>
 </ol>
 <div class="box"><strong>Bitte nicht schicken:</strong> die Datei <code>settings.json</code> – darin stehen Zugangsdaten. Mehr dazu im Handbuch, Kapitel 17 „Hilfe bekommen – Fehler melden“.</div>
-<p class="small">Das ausführliche Handbuch (Deutsch und Englisch) steht auf <a href="https://github.com/da6nel/cwkey-ft991a">github.com/da6nel/cwkey-ft991a</a> und auf <a href="https://da6nel.darc.de/cwkey">da6nel.darc.de/cwkey</a>.</p>
+<p class="small">Das ausführliche Handbuch (Deutsch und Französisch) steht auf <a href="https://github.com/da6nel/cwkey-ft991a">github.com/da6nel/cwkey-ft991a</a> und auf <a href="https://da6nel.darc.de/cwkey">da6nel.darc.de/cwkey</a>.</p>
 <p class="small">CWKey FT-991A Edition · Einrichtungsanleitung · Dezember 2026 · 73 de DA6NEL</p>
 </body>
 </html>

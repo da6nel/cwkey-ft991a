@@ -15,7 +15,7 @@ using HfSunSdr.App;
 using HfSunSdr.Settings;
 using HfSunSdr.Tci;
 
-public static class Design
+public static partial class Design
 {
     /// <summary>UISHOT_LANG=en oder fr: dieselben Bilder mit englischer bzw. französischer Oberfläche.</summary>
     private static readonly string UiLang = Environment.GetEnvironmentVariable("UISHOT_LANG") is "en" or "fr" ? Environment.GetEnvironmentVariable("UISHOT_LANG")! : "de";
