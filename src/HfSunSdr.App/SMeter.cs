@@ -319,62 +319,60 @@ namespace HfSunSdr.App
         }
 
         // ───────────── Flachinstrument (Edgewise): waagerechte Skala, der Zeiger wandert seitlich ─────────────
-        private static readonly IBrush EdgeFace = new LinearGradientBrush
+        private static readonly IBrush EdgeShadow = new SolidColorBrush(Color.FromArgb(0x2A, 0, 0, 0));
+        private IBrush _eInk = Ink, _eBg = LampFace, _eBgTx = LampFace, _eRed = RedInk, _eNeedle = NeedleRed;
+        private Color _eRaster;
+        private bool _eLight = true;
+
+        /// <summary>Farben der Frequenzanzeige übernehmen (Schrift, Hintergrund beim Empfang und beim Senden, Raster).</summary>
+        public void SetDisplay(IBrush ink, IBrush bg, IBrush bgTx, Color raster, bool light)
         {
-            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.Parse("#F2C27C"), 0), new GradientStop(Color.Parse("#D8952F"), 1) },
-        };
-        private static readonly IBrush EdgeSlot = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.Parse("#0A0806"), 0), new GradientStop(Color.Parse("#2A1C10"), 1) },
-        };
-        private static readonly IBrush EdgeNeedle = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-            GradientStops = { new GradientStop(Color.Parse("#7A0A10"), 0), new GradientStop(Color.Parse("#C8141F"), 1) },
-        };
+            _eInk = ink; _eBg = bg; _eBgTx = bgTx; _eRaster = raster; _eLight = light;
+            _eRed = light ? RedInk : new SolidColorBrush(Color.Parse("#FF6A55"));
+            _eNeedle = light ? NeedleRed : new SolidColorBrush(Color.Parse("#FF4433"));
+            InvalidateVisual();
+        }
 
         private void RenderEdge(DrawingContext ctx)
         {
-            double w = Bounds.Width, h = Bounds.Height;
-            var face = new Rect(6, 4, w - 12, h - 8);
-            ctx.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x0B, 0x0E, 0x13)), null, new RoundedRect(face.Inflate(1), 6));
-            var dial = new RoundedRect(face.Deflate(3), 4);
+            double w = Bounds.Width;
+            IBrush ink = _eInk, red = _eRed;
+            // Feld genau wie die Frequenzanzeige: gleiche Höhe, Rundung, Hintergrund, Innenschatten und Raster
+            var dial = new RoundedRect(new Rect(5, 4.5, w - 10, 88), 6);
             var d = dial.Rect;
-            ctx.DrawRectangle(EdgeFace, null, dial);
-            using (ctx.PushClip(dial))
-            {
-                ctx.DrawRectangle(SpotL, null, d); ctx.DrawRectangle(SpotR, null, d); ctx.DrawRectangle(Gloss, null, d);
-                ctx.DrawRectangle(EdgeSlot, null, new Rect(d.X, d.Y, d.Width, 5));   // Schlitz, aus dem der Zeiger kommt
-            }
+            ctx.DrawRectangle(_tx ? _eBgTx : _eBg, null, dial, BoxShadows.Parse("inset 0 3 4 0 #66000000"));
             double x0 = d.X + 15, x1 = d.Right - 17, line = d.Y + 27;
             double X(double p) => Math.Round(x0 + Math.Clamp(p, 0, 1) * (x1 - x0)) + 0.5;
             var bold = new Typeface(Ui.DaMono, FontStyle.Normal, FontWeight.Bold);
             FormattedText Ft(string t, IBrush b, double size) => new(t, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, bold, size, b);
-            void Lbl(string t, double p, double top, IBrush b, double size) { var ft = Ft(t, b, size); ctx.DrawText(ft, new Point(X(p) - ft.Width / 2, top)); }
+            void Put(string t, double x, double y, IBrush b, double size)
+            {
+                if (_eLight) ctx.DrawText(Ft(t, EdgeShadow, size), new Point(x + 1, y + 1.5));   // Schatten wie bei den LCD-Ziffern
+                ctx.DrawText(Ft(t, b, size), new Point(x, y));
+            }
+            void Lbl(string t, double p, double top, IBrush b, double size) => Put(t, X(p) - Ft(t, b, size).Width / 2, top, b, size);
             void Tick(double p, double y, double len, IBrush b, double wd) => ctx.DrawLine(new Pen(b, wd), new Point(X(p), y), new Point(X(p), y + len));
 
             // Zeiger zuerst: die Zahlen bleiben auch darunter lesbar
             double nx = X(_pos), nEnd = d.Y + (_tx ? 34 : 50);
-            ctx.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)), null, new Rect(nx + 1.5, d.Y + 4, 2, nEnd - d.Y - 2));
-            ctx.DrawRectangle(_valid ? EdgeNeedle : Faint, null, new Rect(nx - 1.1, d.Y + 1, 2.2, nEnd - d.Y - 1));
+            ctx.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)), null, new Rect(nx + 1.5, d.Y + 3, 2, nEnd - d.Y - 1));
+            ctx.DrawRectangle(_valid ? _eNeedle : Faint, null, new Rect(nx - 1.1, d.Y + 1, 2.2, nEnd - d.Y - 1));
 
-            ctx.DrawLine(new Pen(Ink, 1.2), new Point(X(0), line), new Point(X(1), line));
+            ctx.DrawLine(new Pen(ink, 1.2), new Point(X(0), line), new Point(X(1), line));
             if (!_tx)
             {
-                ctx.DrawRectangle(RedInk, null, new Rect(X(S9Pos), line + 2, X(1) - X(S9Pos), 3.5));
+                ctx.DrawRectangle(red, null, new Rect(X(S9Pos), line + 2, X(1) - X(S9Pos), 3.5));
                 for (int s = 1; s <= 9; s++)
                 {
                     double p = s / 9.0 * S9Pos; bool big = s % 2 == 1;
-                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, Ink, big ? 1.6 : 1);
-                    if (big) Lbl(s.ToString(CultureInfo.InvariantCulture), p, d.Y + 7, Ink, 10);
+                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, ink, big ? 1.6 : 1);
+                    if (big) Lbl(s.ToString(CultureInfo.InvariantCulture), p, d.Y + 7, ink, 10);
                 }
                 for (int db = 10; db <= 60; db += 10)
                 {
                     double p = S9Pos + db / 60.0 * (1 - S9Pos); bool big = db % 20 == 0;
-                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, RedInk, big ? 1.6 : 1);
-                    if (big) Lbl("+" + db.ToString(CultureInfo.InvariantCulture), p, d.Y + 7, RedInk, 10);
+                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, red, big ? 1.6 : 1);
+                    if (big) Lbl("+" + db.ToString(CultureInfo.InvariantCulture), p, d.Y + 7, red, 10);
                 }
             }
             else
@@ -383,28 +381,30 @@ namespace HfSunSdr.App
                 for (int i = 0; i <= 8; i++)
                 {
                     double p = i / 8.0; bool big = i % 2 == 0;
-                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, Ink, big ? 1.6 : 1);
-                    if (big) Lbl((_maxW * p).ToString("0", CultureInfo.InvariantCulture), p, d.Y + 7, Ink, 10);
+                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, ink, big ? 1.6 : 1);
+                    if (big) Lbl((_maxW * p).ToString("0", CultureInfo.InvariantCulture), p, d.Y + 7, ink, 10);
                 }
                 double SwrPos(double v) => v >= 99 ? 1 : Math.Clamp((1 - 1 / v) / (1 - 1 / 10.0), 0, 1) * 0.94;
                 foreach (var (v, t) in new[] { (1.0, "1"), (1.5, "1.5"), (2.0, "2"), (3.0, "3"), (99.0, "∞") })
                 {
-                    var b = v >= _swrLimit ? RedInk : Ink;
+                    var b = v >= _swrLimit ? red : ink;
                     Tick(SwrPos(v), line + 4, 5, b, 1.4);
                     Lbl(t, SwrPos(v), line + 10, b, 9);
                 }
                 if (!double.IsNaN(_swrV) && _swrV >= 1)
                 {
                     var tri = new Point(X(SwrPos(_swrV)), line + 23);
-                    ctx.DrawGeometry(_swrHigh ? RedInk : Ink, null, new PolylineGeometry(new[] { tri, tri + new Point(-4.5, 7), tri + new Point(4.5, 7) }, true));
+                    ctx.DrawGeometry(_swrHigh ? red : ink, null, new PolylineGeometry(new[] { tri, tri + new Point(-4.5, 7), tri + new Point(4.5, 7) }, true));
                 }
             }
             // unterste Zeile: Ablesung links, Einzelheiten rechts
-            var rd = Ft(_read, _tx || (_valid && _pos > S9Pos) ? RedInk : Ink, 12);
-            ctx.DrawText(rd, new Point(d.X + 9, d.Bottom - rd.Height - 4));
+            var rd = Ft(_read, _tx || (_valid && _pos > S9Pos) ? red : ink, 12);
+            Put(_read, d.X + 9, d.Bottom - rd.Height - 4, _tx || (_valid && _pos > S9Pos) ? red : ink, 12);
             string right = _tx ? "SWR " + _swr + "  ALC " + _alc : _valid ? $"≈ {_dbm:0} dBm".Replace('-', '−') : "";
-            var rt = Ft(right, _tx && _swrHigh ? RedInk : Ink, 9.5);
-            ctx.DrawText(rt, new Point(d.Right - rt.Width - 9, d.Bottom - rt.Height - 5));
+            var rt = Ft(right, _tx && _swrHigh ? red : ink, 9.5);
+            Put(right, d.Right - rt.Width - 9, d.Bottom - rt.Height - 5, _tx && _swrHigh ? red : ink, 9.5);
+            using (ctx.PushClip(dial)) LcdPanel.DrawRaster(ctx, this, d, _eRaster);
+            ctx.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse("#50000000")), 1), new RoundedRect(d.Deflate(0.5), 5.5));
         }
 
         // ───────────── LCD: 15 Segmente (S1 … S9, +10 … +60), Spitzenwert hält 2 s; beim Senden PO / SWR / ALC ─────────────

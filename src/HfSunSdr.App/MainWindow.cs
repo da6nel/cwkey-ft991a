@@ -774,6 +774,8 @@ namespace HfSunSdr.App
             _freqBig.DigitBrush = _freqBig.StepBrush = _freqUnit.Foreground = _freqDigit;
             _freqBig.DigitEffect = effect;
             _freqPanel.SetLook(_freqDigit, Ui.B(Color.Parse(paper)), bg, bgTx, Color.Parse(raster), effect);
+            // Flachinstrument: dieselben Farben, damit beide Anzeigen wie aus einem Gerät aussehen
+            _sMeter.SetDisplay(_freqDigit, bg, bgTx, Color.Parse(raster), look is FreqLook.BernsteinLcd or FreqLook.HellLcd);
         }
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
 

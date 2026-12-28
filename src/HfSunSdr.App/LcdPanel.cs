@@ -35,17 +35,20 @@ namespace HfSunSdr.App
         {
             public Color Color;
             public Raster() { IsHitTestVisible = false; }
-            public override void Render(DrawingContext ctx)
-            {
-                var top = TopLevel.GetTopLevel(this);
-                double scale = top?.RenderScaling ?? 1;
-                if (top != null && this.TransformToVisual(top) is { } m) scale *= m.M11;
-                if (scale <= 0) return;
-                double px = 1 / scale, step = Math.Max(2, Math.Round(2 * scale)) * px;
-                var b = new SolidColorBrush(Color);
-                for (double y = 0; y < Bounds.Height; y += step) ctx.FillRectangle(b, new Rect(0, y, Bounds.Width, px));
-                for (double x = 0; x < Bounds.Width; x += step) ctx.FillRectangle(b, new Rect(x, 0, px, Bounds.Height));
-            }
+            public override void Render(DrawingContext ctx) => DrawRaster(ctx, this, new Rect(Bounds.Size), Color);
+        }
+
+        /// <summary>Raster in ein Rechteck von <paramref name="on"/> zeichnen (auch für das S-Meter „Flachinstrument“).</summary>
+        internal static void DrawRaster(DrawingContext ctx, Control on, Rect r, Color color)
+        {
+            var top = TopLevel.GetTopLevel(on);
+            double scale = top?.RenderScaling ?? 1;
+            if (top != null && on.TransformToVisual(top) is { } m) scale *= m.M11;
+            if (scale <= 0) return;
+            double px = 1 / scale, step = Math.Max(2, Math.Round(2 * scale)) * px;
+            var b = new SolidColorBrush(color);
+            for (double y = r.Y; y < r.Bottom; y += step) ctx.FillRectangle(b, new Rect(r.X, y, r.Width, px));
+            for (double x = r.X; x < r.Right; x += step) ctx.FillRectangle(b, new Rect(x, r.Y, px, r.Height));
         }
 
         private readonly Tag[] _top = new Tag[6];
