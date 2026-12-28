@@ -2,6 +2,14 @@
 
 **Vorabversion zum Ausprobieren.** Die aktuelle Vollversion bleibt 0.9.11. Die Testversion wird über die bestehende Version installiert; Einstellungen, Makros und Logbuch bleiben erhalten.
 
+### Neu am 28. Dezember
+- **Update-Leiste:** Gibt es eine neue Vollversion, steht oben eine grüne Leiste mit **„Herunterladen“** und **„Was ist neu?“**. Mit ✕ verschwindet sie bis zum nächsten Start; oben rechts bleibt ein leuchtender Knopf, der sie wieder öffnet.
+- **S-Meter „Flachinstrument“:** vierte Auswahl unter ⚙ › Anzeige, mit waagerechter Skala und den Farben der Frequenzanzeige. Standard, Zeiger und LCD bleiben.
+- **Bernstein-LCD beleuchtet:** Die Frequenzanzeige hat jetzt dasselbe Licht wie das Zeigerinstrument.
+- **⚙ › Anzeige wirkt sofort:** Frequenzanzeige, S-Meter, Farben, Schrift, Zoom und Helligkeit ändern sich beim Auswählen, ohne Neustart. „Speichern“ behält sie, „Abbrechen“ stellt den alten Stand wieder her. Nur die Sprache braucht noch einen Neustart.
+- **Logbuch:** Das Hauptfenster dahinter wird abgedunkelt, auch beim Contest-Logbuch. **Esc** stoppt das Senden auch dann, wenn das Logbuch vorn ist.
+- **Behoben:** Der Zeiger des S-Meters ragt an den Anschlägen nicht mehr über das Zifferblatt hinaus.
+
 ### Neu seit dem 26. Dezember
 - **Vollbild:** **F11** oder der Knopf ⛶ oben rechts. Titelzeile und Windows-Leiste verschwinden, nur der Bildschirm mit CWKey wird gefüllt. Zurück geht es mit **„Vollbild beenden“** an derselben Stelle oder wieder mit F11; daneben sitzt „–“ zum Minimieren. **Esc** bleibt allein für den Sende-Stopp. CWKey startet beim nächsten Mal so, wie du es verlassen hast.
 - **Tempo vom Funkgerät:** Das WPM-Feld übernimmt beim Verbinden das Tempo des FT-991A und folgt, wenn du es am Gerät verstellst. Änderst du es in CWKey, stellt CWKey das Gerät wie bisher beim nächsten Senden um.
@@ -18,6 +26,8 @@
 
 *Dank an Ivan IZ0JNY (Aufnahmen öffnen in CWK Aurora) und Yasu JI0VIF (Tempo vom Gerät, AFC-Pause), von denen diese Ideen stammen.*
 
+![Beleuchtete Frequenzanzeige mit Zeiger und Flachinstrument](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-4-anzeigen.png)
+![Update-Leiste](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-5-update.png)
 ![Vollbild mit DX-Alarm und farbigen Rufzeichen](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-1-vollbild.png)
 ![Aufnahme öffnen](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-2-aufnahme.png)
 ![DX-Alarm](https://github.com/da6nel/cwkey-ft991a/releases/download/v0.9.12-test/neu-3-dx-alarm.png)

@@ -21,6 +21,7 @@ namespace HfSunSdr.App
             ApplyFreqLook((FreqLook)Math.Clamp(_s.FreqLook, 0, 3));
             var look = (MeterLook)Math.Clamp(_s.MeterLook, 0, 3);
             if (_sMeter.Look != look) _sMeter.Look = look;
+            if ((_settingsHost.Child as SettingsPanel)?.MeterPreview is { } demo && demo.Look != look) demo.Look = look;
         }
 
         /// <summary>Alles von ⚙ › Anzeige übernehmen, ohne die übrigen Einstellungen anzufassen.</summary>

@@ -11,6 +11,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.Platform.Storage;
 using HfSunSdr.Settings;
 
@@ -226,6 +227,8 @@ namespace HfSunSdr.App
         /// <summary>Andere Seite gewählt (auf „Anzeige“ wird das Hauptfenster nicht abgedunkelt).</summary>
         public event Action? PageChanged;
         public string CurrentPage { get; private set; } = "";
+        /// <summary>Beispiel-Instrument unter „Aussehen S-Meter“; Aussehen und Farben setzt das Hauptfenster.</summary>
+        public SMeter MeterPreview { get; } = new();
         /// <summary>Eine Einstellung der Seite „Anzeige“ wurde geändert: sofort zeigen.</summary>
         public event Action? ViewChanged;
         private Action? _restoreView;
@@ -410,7 +413,15 @@ namespace HfSunSdr.App
             var freqLook = Add(Lang.T("Display della frequenza", "Frequency display", "Frequenzanzeige", "Afficheur de fréquence"), new ComboBox { ItemsSource = new[] { Lang.T("Vetro notte (come finora)", "Night glass (as before)", "Nacht-Glas (wie bisher)", "Verre nocturne (comme avant)"), Lang.T("LCD ambra", "Amber LCD", "Bernstein-LCD", "LCD ambre"), Lang.T("VFD ambra (luminoso)", "Amber VFD (glowing)", "Bernstein-VFD (glühend)", "VFD ambre (lumineux)"), Lang.T("LCD chiaro", "Light LCD", "Hell-LCD", "LCD clair") }, SelectedIndex = Math.Clamp(s.FreqLook, 0, 3) });
             Desc(freqLook, Lang.T("I colori valgono subito e anche per lo strumento piatto", "Colours apply at once, also to the edgewise meter", "Sofort zu sehen; das Flachinstrument nimmt dieselben Farben", "Visible aussitôt ; l’instrument plat prend les mêmes couleurs"));
             var meterLook = Add(Lang.T("Aspetto dello S-meter", "S-meter look", "Aussehen S-Meter", "Aspect du S-mètre"), new ComboBox { ItemsSource = new[] { Lang.T("Standard (come finora)", "Standard (as before)", "Standard (wie bisher)", "Standard (comme avant)"), Lang.T("Lancetta (illuminato)", "Needle (backlit)", "Zeiger (beleuchtet)", "Aiguille (éclairée)"), Lang.T("LCD (segmenti)", "LCD (segments)", "LCD (Segmente)", "LCD (segments)"), Lang.T("Strumento piatto", "Edgewise meter", "Flachinstrument", "Instrument plat") }, SelectedIndex = Math.Clamp(s.MeterLook, 0, 3) });
-            Desc(meterLook, Lang.T("Si vede subito", "Visible at once", "Sofort zu sehen", "Visible aussitôt"));
+            Desc(meterLook, Lang.T("Si vede subito; sotto, un esempio in movimento", "Visible at once; below, a moving example", "Sofort zu sehen; darunter ein bewegtes Beispiel", "Visible aussitôt ; ci-dessous, un exemple animé"));
+            // Vorschau: bei offenen Einstellungen ist im Hauptfenster oft kein Platz für das S-Meter
+            MeterPreview.HorizontalAlignment = HorizontalAlignment.Right;
+            card!.Children.Add(new Border { Child = MeterPreview, Height = 104, Margin = new Thickness(0, 0, 0, 8) });
+            var demo = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            var began = DateTime.UtcNow;
+            demo.Tick += (_, _) => MeterPreview.Set(-80 + 28 * Math.Sin((DateTime.UtcNow - began).TotalSeconds * 1.3));
+            AttachedToVisualTree += (_, _) => demo.Start();
+            DetachedFromVisualTree += (_, _) => demo.Stop();
             Desc(rigBar, Lang.T("Sotto i campi in alto: filtro, NB, DNR, notch, ATT, IPO, potenza e TUNE (FT-991A via CAT o rigctld)", "Below the top fields: filter, NB, DNR, notch, ATT, IPO, power and TUNE (FT-991A via CAT or rigctld)", "Unter den Kopffeldern: Filter, NB, DNR, Notch, ATT, IPO, Leistung und TUNE (FT-991A über CAT oder rigctld)", "Sous les champs du haut : filtre, NB, DNR, notch, ATT, IPO, puissance et TUNE (FT-991A par CAT ou rigctld)"));
             Desc(tips, Lang.T("Spiegazioni sotto il mouse; la riga in basso (macro, Log QSO, Stop) le mostra sempre nella riga di stato", "Explanations under the mouse; the bottom row (macros, Log QSO, Stop) always shows them in the status line", "Erklärungen unter der Maus; die untere Leiste (Makros, Log QSO, Stop) zeigt sie immer in der Statuszeile", "Explications sous la souris ; la ligne du bas (macros, Log QSO, Stop) les affiche toujours dans la ligne d’état"));
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}", $"La nouvelle langue s’applique au prochain démarrage de {HfSunSdr.Brand.Name}"));

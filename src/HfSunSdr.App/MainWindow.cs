@@ -773,7 +773,8 @@ namespace HfSunSdr.App
             _freqBig.DigitEffect = effect;
             _freqPanel.SetLook(_freqDigit, Ui.B(Color.Parse(paper)), bg, bgTx, Color.Parse(raster), effect);
             // Flachinstrument: dieselben Farben, damit beide Anzeigen wie aus einem Gerät aussehen
-            _sMeter.SetDisplay(_freqDigit, bg, bgTx, Color.Parse(raster), look is FreqLook.BernsteinLcd or FreqLook.HellLcd, look == FreqLook.BernsteinLcd);
+            foreach (var m in new[] { _sMeter, (_settingsHost.Child as SettingsPanel)?.MeterPreview })
+                m?.SetDisplay(_freqDigit, bg, bgTx, Color.Parse(raster), look is FreqLook.BernsteinLcd or FreqLook.HellLcd, look == FreqLook.BernsteinLcd);
             _freqPanel.Lit = look == FreqLook.BernsteinLcd;   // beleuchtet wie das Zeigerinstrument
         }
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
@@ -1261,6 +1262,7 @@ namespace HfSunSdr.App
                 _s.Save();
             };
             _settingsHost.Child = panel;
+            ApplyHeadLook();   // Vorschau des S-Meters
             _settingsHost.IsVisible = true;
         }
 
