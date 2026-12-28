@@ -9,6 +9,9 @@ Jeder Push auf `main`, auch ein Merge, baut alles und veröffentlicht das Releas
 Der Tag steht fest in `.github/workflows/build.yml`. Bleibt er gleich, wird das
 bestehende Release überschrieben. Nie direkt auf `main` pushen.
 
+Ein Push auf `franzoesisch` veröffentlicht die Testversion (Vorabversion, nie „Latest“,
+nur Windows). Auch ihr Tag steht fest in `build.yml`.
+
 ## Aufbau
 
 - `src/HfSunSdr.Core`: Dekoder (`Dsp`, `Morse`), CAT (`Yaesu`), Logbuch (`Logging`), Einstellungen
@@ -38,7 +41,7 @@ die Bilder auf GitHub und legt sie in den Zweig `screens`, ohne Installer und Re
 
 ## Regeln im Code
 
-- Texte der Oberfläche: `Lang.T(italienisch, englisch, deutsch)`, immer alle drei angeben.
+- Texte der Oberfläche: `Lang.T(italienisch, englisch, deutsch, französisch)`, immer alle vier angeben.
 - `InvariantGlobalization` ist an: keine Kulturen wie `de-DE` verwenden, das schlägt fehl.
 - Neue Kommentare auf Deutsch. Italienische Kommentare bleiben stehen.
 - Commits auf Deutsch. Copyright- und Lizenzhinweise (GPL-3.0) erhalten.
@@ -46,7 +49,7 @@ die Bilder auf GitHub und legt sie in den Zweig `screens`, ohne Installer und Re
 ## Senden: nur auf ausdrücklichen Auftrag ändern
 
 - Lizenzwächter: `src/HfSunSdr.Core/Rig/License.cs`, `src/HfSunSdr.App/MainWindow.License.cs`
-- SWR-Abschaltung: `SwrLimit`, `src/HfSunSdr.App/MainWindow.Highlights.cs`
+- SWR-Abschaltung: `SwrLimit`, `src/HfSunSdr.Core/Rig/SwrGuard.cs`, `src/HfSunSdr.App/MainWindow.Highlights.cs`
 
 Jeder neue Weg zum Senden muss durch die Lizenzprüfung.
 Tests ohne Funkgerät sagen nichts über das Verhalten am echten FT-991A. Das offen sagen.
@@ -56,8 +59,9 @@ Tests ohne Funkgerät sagen nichts über das Verhalten am echten FT-991A. Das of
 ## Neue Version
 
 1. `Directory.Build.props`: `<Version>`
-2. `.github/workflows/build.yml`: `tag_name` und `name`
-3. `packaging/RELEASE_NOTES.md` und `README.md`
+2. `.github/workflows/build.yml`: `tag_name` und `name` im Job `release`; für eine Testversion
+   im Job `release-test`, dort auch der Dateiname des Setups
+3. `packaging/RELEASE_NOTES.md` und `README.md`; für eine Testversion `packaging/RELEASE_NOTES_TEST.md`
 4. `docs/handbuch`, `docs/handbuch-fr`: Titelseite und Text
 5. `docs/einrichtung`, `docs/einrichtung-fr`: Titelseite
 6. `tools/manual/build_handbook.py`: Fußzeilen, danach PDFs neu bauen
