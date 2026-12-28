@@ -361,7 +361,7 @@ public static class Design
         try
         {
             var meter = (SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w)!;
-            foreach (var look in new[] { MeterLook.Standard, MeterLook.Zeiger, MeterLook.Lcd })
+            foreach (var look in new[] { MeterLook.Standard, MeterLook.Zeiger, MeterLook.Lcd, MeterLook.Flach })
             {
                 meter.Look = look;
                 foreach (var tx in new[] { false, true })

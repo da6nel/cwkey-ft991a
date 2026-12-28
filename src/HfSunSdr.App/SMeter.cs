@@ -17,7 +17,7 @@ namespace HfSunSdr.App
     /// Der Zeiger steigt schnell und fällt langsam, wie bei einem echten Instrument.
     /// </summary>
     /// <summary>Aussehen des S-Meters (⚙ › Anzeige, gilt nach einem Neustart).</summary>
-    public enum MeterLook { Standard, Zeiger, Lcd }
+    public enum MeterLook { Standard, Zeiger, Lcd, Flach }
 
     public sealed class SMeter : Control
     {
@@ -27,7 +27,7 @@ namespace HfSunSdr.App
         public MeterLook Look
         {
             get => _look;
-            set { _look = value; Width = value == MeterLook.Zeiger ? 262 : 210; Height = value == MeterLook.Zeiger ? 100 : 92; InvalidateVisual(); }
+            set { _look = value; bool big = value is MeterLook.Zeiger or MeterLook.Flach; Width = big ? 262 : 210; Height = big ? 100 : 92; InvalidateVisual(); }
         }
         private double _dbm = double.NaN, _powerW = double.NaN, _swrV = double.NaN, _alcV = double.NaN;
         private int _peakSeg = -1; private DateTime _peakAt;
@@ -69,6 +69,7 @@ namespace HfSunSdr.App
             _valid = !double.IsNaN(dbm);
             _target = _valid ? Pos(dbm) : 0;
             _read = !_valid ? "—" : Reading(dbm);
+            if (dbm != _dbm && Look == MeterLook.Flach) InvalidateVisual();
             _dbm = dbm;
             if (Look == MeterLook.Lcd) { int seg = _valid ? Seg(dbm) : -1; if (seg >= _peakSeg || (DateTime.UtcNow - _peakAt).TotalSeconds > 2) { if (seg != _peakSeg) InvalidateVisual(); _peakSeg = seg; _peakAt = DateTime.UtcNow; } }
             Move();
@@ -85,7 +86,7 @@ namespace HfSunSdr.App
             _valid = !double.IsNaN(powerW);
             _target = _valid ? Math.Clamp(powerW / _maxW, 0, 1) : 0;
             _read = _valid ? $"{powerW:0} W" : "— W";
-            if (powerW != _powerW || swr != _swrV || alc != _alcV) { _powerW = powerW; _swrV = swr; _alcV = alc; if (Look == MeterLook.Lcd) InvalidateVisual(); }
+            if (powerW != _powerW || swr != _swrV || alc != _alcV) { _powerW = powerW; _swrV = swr; _alcV = alc; if (Look is MeterLook.Lcd or MeterLook.Flach) InvalidateVisual(); }
             string swrNew = double.IsNaN(swr) ? "—" : swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
             string alcNew = double.IsNaN(alc) ? "—" : alc < 0.5 ? "OK" : $"{alc * 100:0} %";
             bool high = !double.IsNaN(swr) && swr >= _swrLimit;
@@ -117,6 +118,7 @@ namespace HfSunSdr.App
         {
             if (Look == MeterLook.Zeiger) { RenderLamp(ctx); return; }
             if (Look == MeterLook.Lcd) { RenderLcd(ctx); return; }
+            if (Look == MeterLook.Flach) { RenderEdge(ctx); return; }
             double w = Bounds.Width, h = Bounds.Height;
             ctx.DrawRectangle(Face, null, new RoundedRect(new Rect(6, 4, w - 12, h - 8), 5));
             var c = new Point(w / 2, h + 4);   // Drehpunkt knapp unter dem Rand
@@ -314,6 +316,95 @@ namespace HfSunSdr.App
             ctx.DrawEllipse(Cover, null, new Point(w / 2, face.Bottom + 8), 36, 17);
             var rd = new FormattedText(_read, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 11, _tx || (_valid && _pos > S9Pos) ? RedInk : Ink);
             ctx.DrawText(rd, new Point(face.Right - rd.Width - 10, face.Bottom - rd.Height - 6));
+        }
+
+        // ───────────── Flachinstrument (Edgewise): waagerechte Skala, der Zeiger wandert seitlich ─────────────
+        private static readonly IBrush EdgeFace = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.Parse("#F2C27C"), 0), new GradientStop(Color.Parse("#D8952F"), 1) },
+        };
+        private static readonly IBrush EdgeSlot = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.Parse("#0A0806"), 0), new GradientStop(Color.Parse("#2A1C10"), 1) },
+        };
+        private static readonly IBrush EdgeNeedle = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.Parse("#7A0A10"), 0), new GradientStop(Color.Parse("#C8141F"), 1) },
+        };
+
+        private void RenderEdge(DrawingContext ctx)
+        {
+            double w = Bounds.Width, h = Bounds.Height;
+            var face = new Rect(6, 4, w - 12, h - 8);
+            ctx.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x0B, 0x0E, 0x13)), null, new RoundedRect(face.Inflate(1), 6));
+            var dial = new RoundedRect(face.Deflate(3), 4);
+            var d = dial.Rect;
+            ctx.DrawRectangle(EdgeFace, null, dial);
+            using (ctx.PushClip(dial))
+            {
+                ctx.DrawRectangle(SpotL, null, d); ctx.DrawRectangle(SpotR, null, d); ctx.DrawRectangle(Gloss, null, d);
+                ctx.DrawRectangle(EdgeSlot, null, new Rect(d.X, d.Y, d.Width, 5));   // Schlitz, aus dem der Zeiger kommt
+            }
+            double x0 = d.X + 15, x1 = d.Right - 17, line = d.Y + 27;
+            double X(double p) => Math.Round(x0 + Math.Clamp(p, 0, 1) * (x1 - x0)) + 0.5;
+            var bold = new Typeface(Ui.DaMono, FontStyle.Normal, FontWeight.Bold);
+            FormattedText Ft(string t, IBrush b, double size) => new(t, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, bold, size, b);
+            void Lbl(string t, double p, double top, IBrush b, double size) { var ft = Ft(t, b, size); ctx.DrawText(ft, new Point(X(p) - ft.Width / 2, top)); }
+            void Tick(double p, double y, double len, IBrush b, double wd) => ctx.DrawLine(new Pen(b, wd), new Point(X(p), y), new Point(X(p), y + len));
+
+            // Zeiger zuerst: die Zahlen bleiben auch darunter lesbar
+            double nx = X(_pos), nEnd = d.Y + (_tx ? 34 : 50);
+            ctx.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)), null, new Rect(nx + 1.5, d.Y + 4, 2, nEnd - d.Y - 2));
+            ctx.DrawRectangle(_valid ? EdgeNeedle : Faint, null, new Rect(nx - 1.1, d.Y + 1, 2.2, nEnd - d.Y - 1));
+
+            ctx.DrawLine(new Pen(Ink, 1.2), new Point(X(0), line), new Point(X(1), line));
+            if (!_tx)
+            {
+                ctx.DrawRectangle(RedInk, null, new Rect(X(S9Pos), line + 2, X(1) - X(S9Pos), 3.5));
+                for (int s = 1; s <= 9; s++)
+                {
+                    double p = s / 9.0 * S9Pos; bool big = s % 2 == 1;
+                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, Ink, big ? 1.6 : 1);
+                    if (big) Lbl(s.ToString(CultureInfo.InvariantCulture), p, d.Y + 7, Ink, 10);
+                }
+                for (int db = 10; db <= 60; db += 10)
+                {
+                    double p = S9Pos + db / 60.0 * (1 - S9Pos); bool big = db % 20 == 0;
+                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, RedInk, big ? 1.6 : 1);
+                    if (big) Lbl("+" + db.ToString(CultureInfo.InvariantCulture), p, d.Y + 7, RedInk, 10);
+                }
+            }
+            else
+            {
+                // oben PO 0 … max, darunter SWR 1 … ∞ mit Dreieck (rot ab der Grenze aus ⚙)
+                for (int i = 0; i <= 8; i++)
+                {
+                    double p = i / 8.0; bool big = i % 2 == 0;
+                    Tick(p, line - (big ? 7 : 4), big ? 7 : 4, Ink, big ? 1.6 : 1);
+                    if (big) Lbl((_maxW * p).ToString("0", CultureInfo.InvariantCulture), p, d.Y + 7, Ink, 10);
+                }
+                double SwrPos(double v) => v >= 99 ? 1 : Math.Clamp((1 - 1 / v) / (1 - 1 / 10.0), 0, 1) * 0.94;
+                foreach (var (v, t) in new[] { (1.0, "1"), (1.5, "1.5"), (2.0, "2"), (3.0, "3"), (99.0, "∞") })
+                {
+                    var b = v >= _swrLimit ? RedInk : Ink;
+                    Tick(SwrPos(v), line + 4, 5, b, 1.4);
+                    Lbl(t, SwrPos(v), line + 10, b, 9);
+                }
+                if (!double.IsNaN(_swrV) && _swrV >= 1)
+                {
+                    var tri = new Point(X(SwrPos(_swrV)), line + 23);
+                    ctx.DrawGeometry(_swrHigh ? RedInk : Ink, null, new PolylineGeometry(new[] { tri, tri + new Point(-4.5, 7), tri + new Point(4.5, 7) }, true));
+                }
+            }
+            // unterste Zeile: Ablesung links, Einzelheiten rechts
+            var rd = Ft(_read, _tx || (_valid && _pos > S9Pos) ? RedInk : Ink, 12);
+            ctx.DrawText(rd, new Point(d.X + 9, d.Bottom - rd.Height - 4));
+            string right = _tx ? "SWR " + _swr + "  ALC " + _alc : _valid ? $"≈ {_dbm:0} dBm".Replace('-', '−') : "";
+            var rt = Ft(right, _tx && _swrHigh ? RedInk : Ink, 9.5);
+            ctx.DrawText(rt, new Point(d.Right - rt.Width - 9, d.Bottom - rt.Height - 5));
         }
 
         // ───────────── LCD: 15 Segmente (S1 … S9, +10 … +60), Spitzenwert hält 2 s; beim Senden PO / SWR / ALC ─────────────
