@@ -141,7 +141,7 @@ jobs:
         with:
           tag_name: v0.9.12-ft991a
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.12 FT-991A – WWA-Alarm und Einrichtung prüfen
+          name: CWKey 0.9.12 FT-991A – Französisch, Vollbild und DX-Alarm
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
