@@ -312,7 +312,7 @@ namespace HfSunSdr.App
             // Kennzeichnung der Fassung: auf den ersten Blick sichtbar, Klick öffnet die Info
             var badge = new Button
             {
-                Content = $"{HfSunSdr.Brand.Edition} · {HfSunSdr.Brand.Editor}", FontSize = 11, Padding = new Thickness(9, 3),
+                Content = Ui.AsIs($"{HfSunSdr.Brand.Edition} · {HfSunSdr.Brand.Editor}"), FontSize = 11, Padding = new Thickness(9, 3),
                 Background = Brushes.Transparent, BorderBrush = Ui.B(Ui.Accent), BorderThickness = new Thickness(1), Foreground = Ui.B(Ui.AccentText), HorizontalAlignment = HorizontalAlignment.Right,
             };
             ToolTip.SetTip(badge, Lang.T($"Versione sviluppata da {HfSunSdr.Brand.Editor} sulla base di CWKey di IZ0JNY", $"Edition developed by {HfSunSdr.Brand.Editor}, based on CWKey by IZ0JNY", $"Weiterentwickelt von {HfSunSdr.Brand.Editor}, basiert auf CWKey von IZ0JNY", $"Édition développée par {HfSunSdr.Brand.Editor}, d’après CWKey d’IZ0JNY"));
@@ -413,7 +413,7 @@ namespace HfSunSdr.App
                 _manualPitchUntil = DateTime.UtcNow.AddSeconds(20);
             };
             ToolTip.SetTip(_wf, Lang.T("Clic su una traccia: la radio va su quel segnale e lo mette sul pitch. Rotella: velocità della cascata; Ctrl + rotella: intensità; Maiusc + rotella: bianco dei segnali forti. Il bordo sotto la cascata si trascina per allargarla. Le lettere compaiono sotto i segni che le hanno prodotte (grigie finché non sono sicure)", "Click a trace: the radio goes to that signal and puts it on the pitch. Wheel: waterfall speed; Ctrl + wheel: intensity; Shift + wheel: white of strong signals. Drag the edge below the waterfall to enlarge it. Letters appear under the marks that produced them (grey until they are certain)", "Klick auf eine Spur: das Gerät geht auf dieses Signal und legt es auf den Pitch. Mausrad: Geschwindigkeit des Wasserfalls; Strg + Mausrad: Helligkeit; Umschalt + Mausrad: Weiß starker Signale. Den Rand unter dem Wasserfall ziehen, um ihn zu vergrößern. Unter den Zeichen stehen die Buchstaben, die daraus wurden (grau, bis sie sicher sind)", "Clic sur une trace : le transceiver va sur ce signal et le place sur le pitch. Molette : vitesse de la cascade ; Ctrl + molette : intensité ; Maj + molette : blanc des signaux forts. Tirer le bord sous la cascade pour l’agrandir. Les lettres apparaissent sous les signes qui les ont produites (en gris tant qu’elles sont incertaines)"));
-            var clear = new Button { Content = Lang.T("✕ Pulisci", "✕ Clear", "✕ Leeren", "✕ Effacer"), Padding = new Thickness(9, 5), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
+            var clear = new Button { Content = Lang.T("✕ Pulisci", "✕ Clear", "✕ Leeren", "✕ Effacer"), Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(clear, Lang.T("Pulisce lo schermo di decodifica: testo e lettere sotto la cascata (Ctrl + Canc)", "Clears the decode screen: text and letters under the waterfall (Ctrl + Del)", "Leert das Dekodierfenster: Text und Buchstaben unter dem Wasserfall (Strg + Entf)", "Efface l’écran de décodage : texte et lettres sous la cascade (Ctrl + Suppr)"));
             clear.Click += (_, _) => ClearDecode();
             _afc = new ToggleButton { Content = "AFC", IsChecked = s.AutoCenter, Padding = new Thickness(9, 8, 9, 2), FontSize = 11, Classes = { "led" } };
@@ -435,7 +435,6 @@ namespace HfSunSdr.App
             ToolTip.SetTip(open, Lang.T("Apre una registrazione (WAV o MP3) e la decodifica, anche senza radio", "Opens a recording (WAV or MP3) and decodes it, also without a radio", "Öffnet eine Aufnahme (WAV oder MP3) und dekodiert sie, auch ohne Funkgerät", "Ouvre un enregistrement (WAV ou MP3) et le décode, même sans transceiver"));
             open.Click += (_, _) => OpenRecording();
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 2, 0) };
-            clear.Margin = new Thickness(0);
             var whiteLabel = new TextBlock { Text = "☀", FontSize = 11, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
             tools.Children.AddRange(new Control[] { whiteLabel, _white, morse, _cluster, BuildDxButton(), _afc, rec, open, clear });
             // cascata | bordo da trascinare | livello | testo
@@ -1724,6 +1723,7 @@ namespace HfSunSdr.App
         {
             if (_recWin != null) { _recWin.Activate(); return; }
             _recWin = new RecordingWindow(_engine, _s.MyCall);
+            DimFor(_recWin);
             _recWin.Closed += (_, _) => _recWin = null;
             _recWin.Show(this);
         }

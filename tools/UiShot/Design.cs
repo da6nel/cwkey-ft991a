@@ -305,7 +305,25 @@ public static class Design
             Run(0.8);
             var dw = (Window)typeof(MainWindow).GetField("_dxWin", bf)!.GetValue(w5)!;
             Save(dw, dir, "neu-dx-fenster");
-            dw.Close();
+            Save(w5, dir, "neu-dx-dunkel");
+            dw.Close(); Run(0.5);
+            var dim5 = (Border)typeof(MainWindow).GetField("_dim", bf)!.GetValue(w5)!;
+            Console.WriteLine($"  dunkel nach DX-Alarm: {dim5.IsVisible} (soll False)");
+            var cr5 = new CreditsWindow(); cr5.Show(); Run(0.5); Save(cr5, dir, "neu-info"); cr5.Close();
+            // leere Wunschliste: Beispiel deutlich als Beispiel
+            string? list5 = s.DxAlertList; s.DxAlertList = "";
+            var empty5 = new DxWindow(s); empty5.Show(); Run(0.6);
+            Save(empty5, dir, "neu-dx-leer"); empty5.Close(); s.DxAlertList = list5;
+            // WWA-Liste und Aufnahme: dunkel, Auswahl schließt die Liste und macht wieder hell
+            typeof(MainWindow).GetMethod("OpenAwardWindow", bf)!.Invoke(w5, null); Run(0.5);
+            Console.Write($"  WWA-Liste dunkel: {dim5.IsVisible} (soll True)");
+            var aw5 = (AwardWindow)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w5)!;
+            ((Action<AwardRow>)typeof(AwardWindow).GetField("RowChosen", bf)!.GetValue(aw5)!)(new AwardRow { Call = "DA0WWA", Hz = 3528500 }); Run(0.5);
+            Console.WriteLine($", nach Auswahl: {dim5.IsVisible} (soll False), Fenster zu: {typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w5) == null} (soll True)");
+            typeof(MainWindow).GetMethod("OpenRecording", bf)!.Invoke(w5, null); Run(0.5);
+            Console.Write($"  Aufnahme dunkel: {dim5.IsVisible} (soll True)");
+            ((Window)typeof(MainWindow).GetField("_recWin", bf)!.GetValue(w5)!).Close(); Run(0.5);
+            Console.WriteLine($", danach: {dim5.IsVisible} (soll False)");
             w5.Width = 1536; w5.Height = 864;
             Run(1.5);
             Save(w5, dir, "neu-vollbild-1536");

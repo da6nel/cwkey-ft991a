@@ -162,7 +162,7 @@ namespace HfSunSdr.App
             var recentTitle = Ui.Engraved(new TextBlock { Text = Lang.T("ULTIMI QSO", "RECENT QSOS", "LETZTE QSOs", "DERNIERS QSO"), VerticalAlignment = VerticalAlignment.Center });
             var allLink = new Button
             {
-                Content = Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›", "tous dans le carnet ›"), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,
+                Content = Ui.AsIs(Lang.T("tutti nel log ›", "all in the logbook ›", "alle im Logbuch ›", "tous dans le carnet ›")), FontSize = 11, Padding = new Thickness(4, 0), MinHeight = 0,
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Ui.B(Ui.AccentText), VerticalAlignment = VerticalAlignment.Center,
             };
             ToolTip.SetTip(allLink, Lang.T("Apre il log: tutti i QSO, modificare, controllare, esportare (Ctrl + L)", "Opens the logbook: all QSOs, edit, check, export (Ctrl + L)", "Öffnet das Logbuch: alle QSOs, bearbeiten, prüfen, exportieren (Strg + L)", "Ouvre le carnet de trafic : tous les QSO, modifier, vérifier, exporter (Ctrl + L)"));
@@ -337,8 +337,8 @@ namespace HfSunSdr.App
             _recentRows.RowDefinitions.Clear();
             var list = rows.Take(RecentMax).ToList();
             for (int r = 0; r < list.Count; r++) _recentRows.RowDefinitions.Add(new RowDefinition(new GridLength(22)));
-            _recentLink.Content = list.Count == 0 ? Lang.T("Ultimi QSO ›", "Recent QSOs ›", "Letzte QSOs ›", "Derniers QSO ›")
-                : Lang.T($"Ultimi QSO ({list.Count}) · {list[0].call} ›", $"Recent QSOs ({list.Count}) · {list[0].call} ›", $"Letzte QSOs ({list.Count}) · zuletzt {list[0].call} ›", $"Derniers QSO ({list.Count}) · {list[0].call} ›");
+            _recentLink.Content = Ui.AsIs(list.Count == 0 ? Lang.T("Ultimi QSO ›", "Recent QSOs ›", "Letzte QSOs ›", "Derniers QSO ›")
+                : Lang.T($"Ultimi QSO ({list.Count}) · {list[0].call} ›", $"Recent QSOs ({list.Count}) · {list[0].call} ›", $"Letzte QSOs ({list.Count}) · zuletzt {list[0].call} ›", $"Derniers QSO ({list.Count}) · {list[0].call} ›"));
             for (int i = 0; i < list.Count; i++)
             {
                 var (utc, call, band, status, ok) = list[i];

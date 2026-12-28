@@ -314,7 +314,8 @@ namespace HfSunSdr.App
         {
             if (_awardWin != null) { _awardWin.Activate(); return; }
             var w = new AwardWindow(_award, _s, AwardAll().Select(x => (x.file, x.a.Name)).ToList(), _awardFile);
-            w.RowChosen += r => AwardGo(r.Call, r.Hz);
+            w.RowChosen += r => { w.Close(); AwardGo(r.Call, r.Hz); };
+            DimFor(w);
             w.ActionChosen += file =>
             {
                 var a = AwardAction.Load(System.IO.Path.Combine(AwardDir, file));

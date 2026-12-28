@@ -106,7 +106,7 @@ namespace HfSunSdr.App
             var chips = new WrapPanel { Margin = new Thickness(52, 0, 0, 0) };
             foreach (var ph in MacroPlaceholders)
             {
-                var c = new Button { Content = ph, FontFamily = Ui.DaMono, FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0, Margin = new Thickness(0, 0, 5, 5), CornerRadius = new CornerRadius(5) };
+                var c = new Button { Content = Ui.AsIs(ph), FontFamily = Ui.DaMono, FontSize = 11, Padding = new Thickness(6, 1), MinHeight = 0, Margin = new Thickness(0, 0, 5, 5), CornerRadius = new CornerRadius(5) };
                 c.Click += (_, _) => InsertPlaceholder(ph);
                 chips.Children.Add(c);
             }
@@ -115,7 +115,7 @@ namespace HfSunSdr.App
             prev.Children.Add(new TextBlock { Text = Lang.T("Trasmette:", "Sends:", "Wird gesendet:", "Envoie :"), FontSize = 11, Foreground = Ui.B(Ui.Muted) });
             prev.Children.Add(_mpPreview);
 
-            var all = new Button { Content = Lang.T("Tutte le macro …", "All macros …", "Alle Makros …", "Toutes les macros …"), FontSize = 11, Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
+            var all = new Button { Content = Ui.AsIs(Lang.T("Tutte le macro …", "All macros …", "Alle Makros …", "Toutes les macros …")), FontSize = 11, Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
             all.Click += (_, _) => { CloseMacroEditor(); OpenMacroSettings(); };
             var cancel = new Button { Content = Lang.T("Annulla (Esc)", "Cancel (Esc)", "Abbrechen (Esc)", "Annuler (Échap)"), FontSize = 12, Padding = new Thickness(10, 3) };
             cancel.Click += (_, _) => CloseMacroEditor();

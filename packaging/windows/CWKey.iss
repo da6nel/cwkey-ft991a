@@ -10,13 +10,13 @@
 
 [Setup]
 AppId={{6C1B8E2A-4D5F-4B7A-9E3C-5A2F7D1E8B40}
-AppName=CWKey
+AppName=CWKey FT-991A Edition
 AppVersion={#MyVersion}
-AppVerName=CWKey {#MyVersion}
-AppPublisher=IZ0JNY
-AppPublisherURL=https://github.com/IZ0JNY/HF-Sun-SDR
-AppSupportURL=https://github.com/IZ0JNY/HF-Sun-SDR/issues
-AppUpdatesURL=https://github.com/IZ0JNY/HF-Sun-SDR/releases
+AppVerName=CWKey FT-991A Edition {#MyVersion}
+AppPublisher=DA6NEL
+AppPublisherURL=https://github.com/da6nel/cwkey-ft991a
+AppSupportURL=https://github.com/da6nel/cwkey-ft991a/issues
+AppUpdatesURL=https://github.com/da6nel/cwkey-ft991a/releases
 DefaultDirName={autopf}\CWKey
 ; CWKey è il nuovo nome di SunKey: stesso AppId, così l'installazione di SunKey viene aggiornata e tolta dall'elenco
 UsePreviousAppDir=no

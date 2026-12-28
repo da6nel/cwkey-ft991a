@@ -166,7 +166,8 @@ namespace HfSunSdr.App
         {
             if (_dxWin != null) { _dxWin.Activate(); return; }
             var w = new DxWindow(_s);
-            w.RowChosen += r => AwardGo(r.Call, r.Hz);
+            w.RowChosen += r => { w.Close(); AwardGo(r.Call, r.Hz); };
+            DimFor(w);
             w.Saved += () => { _dxHidden.Clear(); _dirty = true; _chipsDirty = true; AwardTick(); DxTick(); };
             w.Closed += (_, _) => _dxWin = null;
             _dxWin = w;
@@ -210,6 +211,7 @@ namespace HfSunSdr.App
         private readonly StackPanel _rows = new() { Spacing = 1 };
         private readonly TextBlock _empty = new() { FontSize = 12, Foreground = Ui.B(Ui.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6) };
         private const string Cols = "100,*,88,58,62,76,150";
+        private readonly HfSunSdr.Settings.AppSettings _s;
 
         public DxWindow(HfSunSdr.Settings.AppSettings s)
         {
@@ -230,7 +232,8 @@ namespace HfSunSdr.App
 
             var on = new CheckBox { Content = Lang.T("Allarme DX acceso (barra sopra la cascata, nessun suono)", "DX alert on (bar above the waterfall, no sound)", "DX-Alarm an (Leiste über dem Wasserfall, kein Ton)", "Alerte DX activée (barre au-dessus de la cascade, sans son)"), IsChecked = s.DxAlertOn };
             var rbn = new CheckBox { Content = Lang.T("Fonte: Reverse Beacon Network (skimmer CW nel mondo)", "Source: Reverse Beacon Network (CW skimmers worldwide)", "Quelle: Reverse Beacon Network (CW-Skimmer weltweit)", "Source : Reverse Beacon Network (skimmers CW du monde entier)"), IsChecked = s.DxAlertRbn };
-            var list = new TextBox { Text = s.DxAlertList, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, FontFamily = Ui.DaMono, FontSize = 12, Height = 150, Watermark = Lang.T("3Y0K  Bouvet\nVP8*  Falkland\nDL0ABC  club", "3Y0K  Bouvet\nVP8*  Falklands\nDL0ABC  club", "3Y0K  Bouvet\nVP8*  Falkland\nDL0ABC  Clubstation", "3Y0K  Bouvet\nVP8*  Malouines\nDL0ABC  club") };
+            var list = new TextBox { Text = s.DxAlertList, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, FontFamily = Ui.DaMono, FontSize = 12, Height = 150, Watermark = Lang.T("Lista ancora vuota. Esempio:\n   3Y0K  Bouvet\n   VP8*  Falkland\n   DL0ABC  club", "List is still empty. Example:\n   3Y0K  Bouvet\n   VP8*  Falklands\n   DL0ABC  club", "Noch keine Einträge. Beispiel:\n   3Y0K  Bouvet\n   VP8*  Falkland\n   DL0ABC  Clubstation", "Liste encore vide. Exemple :\n   3Y0K  Bouvet\n   VP8*  Malouines\n   DL0ABC  club") };
+            _s = s;
             var hint = new TextBlock
             {
                 Text = Lang.T("Una stazione per riga: nominativo, poi una nota. Segnaposto: ? = un carattere, * = qualsiasi (VP8*). L'allarme compare finché la stazione non è nel log su quella banda.",
@@ -272,7 +275,8 @@ namespace HfSunSdr.App
             _rows.Children.Clear();
             foreach (var r in rows) _rows.Children.Add(RowView(r));
             _empty.IsVisible = rows.Count == 0;
-            _empty.Text = Lang.T("Nessuna stazione della lista segnalata in CW negli ultimi 15 minuti.", "No station from the list reported in CW in the last 15 minutes.", "In den letzten 15 Minuten wurde keine Station der Wunschliste in CW gemeldet.", "Aucune station de la liste signalée en CW au cours des 15 dernières minutes.");
+            _empty.Text = string.IsNullOrWhiteSpace(_s.DxAlertList) ? Lang.T("La lista dei desideri è ancora vuota: inserisci qui sotto le stazioni e salva.", "Your wish list is still empty: enter stations below and save.", "Deine Wunschliste ist noch leer: unten Stationen eintragen und speichern.", "Votre liste de souhaits est encore vide : saisir des stations ci-dessous et enregistrer.")
+                : Lang.T("Nessuna stazione della lista segnalata in CW negli ultimi 15 minuti.", "No station from the list reported in CW in the last 15 minutes.", "In den letzten 15 Minuten wurde keine Station der Wunschliste in CW gemeldet.", "Aucune station de la liste signalée en CW au cours des 15 dernières minutes.");
         }
 
         private Control RowView(AwardRow r)

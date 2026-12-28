@@ -26,7 +26,7 @@ namespace HfSunSdr.App
         {
             _fullText = new TextBlock
             {
-                Text = Lang.T("Esci da schermo intero", "Exit full screen", "Vollbild beenden", "Quitter le plein écran"), FontFamily = Ui.DaMono, FontSize = 11,
+                Text = ButtonText.Caps(Lang.T("Esci da schermo intero", "Exit full screen", "Vollbild beenden", "Quitter le plein écran")), FontFamily = Ui.DaMono, FontSize = 11,
                 Foreground = Ui.B(Ui.AccentText), Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center, IsVisible = false,
             };
             var row = new StackPanel { Orientation = Orientation.Horizontal };

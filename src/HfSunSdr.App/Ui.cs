@@ -104,6 +104,23 @@ namespace HfSunSdr.App
             return t;
         }
 
+        private static bool _caps;
+
+        /// <summary>
+        /// Text auf Knöpfen immer in Großbuchstaben (alle Sprachen). Schalter mit Text daneben sind keine Knöpfe; was klein bleiben
+        /// soll (Textlinks, Platzhalter der Makros), kommt über <see cref="AsIs"/>.
+        /// </summary>
+        public static void CapsOnButtons()
+        {
+            if (_caps) return;
+            _caps = true;
+            ContentControl.ContentProperty.OverrideMetadata<Button>(new StyledPropertyMetadata<object?>(
+                coerce: (o, v) => v is string t && o is not (CheckBox or RadioButton or ToggleSwitch) ? ButtonText.Caps(t) : v));
+        }
+
+        /// <summary>Knopftext unverändert lassen.</summary>
+        public static TextBlock AsIs(string text) => new() { Text = text };
+
         /// <summary>Ressourcen, die die Vorlagen des Fluent-Designs übersteuern (Rundungen, Felder, Knöpfe, Schalter).</summary>
         public static void AddResources(IResourceDictionary r)
         {

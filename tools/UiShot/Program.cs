@@ -99,7 +99,7 @@ public static class Shot
     private static Avalonia.Controls.Primitives.ToggleButton? FindButton(Avalonia.Visual root, string text)
     {
         foreach (var v in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(root))
-            if (v is Avalonia.Controls.Primitives.ToggleButton b && b.Content as string == text) return b;
+            if (v is Avalonia.Controls.Primitives.ToggleButton b && string.Equals(b.Content as string, text, StringComparison.OrdinalIgnoreCase)) return b;
         return null;
     }
 }

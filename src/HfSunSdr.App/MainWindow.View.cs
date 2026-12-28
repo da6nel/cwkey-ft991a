@@ -43,15 +43,26 @@ namespace HfSunSdr.App
         private Border _dim = null!;
         private static readonly IBrush DimDark = new SolidColorBrush(Color.FromArgb(0xBF, 0, 0, 0));
         private int _contestLogs;
+        /// <summary>Offene Fenster, hinter denen das Hauptfenster dunkel ist (DX-Alarm, WWA-Liste, Aufnahme öffnen).</summary>
+        private readonly System.Collections.Generic.List<Window> _dimWindows = new();
+
+        /// <summary>Hauptfenster abdunkeln, solange dieses Fenster offen ist; Esc stoppt auch dort das Senden.</summary>
+        private void DimFor(Window w)
+        {
+            EscStopsTx(w);
+            _dimWindows.Add(w); UpdateDim();
+            w.Closed += (_, _) => { _dimWindows.Remove(w); UpdateDim(); };
+        }
 
         private Border BuildDim()
         {
             _dim = new Border { Background = DimDark, IsVisible = false };
             _dim.PointerPressed += (_, _) =>
             {
-                if (_settingsHost.IsVisible || _logbook == null) return;
-                if (_logbook.WindowState == WindowState.Minimized) _logbook.WindowState = WindowState.Normal;
-                _logbook.Activate();
+                Window? front = _logbook ?? (_dimWindows.Count > 0 ? _dimWindows[^1] : null);
+                if (_settingsHost.IsVisible || front == null) return;
+                if (front.WindowState == WindowState.Minimized) front.WindowState = WindowState.Normal;
+                front.Activate();
             };
             _settingsHost.PropertyChanged += (_, e) =>
             {
@@ -66,17 +77,18 @@ namespace HfSunSdr.App
         }
 
         /// <summary>
-        /// Dunkel bei offenen Einstellungen, Logbuch oder Contest-Logbuch. Auf der Seite „Anzeige“ bleibt es hell, damit die
+        /// Dunkel bei offenen Einstellungen, Logbuch, Contest-Logbuch, DX-Alarm, WWA-Liste und „Aufnahme öffnen“. Auf der Seite „Anzeige“ bleibt es hell, damit die
         /// Änderungen gleich richtig zu sehen sind; anklicken lässt sich das Hauptfenster auch dann nicht.
         /// </summary>
         private void UpdateDim()
         {
             if (_dim == null) return;
             bool set = _settingsHost.IsVisible;
-            _dim.IsVisible = set || _logbook != null || _contestLogs > 0;
+            _dim.IsVisible = set || _logbook != null || _contestLogs > 0 || _dimWindows.Count > 0;
             _dim.Background = set && (_settingsHost.Child as SettingsPanel)?.CurrentPage == "view" ? Brushes.Transparent : DimDark;
             ToolTip.SetTip(_dim, set
                 ? Lang.T("Impostazioni aperte: chiudi con ✕, Annulla o Salva", "Settings are open: close with ✕, Cancel or Save", "Einstellungen offen: schließen mit ✕, Abbrechen oder Speichern", "Les réglages sont ouverts : fermer avec ✕, Annuler ou Enregistrer")
+                : _logbook == null && _contestLogs == 0 ? Lang.T("Un'altra finestra è aperta: chiudila per continuare qui", "Another window is open: close it to continue here", "Ein weiteres Fenster ist offen: schließen, um hier weiterzuarbeiten", "Une autre fenêtre est ouverte : la fermer pour continuer ici")
                 : Lang.T("Il log è aperto: chiudilo per continuare qui", "The logbook is open: close it to continue here", "Das Logbuch ist offen: schließen, um hier weiterzuarbeiten", "Le carnet est ouvert : le fermer pour continuer ici"));
         }
 
