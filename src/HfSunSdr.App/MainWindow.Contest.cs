@@ -105,7 +105,7 @@ namespace HfSunSdr.App
             };
             Hint(_cNr, Lang.T("Prossimo numero progressivo: si cambia a mano (rotella, frecce) e sale da solo a ogni QSO registrato", "Next serial number: change it by hand (wheel, arrows); it goes up by itself with every logged QSO", "Nächste laufende Nummer: von Hand änderbar (Mausrad, Pfeiltasten), steigt mit jedem geloggten QSO von selbst", "Prochain numéro de série : modifiable à la main (molette, flèches) ; il augmente de lui-même à chaque QSO enregistré"));
             var log = new Button { Content = Lang.T("Log del contest", "Contest logbook", "Contest-Logbuch", "Carnet de contest"), FontSize = 11, Padding = new Thickness(9, 2), MinHeight = 0 };
-            log.Click += async (_, _) => { EnsureContest(); await new ContestLogWindow(_s, _contest!).ShowDialog(this); EnsureContest(); };
+            log.Click += async (_, _) => await OpenContestLog();
             var label = new TextBlock { Text = "CONTEST", FontWeight = FontWeight.Bold, FontSize = 11, LetterSpacing = 1, Foreground = new SolidColorBrush(Color.FromRgb(0xD2, 0xA8, 0xFF)), VerticalAlignment = VerticalAlignment.Center };
             TextBlock L(string t) => new() { Text = t, FontSize = 12, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center };
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };

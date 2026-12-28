@@ -223,6 +223,20 @@ namespace HfSunSdr.App
         public event Action? MacrosChanged;
         /// <summary>Knopf „Einrichtung prüfen“ (⚙ › Funkgerät): das Hauptfenster zeigt die Prüfseite.</summary>
         public event Action? SetupCheckRequested;
+        /// <summary>Andere Seite gewählt (auf „Anzeige“ wird das Hauptfenster nicht abgedunkelt).</summary>
+        public event Action? PageChanged;
+        public string CurrentPage { get; private set; } = "";
+        /// <summary>Eine Einstellung der Seite „Anzeige“ wurde geändert: sofort zeigen.</summary>
+        public event Action? ViewChanged;
+        private Action? _restoreView;
+
+        /// <summary>Ohne Speichern geschlossen: vorher gezeigte Werte zurückstellen; false, wenn nichts zu tun war.</summary>
+        public bool Revert()
+        {
+            var r = _restoreView; _restoreView = null;
+            r?.Invoke();
+            return r != null;
+        }
         private static readonly IBrush PanelBg = Ui.B(Ui.Panel);
         private static readonly IBrush NavBg = Ui.B(Ui.Nav);
         private static readonly IBrush CardBg = Ui.B(Ui.Card);
@@ -276,6 +290,8 @@ namespace HfSunSdr.App
             var scroll = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
             void ShowPage(string k)
             {
+                CurrentPage = k;
+                PageChanged?.Invoke();
                 scroll.Content = pages[k];
                 scroll.Offset = default;
                 foreach (var d in defs) if (d.key == k) { title.Text = d.title; subtitle.Text = d.sub; }
@@ -392,9 +408,9 @@ namespace HfSunSdr.App
             var tips = Add(Lang.T("Suggerimenti al passaggio del mouse", "Hover hints", "Hinweise beim Überfahren", "Bulles d’aide"), Sw(s.TooltipsOn));
             var rigBar = Add(Lang.T("Barra dell'apparato", "Radio bar", "Geräteleiste", "Barre de commande"), Sw(s.RigBarOn));
             var freqLook = Add(Lang.T("Display della frequenza", "Frequency display", "Frequenzanzeige", "Afficheur de fréquence"), new ComboBox { ItemsSource = new[] { Lang.T("Vetro notte (come finora)", "Night glass (as before)", "Nacht-Glas (wie bisher)", "Verre nocturne (comme avant)"), Lang.T("LCD ambra", "Amber LCD", "Bernstein-LCD", "LCD ambre"), Lang.T("VFD ambra (luminoso)", "Amber VFD (glowing)", "Bernstein-VFD (glühend)", "VFD ambre (lumineux)"), Lang.T("LCD chiaro", "Light LCD", "Hell-LCD", "LCD clair") }, SelectedIndex = Math.Clamp(s.FreqLook, 0, 3) });
-            Desc(freqLook, Lang.T($"Vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"Takes effect after restarting {HfSunSdr.Brand.Name}", $"Wird nach einem Neustart von {HfSunSdr.Brand.Name} wirksam", $"Prend effet après un redémarrage de {HfSunSdr.Brand.Name}"));
-            var meterLook = Add(Lang.T("Aspetto dello S-meter", "S-meter look", "Aussehen S-Meter", "Aspect du S-mètre"), new ComboBox { ItemsSource = new[] { Lang.T("Standard (come finora)", "Standard (as before)", "Standard (wie bisher)", "Standard (comme avant)"), Lang.T("Lancetta (strumento illuminato)", "Needle (backlit meter)", "Zeiger (hinterleuchtetes Instrument)", "Aiguille (cadran éclairé)"), Lang.T("LCD (segmenti)", "LCD (segments)", "LCD (Segmente)", "LCD (segments)"), Lang.T("Strumento piatto", "Edgewise meter", "Flachinstrument", "Instrument plat") }, SelectedIndex = Math.Clamp(s.MeterLook, 0, 3) });
-            Desc(meterLook, Lang.T($"Vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"Takes effect after restarting {HfSunSdr.Brand.Name}", $"Wird nach einem Neustart von {HfSunSdr.Brand.Name} wirksam", $"Prend effet après un redémarrage de {HfSunSdr.Brand.Name}"));
+            Desc(freqLook, Lang.T("I colori valgono subito e anche per lo strumento piatto", "Colours apply at once, also to the edgewise meter", "Sofort zu sehen; das Flachinstrument nimmt dieselben Farben", "Visible aussitôt ; l’instrument plat prend les mêmes couleurs"));
+            var meterLook = Add(Lang.T("Aspetto dello S-meter", "S-meter look", "Aussehen S-Meter", "Aspect du S-mètre"), new ComboBox { ItemsSource = new[] { Lang.T("Standard (come finora)", "Standard (as before)", "Standard (wie bisher)", "Standard (comme avant)"), Lang.T("Lancetta (illuminato)", "Needle (backlit)", "Zeiger (beleuchtet)", "Aiguille (éclairée)"), Lang.T("LCD (segmenti)", "LCD (segments)", "LCD (Segmente)", "LCD (segments)"), Lang.T("Strumento piatto", "Edgewise meter", "Flachinstrument", "Instrument plat") }, SelectedIndex = Math.Clamp(s.MeterLook, 0, 3) });
+            Desc(meterLook, Lang.T("Si vede subito", "Visible at once", "Sofort zu sehen", "Visible aussitôt"));
             Desc(rigBar, Lang.T("Sotto i campi in alto: filtro, NB, DNR, notch, ATT, IPO, potenza e TUNE (FT-991A via CAT o rigctld)", "Below the top fields: filter, NB, DNR, notch, ATT, IPO, power and TUNE (FT-991A via CAT or rigctld)", "Unter den Kopffeldern: Filter, NB, DNR, Notch, ATT, IPO, Leistung und TUNE (FT-991A über CAT oder rigctld)", "Sous les champs du haut : filtre, NB, DNR, notch, ATT, IPO, puissance et TUNE (FT-991A par CAT ou rigctld)"));
             Desc(tips, Lang.T("Spiegazioni sotto il mouse; la riga in basso (macro, Log QSO, Stop) le mostra sempre nella riga di stato", "Explanations under the mouse; the bottom row (macros, Log QSO, Stop) always shows them in the status line", "Erklärungen unter der Maus; die untere Leiste (Makros, Log QSO, Stop) zeigt sie immer in der Statuszeile", "Explications sous la souris ; la ligne du bas (macros, Log QSO, Stop) les affiche toujours dans la ligne d’état"));
             ToolTip.SetTip(lang, Lang.T($"La nuova lingua vale dal prossimo avvio di {HfSunSdr.Brand.Name}", $"The new language applies from the next start of {HfSunSdr.Brand.Name}", $"Die neue Sprache gilt ab dem nächsten Start von {HfSunSdr.Brand.Name}", $"La nouvelle langue s’applique au prochain démarrage de {HfSunSdr.Brand.Name}"));
@@ -1122,8 +1138,32 @@ namespace HfSunSdr.App
                 s.SpotColor = ColorOf(spotColor, s.SpotColor);
                 s.Spot599LastColor = ColorOf(last599Color, s.Spot599LastColor);
                 s.Spot599PrevColor = ColorOf(prev599Color, s.Spot599PrevColor);
+                _restoreView = null;
                 Done?.Invoke(true);
             };
+
+            // Seite „Anzeige“: jede Änderung sofort zeigen; gemerkt wird erst mit „Speichern“
+            var was = (s.RigBarOn, s.TooltipsOn, s.FreqLook, s.MeterLook, s.Intensity, s.WaterfallWhite, s.UiScale, s.TextFont, s.DecodeFontSize, s.SkimFontSize, s.MacroFontSize, s.TextColor, s.TxColor, s.TxFontSize);
+            void Live(Action set)
+            {
+                set();
+                _restoreView ??= () => (s.RigBarOn, s.TooltipsOn, s.FreqLook, s.MeterLook, s.Intensity, s.WaterfallWhite, s.UiScale, s.TextFont, s.DecodeFontSize, s.SkimFontSize, s.MacroFontSize, s.TextColor, s.TxColor, s.TxFontSize) = was;
+                ViewChanged?.Invoke();
+            }
+            rigBar.IsCheckedChanged += (_, _) => Live(() => s.RigBarOn = rigBar.IsChecked == true);
+            tips.IsCheckedChanged += (_, _) => Live(() => s.TooltipsOn = tips.IsChecked == true);
+            freqLook.SelectionChanged += (_, _) => Live(() => s.FreqLook = Math.Max(0, freqLook.SelectedIndex));
+            meterLook.SelectionChanged += (_, _) => Live(() => s.MeterLook = Math.Max(0, meterLook.SelectedIndex));
+            inten.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) Live(() => s.Intensity = inten.Value); };
+            white.PropertyChanged += (_, e) => { if (e.Property == Slider.ValueProperty) Live(() => s.WaterfallWhite = Math.Round(white.Value)); };
+            zoom.SelectionChanged += (_, _) => Live(() => s.UiScale = zoom.SelectedIndex switch { 0 => 0, 1 => 1, 2 => 1.25, 3 => 1.5, 4 => 1.75, 5 => 2, _ => 2.5 });
+            font.SelectionChanged += (_, _) => Live(() => s.TextFont = font.SelectedIndex <= 0 ? "" : font.SelectedItem as string ?? "");
+            decSize.ValueChanged += (_, _) => Live(() => s.DecodeFontSize = (double)(decSize.Value ?? 15));
+            skimSize.ValueChanged += (_, _) => Live(() => s.SkimFontSize = (double)(skimSize.Value ?? 12));
+            macroSize.ValueChanged += (_, _) => Live(() => s.MacroFontSize = (double)(macroSize.Value ?? 11));
+            txSize.ValueChanged += (_, _) => Live(() => s.TxFontSize = (double)(txSize.Value ?? 12));
+            textColor.SelectionChanged += (_, _) => Live(() => s.TextColor = ColorOf(textColor, s.TextColor));
+            txColor.SelectionChanged += (_, _) => Live(() => s.TxColor = ColorOf(txColor, s.TxColor));
             cancel.Click += (_, _) => Done?.Invoke(false);
 
             // ---- Aufbau: Navigation links, Kopf, Inhalt, Fuß

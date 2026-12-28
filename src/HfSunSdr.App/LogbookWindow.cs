@@ -29,9 +29,11 @@ namespace HfSunSdr.App
         private void OpenLogbook()
         {
             if (_logbook != null) { _logbook.Activate(); return; }
-            _logbook = new LogbookWindow(_s, CurrentLogFile, () => { EnsureContest(); _ = new ContestLogWindow(_s, _contest!).ShowDialog(this); }, s => Log(s));
-            _logbook.Closed += (_, _) => { _logbook = null; UpdateLogDot(); ReloadWorked(); };
+            _logbook = new LogbookWindow(_s, CurrentLogFile, () => _ = OpenContestLog(), s => Log(s));
+            _logbook.Closed += (_, _) => { _logbook = null; UpdateDim(); UpdateLogDot(); ReloadWorked(); };
+            EscStopsTx(_logbook);
             _logbook.Show(this);
+            UpdateDim();
         }
 
         /// <summary>Roter Punkt am Logbuch-Knopf, wenn ein Upload fehlgeschlagen ist.</summary>

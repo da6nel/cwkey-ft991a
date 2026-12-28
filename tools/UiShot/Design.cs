@@ -318,6 +318,27 @@ public static class Design
             w5.Width = 1400; w5.Height = 820;
             Run(1); dxTick.Invoke(w5, null); Run(0.5);
             Save(w5, dir, "neu-fenster");
+            // Update-Leiste und der Knopf danach
+            typeof(MainWindow).GetField("_updateInfo", bf)!.SetValue(w5, new HfSunSdr.Update.UpdateInfo(new Version(0, 9, 13), "v0.9.13-ft991a", "https://github.com", "https://github.com", "CWKey-Setup.exe"));
+            typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { true });
+            Run(1); Save(w5, dir, "neu-update");
+            typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { false });
+            Run(1); Save(w5, dir, "neu-update-spaeter");
+            // ⚙ › Anzeige: Auswahl sofort sichtbar, ohne Speichern zurück
+            typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w5, null);
+            var sp5 = (SettingsPanel)((Border)typeof(MainWindow).GetField("_settingsHost", bf)!.GetValue(w5)!).Child!;
+            sp5.SelectPage("view"); Run(0.5);
+            var combos5 = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(sp5).OfType<ComboBox>().Where(c => c.ItemCount == 4).ToList();
+            combos5[0].SelectedIndex = 1; combos5[1].SelectedIndex = 3;
+            Run(1.5); Save(w5, dir, "neu-anzeige-sofort");
+            Console.WriteLine($"  sofort: {s.FreqLook}/{s.MeterLook} (soll 1/3)");
+            typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w5, null);
+            Run(1); Console.WriteLine($"  verworfen: {s.FreqLook}/{s.MeterLook} (soll 0/0), Instrument {((SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w5)!).Look}");
+            // Logbuch offen: Hauptfenster dunkel
+            typeof(MainWindow).GetMethod("OpenLogbook", bf)!.Invoke(w5, null);
+            Run(1); Save(w5, dir, "neu-logbuch-dunkel");
+            ((Window)typeof(MainWindow).GetField("_logbook", bf)!.GetValue(w5)!).Close();
+            Run(1); Console.WriteLine($"  dunkel nach Schließen: {((Border)typeof(MainWindow).GetField("_dim", bf)!.GetValue(w5)!).IsVisible} (soll False)");
             var eng = eng5;
             string wav = Path.Combine(Path.GetTempPath(), "rx-20261226-1405-3540.00kHz.wav");
             var a1 = new HfSunSdr.Morse.MorseSynth { Wpm = 22, PitchHz = 700, SnrDb = 18, Seed = 3 }.Generate("CQ CQ DE DL1ABC DL1ABC K");

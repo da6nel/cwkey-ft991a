@@ -222,9 +222,7 @@ namespace HfSunSdr.App
             _opacity = new Button { Content = Ui.Icon("contrast", 14), Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             _opacity.Click += (_, _) => StepOpacity(-0.15, wrap: true);
             _opacity.PointerWheelChanged += (_, e) => { StepOpacity(e.Delta.Y > 0 ? 0.05 : -0.05, wrap: false); e.Handled = true; };
-            // versione nuova su GitHub: tasto verde che porta al file da scaricare
-            _update = new Button { IsVisible = false, Padding = new Thickness(6, 1), FontSize = 11, Background = new SolidColorBrush(Color.FromRgb(40, 110, 60)) };
-            _update.Click += (_, _) => { if (_updateInfo != null) CreditsWindow.Open(this, _updateInfo.PageUrl); };
+            _update = BuildUpdateButton();
             var gear = _gearBtn = new Button { Content = Ui.Icon("settings", 14), Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             ToolTip.SetTip(gear, Lang.T("Impostazioni", "Settings", "Einstellungen", "Réglages"));
             gear.Click += (_, _) => ToggleSettings();
@@ -323,9 +321,9 @@ namespace HfSunSdr.App
             _tabMacro.IsVisible = false;
             _link.Padding = new Thickness(10, 4); _link.FontSize = 12; _link.Margin = new Thickness(0);
             // 0.9.10: Info steht jetzt in den Einstellungen (⚙ › Info); das Zahnrad sitzt ganz rechts
-            right.Children.AddRange(new Control[] { _update, _link, _tabDecode, _tabSkim, _tabMacro });
+            right.Children.AddRange(new Control[] { _link, _tabDecode, _tabSkim, _tabMacro });
             var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(4, 0, 0, 0) };
-            icons.Children.AddRange(new Control[] { BuildLogButton(), _opacity, _pin });
+            icons.Children.AddRange(new Control[] { _update, BuildLogButton(), _opacity, _pin });
             icons.Children.AddRange(BuildFullButtons());
             icons.Children.Add(gear);
             // Statuszeile (Meldungen, Fehler, Gerät) links neben der Kennzeichnung
@@ -667,6 +665,7 @@ namespace HfSunSdr.App
             var topStack = new StackPanel();
             topStack.Children.Add(top);
             topStack.Children.Add(rigRow);
+            topStack.Children.Add(BuildUpdateBar());
             topStack.Children.Add(BuildAwardBar());
             topStack.Children.Add(BuildDxBar());
             var topBox = new Border { Child = topStack, Background = Ui.B(Ui.Panel) };
@@ -680,11 +679,9 @@ namespace HfSunSdr.App
             var outer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             Grid.SetColumn(_settingsHost, 1);
             outer.Children.Add(root);
-            // bei offenen Einstellungen: Hauptbereich auf 25 % Helligkeit abgedunkelt; alles läuft darunter weiter,
-            // lässt sich aber nicht anklicken, bis die Einstellungen geschlossen sind
-            var dim = new Border { Background = new SolidColorBrush(Color.FromArgb(0xBF, 0, 0, 0)), IsVisible = false };
-            ToolTip.SetTip(dim, Lang.T("Impostazioni aperte: chiudi con ✕, Annulla o Salva", "Settings are open: close with ✕, Cancel or Save", "Einstellungen offen: schließen mit ✕, Abbrechen oder Speichern", "Les réglages sont ouverts : fermer avec ✕, Annuler ou Enregistrer"));
-            _settingsHost.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) dim.IsVisible = _settingsHost.IsVisible; };
+            // bei offenen Einstellungen oder Logbuch: Hauptbereich auf 25 % Helligkeit abgedunkelt; alles läuft darunter weiter,
+            // lässt sich aber nicht anklicken, bis das Fenster geschlossen ist
+            var dim = BuildDim();
             outer.Children.Add(dim);
             outer.Children.Add(_settingsHost);
             _zoomHost = new LayoutTransformControl { Child = outer };
@@ -716,6 +713,7 @@ namespace HfSunSdr.App
             ShowTab(0);
             Closing += (_, _) =>
             {
+                (_settingsHost.Child as SettingsPanel)?.Revert();   // nur Gezeigtes, nicht Gespeichertes
                 var b = BoundsToSave();
                 _s.WinX = b.pos.X; _s.WinY = b.pos.Y; _s.WinW = b.w; _s.WinH = b.h;
                 _s.Save();
@@ -995,6 +993,7 @@ namespace HfSunSdr.App
             _wf.White = _s.WaterfallWhite; _white.Value = _s.WaterfallWhite;
             _wf.InvalidateVisual();
             ApplyZoom();
+            ApplyHeadLook();
             _afc.IsChecked = _s.AutoCenter;
             if (_engine.Skimmer is { } sk) { sk.DetectDb = _s.SkimmerDetectDb; sk.Mirror = _s.SkimmerMirror; sk.MaxDeepChannels = _s.SkimmerDeepChannels; sk.DeepModel = _s.UseDeep ? _engine.Model : null; }
             ApplyLook();
@@ -1236,6 +1235,8 @@ namespace HfSunSdr.App
             string oldScp = _s.ScpPath, oldLang = _s.Language;
             int oldIq = _s.IqRate;
             var panel = new SettingsPanel(_s);
+            panel.PageChanged += UpdateDim;
+            panel.ViewChanged += ApplyView;
             panel.MacrosChanged += () => { RefreshMacros(); _dirty = true; };
             panel.SetupCheckRequested += () => { _settingsHost.Child = null; OpenSetupCheck(); };
             panel.Done += saved =>
@@ -1684,11 +1685,8 @@ namespace HfSunSdr.App
                 if (u == null) return;
                 bool fresh = _updateInfo == null || _updateInfo.Version != u.Version;   // si avvisa una volta sola per versione
                 _updateInfo = u;
-                _update.Content = $"⬆ {u.Version.ToString(3)}";
-                ToolTip.SetTip(_update, Lang.T($"È uscito {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic per aprire la pagina della release e scegliere il file", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} is out: click to open the release page and pick the file", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} ist erschienen: Klick öffnet die Release-Seite zum Herunterladen", $"{HfSunSdr.Brand.Name} {u.Version.ToString(3)} est disponible : cliquer pour ouvrir la page et choisir le fichier"));
-                _update.IsVisible = true;
                 if (!fresh) return;
-                Flash(Lang.T($"Nuova versione {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: clic su ⬆ in alto", $"New version {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: click ⬆ at the top", $"Neue Version {HfSunSdr.Brand.Name} {u.Version.ToString(3)}: oben auf ⬆ klicken", $"Nouvelle version {HfSunSdr.Brand.Name} {u.Version.ToString(3)} : cliquer sur ⬆ en haut"), 8);
+                ShowUpdateBar(true);
                 Log(Lang.T($"Aggiornamento disponibile: {u.Tag} → {u.DownloadUrl}", $"Update available: {u.Tag} → {u.DownloadUrl}", $"Update verfügbar: {u.Tag} → {u.DownloadUrl}", $"Mise à jour disponible : {u.Tag} → {u.DownloadUrl}"));
             }
             catch (Exception ex) { Log(Lang.T("Controllo aggiornamenti non riuscito: ", "Update check failed: ", "Update-Prüfung fehlgeschlagen: ", "Échec de la recherche de mise à jour : ") + ex.Message); }

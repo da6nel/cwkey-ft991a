@@ -16,7 +16,7 @@ namespace HfSunSdr.App
     /// Beim Senden zeigt es die Ausgangsleistung (PO) mit SWR und ALC.
     /// Der Zeiger steigt schnell und fällt langsam, wie bei einem echten Instrument.
     /// </summary>
-    /// <summary>Aussehen des S-Meters (⚙ › Anzeige, gilt nach einem Neustart).</summary>
+    /// <summary>Aussehen des S-Meters (⚙ › Anzeige).</summary>
     public enum MeterLook { Standard, Zeiger, Lcd, Flach }
 
     public sealed class SMeter : Control
@@ -317,8 +317,11 @@ namespace HfSunSdr.App
             }
             // Zeiger mit Schatten, Drehpunkt unter der dunklen Abdeckung
             var tip = At(_pos, outer + 5); var foot = At(_pos, outer - 60);
-            ctx.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)), 2.2, lineCap: PenLineCap.Round), foot + new Point(3, 3), tip + new Point(3, 3));
-            ctx.DrawLine(new Pen(_valid ? NeedleRed : Faint, 2.2, lineCap: PenLineCap.Round), foot, tip);
+            using (ctx.PushClip(dial))   // an den Anschlägen nicht über das Zifferblatt hinaus
+            {
+                ctx.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)), 2.2, lineCap: PenLineCap.Round), foot + new Point(3, 3), tip + new Point(3, 3));
+                ctx.DrawLine(new Pen(_valid ? NeedleRed : Faint, 2.2, lineCap: PenLineCap.Round), foot, tip);
+            }
             ctx.DrawEllipse(Cover, null, new Point(w / 2, face.Bottom + 8), 36, 17);
             var rd = new FormattedText(_read, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 11, _tx || (_valid && _pos > S9Pos) ? RedInk : Ink);
             ctx.DrawText(rd, new Point(face.Right - rd.Width - 10, face.Bottom - rd.Height - 6));
