@@ -3,6 +3,10 @@
 **Vorabversion zum Ausprobieren.** Die aktuelle Vollversion bleibt 0.9.11. Die Testversion wird über die bestehende Version installiert; Einstellungen, Makros und Logbuch bleiben erhalten.
 
 ### Neu am 28. Dezember
+- **Knöpfe in Großbuchstaben:** im ganzen Programm und in allen vier Sprachen. „Leeren“ über dem dekodierten Text sieht jetzt aus wie die Knöpfe daneben.
+- **DX-Alarm, WWA-Liste und „Aufnahme öffnen“:** Auch dahinter wird das Hauptfenster abgedunkelt. Ein Doppelklick auf eine gemeldete Station stellt Frequenz und Rufzeichen ein und schließt das Fenster. **Esc** stoppt auch hier das Senden.
+- **Leere Wunschliste:** Die Beispielzeilen sind jetzt deutlich als Beispiel gekennzeichnet.
+- **Windows-Programmliste:** Dort steht jetzt „CWKey FT-991A Edition“ mit DA6NEL als Herausgeber. „Quellcode“ und „Projektseite“ im Info-Fenster führen zu dieser GitHub-Seite; Ivan IZ0JNY und Costantino IC8TEM bleiben als ursprüngliche Entwickler genannt.
 - **Update-Leiste:** Gibt es eine neue Vollversion, steht oben eine grüne Leiste mit **„Herunterladen“** und **„Was ist neu?“**. Mit ✕ verschwindet sie bis zum nächsten Start; oben rechts bleibt ein leuchtender Knopf, der sie wieder öffnet.
 - **S-Meter „Flachinstrument“:** vierte Auswahl unter ⚙ › Anzeige, mit waagerechter Skala und den Farben der Frequenzanzeige. Standard, Zeiger und LCD bleiben.
 - **Bernstein-LCD beleuchtet:** Die Frequenzanzeige hat jetzt dasselbe Licht wie das Zeigerinstrument.

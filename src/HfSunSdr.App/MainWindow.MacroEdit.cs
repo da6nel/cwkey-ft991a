@@ -115,7 +115,7 @@ namespace HfSunSdr.App
             prev.Children.Add(new TextBlock { Text = Lang.T("Trasmette:", "Sends:", "Wird gesendet:", "Envoie :"), FontSize = 11, Foreground = Ui.B(Ui.Muted) });
             prev.Children.Add(_mpPreview);
 
-            var all = new Button { Content = Ui.AsIs(Lang.T("Tutte le macro …", "All macros …", "Alle Makros …", "Toutes les macros …")), FontSize = 11, Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
+            var all = new Button { Content = Ui.AsIs(Lang.T("Tutte le macro …", "All macros …", "Alle Makros …", "Macros …")), FontSize = 11, Foreground = Ui.B(Ui.AccentText), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
             all.Click += (_, _) => { CloseMacroEditor(); OpenMacroSettings(); };
             var cancel = new Button { Content = Lang.T("Annulla (Esc)", "Cancel (Esc)", "Abbrechen (Esc)", "Annuler (Échap)"), FontSize = 12, Padding = new Thickness(10, 3) };
             cancel.Click += (_, _) => CloseMacroEditor();
