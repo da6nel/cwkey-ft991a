@@ -49,6 +49,22 @@ jobs:
           & $iscc "/DMyVersion=$v" "/DSrcDir=..\..\publish" packaging\windows\CWKey.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item dist-installer/CWKey-Setup.exe CWKey-Setup.exe
+      - name: Setup ausprobieren (Symbol auf dem Desktop, Eintrag in der Programmliste)
+        shell: pwsh
+        run: |
+          $desk = [Environment]::GetFolderPath('Desktop'); New-Item -ItemType Directory -Force $desk | Out-Null
+          $lnk = Join-Path $desk 'CWKey.lnk'
+          $sh = New-Object -ComObject WScript.Shell
+          # alte Verknüpfung ohne eigenes Symbol, wie von früheren Versionen
+          $l = $sh.CreateShortcut($lnk); $l.TargetPath = "$env:LOCALAPPDATA\Programs\CWKey\CWKey.exe"; $l.Save()
+          $p = Start-Process .\CWKey-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /LANG=de' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup endete mit $($p.ExitCode)" }
+          $l = $sh.CreateShortcut($lnk); "Ziel: $($l.TargetPath)  Symbol: $($l.IconLocation)"
+          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6C1B8E2A-4D5F-4B7A-9E3C-5A2F7D1E8B40}_is1'
+          "Programmliste: $($u.DisplayName) | $($u.Publisher) | $($u.DisplayVersion)"
+          $ico = ($l.IconLocation -split ',')[0]
+          if ($ico -notlike '*CWKey-Logo-2.ico' -or !(Test-Path $ico)) { throw 'Desktop-Symbol zeigt nicht auf das neue Logo' }
+          if ($u.Publisher -ne 'DA6NEL') { throw 'Herausgeber falsch' }
       - uses: actions/upload-artifact@v4
         with:
           name: CWKey-win-x64

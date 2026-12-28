@@ -36,6 +36,8 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ShowLanguageDialog=yes
 UsePreviousLanguage=no
+; am Ende die Symbole neu einlesen lassen: sonst zeigt der Desktop das alte Logo aus dem Zwischenspeicher
+ChangesAssociations=yes
 
 [Languages]
 Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
@@ -66,6 +68,8 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
 [Files]
 Source: "{#SrcDir}\CWKey.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Logo als eigene Datei mit neuem Namen: dafür hat Windows noch kein altes Bild gemerkt (bei neuem Logo Namen ändern)
+Source: "..\icon.ico"; DestDir: "{app}"; DestName: "CWKey-Logo-2.ico"; Flags: ignoreversion
 Source: "{#SrcDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\docs\CWKey-FT991A-Handbuch.pdf"; DestDir: "{app}"; Flags: ignoreversion; Languages: not fr
@@ -78,12 +82,14 @@ Source: "..\..\docs\CWKey-FT991A-Guide-Installation-FR.pdf"; DestDir: "{app}"; F
 Filename: "{app}\language.ini"; Section: "CWKey"; Key: "language"; String: "{language}"; Flags: uninsdeletesection
 
 [Icons]
-Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"
+Name: "{autoprograms}\CWKey"; Filename: "{app}\CWKey.exe"; IconFilename: "{app}\CWKey-Logo-2.ico"
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-FT991A-Handbuch.pdf"; Languages: not fr
 Name: "{autoprograms}\{cm:Manual}"; Filename: "{app}\CWKey-FT991A-Manuel-FR.pdf"; Languages: fr
 Name: "{autoprograms}\{cm:Setup}"; Filename: "{app}\CWKey-FT991A-Einrichtung.pdf"; Languages: not fr
 Name: "{autoprograms}\{cm:Setup}"; Filename: "{app}\CWKey-FT991A-Guide-Installation-FR.pdf"; Languages: fr
-Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; Tasks: desktopicon
+Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; IconFilename: "{app}\CWKey-Logo-2.ico"; Tasks: desktopicon
+; vorhandene Verknüpfung auch ohne Häkchen erneuern, damit sie das neue Logo bekommt
+Name: "{autodesktop}\CWKey"; Filename: "{app}\CWKey.exe"; IconFilename: "{app}\CWKey-Logo-2.ico"; Tasks: not desktopicon; Check: HasDesktopIcon
 
 [Run]
 Filename: "{app}\CWKey.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
@@ -105,3 +111,9 @@ Type: files; Name: "{autodesktop}\SunKey.lnk"
 
 [UninstallDelete]
 Type: files; Name: "{app}\language.ini"
+
+[Code]
+function HasDesktopIcon: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{autodesktop}\CWKey.lnk'));
+end;
