@@ -3,6 +3,7 @@ using System.Collections.Generic;
 // Bildschirmfotos für die Gestaltung (FT-991A-Fassung): UiShot design <ordner>
 // Hauptfenster mit simulierter Radio, Einstellungen (jeder Bereich), Infoleiste in drei Zuständen.
 using System;
+using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
