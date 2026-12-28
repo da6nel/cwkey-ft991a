@@ -217,6 +217,12 @@ namespace HfSunSdr.App
         private static readonly IBrush NeedleRed = new SolidColorBrush(Color.Parse("#B0101C"));
         private static readonly IBrush Cover = new SolidColorBrush(Color.Parse("#17110A"));
 
+        /// <summary>Licht der beiden Lampen und Glanz (auch für die Frequenzanzeige und das Flachinstrument).</summary>
+        internal static void DrawLamps(DrawingContext ctx, Rect r)
+        {
+            ctx.DrawRectangle(SpotL, null, r); ctx.DrawRectangle(SpotR, null, r); ctx.DrawRectangle(Gloss, null, r);
+        }
+
         private void RenderLamp(DrawingContext ctx)
         {
             double w = Bounds.Width, h = Bounds.Height;
@@ -322,12 +328,12 @@ namespace HfSunSdr.App
         private static readonly IBrush EdgeShadow = new SolidColorBrush(Color.FromArgb(0x2A, 0, 0, 0));
         private IBrush _eInk = Ink, _eBg = LampFace, _eBgTx = LampFace, _eRed = RedInk, _eNeedle = NeedleRed;
         private Color _eRaster;
-        private bool _eLight = true;
+        private bool _eLight = true, _eLit = true;
 
         /// <summary>Farben der Frequenzanzeige übernehmen (Schrift, Hintergrund beim Empfang und beim Senden, Raster).</summary>
-        public void SetDisplay(IBrush ink, IBrush bg, IBrush bgTx, Color raster, bool light)
+        public void SetDisplay(IBrush ink, IBrush bg, IBrush bgTx, Color raster, bool light, bool lit)
         {
-            _eInk = ink; _eBg = bg; _eBgTx = bgTx; _eRaster = raster; _eLight = light;
+            _eInk = ink; _eBg = bg; _eBgTx = bgTx; _eRaster = raster; _eLight = light; _eLit = lit;
             _eRed = light ? RedInk : new SolidColorBrush(Color.Parse("#FF6A55"));
             _eNeedle = light ? NeedleRed : new SolidColorBrush(Color.Parse("#FF4433"));
             InvalidateVisual();
@@ -341,6 +347,7 @@ namespace HfSunSdr.App
             var dial = new RoundedRect(new Rect(5, 5.5, w - 10, 88.5), 6);
             var d = dial.Rect;
             ctx.DrawRectangle(_tx ? _eBgTx : _eBg, null, dial, BoxShadows.Parse("inset 0 3 4 0 #66000000"));
+            if (_eLit) using (ctx.PushClip(dial)) DrawLamps(ctx, d);
             double x0 = d.X + 15, x1 = d.Right - 17, line = d.Y + 27;
             double X(double p) => Math.Round(x0 + Math.Clamp(p, 0, 1) * (x1 - x0)) + 0.5;
             var bold = new Typeface(Ui.DaMono, FontStyle.Normal, FontWeight.Bold);

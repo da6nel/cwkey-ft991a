@@ -60,6 +60,16 @@ namespace HfSunSdr.App
         private readonly StackPanel _blocks = new() { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 1, 2) };
         private readonly Grid _ink = new() { Margin = new Thickness(9, 6, 9, 5) };
         private readonly Raster _raster = new();
+        private readonly Lamp _lamp = new();
+
+        /// <summary>Hinterleuchtung wie beim S-Meter-Zeigerinstrument: zwei Lampen oben, dazu ein Glanz auf dem Glas.</summary>
+        private sealed class Lamp : Control
+        {
+            public bool On;
+            public Lamp() { IsHitTestVisible = false; }
+            public override void Render(DrawingContext ctx) { if (On) SMeter.DrawLamps(ctx, new Rect(Bounds.Size)); }
+        }
+        public bool Lit { set { _lamp.On = value; _lamp.InvalidateVisual(); } }
         private readonly Control _freq;
         private IBrush _i = Brushes.White, _paper = Brushes.Black, _bg = Brushes.Transparent, _bgTx = Brushes.Transparent;
         private LcdState? _shown;
@@ -79,7 +89,7 @@ namespace HfSunSdr.App
             BorderBrush = new SolidColorBrush(Color.Parse("#50000000")); BoxShadow = BoxShadows.Parse("inset 0 3 4 0 #66000000");
             _ink.Children.Add(_topRow); _ink.Children.Add(_word); _ink.Children.Add(_freq); _ink.Children.Add(_rule); _ink.Children.Add(_botRow); _ink.Children.Add(_blocks);
             var all = new Grid();
-            all.Children.Add(_ink); all.Children.Add(_raster);
+            all.Children.Add(_lamp); all.Children.Add(_ink); all.Children.Add(_raster);
             Child = all;
         }
 

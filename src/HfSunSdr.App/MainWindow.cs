@@ -763,7 +763,7 @@ namespace HfSunSdr.App
             // Farbe der Zeichen, Schrift in hervorgehobenen Feldern, Hintergrund beim Empfang und beim Senden, Raster, Schatten/Glühen
             var (ink, paper, bg, bgTx, raster, effect) = look switch
             {
-                FreqLook.BernsteinLcd => ("#2A1604", "#F0993A", V("#F7A94C", "#E58322"), V("#FF8D4A", "#DF5A22"), "#1F783C00", Shadow("#2A000000")),
+                FreqLook.BernsteinLcd => ("#2A1604", "#F0993A", V("#F4B458", "#D57419"), V("#FF8D4A", "#DF5A22"), "#1F783C00", Shadow("#2A000000")),
                 FreqLook.BernsteinVfd => ("#FFB862", "#0C0805", V("#0C0805", "#120B06"), V("#260803", "#180502"), "#2C000000", Glow()),
                 FreqLook.HellLcd => ("#151008", "#F4D9A0", V("#F8E3B4", "#EFCF8C"), V("#FFC9A0", "#F3A473"), "#1A785A14", Shadow("#20000000")),
                 _ => ("#E9EEF5", "#0D1218", V("#10161F", "#0B1016"), V("#2B1014", "#1A090C"), "#26000000", (IEffect?)null),
@@ -775,7 +775,8 @@ namespace HfSunSdr.App
             _freqBig.DigitEffect = effect;
             _freqPanel.SetLook(_freqDigit, Ui.B(Color.Parse(paper)), bg, bgTx, Color.Parse(raster), effect);
             // Flachinstrument: dieselben Farben, damit beide Anzeigen wie aus einem Gerät aussehen
-            _sMeter.SetDisplay(_freqDigit, bg, bgTx, Color.Parse(raster), look is FreqLook.BernsteinLcd or FreqLook.HellLcd);
+            _sMeter.SetDisplay(_freqDigit, bg, bgTx, Color.Parse(raster), look is FreqLook.BernsteinLcd or FreqLook.HellLcd, look == FreqLook.BernsteinLcd);
+            _freqPanel.Lit = look == FreqLook.BernsteinLcd;   // beleuchtet wie das Zeigerinstrument
         }
         private TextBlock _freqLabel = null!, _fMode = null!, _fWpm = null!, _fSnr = null!, _fRatio = null!, _fLink = null!, _xitVal = null!;
 
