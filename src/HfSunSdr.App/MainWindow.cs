@@ -572,14 +572,14 @@ namespace HfSunSdr.App
                 // jede Taste mit kleinem Stift zum Bearbeiten (Makro-Schnellbearbeitung)
                 macros.Children.Add(BuildMacroSlot(idx, b, i == 0 ? BuildCqSlot(b) : b));
             }
-            _tx = new TextBox { Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Text zum Senden (Enter)", "Texte à émettre (Entrée)"), FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _tx = new TextBox { VerticalContentAlignment = VerticalAlignment.Center, Watermark = Lang.T("Testo da trasmettere (Invio)", "Text to send (Enter)", "Text zum Senden (Enter)", "Texte à émettre (Entrée)"), FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
             // Tippen im Sendefeld beendet die CQ-Automatik
             _tx.TextChanged += (_, _) => { if (!string.IsNullOrEmpty(_tx.Text)) _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.Typing); };
             _tx.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SendText(_tx.Text ?? ""); _tx.Text = ""; e.Handled = true; } };
-            _txWpm = new NumericUpDown { Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
+            _txWpm = new NumericUpDown { VerticalContentAlignment = VerticalAlignment.Center, Minimum = 5, Maximum = 60, Value = s.TxWpm, Increment = 1, FormatString = "0", Width = 40, MinWidth = 40, MinHeight = 24, Padding = new Thickness(4, 0), ShowButtonSpinner = false, FontFamily = Mono, HorizontalContentAlignment = HorizontalAlignment.Center };
             Hint(_txWpm, Lang.T("Velocità di trasmissione in WPM (rotella o frecce su e giù)", "Transmit speed in WPM (wheel or up/down arrows)", "Sendetempo in WPM (Mausrad oder Pfeiltasten)", "Vitesse d’émission en WPM (molette ou flèches haut/bas)"));
             _txWpm.ValueChanged += (_, _) => _s.TxWpm = (int)(_txWpm.Value ?? 22);
-            _call = new TextBox { Watermark = Lang.T("Nominativo", "Callsign", "Rufzeichen", "Indicatif"), Text = s.Call, Width = 102, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
+            _call = new TextBox { VerticalContentAlignment = VerticalAlignment.Center, Watermark = Lang.T("Nominativo", "Callsign", "Rufzeichen", "Indicatif"), Text = s.Call, Width = 102, FontFamily = Mono, Padding = new Thickness(4, 2), MinHeight = 24 };
             _call.InnerRightContent = BuildCallClear();
             _call.TextChanged += (_, _) =>
             {
