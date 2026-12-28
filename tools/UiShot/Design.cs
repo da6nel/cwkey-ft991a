@@ -35,13 +35,64 @@ public static class Design
     private static void Save(Window w, string dir, string name)
     {
         Run(0.5);
-        // Bild festhalten, bis es geschrieben ist: sonst räumt der Garbage Collector die Pixel mitten im PNG-Schreiben ab (Absturz in Skia)
-        using (var frame = w.CaptureRenderedFrame())
+        for (int attempt = 1; ; attempt++)
         {
+            if (w is MainWindow mw) ShowAsFt991(mw);
+            // Bild festhalten, bis es geschrieben ist: sonst räumt der Garbage Collector die Pixel mitten im PNG-Schreiben ab (Absturz in Skia)
+            using var frame = w.CaptureRenderedFrame();
+            // hat das Programm die Anzeige inzwischen neu geschrieben, noch einmal
+            if (w is MainWindow m2 && !ShownAsFt991(m2))
+            {
+                if (attempt < 20) continue;
+                throw new InvalidOperationException(name + ": Im Bild steht noch das simulierte Gerät");
+            }
             frame?.Save(Path.Combine(dir, name + ".png"));
             GC.KeepAlive(frame);
+            break;
         }
         Console.WriteLine("  " + name);
+    }
+
+    private const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+    private static T Field<T>(MainWindow w, string name) => (T)typeof(MainWindow).GetField(name, Priv)!.GetValue(w)!;
+
+    /// <summary>Fester dekodierter Text für ein Fenster: Was der Decoder nebenbei aus dem simulierten Signal liest, kommt nicht ins Bild.</summary>
+    private static MainWindow? _fixedWindow;
+    private static string _fixedText = "";
+    private static void FixText(MainWindow w, string text) { _fixedWindow = w; _fixedText = text; }
+
+    /// <summary>Die Bilder entstehen mit einem simulierten TCI-Gerät. Statuszeile und LINK zeigen sie wie mit dem FT-991A am USB-Kabel.</summary>
+    private static void ShowAsFt991(MainWindow w)
+    {
+        var status = Field<TextBlock>(w, "_status");
+        if (status.Text?.Contains("SunSDR") == true)
+            status.Text = System.Text.RegularExpressions.Regex.Replace(status.Text, @"SunSDR2DX · TCI \S+", "FT-991A · CAT COM5 38400");
+        var link = Field<TextBlock>(w, "_fLink");
+        if (link.Text == "TCI") link.Text = "CAT";
+        if (w != _fixedWindow) return;
+        var rx = Field<System.Text.StringBuilder>(w, "_rxText");
+        if (rx.ToString() != _fixedText)
+        {
+            rx.Clear(); rx.Append(_fixedText);
+            typeof(MainWindow).GetMethod("RenderRx", Priv)!.Invoke(w, null);
+        }
+        Field<Avalonia.Controls.Documents.Run>(w, "_rxPending").Text = "";
+        typeof(MainWindow).GetMethod("UpdateChips", Priv)!.Invoke(w, null);
+    }
+
+    private static bool ShownAsFt991(MainWindow w) =>
+        Field<TextBlock>(w, "_status").Text?.Contains("SunSDR") != true && Field<TextBlock>(w, "_fLink").Text != "TCI"
+        && (w != _fixedWindow || (Field<System.Text.StringBuilder>(w, "_rxText").ToString() == _fixedText
+            && string.IsNullOrEmpty(Field<Avalonia.Controls.Documents.Run>(w, "_rxPending").Text)));
+
+    /// <summary>Wartet, bis das simulierte Gerät ausgesendet hat (es kennt keinen Abbruch), und leert die TX-Zeile.</summary>
+    private static void ClearEcho(MainWindow w)
+    {
+        var echo = Field<System.Text.StringBuilder>(w, "_echoText");
+        for (int last = -1, k = 0; k < 30 && last != echo.Length; k++) { last = echo.Length; Run(1); }
+        echo.Clear();
+        Field<TextBlock>(w, "_echo").Text = "";
+        Field<Control>(w, "_echoClear").IsVisible = false;
     }
 
     private static AppSettings Yaesu() => new()
@@ -170,6 +221,8 @@ public static class Design
         // ein QSO-Anfang im dekodierten Text (der Decoder braucht headless zu lange): Rufzeichen, Rapport, Name
         var engine = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w)!;
         engine.RxText.Enqueue("CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n");
+        const string qsoText = "CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n";
+        FixText(w, qsoText);
         Run(1.5);
         // gelbe Leiste nach der Antwort ausblenden (die 20 s laufen im Testlauf nicht ab)
         typeof(MainWindow).GetField("_cqBarUntil", bf)!.SetValue(w, DateTime.MinValue);
@@ -222,6 +275,9 @@ public static class Design
             Save(w3, dir, "titelbild");
             Run(2.5);
             Save(w3, dir, "titelbild-2");
+            Field<SMeter>(w3, "_sMeter").Look = MeterLook.Flach;
+            Run(1.5);
+            Save(w3, dir, "titelbild-flach");
             w3.Close();
             s.UiScale = 0; s.FreqLook = 0; s.MeterLook = 0;
             Run(0.5);
@@ -523,14 +579,19 @@ public static class Design
         typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, false);
         typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
         // Senden: Makro F6 (Rapport), Bild mitten im Text
+        s.Call = "DL1ABC";   // sonst steht im Makro das Rufzeichen aus den anderen Fenstern (gemeinsame Einstellungen)
         typeof(MainWindow).GetMethod("SendMacro", bf)!.Invoke(w, new object[] { 5 });
         Run(3.5);
         Save(w, dir, "main-senden");
         typeof(MainWindow).GetMethod("StopTx", bf)!.Invoke(w, null);
-        Run(1);
+        ClearEcho(w);
+        // Einstellungen wie mit dem FT-991A (nur für das Bild, die Verbindung bleibt)
+        var (radio, catPort) = (s.Radio, s.YaesuCatPort);
+        s.Radio = "ft991"; s.YaesuCatPort = "COM5";
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-settings");
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        s.Radio = radio; s.YaesuCatPort = catPort;
         // Makro-Schnellbearbeitung: Stift in F5 (Antwort), Fenster über der Taste
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
         Run(0.5);
@@ -550,13 +611,15 @@ public static class Design
         var cq = (HfSunSdr.Morse.CqRepeat)typeof(MainWindow).GetField("_cq", bf)!.GetValue(w)!;
         cq.StopOnAnswer = true;
         engine.RxText.Enqueue("DA6NEL DE PA7RA PA7RA K\n");
+        FixText(w, qsoText + "DA6NEL DE PA7RA PA7RA K\n");
         Run(1.5);
         Save(w, dir, "main-cq-antwort");
         typeof(MainWindow).GetMethod("StopTx", bf)!.Invoke(w, null);
-        Run(0.5);
+        ClearEcho(w);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
         // der DARC 10m-Contest läuft auf 10 m: auf 28,040 MHz (CW, auch mit Klasse E erlaubt)
+        sim.Text = "DA6NEL DE DL1ABC 5NN 088 R01 R01";   // gilt ab dem Frequenzwechsel
         _ = engine.Tci!.SetFreqAAsync(28_040_000);
         sim.PitchHz += 28_040_000 - 3_540_000;   // das simulierte Signal bleibt auf dem Pitch
         Run(1.5);
@@ -571,6 +634,7 @@ public static class Design
         Run(0.5);
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
         engine.RxText.Enqueue("DA6NEL DE DL1ABC 5NN 088 R01 R01\n");
+        FixText(w, "TEST DA6NEL DE OK2PVF OK2PVF\nDA6NEL 5NN 117 TU\nDA6NEL DE DL1ABC 5NN 088 R01 R01\n");
         Run(2);
         Save(w, dir, "main-contest");
         // F10: verwerfen, Nummer bleibt; dann F9 für DL1ABC
@@ -585,9 +649,14 @@ public static class Design
         // 0.9.10-test2: eigene Sendung in eigener Zeile (Bernstein, „›“), ✕ vor der TX-Zeile, F9/F10 im Makro-Stil
         try
         {
+            // das simulierte Signal passend zum Text: neu erzeugt wird es bei geänderter Frequenz
+            sim.Text = "OK2XYZ OK2XYZ OK2XYZ"; sim.Frequency += 1;
+            Run(11);
             var rxb = (System.Text.StringBuilder)typeof(MainWindow).GetField("_rxText", bf)!.GetValue(w)!;
             rxb.Clear();
-            rxb.Append("\u0001CQ TEST DA6NEL CQ TEST DA6NEL\u0002\nDL1ABC DL1ABC\n\u0001DL1ABC 5NN 028\u0002\nR 5NN 014 TU\n\u0001TU DA6NEL TEST\u0002\nOK2XYZ\n");
+            const string contestText = "\u0001CQ TEST DA6NEL CQ TEST DA6NEL\u0002\nDL1ABC DL1ABC\n\u0001DL1ABC 5NN 028\u0002\nR 5NN 014 TU\n\u0001TU DA6NEL TEST\u0002\nOK2XYZ\n";
+            rxb.Append(contestText);
+            FixText(w, contestText);
             typeof(MainWindow).GetMethod("RenderRx", bf)!.Invoke(w, null);
             var ech = (System.Text.StringBuilder)typeof(MainWindow).GetField("_echoText", bf)!.GetValue(w)!;
             ech.Clear(); ech.Append("CQ TEST DA6NEL CQ TEST DA6NEL DL1ABC 5NN 028 TU DA6NEL TEST");
