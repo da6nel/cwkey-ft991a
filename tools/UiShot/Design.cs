@@ -336,7 +336,10 @@ public static class Design
             Save(w5, dir, "neu-fenster-1120");
             w5.Width = 1400; w5.Height = 820;
             Run(1); dxTick.Invoke(w5, null); Run(0.5);
-            Save(w5, dir, "neu-fenster");
+            var tx5 = (TextBox)typeof(MainWindow).GetField("_tx", bf)!.GetValue(w5)!; var call5 = (TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w5)!;
+            tx5.Text = ""; call5.Text = ""; Run(1); Save(w5, dir, "zeile-leer");
+            tx5.Text = "TNX FER CALL"; call5.Text = "DL1ABC"; Run(1); Save(w5, dir, "zeile-voll");
+            Environment.Exit(0);
             // Update-Leiste und der Knopf danach
             typeof(MainWindow).GetField("_updateInfo", bf)!.SetValue(w5, new HfSunSdr.Update.UpdateInfo(new Version(0, 9, 13), "v0.9.13-ft991a", "https://github.com", "https://github.com", "CWKey-Setup.exe"));
             typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { true });
