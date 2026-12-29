@@ -2,9 +2,9 @@
 
 **Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.**
 
-CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text mit, erkennt Rufzeichen, füllt die QSO-Daten aus, sendet CW über das Funkgerät und loggt das QSO – auf Wunsch gleich in mehrere Online-Logbücher. Deutsche Oberfläche, deutsche Zeugnisklassen, kostenlos und quelloffen (GPL-3.0).
+CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text mit, erkennt Rufzeichen, füllt die QSO-Daten aus, sendet CW über das Funkgerät und loggt das QSO – auf Wunsch gleich in mehrere Online-Logbücher. Oberfläche auf Deutsch, Englisch, Italienisch und Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen (GPL-3.0).
 
-**[⬇ Download Version 0.9.11](https://github.com/da6nel/cwkey-ft991a/releases/latest)** &nbsp;·&nbsp; 🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** &nbsp;·&nbsp; 📘 **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** &nbsp;·&nbsp; 🔢 **[Erklärbilder (PDF)](docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf)** &nbsp;·&nbsp; 🌐 **[Infoseite](https://da6nel.darc.de/cwkey)**
+**[⬇ Download Version 0.9.12](https://github.com/da6nel/cwkey-ft991a/releases/latest)** &nbsp;·&nbsp; 🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** &nbsp;·&nbsp; 📘 **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** &nbsp;·&nbsp; 🔢 **[Erklärbilder (PDF)](docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf)** &nbsp;·&nbsp; 🌐 **[Infoseite](https://da6nel.darc.de/cwkey)**
 
 ![Hauptfenster](docs/vorschau/hauptfenster.png)
 
@@ -15,8 +15,12 @@ CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text m
 | | |
 |---|---|
 | 🎧 **DeepCW – liest, wo andere aufgeben** | Neuronale Dekodierung mit QRN-Bereinigung und Rufzeichen-Nachlesen. Unter jedem Buchstaben stehen Punkt und Strich als Balken – man sieht, *warum* ein Zeichen so gelesen wurde. |
-| 🔔 **WWA-Alarm (neu)** | Für den **World Wide Award im Januar 2027**: CWKey meldet, welche der 96 Sonderstationen (DA0WWA, GB2WWA, II1WWA …) gerade **in CW** aktiv sind und **heute auf diesem Band noch fehlen**. Ein Klick – Frequenz und Rufzeichen sind eingestellt. |
-| 🩺 **Einrichtung prüfen (neu)** | Unter **⚙ › Funkgerät** prüft CWKey per Knopfdruck Treiber, Schnittstelle, Verbindung, die Menüs am FT-991A und den Ton – mit Ampel und der Lösung dazu. Dazu eine Probe-Sendung mit 5 W und Messung von Leistung, SWR und ALC. |
+| 🔔 **WWA-Alarm** | Für den **World Wide Award im Januar 2027**: CWKey meldet, welche der 96 Sonderstationen (DA0WWA, GB2WWA, II1WWA …) gerade **in CW** aktiv sind und **heute auf diesem Band noch fehlen**. Ein Klick – Frequenz und Rufzeichen sind eingestellt. |
+| 🩺 **Einrichtung prüfen** | Unter **⚙ › Funkgerät** prüft CWKey per Knopfdruck Treiber, Schnittstelle, Verbindung, die Menüs am FT-991A und den Ton – mit Ampel und der Lösung dazu. Dazu eine Probe-Sendung mit 5 W und Messung von Leistung, SWR und ALC. |
+| 🔵 **DX-Alarm (neu)** | Eigene Wunschliste, auch mit Platzhaltern wie `VP8*`. Wird eine Station daraus in CW gemeldet und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Ein Klick – Frequenz und Rufzeichen sind eingestellt. |
+| 🎨 **Neu oder schon gearbeitet? (neu)** | Rufzeichen in Farbe: **grün** = neu, **gelb** = auf einem anderen Band gearbeitet, **rot** = auf diesem Band schon gearbeitet. Auch im Wasserfall und im Skimmer. |
+| 🎧 **Aufnahmen dekodieren (neu)** | WAV- oder MP3-Datei öffnen und mitlesen, auch ganz ohne Funkgerät. |
+| 🖥️ **Vollbild (neu)** | Mit **F11** füllt CWKey den ganzen Bildschirm. **Esc** bleibt allein für den Sende-Stopp. |
 | 🛡️ **Lizenzwächter** | Kennt die Klassen **A, E und N**: Senden außerhalb der eigenen Freigabe wird gesperrt, die Leistung begrenzt. Gerade für Einsteiger mit Klasse E ein ruhiges Gewissen. |
 | 🎛️ **Das FT-991A im Griff** | Frequenz, Band, Filter, IF SHIFT, APF, AGC, NB, DNR, Notch, ATT, Vorverstärker, RF GAIN, Leistung und ⚡ TUNE direkt in der Geräteleiste – das Menü am Gerät braucht man kaum noch. |
 | 🧑‍💻 **QSO-Assistent** | Land, Entfernung, Daten von QRZ.com, Rapport, Name und QTH aus dem Text. **„Schon gearbeitet“** als roter Balken – kein Dupe mehr aus Versehen. |
@@ -44,6 +48,24 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 | ![WWA-Liste](docs/vorschau/wwa-liste.png) | ![WWA-Einstellungen](docs/vorschau/wwa-einstellungen.png) |
 
 ![Selbst gehört](docs/vorschau/wwa-gehoert.png)
+
+---
+
+## ✨ Neu in 0.9.12
+
+![Vollbild mit DX-Alarm und farbigen Rufzeichen](docs/vorschau/vollbild.png)
+
+- **Französisch** als vierte Sprache, im Programm und im Installer
+- **Tempo vom Funkgerät:** Das WPM-Feld folgt der Einstellung am FT-991A
+- **CQ-Automatik** wartet auf das ganze Rufzeichen und verlängert die Pause, solange noch Text ankommt
+- **SWR-Abschaltung** ohne Fehlauslösung durch einen einzelnen falschen Messwert
+- **⚙ › Anzeige** wirkt sofort, nur die Sprache braucht einen Neustart
+
+| DX-Alarm mit Wunschliste | Aufnahme öffnen |
+|---|---|
+| ![DX-Alarm](docs/vorschau/dx-alarm.png) | ![Aufnahme öffnen](docs/vorschau/aufnahme.png) |
+
+Alle Änderungen: **[Release-Notizen](https://github.com/da6nel/cwkey-ft991a/releases/latest)**
 
 ---
 
@@ -109,9 +131,10 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 ![Zustände des Displays](docs/vorschau/display-zustand.png)
 ![Stile des Displays](docs/vorschau/frequenzanzeige.png)
 
-**S-Meter** im eigenen Stil (Standard, Zeiger, LCD):
+**S-Meter** im eigenen Stil (Standard, Zeiger, LCD, Flachinstrument):
 
 ![S-Meter](docs/vorschau/s-meter.png)
+![Zeiger und Flachinstrument](docs/vorschau/flachinstrument.png)
 
 **Senden** mit ON AIR, Leistung, SWR und ALC · **CQ-Automatik** · eigene Sendung in eigener Zeile:
 
@@ -145,7 +168,9 @@ Die **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** führt 
 
 Auf einen Blick: Die **Erklärbilder** zeigen jede Taste und Anzeige mit Nummer und kurzer Erklärung: **[Hauptfenster](docs/erklaerbilder/CWKey-FT991A-Erklaerbild-1-Hauptfenster.png)** · **[Skimmer](docs/erklaerbilder/CWKey-FT991A-Erklaerbild-2-Skimmer.png)** · **[Contest](docs/erklaerbilder/CWKey-FT991A-Erklaerbild-3-Contest.png)**
 
-Ein Update wird einfach über die alte Version installiert – Einstellungen, Makros und Logbücher bleiben erhalten. CWKey meldet neue Versionen selbst.
+Ein Update wird einfach über die alte Version installiert – Einstellungen, Makros und Logbücher bleiben erhalten. CWKey meldet neue Versionen selbst, mit einer Leiste oben im Fenster.
+
+🇫🇷 *Interface en français : choisir « Français » à l’installation. Hors d’Allemagne, laisser la classe de licence sur « non choisie ».*
 
 **Hilfe:** Bei Problemen bitte die Datei `cwkey-log.txt` (⚙ › System › „Protokollordner öffnen“ bzw. Dokumente › CWKey), ein Bildschirmfoto und die Uhrzeit des Fehlers an **DA6NEL** schicken – die Datei `settings.json` bitte nicht, darin stehen Zugangsdaten.
 

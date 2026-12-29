@@ -104,6 +104,23 @@ namespace HfSunSdr.App
             return t;
         }
 
+        private static bool _caps;
+
+        /// <summary>
+        /// Text auf Knöpfen immer in Großbuchstaben (alle Sprachen). Schalter mit Text daneben sind keine Knöpfe; was klein bleiben
+        /// soll (Textlinks, Platzhalter der Makros), kommt über <see cref="AsIs"/>.
+        /// </summary>
+        public static void CapsOnButtons()
+        {
+            if (_caps) return;
+            _caps = true;
+            ContentControl.ContentProperty.OverrideMetadata<Button>(new StyledPropertyMetadata<object?>(
+                coerce: (o, v) => v is string t && o is not (CheckBox or RadioButton or ToggleSwitch) ? ButtonText.Caps(t) : v));
+        }
+
+        /// <summary>Knopftext unverändert lassen.</summary>
+        public static TextBlock AsIs(string text) => new() { Text = text };
+
         /// <summary>Ressourcen, die die Vorlagen des Fluent-Designs übersteuern (Rundungen, Felder, Knöpfe, Schalter).</summary>
         public static void AddResources(IResourceDictionary r)
         {
@@ -199,6 +216,9 @@ namespace HfSunSdr.App
         // Liniensymbole (Tabler Icons, MIT), Pfade im 24×24-Raster
         private static readonly Dictionary<string, string> Icons = new()
         {
+            ["maximize"] = "M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2",
+            ["download"] = "M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2 M7 11l5 5l5 -5 M12 4l0 12",
+            ["minus"] = "M5 12l14 0",
             ["pin"] = "M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4 M9 15l-4.5 4.5 M14.5 4l5.5 5.5",
             ["info-circle"] = "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 9h.01 M11 12h1v4h1",
             ["contrast"] = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 17a5 5 0 0 0 0 -10v10",

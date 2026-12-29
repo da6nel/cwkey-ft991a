@@ -1,16 +1,28 @@
-## CWKey 0.9.11 FT-991A Edition – DA6NEL
+## CWKey 0.9.12 FT-991A Edition – DA6NEL
 
-**Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.** Deutsche Oberfläche, deutsche Zeugnisklassen, kostenlos und quelloffen.
+**Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.** Oberfläche auf Deutsch, Englisch, Italienisch und jetzt auch Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen.
 
-### ✨ Neu in 0.9.11
-- **🔔 WWA-Alarm für den World Wide Award (01.–31.01.2027):** Alarmleiste über dem Wasserfall zeigt die Sonderstationen (DA0WWA, GB2WWA, II1WWA … – alle 96 der Teamseite), die gerade **in CW** gemeldet werden und **heute auf diesem Band noch fehlen**. Klick = Frequenz und Rufzeichen übernehmen. Quellen: Reverse Beacon Network, eigener DX-Cluster, eigener Decoder. Fenster **„Liste ›“** mit allen gemeldeten Stationen, „heute gearbeitet“ je Band und **vorläufigen Punkten** (gewertet wird nur, was auf hamaward.cloud steht). Liste bearbeitbar, weitere Aktionen (z. B. WWA im Juni) per „Neue Aktion (Kopie)“.
-- **🩺 Einrichtung prüfen** unter **⚙ › Funkgerät:** Treiber, Enhanced-Port, Verbindung, Menüs CW MEMORY/059/060 (nur gelesen), Audio und Empfangspegel mit Ampel und Lösung. **Probe senden (5 W)** misst Leistung, SWR und ALC und prüft, ob der Decoder mitliest. Bei „Nur Audio“: **Mithören prüfen**.
-- **📟 Frequenzfeld als Funkgeräte-Display:** Anzeigefelder für CAT, RX, TX, Betriebsart, SPLIT und Band, darunter Schnittstelle und Abstimmschritt. Ohne Verbindung steht dort **OFFLINE**, beim Verbinden **CONNECTING**; beim Senden wird die Beleuchtung rötlich und zeigt **ON AIR, Leistung, SWR und Sendezeit**. In allen vier Stilen (⚙ › Anzeige).
-- Das Setup legt **Handbuch und Einrichtungsanleitung** ins Startmenü (statt des alten Original-Handbuchs).
-- **„Schon gearbeitet“** als roter Balken im QSO-Assistenten.
-- **Rufzeichen-Vorschläge** ohne Wörter aus der eigenen Sendung (FT991A, G5RV …).
-- **Pitch-Marken** im Wasserfall länger – dort sitzt das Signal genau richtig.
-- **Einrichtungsanleitung** als eigene PDF mit Schnellstart-Seite.
+### ✨ Neu in 0.9.12
+- **🇫🇷 Französisch als vierte Sprache:** im ganzen Programm und im Installer. Umschalten unter **⚙ › Anzeige › „Lingua / Language / Sprache / Langue“**, danach CWKey neu starten.
+- **🖥️ Vollbild:** mit **F11** oder dem Knopf ⛶ oben rechts. **Esc** bleibt allein für den Sende-Stopp.
+- **🔵 DX-Alarm mit eigener Wunschliste:** Knopf **„DX“**, eine Station je Zeile, auch mit Platzhaltern (`VP8*`). Wird eine davon in CW gemeldet und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Klick = Frequenz und Rufzeichen übernehmen. Nur optisch, kein Ton.
+- **🎨 Farben für gearbeitete Stationen:** Rufzeichen sind **grün** (neu), **gelb mit ✓** (auf einem anderen Band gearbeitet) oder **rot mit ⚠** (auf diesem Band schon gearbeitet), auch im Wasserfall und im Skimmer.
+- **🎧 Aufnahme öffnen:** CWKey dekodiert WAV- und MP3-Dateien, auch ohne Funkgerät.
+- **⏱️ Tempo vom Funkgerät:** Das WPM-Feld übernimmt das Tempo des FT-991A und folgt, wenn du es am Gerät verstellst.
+- **📟 Anzeige:** neues S-Meter **„Flachinstrument“**, beleuchtetes Bernstein-LCD. Änderungen unter ⚙ › Anzeige sind sofort zu sehen, nur die Sprache braucht einen Neustart.
+- **⬆️ Update-Leiste:** Neue Versionen meldet CWKey künftig oben im Fenster, mit „Herunterladen“ und „Was ist neu?“.
+- **Neues Logo**, Knöpfe in Großbuchstaben, abgedunkeltes Hauptfenster hinter Logbuch und Listen.
+
+### 🔧 Verbessert
+- **CQ-Automatik** wartet auf das ganze Rufzeichen (EA8ARI statt „EA8A“) und verlängert die Pause, solange noch Text ankommt.
+- **Lange CW-Texte** über 49 Zeichen: CWKey wartet vor jedem weiteren Stück, bis das Gerät fertig gesendet hat. Dazwischen entsteht eine kurze Pause.
+- **SWR-Abschaltung:** Ein einzelner falscher Messwert bricht das Senden nicht mehr ab. Zwei Messungen hintereinander über der Grenze stoppen es weiterhin.
+- **AFC** pausiert bei Split, bei XIT und während des Sendens.
+- **S-Meter:** Der Zeiger ragt nicht mehr über das Zifferblatt hinaus.
+
+**🔔 Nicht vergessen:** Der **World Wide Award** läuft vom 01. bis 31.01.2027. Der WWA-Alarm zeigt, welche Sonderstationen gerade in CW gemeldet sind und heute auf diesem Band noch fehlen.
+
+*Dank an Ivan IZ0JNY (Aufnahmen öffnen, Regeln der CQ-Automatik) und Yasu JI0VIF (Tempo vom Gerät, AFC-Pause, Erfahrungen mit der CQ-Automatik).*
 
 ### 📦 Dateien
 | Datei | Für |
@@ -25,7 +37,7 @@
 | 🇫🇷 **CWKey-FT991A-Guide-Installation-FR.pdf** | **Französische Fassung** der Einrichtungsanleitung · *Guide d’installation en français* |
 | 🇫🇷 **CWKey-FT991A-Manuel-FR.pdf** | **Französische Fassung** des Handbuchs · *Manuel en français* |
 
-🇫🇷 *Version française : textes en français, images de l’interface anglaise. Le programme lui-même est en allemand, anglais ou italien ; choisir « English » à l’installation.*
+🇫🇷 *Interface en français : choisir « Français » à l’installation ou plus tard dans ⚙. Les deux PDF en français montrent encore l’interface anglaise. Hors d’Allemagne, laisser la classe de licence sur « non choisie ».*
 
 ### 🚀 In fünf Minuten startklar
 1. Yaesu-Treiber **„FT-991A USB Driver (Virtual COM Port Driver)“** installieren – **vor** dem ersten Anstecken.

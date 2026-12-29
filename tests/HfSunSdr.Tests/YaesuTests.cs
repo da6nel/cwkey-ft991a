@@ -122,6 +122,25 @@ namespace HfSunSdr.Tests
         }
 
         [Fact]
+        public void FrenchTextsAreUsed()
+        {
+            try
+            {
+                Lang.Init("fr");
+                Assert.True(Lang.French && !Lang.German);
+                Assert.Equal("fr", Lang.Code);
+                Assert.Equal("quatre", Lang.T("quattro", "four", "vier", "quatre"));
+                Assert.Equal("four", Lang.T("quattro", "four"));
+                Assert.Equal("doublon", HfSunSdr.Logging.QrzLogbook.QrzReason("Unable to add QSO to database: duplicate"));
+                Assert.Equal("fr", Lang.FromLocale("fr_FR.UTF-8"));
+                Assert.Equal("en", Lang.FromLocale("es_ES"));
+                Lang.Init("de");
+                Assert.True(Lang.German && !Lang.French);
+            }
+            finally { Lang.German = false; Lang.French = false; Lang.English = false; }
+        }
+
+        [Fact]
         public void QrzAnswerIsParsed()
         {
             var a = HfSunSdr.Logging.QrzLogbook.ParseAnswer("RESULT=FAIL&REASON=Unable+to+add+QSO%3A+duplicate&EXTENDED=");

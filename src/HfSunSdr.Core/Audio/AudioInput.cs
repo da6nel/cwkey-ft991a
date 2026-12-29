@@ -114,10 +114,10 @@ namespace HfSunSdr.Audio
                         var d = PortAudio.GetDeviceInfo(i);
                         if (d.maxInputChannels > 0 && d.name.IndexOf(want, StringComparison.OrdinalIgnoreCase) >= 0) dev = i;
                     }
-                    if (dev < 0) throw new InvalidOperationException(Lang.T($"Audio: nessun ingresso «{want}»", $"Audio: no input \"{want}\"", $"Audio: kein Eingang „{want}“"));
+                    if (dev < 0) throw new InvalidOperationException(Lang.T($"Audio: nessun ingresso «{want}»", $"Audio: no input \"{want}\"", $"Audio: kein Eingang „{want}“", $"Audio : pas d’entrée « {want} »"));
                 }
                 else dev = PortAudio.DefaultInputDevice;
-                if (dev < 0) throw new InvalidOperationException(Lang.T("Audio: nessun ingresso", "Audio: no input device", "Audio: kein Eingabegerät"));
+                if (dev < 0) throw new InvalidOperationException(Lang.T("Audio: nessun ingresso", "Audio: no input device", "Audio: kein Eingabegerät", "Audio : pas de périphérique d’entrée"));
 
                 var info = PortAudio.GetDeviceInfo(dev);
                 DeviceName = info.name;

@@ -49,6 +49,22 @@ jobs:
           & $iscc "/DMyVersion=$v" "/DSrcDir=..\..\publish" packaging\windows\CWKey.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item dist-installer/CWKey-Setup.exe CWKey-Setup.exe
+      - name: Setup ausprobieren (Symbol auf dem Desktop, Eintrag in der Programmliste)
+        shell: pwsh
+        run: |
+          $desk = [Environment]::GetFolderPath('Desktop'); New-Item -ItemType Directory -Force $desk | Out-Null
+          $lnk = Join-Path $desk 'CWKey.lnk'
+          $sh = New-Object -ComObject WScript.Shell
+          # alte Verknüpfung ohne eigenes Symbol, wie von früheren Versionen
+          $l = $sh.CreateShortcut($lnk); $l.TargetPath = "$env:LOCALAPPDATA\Programs\CWKey\CWKey.exe"; $l.Save()
+          $p = Start-Process .\CWKey-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /LANG=de' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup endete mit $($p.ExitCode)" }
+          $l = $sh.CreateShortcut($lnk); "Ziel: $($l.TargetPath)  Symbol: $($l.IconLocation)"
+          $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6C1B8E2A-4D5F-4B7A-9E3C-5A2F7D1E8B40}_is1'
+          "Programmliste: $($u.DisplayName) | $($u.Publisher) | $($u.DisplayVersion)"
+          $ico = ($l.IconLocation -split ',')[0]
+          if ($ico -notlike '*CWKey-Logo-2.ico' -or !(Test-Path $ico)) { throw 'Desktop-Symbol zeigt nicht auf das neue Logo' }
+          if ($u.Publisher -ne 'DA6NEL') { throw 'Herausgeber falsch' }
       - uses: actions/upload-artifact@v4
         with:
           name: CWKey-win-x64
@@ -123,9 +139,9 @@ jobs:
           done
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.11-ft991a
+          tag_name: v0.9.12-ft991a
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.11 FT-991A – WWA-Alarm und Einrichtung prüfen
+          name: CWKey 0.9.12 FT-991A – Französisch, Vollbild und DX-Alarm
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
@@ -142,3 +158,32 @@ jobs:
             docs/erklaerbilder/CWKey-FT991A-Erklaerbild-1-Hauptfenster.png
             docs/erklaerbilder/CWKey-FT991A-Erklaerbild-2-Skimmer.png
             docs/erklaerbilder/CWKey-FT991A-Erklaerbild-3-Contest.png
+
+  # Testversion zum Ausprobieren (Vorabversion, nie „Latest“): nur aus dem Testzweig, nur Windows-Installer
+  release-test:
+    runs-on: ubuntu-latest
+    needs: [windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/franzoesisch'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CWKey-win-x64
+          path: dist
+      - name: Setup in CWKey-0.9.12-Test-Setup.exe umbenennen
+        run: |
+          test -s dist/CWKey-Setup.exe
+          mv dist/CWKey-Setup.exe dist/CWKey-0.9.12-Test-Setup.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.9.12-test
+          target_commitish: ${{ github.sha }}
+          name: CWKey 0.9.12 FT-991A – Testversion
+          prerelease: true
+          make_latest: false
+          body_path: packaging/RELEASE_NOTES_TEST.md
+          files: |
+            dist/CWKey-0.9.12-Test-Setup.exe
+            packaging/test-0912/*.png

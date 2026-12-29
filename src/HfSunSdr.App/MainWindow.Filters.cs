@@ -46,7 +46,7 @@ namespace HfSunSdr.App
             (_shiftBtn, _shiftVal) = ValueButton("SHIFT", "—", true);
             ToolTip.SetTip(_shiftBtn, Lang.T("IF SHIFT (CAT IS): sposta la banda passante, −1000 … +1000 Hz. Rotella ±20 Hz, clic per il regolatore",
                 "IF SHIFT (CAT IS): moves the passband, −1000 … +1000 Hz. Wheel ±20 Hz, click for the slider",
-                "IF SHIFT (CAT IS): Durchlassbereich verschieben, −1000 … +1000 Hz. Mausrad ±20 Hz, Klick öffnet den Regler"));
+                "IF SHIFT (CAT IS): Durchlassbereich verschieben, −1000 … +1000 Hz. Mausrad ±20 Hz, Klick öffnet den Regler", "IF SHIFT (CAT IS) : décale la bande passante, −1000 … +1000 Hz. Molette ±20 Hz, clic pour le curseur"));
             _shiftSlider = new Slider { Minimum = -1000, Maximum = 1000, Value = 0, TickFrequency = 20, IsSnapToTickEnabled = true, Width = 220, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -8) };
             _shiftNum = new TextBlock { Text = "0 Hz", FontFamily = Ui.DaMono, FontSize = 16, Width = 80, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             _shiftSlider.PropertyChanged += (_, e) =>
@@ -65,13 +65,13 @@ namespace HfSunSdr.App
             };
             var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             head.Children.Add(new TextBlock { Text = "IF SHIFT", FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center });
-            head.Children.Add(new TextBlock { Text = Lang.T("Sposta la banda passante", "Move the passband", "Durchlassbereich verschieben"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
+            head.Children.Add(new TextBlock { Text = Lang.T("Sposta la banda passante", "Move the passband", "Durchlassbereich verschieben", "Décaler la bande passante"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
             row.Children.Add(new TextBlock { Text = "−1000", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(_shiftSlider);
             row.Children.Add(new TextBlock { Text = "+1000", FontFamily = Ui.DaMono, FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(_shiftNum);
-            var mid = new Button { Content = Lang.T("Centro (0)", "Centre (0)", "Mitte (0)"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0 };
+            var mid = new Button { Content = Lang.T("Centro (0)", "Centre (0)", "Mitte (0)", "Centre (0)"), FontSize = 11, Padding = new Thickness(8, 2), MinHeight = 0 };
             mid.Click += (_, _) => { _shiftSlider.Value = 0; };
             var panel = new StackPanel { Spacing = 10, Margin = new Thickness(4), Width = 400 };
             panel.Children.AddRange(new Control[] { head, row, mid });
@@ -87,7 +87,7 @@ namespace HfSunSdr.App
             (_apfBtn, _apfVal) = ValueButton("APF", "—", false);
             ToolTip.SetTip(_apfBtn, Lang.T("Audio Peak Filter (CAT CO): filtro stretto sul tono CW. Clic acceso/spento, rotella sposta il centro −250 … +250 Hz",
                 "Audio peak filter (CAT CO): narrow peak on the CW tone. Click on/off, wheel moves the centre −250 … +250 Hz",
-                "Audio-Peak-Filter (CAT CO): schmaler Spitzenfilter auf dem CW-Ton. Klick an/aus, Mausrad verschiebt die Mitte −250 … +250 Hz"));
+                "Audio-Peak-Filter (CAT CO): schmaler Spitzenfilter auf dem CW-Ton. Klick an/aus, Mausrad verschiebt die Mitte −250 … +250 Hz", "Filtre de crête audio (CAT CO) : crête étroite sur la tonalité CW. Clic marche/arrêt, la molette déplace le centre −250 … +250 Hz"));
             _apfBtn.Click += async (_, _) => { if (Filters is { } f) { FilterTouched(); await f.SetApfAsync(!f.Apf); UpdateFilterButtons(); } };
             _apfBtn.PointerWheelChanged += async (_, e) =>
             {
@@ -103,7 +103,7 @@ namespace HfSunSdr.App
             (_agcBtn, _agcVal) = ValueButton("AGC", "—", false);
             ToolTip.SetTip(_agcBtn, Lang.T("AGC (CAT GT): ogni clic passa a FAST → MID → SLOW → AUTO → OFF",
                 "AGC (CAT GT): each click moves on FAST → MID → SLOW → AUTO → OFF",
-                "AGC (CAT GT): jeder Klick schaltet weiter FAST → MID → SLOW → AUTO → AUS"));
+                "AGC (CAT GT): jeder Klick schaltet weiter FAST → MID → SLOW → AUTO → AUS", "AGC (CAT GT) : chaque clic avance FAST → MID → SLOW → AUTO → OFF"));
             _agcBtn.Click += async (_, _) => { if (Filters is { } f) { FilterTouched(); await f.SetAgcAsync(YaesuCat.NextAgc(f.Agc)); UpdateFilterButtons(); } };
 
             // ---- Stärke in NB und DNR, Mausrad ändert sie
@@ -114,8 +114,8 @@ namespace HfSunSdr.App
             var dnr = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
             dnr.Children.Add(new TextBlock { Text = "DNR", VerticalAlignment = VerticalAlignment.Center }); dnr.Children.Add(_dnrVal);
             _nbBtn.Content = nb; _dnrBtn.Content = dnr;
-            ToolTip.SetTip(_nbBtn, Lang.T("Noise blanker: clic acceso/spento, rotella livello 0–10", "Noise blanker: click on/off, wheel level 0–10", "Störaustaster (NB): Klick an/aus, Mausrad Stärke 0–10"));
-            ToolTip.SetTip(_dnrBtn, Lang.T("Riduzione digitale del rumore: clic acceso/spento, rotella livello 1–15", "Digital noise reduction: click on/off, wheel level 1–15", "Digitale Rauschminderung (DNR): Klick an/aus, Mausrad Stärke 1–15"));
+            ToolTip.SetTip(_nbBtn, Lang.T("Noise blanker: clic acceso/spento, rotella livello 0–10", "Noise blanker: click on/off, wheel level 0–10", "Störaustaster (NB): Klick an/aus, Mausrad Stärke 0–10", "Suppresseur de parasites : clic marche/arrêt, molette niveau 0–10"));
+            ToolTip.SetTip(_dnrBtn, Lang.T("Riduzione digitale del rumore: clic acceso/spento, rotella livello 1–15", "Digital noise reduction: click on/off, wheel level 1–15", "Digitale Rauschminderung (DNR): Klick an/aus, Mausrad Stärke 1–15", "Réduction numérique du bruit : clic marche/arrêt, molette niveau 1–15"));
             _nbBtn.PointerWheelChanged += async (_, e) =>
             {
                 e.Handled = true;
@@ -136,7 +136,7 @@ namespace HfSunSdr.App
             // ---- NOTCH: Klick wie bisher automatisch, Mausrad manueller Notch (schaltet ihn ein und verschiebt ±10 Hz)
             ToolTip.SetTip(_notchBtn, Lang.T("Notch: clic notch automatico (DNF), rotella notch manuale 10–3200 Hz",
                 "Notch: click automatic notch (DNF), wheel manual notch 10–3200 Hz",
-                "Notch: Klick schaltet das automatische Notch (DNF), Mausrad einen manuellen Notch 10–3200 Hz. Vorsicht: in CW kann es das Signal wegfiltern"));
+                "Notch: Klick schaltet das automatische Notch (DNF), Mausrad einen manuellen Notch 10–3200 Hz. Vorsicht: in CW kann es das Signal wegfiltern", "Notch : clic notch automatique (DNF), molette notch manuel 10–3200 Hz"));
             _notchBtn.PointerWheelChanged += async (_, e) =>
             {
                 e.Handled = true;

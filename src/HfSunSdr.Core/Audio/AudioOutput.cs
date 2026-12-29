@@ -54,10 +54,10 @@ namespace HfSunSdr.Audio
                         var d = PortAudio.GetDeviceInfo(i);
                         if (d.maxOutputChannels > 0 && d.name.IndexOf(want, StringComparison.OrdinalIgnoreCase) >= 0) dev = i;
                     }
-                    if (dev < 0) throw new InvalidOperationException(Lang.T($"Audio: nessuna uscita «{want}»", $"Audio: no output \"{want}\"", $"Audio: kein Ausgang „{want}“"));
+                    if (dev < 0) throw new InvalidOperationException(Lang.T($"Audio: nessuna uscita «{want}»", $"Audio: no output \"{want}\"", $"Audio: kein Ausgang „{want}“", $"Audio : pas de sortie « {want} »"));
                 }
                 else dev = PortAudio.DefaultOutputDevice;
-                if (dev < 0) throw new InvalidOperationException(Lang.T("Audio: nessuna uscita", "Audio: no output device", "Audio: kein Ausgabegerät"));
+                if (dev < 0) throw new InvalidOperationException(Lang.T("Audio: nessuna uscita", "Audio: no output device", "Audio: kein Ausgabegerät", "Audio : pas de périphérique de sortie"));
                 var info = PortAudio.GetDeviceInfo(dev);
                 DeviceName = info.name;
                 SampleRate = sampleRate;

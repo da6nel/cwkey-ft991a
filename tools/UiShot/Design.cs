@@ -3,6 +3,7 @@ using System.Collections.Generic;
 // Bildschirmfotos für die Gestaltung (FT-991A-Fassung): UiShot design <ordner>
 // Hauptfenster mit simulierter Radio, Einstellungen (jeder Bereich), Infoleiste in drei Zuständen.
 using System;
+using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
@@ -14,10 +15,12 @@ using HfSunSdr.App;
 using HfSunSdr.Settings;
 using HfSunSdr.Tci;
 
-public static class Design
+public static partial class Design
 {
-    /// <summary>UISHOT_LANG=en: dieselben Bilder mit englischer Oberfläche (für das englische Handbuch).</summary>
-    private static readonly bool English = Environment.GetEnvironmentVariable("UISHOT_LANG") == "en";
+    /// <summary>UISHOT_LANG=en oder fr: dieselben Bilder mit englischer bzw. französischer Oberfläche.</summary>
+    private static readonly string UiLang = Environment.GetEnvironmentVariable("UISHOT_LANG") is "en" or "fr" ? Environment.GetEnvironmentVariable("UISHOT_LANG")! : "de";
+    private static readonly bool English = UiLang == "en";
+    private static readonly bool French = UiLang == "fr";
     private static void Run(double seconds)
     {
         using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(seconds));
@@ -32,26 +35,77 @@ public static class Design
     private static void Save(Window w, string dir, string name)
     {
         Run(0.5);
-        // Bild festhalten, bis es geschrieben ist: sonst räumt der Garbage Collector die Pixel mitten im PNG-Schreiben ab (Absturz in Skia)
-        using (var frame = w.CaptureRenderedFrame())
+        for (int attempt = 1; ; attempt++)
         {
+            if (w is MainWindow mw) ShowAsFt991(mw);
+            // Bild festhalten, bis es geschrieben ist: sonst räumt der Garbage Collector die Pixel mitten im PNG-Schreiben ab (Absturz in Skia)
+            using var frame = w.CaptureRenderedFrame();
+            // hat das Programm die Anzeige inzwischen neu geschrieben, noch einmal
+            if (w is MainWindow m2 && !ShownAsFt991(m2))
+            {
+                if (attempt < 20) continue;
+                throw new InvalidOperationException(name + ": Im Bild steht noch das simulierte Gerät");
+            }
             frame?.Save(Path.Combine(dir, name + ".png"));
             GC.KeepAlive(frame);
+            break;
         }
         Console.WriteLine("  " + name);
+    }
+
+    private const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+    private static T Field<T>(MainWindow w, string name) => (T)typeof(MainWindow).GetField(name, Priv)!.GetValue(w)!;
+
+    /// <summary>Fester dekodierter Text für ein Fenster: Was der Decoder nebenbei aus dem simulierten Signal liest, kommt nicht ins Bild.</summary>
+    private static MainWindow? _fixedWindow;
+    private static string _fixedText = "";
+    private static void FixText(MainWindow w, string text) { _fixedWindow = w; _fixedText = text; }
+
+    /// <summary>Die Bilder entstehen mit einem simulierten TCI-Gerät. Statuszeile und LINK zeigen sie wie mit dem FT-991A am USB-Kabel.</summary>
+    private static void ShowAsFt991(MainWindow w)
+    {
+        var status = Field<TextBlock>(w, "_status");
+        if (status.Text?.Contains("SunSDR") == true)
+            status.Text = System.Text.RegularExpressions.Regex.Replace(status.Text, @"SunSDR2DX · TCI \S+", "FT-991A · CAT COM5 38400");
+        var link = Field<TextBlock>(w, "_fLink");
+        if (link.Text == "TCI") link.Text = "CAT";
+        if (w != _fixedWindow) return;
+        var rx = Field<System.Text.StringBuilder>(w, "_rxText");
+        if (rx.ToString() != _fixedText)
+        {
+            rx.Clear(); rx.Append(_fixedText);
+            typeof(MainWindow).GetMethod("RenderRx", Priv)!.Invoke(w, null);
+        }
+        Field<Avalonia.Controls.Documents.Run>(w, "_rxPending").Text = "";
+        typeof(MainWindow).GetMethod("UpdateChips", Priv)!.Invoke(w, null);
+    }
+
+    private static bool ShownAsFt991(MainWindow w) =>
+        Field<TextBlock>(w, "_status").Text?.Contains("SunSDR") != true && Field<TextBlock>(w, "_fLink").Text != "TCI"
+        && (w != _fixedWindow || (Field<System.Text.StringBuilder>(w, "_rxText").ToString() == _fixedText
+            && string.IsNullOrEmpty(Field<Avalonia.Controls.Documents.Run>(w, "_rxPending").Text)));
+
+    /// <summary>Wartet, bis das simulierte Gerät ausgesendet hat (es kennt keinen Abbruch), und leert die TX-Zeile.</summary>
+    private static void ClearEcho(MainWindow w)
+    {
+        var echo = Field<System.Text.StringBuilder>(w, "_echoText");
+        for (int last = -1, k = 0; k < 30 && last != echo.Length; k++) { last = echo.Length; Run(1); }
+        echo.Clear();
+        Field<TextBlock>(w, "_echo").Text = "";
+        Field<Control>(w, "_echoClear").IsVisible = false;
     }
 
     private static AppSettings Yaesu() => new()
     {
         Radio = "ft991", YaesuLink = 0, YaesuCatPort = "COM5", YaesuBaud = 38400, YaesuKeying = 3, YaesuAutoCw = 2,
         MyCall = "DA6NEL", Name = "DANIEL", QrzOn = true, HrdLogOn = true, HrdLogCall = "DA6NEL",
-        CheckUpdates = false, UiScale = 1, Language = English ? "en" : "de",
+        CheckUpdates = false, UiScale = 1, Language = UiLang,
     };
 
     public static void Make(string dir)
     {
         Directory.CreateDirectory(dir);
-        Lang.German = !English; Lang.English = true;
+        Lang.German = UiLang == "de"; Lang.French = French; Lang.English = true;
         AppBuilder.Configure<App>().UseSkia().WithInterFont().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
 
         // Einstellungen: jeder Bereich für sich
@@ -76,31 +130,31 @@ public static class Design
             CheckItem It(string t, Light l, string d, string f = "", double db = double.NaN) => new() { Title = t, State = l, Detail = d, Fix = f, LevelDb = db };
             var setup = new List<CheckItem>
             {
-                It((English ? "Driver (Silicon Labs CP2105)" : "Treiber (Silicon Labs CP2105)"), Light.Ok, (English ? "Found: Enhanced = COM5, Standard = COM6" : "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6")),
-                It((English ? "CAT port" : "CAT-Schnittstelle"), Light.Ok, (English ? "COM5 is the Enhanced COM Port – correct" : "COM5 ist der Enhanced COM Port – richtig")),
-                It((English ? "Connection to the FT-991A" : "Verbindung zum FT-991A"), Light.Ok, (English ? "Radio answers: FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW")),
-                good ? It((English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Ok, (English ? "TEXT – CWKey can write the text into memory 5" : "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben"))
-                     : It((English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Bad, (English ? "MESSAGE (value 1) – nothing gets sent like this" : "MESSAGE – so wird nicht gesendet"), (English ? "On the radio: MENU › 021 › TEXT, then \"Check again\"." : "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“.")),
-                It((English ? "Menu 059 CW FREQ DISPLAY" : "Menü 059 CW FREQ DISPLAY"), Light.Ok, (English ? "PITCH OFFSET – matches CWKey" : "PITCH OFFSET – passt zur Einstellung in CWKey")),
-                good ? It((English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Ok, (English ? "OFF – correct" : "OFF – richtig für „Keyer des Geräts“"))
-                     : It((English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Warn, (English ? "DTR – only needed for DTR/RTS keying; an open line can key by mistake" : "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten"), (English ? "On the radio: MENU › 060 PC KEYING › OFF." : "Am FT-991A: MENU › 060 PC KEYING › OFF.")),
-                It((English ? "Audio input" : "Audio-Eingang"), Light.Ok, (English ? "Open: \"Microphone (USB Audio CODEC)\"" : "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt")),
-                good ? It((English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Ok, (English ? "−38 dBFS, peaks −21 dBFS – good" : "−38 dBFS Rauschen, Spitzen −21 dBFS – gut"), "", -38)
-                     : It((English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Warn, (English ? "−71 dBFS – very quiet, the decoder hears little" : "−71 dBFS – sehr leise, der Decoder hört kaum etwas"), (English ? "Windows › Sound › Recording › \"USB Audio CODEC\" › Properties › Levels higher; on the radio RF GAIN up and ATT off." : "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus."), -71),
+                It((French ? "Pilote (Silicon Labs CP2105)" : English ? "Driver (Silicon Labs CP2105)" : "Treiber (Silicon Labs CP2105)"), Light.Ok, (French ? "Trouvé : Enhanced = COM5, Standard = COM6" : English ? "Found: Enhanced = COM5, Standard = COM6" : "Gefunden: Enhanced COM Port = COM5, Standard COM Port = COM6")),
+                It((French ? "Port COM CAT" : English ? "CAT port" : "CAT-Schnittstelle"), Light.Ok, (French ? "COM5 est le Enhanced COM Port – correct" : English ? "COM5 is the Enhanced COM Port – correct" : "COM5 ist der Enhanced COM Port – richtig")),
+                It((French ? "Liaison avec le FT-991A" : English ? "Connection to the FT-991A" : "Verbindung zum FT-991A"), Light.Ok, (French ? "Le transceiver répond : FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : English ? "Radio answers: FT-991A (ID 0670), COM5 38400, 3.540,000 kHz CW" : "Gerät antwortet: FT-991A (ID 0670), 38400 Baud, 3.540,000 kHz CW")),
+                good ? It((French ? "Menu 021 CW MEMORY 5" : English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Ok, (French ? "TEXT – CWKey peut écrire le texte dans la mémoire 5" : English ? "TEXT – CWKey can write the text into memory 5" : "TEXT – CWKey kann den Sendetext in Speicher 5 schreiben"))
+                     : It((French ? "Menu 021 CW MEMORY 5" : English ? "Menu 021 CW MEMORY 5" : "Menü 021 CW MEMORY 5"), Light.Bad, (French ? "MESSAGE (valeur 1) – ainsi, rien n’est émis" : English ? "MESSAGE (value 1) – nothing gets sent like this" : "MESSAGE – so wird nicht gesendet"), (French ? "Sur le transceiver : MENU › 021 › TEXT, puis « Vérifier de nouveau »." : English ? "On the radio: MENU › 021 › TEXT, then \"Check again\"." : "Am FT-991A: MENU › 021 CW MEMORY 5 › TEXT, dann „Erneut prüfen“.")),
+                It((French ? "Menu 059 CW FREQ DISPLAY" : English ? "Menu 059 CW FREQ DISPLAY" : "Menü 059 CW FREQ DISPLAY"), Light.Ok, (French ? "PITCH OFFSET – correspond à CWKey" : English ? "PITCH OFFSET – matches CWKey" : "PITCH OFFSET – passt zur Einstellung in CWKey")),
+                good ? It((French ? "Menu 060 PC KEYING" : English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Ok, (French ? "OFF – correct" : English ? "OFF – correct" : "OFF – richtig für „Keyer des Geräts“"))
+                     : It((French ? "Menu 060 PC KEYING" : English ? "Menu 060 PC KEYING" : "Menü 060 PC KEYING"), Light.Warn, (French ? "DTR – nécessaire seulement pour la manipulation DTR/RTS ; une ligne ouverte peut manipuler par erreur" : English ? "DTR – only needed for DTR/RTS keying; an open line can key by mistake" : "DTR – nur nötig bei DTR-Tastung; mit „Keyer des Geräts“ kann eine offene DTR-Leitung ungewollt tasten"), (French ? "Sur le transceiver : MENU › 060 PC KEYING › OFF." : English ? "On the radio: MENU › 060 PC KEYING › OFF." : "Am FT-991A: MENU › 060 PC KEYING › OFF.")),
+                It((French ? "Entrée audio" : English ? "Audio input" : "Audio-Eingang"), Light.Ok, (French ? "Ouvert : « Microphone (USB Audio CODEC) »" : English ? "Open: \"Microphone (USB Audio CODEC)\"" : "„Mikrofon (USB Audio CODEC)“ ist vorhanden und gewählt")),
+                good ? It((French ? "Niveau de réception (3 s)" : English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Ok, (French ? "−38 dBFS, crêtes −21 dBFS – bon" : English ? "−38 dBFS, peaks −21 dBFS – good" : "−38 dBFS Rauschen, Spitzen −21 dBFS – gut"), "", -38)
+                     : It((French ? "Niveau de réception (3 s)" : English ? "Receive level (3 s)" : "Empfangspegel (3 s gemessen)"), Light.Warn, (French ? "−71 dBFS – très faible, le décodeur entend peu de chose" : English ? "−71 dBFS – very quiet, the decoder hears little" : "−71 dBFS – sehr leise, der Decoder hört kaum etwas"), (French ? "Windows › Son › Enregistrement › « USB Audio CODEC » › Propriétés › Niveaux : augmenter ; sur le transceiver, RF GAIN plus haut et ATT coupé." : English ? "Windows › Sound › Recording › \"USB Audio CODEC\" › Properties › Levels higher; on the radio RF GAIN up and ATT off." : "Windows › Sound › Aufnahme › „Mikrofon (USB Audio CODEC)“ › Eigenschaften › Pegel höher (Richtwert Mitte); am Gerät RF GAIN auf und ATT aus."), -71),
             };
             var probe = good ? new List<CheckItem>
             {
-                It((English ? "Sent" : "Gesendet"), Light.Ok, (English ? "\"VVV DE DA6NEL\" at 5 W on 3.540,000 kHz" : "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz")),
-                It((English ? "Output power" : "Ausgangsleistung"), Light.Ok, (English ? "4,9 W measured" : "4,9 W gemessen")),
-                It("SWR", Light.Ok, (English ? "1,3 – antenna is fine" : "1,3 – Antenne passt")),
-                It("ALC", Light.Ok, (English ? "quiet – no overdrive" : "ruhig – kein Übersteuern")),
-                It((English ? "Read by the decoder" : "Mitgelesen"), Light.Ok, (English ? "The decoder read \"VVV DE DA6NEL\" in the sidetone" : "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt")),
+                It((French ? "Envoyé" : English ? "Sent" : "Gesendet"), Light.Ok, (French ? "« VVV DE DA6NEL » avec 5 W sur 3.540,000 kHz" : English ? "\"VVV DE DA6NEL\" at 5 W on 3.540,000 kHz" : "„VVV DE DA6NEL“ mit 5 W auf 3.540,000 kHz")),
+                It((French ? "Puissance de sortie" : English ? "Output power" : "Ausgangsleistung"), Light.Ok, (French ? "4,9 W mesurés" : English ? "4,9 W measured" : "4,9 W gemessen")),
+                It("SWR", Light.Ok, (French ? "1,3 – l’antenne convient" : English ? "1,3 – antenna is fine" : "1,3 – Antenne passt")),
+                It("ALC", Light.Ok, (French ? "calme – pas de saturation" : English ? "quiet – no overdrive" : "ruhig – kein Übersteuern")),
+                It((French ? "Lu par le décodeur" : English ? "Read by the decoder" : "Mitgelesen"), Light.Ok, (French ? "Le décodeur a lu « VVV DE DA6NEL » dans l’écoute locale" : English ? "The decoder read \"VVV DE DA6NEL\" in the sidetone" : "Der Decoder hat „VVV DE DA6NEL“ im Mithörton erkannt")),
             } : new List<CheckItem>
             {
-                It((English ? "Test" : "Probe senden"), Light.Skip, (English ? "possible once the red items are fixed" : "Erst möglich, wenn Menü 021 auf TEXT steht")),
+                It((French ? "Essai" : English ? "Test" : "Probe senden"), Light.Skip, (French ? "possible quand les points rouges sont réglés" : English ? "possible once the red items are fixed" : "Erst möglich, wenn Menü 021 auf TEXT steht")),
             };
-            v.SetProbeInfo((English ? "Sends \"VVV DE DA6NEL\" at 5 W on the current frequency (3.540,000 kHz). First: antenna or dummy load connected, and listen whether the frequency is free. The licence guard applies as always." : "Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer."));
-            if (good) v.SetProbeNote((English ? "Power set back to 100 W. The result is also in the log (cwkey-log.txt)." : "Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt)."));
+            v.SetProbeInfo((French ? "Envoie « VVV DE DA6NEL » avec 5 W sur la fréquence actuelle (3.540,000 kHz). Auparavant : antenne ou charge fictive branchée, et écouter si la fréquence est libre. La surveillance de licence s’applique comme toujours." : English ? "Sends \"VVV DE DA6NEL\" at 5 W on the current frequency (3.540,000 kHz). First: antenna or dummy load connected, and listen whether the frequency is free. The licence guard applies as always." : "Sendet „VVV DE DA6NEL“ mit 5 W auf der eingestellten Frequenz (3.540,000 kHz). Vorher: Antenne oder Kunstantenne angeschlossen und kurz hören, ob die Frequenz frei ist. Der Lizenzwächter gilt wie immer."));
+            if (good) v.SetProbeNote((French ? "Puissance remise à 100 W. Le résultat figure aussi dans le journal (cwkey-log.txt)." : English ? "Power set back to 100 W. The result is also in the log (cwkey-log.txt)." : "Leistung wieder auf 100 W gestellt. Das Ergebnis steht auch im Protokoll (cwkey-log.txt)."));
             else v.ProbeButton.IsEnabled = false;
             v.Show(setup, probe);
             Save(vw, dir, good ? "pruefen-ok" : "pruefen-fehler");
@@ -134,8 +188,8 @@ public static class Design
         var bw = new Window { Width = 1100, Height = 70, Content = new Border { Background = Ui.B(Ui.Bg), Padding = new Thickness(8), Child = bar } };
         bw.Show();
         bar.Start("OK2IT", "80 m · CW · 18:52 UTC");
-        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
-        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, English ? "uploaded" : "hochgeladen")));
+        _ = bar.RunAsync("QRZ.com", () => Task.FromResult((true, French ? "envoyé" : English ? "uploaded" : "hochgeladen")));
+        _ = bar.RunAsync("HRDLog", () => Task.FromResult((true, French ? "envoyé" : English ? "uploaded" : "hochgeladen")));
         bar.Finish();
         Save(bw, dir, "infobar-ok");
         bar.Start("VK2BJ", "80 m · CW · 19:05 UTC");
@@ -151,7 +205,7 @@ public static class Design
         // 80 m (3,540 MHz, CW-Bereich): eine Frequenz, die auch mit Klasse E erlaubt ist
         using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = "DA6NEL DE DL1ABC DL1ABC R UR RST 579 579 NAME PETER K", Wpm = 24, PitchHz = 700, SnrDb = 16, CharDelayMs = 140 };
         sim.Start();
-        var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = English ? "en" : "de" };
+        var s = new AppSettings { TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = 48000, CheckUpdates = false, UiScale = 1, WinW = 1400, WinH = 820, WaterfallHeight = 150, Language = UiLang };
         s.LocalizeMacroNames();
         // 0.9.7: Zeugnisklasse E (Lizenzzeile im Band-Feld) und ein kleines Logbuch für Logbuch- und Prüfen-Fenster
         s.LicenseClass = "E";
@@ -167,6 +221,8 @@ public static class Design
         // ein QSO-Anfang im dekodierten Text (der Decoder braucht headless zu lange): Rufzeichen, Rapport, Name
         var engine = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w)!;
         engine.RxText.Enqueue("CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n");
+        const string qsoText = "CQ CQ DE DA6NEL DA6NEL K\nDA6NEL DE DL1ABC DL1ABC K\nOK2PVF DE DL1ABC\nR TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K\n";
+        FixText(w, qsoText);
         Run(1.5);
         // gelbe Leiste nach der Antwort ausblenden (die 20 s laufen im Testlauf nicht ab)
         typeof(MainWindow).GetField("_cqBarUntil", bf)!.SetValue(w, DateTime.MinValue);
@@ -219,6 +275,9 @@ public static class Design
             Save(w3, dir, "titelbild");
             Run(2.5);
             Save(w3, dir, "titelbild-2");
+            Field<SMeter>(w3, "_sMeter").Look = MeterLook.Flach;
+            Run(1.5);
+            Save(w3, dir, "titelbild-flach");
             w3.Close();
             s.UiScale = 0; s.FreqLook = 0; s.MeterLook = 0;
             Run(0.5);
@@ -273,6 +332,107 @@ public static class Design
             s.AwardPreview = false;
         }
         catch (Exception ex) { Console.WriteLine("  wwa-ablauf: " + ex); }
+        // 0.9.12: DX-Alarm, Farben für gearbeitete Stationen, Vollbild-Knöpfe, Aufnahme öffnen
+        try
+        {
+            s.AwardPreview = false; s.Call = ""; s.DxAlertRbn = false;
+            // kleine SCP-Datei, damit das Beispielrufzeichen als bekannt gilt
+            string scp5 = Path.Combine(Path.GetTempPath(), "cwkey-design.scp"), oldScp = s.ScpPath;
+            File.WriteAllText(scp5, "DL1ABC\nPA7RA\nOE5CSP\n");
+            s.ScpPath = scp5;
+            s.DxAlertList = "3Y0K  Bouvet\nVP8*  Falkland\nZS6BKW\nDL0ABC  Clubstation";
+            var w5 = new MainWindow(s) { Width = 1920, Height = 1040 };
+            w5.Show();
+            typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w5, true);
+            Run(9);
+            var eng5 = (Engine)typeof(MainWindow).GetField("_engine", bf)!.GetValue(w5)!;
+            eng5.RxText.Enqueue("CQ CQ DE OE5CSP OE5CSP K\nOE5CSP DE PA7RA PA7RA K\nCQ CQ DE DL1ABC DL1ABC K\n");
+            var dx = typeof(MainWindow).GetMethod("DxSpot", bf)!;
+            var dxTick = typeof(MainWindow).GetMethod("DxTick", bf)!;
+            var now5 = DateTime.UtcNow;
+            dx.Invoke(w5, new object[] { "ZS6BKW", 14021000L, now5.AddMinutes(-6), "CW 7 dB 24 WPM CQ", "RBN" });
+            dx.Invoke(w5, new object[] { "3Y0K", 3505000L, now5.AddSeconds(-20), "CW 12 dB 22 WPM CQ", "RBN" });
+            typeof(MainWindow).GetField("FullPreview", bf)!.SetValue(w5, true);
+            typeof(MainWindow).GetMethod("UpdateFullButtons", bf)!.Invoke(w5, null);
+            Run(2.5);
+            dxTick.Invoke(w5, null); Run(0.5);
+            Save(w5, dir, "neu-vollbild");
+            typeof(MainWindow).GetMethod("OpenDxWindow", bf)!.Invoke(w5, null);
+            Run(0.8);
+            var dw = (Window)typeof(MainWindow).GetField("_dxWin", bf)!.GetValue(w5)!;
+            Save(dw, dir, "neu-dx-fenster");
+            Save(w5, dir, "neu-dx-dunkel");
+            dw.Close(); Run(0.5);
+            var dim5 = (Border)typeof(MainWindow).GetField("_dim", bf)!.GetValue(w5)!;
+            Console.WriteLine($"  dunkel nach DX-Alarm: {dim5.IsVisible} (soll False)");
+            var cr5 = new CreditsWindow(); cr5.Show(); Run(0.5); Save(cr5, dir, "neu-info"); cr5.Close();
+            // leere Wunschliste: Beispiel deutlich als Beispiel
+            string? list5 = s.DxAlertList; s.DxAlertList = "";
+            var empty5 = new DxWindow(s); empty5.Show(); Run(0.6);
+            Save(empty5, dir, "neu-dx-leer"); empty5.Close(); s.DxAlertList = list5;
+            // WWA-Liste und Aufnahme: dunkel, Auswahl schließt die Liste und macht wieder hell
+            typeof(MainWindow).GetMethod("OpenAwardWindow", bf)!.Invoke(w5, null); Run(0.5);
+            Console.Write($"  WWA-Liste dunkel: {dim5.IsVisible} (soll True)");
+            var aw5 = (AwardWindow)typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w5)!;
+            ((Action<AwardRow>)typeof(AwardWindow).GetField("RowChosen", bf)!.GetValue(aw5)!)(new AwardRow { Call = "DA0WWA", Hz = 3528500 }); Run(0.5);
+            Console.WriteLine($", nach Auswahl: {dim5.IsVisible} (soll False), Fenster zu: {typeof(MainWindow).GetField("_awardWin", bf)!.GetValue(w5) == null} (soll True)");
+            typeof(MainWindow).GetMethod("OpenRecording", bf)!.Invoke(w5, null); Run(0.5);
+            Console.Write($"  Aufnahme dunkel: {dim5.IsVisible} (soll True)");
+            ((Window)typeof(MainWindow).GetField("_recWin", bf)!.GetValue(w5)!).Close(); Run(0.5);
+            Console.WriteLine($", danach: {dim5.IsVisible} (soll False)");
+            w5.Width = 1536; w5.Height = 864;
+            Run(1.5);
+            Save(w5, dir, "neu-vollbild-1536");
+            typeof(MainWindow).GetField("FullPreview", bf)!.SetValue(w5, false);
+            w5.Width = 1366; w5.Height = 768;
+            Run(1.5);
+            Save(w5, dir, "neu-fenster-1366");
+            w5.Width = 1120;
+            Run(1.5);
+            Save(w5, dir, "neu-fenster-1120");
+            w5.Width = 1400; w5.Height = 820;
+            Run(1); dxTick.Invoke(w5, null); Run(0.5);
+            Save(w5, dir, "neu-fenster");
+            // Update-Leiste und der Knopf danach
+            typeof(MainWindow).GetField("_updateInfo", bf)!.SetValue(w5, new HfSunSdr.Update.UpdateInfo(new Version(0, 9, 13), "v0.9.13-ft991a", "https://github.com", "https://github.com", "CWKey-Setup.exe"));
+            typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { true });
+            Run(1); Save(w5, dir, "neu-update");
+            typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { false });
+            Run(1); Save(w5, dir, "neu-update-spaeter");
+            // ⚙ › Anzeige: Auswahl sofort sichtbar, ohne Speichern zurück
+            typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w5, null);
+            var sp5 = (SettingsPanel)((Border)typeof(MainWindow).GetField("_settingsHost", bf)!.GetValue(w5)!).Child!;
+            sp5.SelectPage("view"); Run(0.5);
+            var combos5 = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(sp5).OfType<ComboBox>().Where(c => c.ItemCount == 4).ToList();
+            combos5[0].SelectedIndex = 1; combos5[1].SelectedIndex = 3;
+            Run(1.5); Save(w5, dir, "neu-anzeige-sofort");
+            Console.WriteLine($"  sofort: {s.FreqLook}/{s.MeterLook} (soll 1/3)");
+            typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w5, null);
+            Run(1); Console.WriteLine($"  verworfen: {s.FreqLook}/{s.MeterLook} (soll 0/0), Instrument {((SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w5)!).Look}");
+            // Logbuch offen: Hauptfenster dunkel
+            typeof(MainWindow).GetMethod("OpenLogbook", bf)!.Invoke(w5, null);
+            Run(1); Save(w5, dir, "neu-logbuch-dunkel");
+            ((Window)typeof(MainWindow).GetField("_logbook", bf)!.GetValue(w5)!).Close();
+            Run(1); Console.WriteLine($"  dunkel nach Schließen: {((Border)typeof(MainWindow).GetField("_dim", bf)!.GetValue(w5)!).IsVisible} (soll False)");
+            var eng = eng5;
+            string wav = Path.Combine(Path.GetTempPath(), "rx-20261226-1405-3540.00kHz.wav");
+            var a1 = new HfSunSdr.Morse.MorseSynth { Wpm = 22, PitchHz = 700, SnrDb = 18, Seed = 3 }.Generate("CQ CQ DE DL1ABC DL1ABC K");
+            var a2 = new HfSunSdr.Morse.MorseSynth { Wpm = 18, PitchHz = 1040, Amplitude = 0.15, Seed = 5 }.Generate("DL1ABC DE PA7RA PA7RA KN");
+            var mix = new float[a1.Length + a2.Length + 60000];
+            for (int i = 0; i < a1.Length; i++) mix[i] += a1[i];
+            for (int i = 0; i < a2.Length; i++) mix[i + a1.Length / 2] += a2[i];
+            var a3 = new HfSunSdr.Morse.MorseSynth { Wpm = 22, PitchHz = 700, SnrDb = 18, Seed = 9 }.Generate("PA7RA DE DL1ABC R");
+            for (int i = 0; i < a3.Length && i + a1.Length + 60000 < mix.Length; i++) mix[i + a1.Length + 60000] += a3[i];
+            HfSunSdr.Dsp.WavFile.WriteMono16(wav, mix, 8000);
+            var rw = new RecordingWindow(eng, "DA6NEL");
+            rw.Show();
+            var job = rw.OpenAsync(wav);
+            for (int i = 0; i < 90 && !job.IsCompleted; i++) Run(1);
+            Save(rw, dir, "neu-aufnahme");
+            rw.Close(); w5.Close();
+            s.DxAlertList = ""; s.ScpPath = oldScp;
+        }
+        catch (Exception ex) { Console.WriteLine("  neu 0.9.12: " + ex); }
         // 0.9.11: „Schon gearbeitet“ als roter Balken
         try
         {
@@ -297,7 +457,7 @@ public static class Design
         try
         {
             var meter = (SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w)!;
-            foreach (var look in new[] { MeterLook.Standard, MeterLook.Zeiger, MeterLook.Lcd })
+            foreach (var look in new[] { MeterLook.Standard, MeterLook.Zeiger, MeterLook.Lcd, MeterLook.Flach })
             {
                 meter.Look = look;
                 foreach (var tx in new[] { false, true })
@@ -419,14 +579,19 @@ public static class Design
         typeof(MainWindow).GetField("RigPreview", bf)!.SetValue(w, false);
         typeof(MainWindow).GetMethod("UpdateRigBar", bf)!.Invoke(w, null);
         // Senden: Makro F6 (Rapport), Bild mitten im Text
+        s.Call = "DL1ABC";   // sonst steht im Makro das Rufzeichen aus den anderen Fenstern (gemeinsame Einstellungen)
         typeof(MainWindow).GetMethod("SendMacro", bf)!.Invoke(w, new object[] { 5 });
         Run(3.5);
         Save(w, dir, "main-senden");
         typeof(MainWindow).GetMethod("StopTx", bf)!.Invoke(w, null);
-        Run(1);
+        ClearEcho(w);
+        // Einstellungen wie mit dem FT-991A (nur für das Bild, die Verbindung bleibt)
+        var (radio, catPort) = (s.Radio, s.YaesuCatPort);
+        s.Radio = "ft991"; s.YaesuCatPort = "COM5";
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         Save(w, dir, "main-settings");
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
+        s.Radio = radio; s.YaesuCatPort = catPort;
         // Makro-Schnellbearbeitung: Stift in F5 (Antwort), Fenster über der Taste
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
         Run(0.5);
@@ -446,13 +611,15 @@ public static class Design
         var cq = (HfSunSdr.Morse.CqRepeat)typeof(MainWindow).GetField("_cq", bf)!.GetValue(w)!;
         cq.StopOnAnswer = true;
         engine.RxText.Enqueue("DA6NEL DE PA7RA PA7RA K\n");
+        FixText(w, qsoText + "DA6NEL DE PA7RA PA7RA K\n");
         Run(1.5);
         Save(w, dir, "main-cq-antwort");
         typeof(MainWindow).GetMethod("StopTx", bf)!.Invoke(w, null);
-        Run(0.5);
+        ClearEcho(w);
         typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w, null);
         // Ebene 3 · Contest: lila Leiste, Austausch aus dem Text, ein QSO geloggt
         // der DARC 10m-Contest läuft auf 10 m: auf 28,040 MHz (CW, auch mit Klasse E erlaubt)
+        sim.Text = "DA6NEL DE DL1ABC 5NN 088 R01 R01";   // gilt ab dem Frequenzwechsel
         _ = engine.Tci!.SetFreqAAsync(28_040_000);
         sim.PitchHz += 28_040_000 - 3_540_000;   // das simulierte Signal bleibt auf dem Pitch
         Run(1.5);
@@ -467,6 +634,7 @@ public static class Design
         Run(0.5);
         ((TextBox)typeof(MainWindow).GetField("_call", bf)!.GetValue(w)!).Text = "DL1ABC";
         engine.RxText.Enqueue("DA6NEL DE DL1ABC 5NN 088 R01 R01\n");
+        FixText(w, "TEST DA6NEL DE OK2PVF OK2PVF\nDA6NEL 5NN 117 TU\nDA6NEL DE DL1ABC 5NN 088 R01 R01\n");
         Run(2);
         Save(w, dir, "main-contest");
         // F10: verwerfen, Nummer bleibt; dann F9 für DL1ABC
@@ -481,9 +649,14 @@ public static class Design
         // 0.9.10-test2: eigene Sendung in eigener Zeile (Bernstein, „›“), ✕ vor der TX-Zeile, F9/F10 im Makro-Stil
         try
         {
+            // das simulierte Signal passend zum Text: neu erzeugt wird es bei geänderter Frequenz
+            sim.Text = "OK2XYZ OK2XYZ OK2XYZ"; sim.Frequency += 1;
+            Run(11);
             var rxb = (System.Text.StringBuilder)typeof(MainWindow).GetField("_rxText", bf)!.GetValue(w)!;
             rxb.Clear();
-            rxb.Append("\u0001CQ TEST DA6NEL CQ TEST DA6NEL\u0002\nDL1ABC DL1ABC\n\u0001DL1ABC 5NN 028\u0002\nR 5NN 014 TU\n\u0001TU DA6NEL TEST\u0002\nOK2XYZ\n");
+            const string contestText = "\u0001CQ TEST DA6NEL CQ TEST DA6NEL\u0002\nDL1ABC DL1ABC\n\u0001DL1ABC 5NN 028\u0002\nR 5NN 014 TU\n\u0001TU DA6NEL TEST\u0002\nOK2XYZ\n";
+            rxb.Append(contestText);
+            FixText(w, contestText);
             typeof(MainWindow).GetMethod("RenderRx", bf)!.Invoke(w, null);
             var ech = (System.Text.StringBuilder)typeof(MainWindow).GetField("_echoText", bf)!.GetValue(w)!;
             ech.Clear(); ech.Append("CQ TEST DA6NEL CQ TEST DA6NEL DL1ABC 5NN 028 TU DA6NEL TEST");

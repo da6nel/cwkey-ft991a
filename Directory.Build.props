@@ -5,9 +5,9 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>0.9.11</Version>
-    <Authors>IZ0JNY</Authors>
-    <Copyright>Copyright (C) 2026 IZ0JNY; parti da IP-TRX-CTRL, Copyright (C) 2026 Costantino Cerrotta IC8TEM</Copyright>
+    <Version>0.9.12</Version>
+    <Authors>DA6NEL, IZ0JNY</Authors>
+    <Copyright>Copyright (C) 2026 IZ0JNY; parti da IP-TRX-CTRL, Copyright (C) 2026 Costantino Cerrotta IC8TEM; FT-991A Edition, Copyright (C) 2026 DA6NEL</Copyright>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)Edition.props" />
 </Project>

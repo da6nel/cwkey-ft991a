@@ -90,7 +90,7 @@ namespace HfSunSdr.App
             Ui.SetLed(_stopBtn, sending && (_ticks / 12) % 2 == 0);
         }
 
-        private int _swrOver;
+        private readonly SwrGuard _swrGuard = new();
         private readonly StringBuilder _txPlan = new();
         private int _txDone;
         private DateTime _txActive;
@@ -135,7 +135,7 @@ namespace HfSunSdr.App
                 ItemTemplate = BandItemTemplate(), SelectionBoxItemTemplate = BandBoxTemplate(),
             };
             RefreshBandItems();
-            ToolTip.SetTip(_bandCombo, Lang.T("Banda: l'apparato va all'ultima frequenza usata su quella banda (la prima volta all'inizio del segmento CW)", "Band: the radio goes to the last frequency used on that band (the first time to the start of the CW segment)", "Band: das Gerät geht auf die zuletzt benutzte Frequenz in diesem Band (beim ersten Mal an den Anfang des CW-Bereichs)"));
+            ToolTip.SetTip(_bandCombo, Lang.T("Banda: l'apparato va all'ultima frequenza usata su quella banda (la prima volta all'inizio del segmento CW)", "Band: the radio goes to the last frequency used on that band (the first time to the start of the CW segment)", "Band: das Gerät geht auf die zuletzt benutzte Frequenz in diesem Band (beim ersten Mal an den Anfang des CW-Bereichs)", "Bande : le transceiver revient à la dernière fréquence utilisée sur cette bande (la première fois au début du segment CW)"));
             _bandCombo.SelectionChanged += async (_, _) =>
             {
                 if (_bandUpdating || _bandCombo.SelectedItem is not BandItem bi) return;
@@ -187,7 +187,7 @@ namespace HfSunSdr.App
             if (b == null)
             {
                 _bandCw.Width = 0; _bandMark.IsVisible = false;
-                _bandCaption.Text = hz > 0 ? Lang.T("Fuori dalle bande radioamatoriali", "Outside the amateur bands", "Außerhalb der Amateurfunkbänder") : " ";
+                _bandCaption.Text = hz > 0 ? Lang.T("Fuori dalle bande radioamatoriali", "Outside the amateur bands", "Außerhalb der Amateurfunkbänder", "Hors des bandes radioamateurs") : " ";
                 _bandCaption.Foreground = hz > 0 ? Ui.B(Ui.Bad) : Ui.B(Ui.Muted);
                 return;
             }
@@ -199,9 +199,9 @@ namespace HfSunSdr.App
             string seg = $"{BandPlan.Mhz(b.CwLowHz)}–{BandPlan.Mhz(b.CwHighHz)}";
             // außerhalb kurz, damit es ins Feld passt; der ganze Satz steht im Hinweis beim Überfahren
             _bandCaption.Text = cw
-                ? Lang.T($"Nel segmento CW ({seg})", $"In the CW segment ({seg})", $"Im CW-Bereich ({seg})")
-                : Lang.T($"⚠ No CW · {seg}", $"⚠ No CW · {seg}", $"⚠ Kein CW · {seg}");
-            ToolTip.SetTip(_bandCaption, cw ? null : Lang.T($"Fuori dal segmento CW del band plan IARU ({seg} MHz)", $"Outside the CW segment of the IARU band plan ({seg} MHz)", $"Außerhalb des CW-Bereichs im IARU-Bandplan ({seg} MHz)"));
+                ? Lang.T($"Nel segmento CW ({seg})", $"In the CW segment ({seg})", $"Im CW-Bereich ({seg})", $"Segment CW ({seg})")
+                : Lang.T($"⚠ No CW · {seg}", $"⚠ No CW · {seg}", $"⚠ Kein CW · {seg}", $"⚠ Pas de CW · {seg}");
+            ToolTip.SetTip(_bandCaption, cw ? null : Lang.T($"Fuori dal segmento CW del band plan IARU ({seg} MHz)", $"Outside the CW segment of the IARU band plan ({seg} MHz)", $"Außerhalb des CW-Bereichs im IARU-Bandplan ({seg} MHz)", $"Hors du segment CW du plan de bandes IARU ({seg} MHz)"));
             _bandCaption.Foreground = cw ? Ui.B(Ui.Muted) : WarnFg;
         }
 
@@ -215,7 +215,7 @@ namespace HfSunSdr.App
             var p = new StackPanel { Spacing = 1, Margin = new Thickness(10, 6, 10, 6), VerticalAlignment = VerticalAlignment.Center };
             p.Children.Add(_utc);
             p.Children.Add(_utcSub);
-            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; sotto l'ora locale e il tuo locator (⚙ › Operatore)", "UTC time for the log; below it local time and your locator (⚙ › Operator)", "UTC-Zeit fürs Log; darunter Ortszeit und dein Locator (⚙ › Operator)"));
+            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; sotto l'ora locale e il tuo locator (⚙ › Operatore)", "UTC time for the log; below it local time and your locator (⚙ › Operator)", "UTC-Zeit fürs Log; darunter Ortszeit und dein Locator (⚙ › Operator)", "Heure UTC pour le carnet ; dessous l’heure locale et votre locator (⚙ › Opérateur)"));
             UpdateClock();
             return p;
         }
@@ -226,25 +226,26 @@ namespace HfSunSdr.App
             string utc = now.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
             _utc.Show(0, utc);
             string loc = (_s.MyLocator ?? "").Trim().ToUpperInvariant();
-            _utcSub.Text = Lang.T("Locale ", "Local ", "Lokal ") + now.ToString("HH:mm", CultureInfo.InvariantCulture) + (loc.Length > 0 ? " · " + loc : "");
+            _utcSub.Text = Lang.T("Locale ", "Local ", "Lokal ", "Local ") + now.ToString("HH:mm", CultureInfo.InvariantCulture) + (loc.Length > 0 ? " · " + loc : "");
             if (_utcMini != null && _utcMiniHost!.IsVisible) { _utcMini.Show(0, utc); _utcMiniSub!.Text = _utcSub.Text; }
         }
 
         // Uhr ohne Rahmen rechts im Kopf (zwischen Statuszeile und Knöpfen), wenn für die UTC-Gruppe kein Platz ist
         private FreqDisplay? _utcMini;
         private TextBlock? _utcMiniSub;
-        private Control? _utcMiniHost;
+        private StackPanel? _utcMiniRow;
+        private LayoutTransformControl? _utcMiniHost;
 
         private Control BuildUtcMini()
         {
             _utcMini = new FreqDisplay { DigitFont = Ui.DaMonoLight, DigitSize = 20, Mask = "88:88:88", GhostOpacity = 0.07, VerticalAlignment = VerticalAlignment.Center };
             _utcMiniSub = new TextBlock { FontSize = 10, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 3, 0, 0) };
             var label = Ui.Engraved(new TextBlock { Text = "UTC", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 10, 0) });
-            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2), IsVisible = false };
+            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 0, 2) };
             p.Children.Add(label); p.Children.Add(_utcMini); p.Children.Add(_utcMiniSub);
-            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; accanto l'ora locale e il tuo locator", "UTC time for the log; next to it local time and your locator", "UTC-Zeit fürs Log; daneben Ortszeit und dein Locator"));
-            _utcMiniHost = p;
-            return p;
+            ToolTip.SetTip(p, Lang.T("Ora UTC per il log; accanto l'ora locale e il tuo locator", "UTC time for the log; next to it local time and your locator", "UTC-Zeit fürs Log; daneben Ortszeit und dein Locator", "Heure UTC pour le carnet ; à côté l’heure locale et votre locator"));
+            _utcMiniRow = p;
+            return _utcMiniHost = new LayoutTransformControl { Child = p, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
         }
 
         /// <summary>Kleine Uhr zeigen, wenn die UTC-Gruppe ausgeblendet ist und die Geräteleiste nicht in der Kopfzeile steht.</summary>
@@ -260,22 +261,70 @@ namespace HfSunSdr.App
         /// <summary>Schmale Fenster: Band, Uhr und Assistent weglassen, damit Frequenz und Knöpfe Platz haben.</summary>
         private StackPanel? _headRight;
         private LayoutTransformControl? _headFit;
+        private Grid? _headCol, _headRow;
+        private StackPanel? _headIcons;
+        private Border? _headSeg;
         private Button? _gearBtn;
         /// <summary>Alle Symbolknöpfe oben rechts (Logbuch, Deckkraft, Pinnnadel, Zahnrad) im Stil der Pinnnadel: Leuchtstrich oben.</summary>
         private static readonly Thickness HeadIconPad = new(8, 8, 8, 3);
 
+        /// <summary>Erst nach dem laufenden Layout: mittendrin dürfen keine Knöpfe umziehen.</summary>
+        private void PostFitHead() => Avalonia.Threading.Dispatcher.UIThread.Post(FitHeadButtons, Avalonia.Threading.DispatcherPriority.Background);
+
         /// <summary>Trennen/Dekodieren/Skimmer verkleinern, wenn ihr Feld schmaler ist als sie selbst.</summary>
         private void FitHeadButtons()
         {
-            if (_headRight == null || _headFit?.Parent is not Control cell) return;
-            double avail = cell.Bounds.Width;
-            if (avail <= 0) return;
+            if (_headRight == null || _headFit == null || _headCol == null || _headRow == null || _headIcons == null || _headSeg == null) return;
+            double col = _headCol.Bounds.Width, beside = col - _headIcons.DesiredSize.Width - 4;
+            if (col <= 0) return;
             _headRight.Measure(Size.Infinity);
             double need = _headRight.DesiredSize.Width;
+            // neben den Symbolen zu eng und die Zeile darüber ist frei: dorthin, in voller Größe
+            bool above = need > beside && !_rigInHead;
+            if (above != ReferenceEquals(_headSeg.Parent, _headCol))
+            {
+                ((Panel)_headSeg.Parent!).Children.Remove(_headSeg);
+                if (above) { Grid.SetRow(_headSeg, 1); _headSeg.VerticalAlignment = VerticalAlignment.Center; _headCol.Children.Add(_headSeg); }
+                else { Grid.SetRow(_headSeg, 0); _headSeg.VerticalAlignment = VerticalAlignment.Stretch; _headRow.Children.Add(_headSeg); }
+            }
+            FitUtcMini(above, col - need - 8, beside);
+            double avail = Math.Max(1, above ? col : beside);
             double scale = need > avail ? Math.Max(0.5, Math.Floor(avail / need * 100) / 100) : 1;
             double cur = _headFit.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
             if (Math.Abs(cur - scale) < 0.005) return;
             _headFit.LayoutTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
+        }
+
+        /// <summary>
+        /// Kleine Uhr: links neben Trennen/Dekodieren/Skimmer; reicht der Platz nicht, eine Zeile tiefer neben den Symbolen
+        /// (notfalls etwas kleiner). Ortszeit und Locator nur, wenn sie die Zeile für sich hat.
+        /// </summary>
+        private void FitUtcMini(bool shared, double left, double beside)
+        {
+            if (_utcMiniHost == null || _utcMiniRow == null || _utcMiniSub == null || !_utcMiniHost.IsVisible) return;
+            _utcMiniSub.IsVisible = !shared;
+            _utcMiniRow.Children[0].IsVisible = true;
+            _utcMiniRow.Measure(Size.Infinity);
+            double need = _utcMiniRow.DesiredSize.Width;
+            bool low = shared && need > left;
+            // sehr schmal: nur die Ziffern, ohne „UTC“ davor
+            if (low && need * 0.8 > beside)
+            {
+                _utcMiniRow.Children[0].IsVisible = false;
+                _utcMiniRow.Measure(Size.Infinity);
+                need = _utcMiniRow.DesiredSize.Width;
+            }
+            Panel to = low ? _headRow! : _headCol!;
+            if (!ReferenceEquals(_utcMiniHost.Parent, to))
+            {
+                ((Panel)_utcMiniHost.Parent!).Children.Remove(_utcMiniHost);
+                Grid.SetRow(_utcMiniHost, low ? 0 : 1);
+                to.Children.Add(_utcMiniHost);
+            }
+            double scale = low && need > beside ? Math.Max(0.1, Math.Floor(beside / need * 100) / 100) : 1;
+            _utcMiniRow.Opacity = scale < 0.6 ? 0 : 1;   // zu klein zum Lesen: weglassen
+            double cur = _utcMiniHost.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
+            if (Math.Abs(cur - scale) >= 0.005) _utcMiniHost.LayoutTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
         }
 
         private void FitWidth()
@@ -315,7 +364,7 @@ namespace HfSunSdr.App
             _swrNote = new TextBlock { FontSize = 10, Foreground = WarnFg, TextWrapping = TextWrapping.Wrap, IsVisible = false };
             var p = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
             p.Children.AddRange(new[] { po.row, swr.row, alc.row, (Control)_swrNote });
-            ToolTip.SetTip(p, Lang.T("Valori durante la trasmissione letti dalla radio (FT-991A: approssimati come in Hamlib)", "Values during transmit read from the radio (FT-991A: approximate, as in Hamlib)", "Messwerte beim Senden vom Gerät (FT-991A: Näherungswerte wie in Hamlib)"));
+            ToolTip.SetTip(p, Lang.T("Valori durante la trasmissione letti dalla radio (FT-991A: approssimati come in Hamlib)", "Values during transmit read from the radio (FT-991A: approximate, as in Hamlib)", "Messwerte beim Senden vom Gerät (FT-991A: Näherungswerte wie in Hamlib)", "Valeurs pendant l’émission lues sur le transceiver (FT-991A : approchées, comme dans Hamlib)"));
             return p;
         }
 
@@ -326,7 +375,7 @@ namespace HfSunSdr.App
             _txMorse = new TextBlock { FontFamily = Ui.DaMono, FontSize = 14, Foreground = TxOrange, LetterSpacing = 2 };
             _txPanel = new StackPanel { Margin = new Thickness(2, 6, 0, 0), IsVisible = false };
             _txPanel.Children.AddRange(new Control[] { _txText, _txBar, _txMorse });
-            ToolTip.SetTip(_txPanel, Lang.T("Trasmissione in corso: in arancione il testo già trasmesso, sottolineato il carattere attuale (Esc ferma)", "Transmitting: already sent text in orange, current character underlined (Esc stops)", "Sendet gerade: Gesendetes in Orange, das aktuelle Zeichen unterstrichen (Esc bricht ab)"));
+            ToolTip.SetTip(_txPanel, Lang.T("Trasmissione in corso: in arancione il testo già trasmesso, sottolineato il carattere attuale (Esc ferma)", "Transmitting: already sent text in orange, current character underlined (Esc stops)", "Sendet gerade: Gesendetes in Orange, das aktuelle Zeichen unterstrichen (Esc bricht ab)", "Émission : texte déjà envoyé en orange, caractère en cours souligné (Échap arrête)"));
             return _txPanel;
         }
 
@@ -334,7 +383,7 @@ namespace HfSunSdr.App
         private void BeginTx(string text)
         {
             bool idle = _txPlan.Length == 0 || _txDone >= NonSpace(_txPlan.ToString());
-            if (idle) { _txPlan.Clear(); _txDone = 0; }
+            if (idle) { _txPlan.Clear(); _txDone = 0; _swrGuard.Reset(); }
             if (_txPlan.Length > 0) _txPlan.Append(' ');
             _txPlan.Append(text.ToUpperInvariant().Replace("|", ""));
             _txActive = DateTime.UtcNow;
@@ -434,7 +483,6 @@ namespace HfSunSdr.App
                 _freqLabel.FontWeight = tx ? FontWeight.Bold : FontWeight.Normal;
                 _bandBox.IsVisible = !tx;
                 _meterBox.IsVisible = tx;
-                _swrOver = 0;
                 _swrNote.IsVisible = false;
             }
             if (tx)
@@ -453,16 +501,14 @@ namespace HfSunSdr.App
                 if (!double.IsNaN(swr) && lim >= 1.1 && _txPlan.Length > 0)
                 {
                     _swrNote.IsVisible = swr >= lim * 0.8;
-                    _swrNote.Text = Lang.T($"SWR alto – limite {lim:0.0}", $"High SWR – limit {lim:0.0}", $"SWR hoch – Grenze {lim:0.0}".Replace('.', ','));
+                    _swrNote.Text = Lang.T($"SWR alto – limite {lim:0.0}", $"High SWR – limit {lim:0.0}", $"SWR hoch – Grenze {lim:0.0}".Replace('.', ','), $"SWR élevé – limite {lim:0.0}");
                     // zwei Messungen hintereinander über der Grenze: Senden abbrechen
-                    _swrOver = swr > lim ? _swrOver + 1 : 0;
-                    if (_swrOver >= 2)
+                    if (_swrGuard.Trips(swr, lim, m?.TxSwrReading ?? -1))
                     {
-                        _swrOver = 0;
                         _cq.Stop(HfSunSdr.Morse.CqRepeat.StopReason.Swr);
                         StopTx();
                         string v = swr.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
-                        Flash(Lang.T($"SWR {v} sopra il limite: trasmissione fermata – controlla antenna e accordatore", $"SWR {v} above the limit: transmission stopped – check antenna and tuner", $"SWR {v} über der Grenze: Senden abgebrochen – Antenne und Tuner prüfen"), 10, error: true);
+                        Flash(Lang.T($"SWR {v} sopra il limite: trasmissione fermata – controlla antenna e accordatore", $"SWR {v} above the limit: transmission stopped – check antenna and tuner", $"SWR {v} über der Grenze: Senden abgebrochen – Antenne und Tuner prüfen", $"SWR {v} au-dessus de la limite : émission arrêtée – vérifier l’antenne et le coupleur"), 10, error: true);
                         Log($"SWR {v} > {lim:0.0}: TX stop");
                     }
                 }
@@ -476,12 +522,12 @@ namespace HfSunSdr.App
         private Control BuildChips()
         {
             _chips = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            var label = new TextBlock { Text = Lang.T("Nominativi nel testo:", "Callsigns in the text:", "Rufzeichen erkannt – übernehmen:"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            var label = new TextBlock { Text = Lang.T("Nominativi nel testo:", "Callsigns in the text:", "Rufzeichen erkannt – übernehmen:", "Indicatifs du texte :"), FontSize = 11, Foreground = Ui.B(Ui.Muted), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             var row = new DockPanel { Margin = new Thickness(12, 6, 8, 6) };
             DockPanel.SetDock(label, Dock.Left);
             row.Children.Add(label); row.Children.Add(_chips);
             _chipBar = new Border { Child = row, BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 1, 0, 0), IsVisible = false };
-            ToolTip.SetTip(_chipBar, Lang.T("Clic: il nominativo va nella casella (verde = nel database SCP, «?» = correzione proposta)", "Click: the callsign goes to the box (green = in the SCP database, \"?\" = suggested correction)", "Klick: Rufzeichen ins Feld übernehmen (grün = in der SCP-Datenbank, „?“ = vorgeschlagene Korrektur)"));
+            ToolTip.SetTip(_chipBar, Lang.T("Clic: il nominativo va nella casella. Verde = nuova, giallo ✓ = già collegata su un'altra banda, rosso ⚠ = già collegata su questa banda, grigio = non nel database SCP, «?» = correzione proposta", "Click: the callsign goes to the box. Green = new, yellow ✓ = worked on another band, red ⚠ = already worked on this band, grey = not in the SCP database, \"?\" = suggested correction", "Klick: Rufzeichen in das Feld übernehmen. Grün = neu, gelb ✓ = auf einem anderen Band gearbeitet, rot ⚠ = auf diesem Band schon gearbeitet, grau = nicht in der SCP-Datenbank, „?“ = Korrekturvorschlag", "Clic : l’indicatif va dans le champ. Vert = nouveau, jaune ✓ = contacté sur une autre bande, rouge ⚠ = déjà contacté sur cette bande, gris = absent de la base SCP, « ? » = correction proposée"));
             return _chipBar;
         }
 
@@ -513,13 +559,18 @@ namespace HfSunSdr.App
             foreach (var (call, kind) in items.Take(5))
             {
                 bool cur = string.Equals(call, _s.Call, StringComparison.OrdinalIgnoreCase);
+                // neu = grün (unbekannt grau), auf anderem Band gearbeitet = gelb, auf diesem Band oder Contest-Dupe = rot
+                var worked = StateOf(call, _engine.Tci?.Ready == true ? _engine.Tci.FreqA : 0, out var bands);
+                Color? wc = worked == WorkedState.ThisBand ? WorkedHere : worked == WorkedState.OtherBand ? WorkedOther : null;
+                string mark = worked == WorkedState.ThisBand ? "  ⚠ " + (_s.ContestMode ? "DUPE" : PrettyBand(Adif.Band(_engine.Tci!.FreqA)))
+                    : worked == WorkedState.OtherBand ? "  ✓ " + string.Join(" ", bands.Take(2).Select(PrettyBand)) + (bands.Count > 2 ? " …" : "") : "";
                 var b = new Button
                 {
-                    Content = kind == 2 ? call + " ?" : call, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
+                    Content = (kind == 2 ? call + " ?" : call) + mark, FontFamily = Ui.DaMono, FontSize = 12, Padding = new Thickness(10, 1), MinHeight = 0,
                     CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1),
-                    Background = cur ? new SolidColorBrush(Color.FromArgb(0x26, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
-                    BorderBrush = cur ? Ui.B(Ui.Accent) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
-                    Foreground = cur ? Ui.B(Ui.AccentText) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
+                    Background = cur ? new SolidColorBrush(Color.FromArgb(0x26, Ui.Accent.R, Ui.Accent.G, Ui.Accent.B)) : wc is { } bg ? new SolidColorBrush(Color.FromArgb(0x26, bg.R, bg.G, bg.B)) : kind == 0 ? new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x1F)) : Ui.B(Ui.Btn),
+                    BorderBrush = cur ? Ui.B(Ui.Accent) : wc is { } bd ? Ui.B(bd) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.FieldLine),
+                    Foreground = wc is { } fg ? Ui.B(fg) : cur ? Ui.B(Ui.AccentText) : kind == 0 ? Ui.B(Ui.Good) : Ui.B(Ui.Text),
                 };
                 string pick = call;
                 b.Click += (_, _) => { _call.Text = pick; _chipsDirty = true; };
@@ -593,7 +644,7 @@ namespace HfSunSdr.App
                 Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand),
                 IsVisible = !string.IsNullOrWhiteSpace(_s.Call),
             };
-            ToolTip.SetTip(_callClear, Lang.T("Svuota nominativo e assistente QSO", "Clear callsign and QSO assistant", "Rufzeichen und QSO-Assistent leeren"));
+            ToolTip.SetTip(_callClear, Lang.T("Svuota nominativo e assistente QSO", "Clear callsign and QSO assistant", "Rufzeichen und QSO-Assistent leeren", "Vider l’indicatif et l’assistant QSO"));
             _callClear.PointerEntered += (_, _) => { _callClear.Background = ClearHot; x.Foreground = Brushes.White; };
             _callClear.PointerExited += (_, _) => { _callClear.Background = ClearBg; x.Foreground = Ui.B(Ui.Text); };
             _callClear.PointerPressed += (_, e) => { e.Handled = true; ClearCallAndAssistant(); };
@@ -658,11 +709,11 @@ namespace HfSunSdr.App
                 EnsureContest();
                 bool dupe = _contest!.IsDupe(call, hz);
                 _assist.SetDupe(dupe);
-                if (dupe) Flash(Lang.T($"{call} già nel log del contest su questa banda", $"{call} already in the contest log on this band", $"{call} schon im Contest-Log auf diesem Band"), 5, error: true);
+                if (dupe) Flash(Lang.T($"{call} già nel log del contest su questa banda", $"{call} already in the contest log on this band", $"{call} schon im Contest-Log auf diesem Band", $"{call} déjà dans le carnet de contest sur cette bande"), 5, error: true);
             }
-            if (!_s.QrzLookupOn) _assist.SetQrzStatus(Lang.T("QRZ.com: ricerca spenta (⚙ › Log)", "QRZ.com: lookup off (⚙ › Log)", "QRZ.com: Nachschlagen aus (⚙ › Logbuch)"), false);
-            else if (!_qrz.HasLogin) _assist.SetQrzStatus(Lang.T("QRZ.com: mancano utente e password (⚙ › Log)", "QRZ.com: user and password missing (⚙ › Log)", "QRZ.com: Benutzername und Passwort fehlen (⚙ › Logbuch)"), false);
-            else _assist.SetQrzStatus(Lang.T("QRZ.com: ricerca …", "QRZ.com: looking up …", "QRZ.com: wird abgefragt …"), true);
+            if (!_s.QrzLookupOn) _assist.SetQrzStatus(Lang.T("QRZ.com: ricerca spenta (⚙ › Log)", "QRZ.com: lookup off (⚙ › Log)", "QRZ.com: Nachschlagen aus (⚙ › Logbuch)", "QRZ.com : recherche désactivée (⚙ › Carnet)"), false);
+            else if (!_qrz.HasLogin) _assist.SetQrzStatus(Lang.T("QRZ.com: mancano utente e password (⚙ › Log)", "QRZ.com: user and password missing (⚙ › Log)", "QRZ.com: Benutzername und Passwort fehlen (⚙ › Logbuch)", "QRZ.com : identifiant et mot de passe manquants (⚙ › Carnet)"), false);
+            else _assist.SetQrzStatus(Lang.T("QRZ.com: ricerca …", "QRZ.com: looking up …", "QRZ.com: wird abgefragt …", "QRZ.com : recherche …"), true);
             if (ent != null) ToolTip.SetTip(_assist, $"{ent.Name} · CQ {ent.CqZone} · ITU {ent.ItuZone}");
             // ohne QRZ: Entfernung grob bis zur Mitte des Landes
             string? dist = ent != null && (ent.Lat != 0 || ent.Lon != 0) ? Dist(ent.Lat, ent.Lon, approx: true) : null;
@@ -674,12 +725,12 @@ namespace HfSunSdr.App
             if (info == null)
             {
                 if (_qrz.LastError.Length > 0) Log("QRZ XML: " + _qrz.LastError);
-                _assist.SetQrzStatus("QRZ.com: " + (_qrz.LastError.Length > 0 ? _qrz.LastError : Lang.T("nessun dato", "no data", "keine Daten")), false);
+                _assist.SetQrzStatus("QRZ.com: " + (_qrz.LastError.Length > 0 ? _qrz.LastError : Lang.T("nessun dato", "no data", "keine Daten", "pas de données")), false);
                 return;
             }
             _assist.SetQrzStatus(info.Name.Length > 0
-                ? Lang.T("QRZ.com: nome, QTH e locator caricati", "QRZ.com: name, QTH and locator loaded", "QRZ.com: Name, QTH und Locator geladen")
-                : "QRZ.com: " + (_qrz.LastError.Length > 0 ? _qrz.LastError : Lang.T("nessun nome (abbonamento XML?)", "no name (XML subscription?)", "kein Name geliefert (XML-Abo?)")), info.Name.Length > 0);
+                ? Lang.T("QRZ.com: nome, QTH e locator caricati", "QRZ.com: name, QTH and locator loaded", "QRZ.com: Name, QTH und Locator geladen", "QRZ.com : prénom, QTH et locator chargés")
+                : "QRZ.com: " + (_qrz.LastError.Length > 0 ? _qrz.LastError : Lang.T("nessun nome (abbonamento XML?)", "no name (XML subscription?)", "kein Name geliefert (XML-Abo?)", "pas de prénom (abonnement XML ?)")), info.Name.Length > 0);
             string? d2 = Locator.TryParse(info.Grid, out double la, out double lo) ? Dist(la, lo, false)
                 : info.Lat != 0 || info.Lon != 0 ? Dist(info.Lat, info.Lon, false) : dist;
             _assist.SetDetails(info.Name, info.Qth.Length > 0 ? info.Qth : ent?.Name, info.Grid, d2);
@@ -713,8 +764,9 @@ namespace HfSunSdr.App
             long hz = q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz;
             string band = Adif.Band(hz);
             _adif.Add(new LoggedQso(q.Call, band, q.StartUtc, q.Name));
+            _chipsDirty = true;
             static string Short(string n) => n switch { "QRZ.com" => "QRZ", "Log4OM" => "L4OM", _ => n };
-            string status = results.Count == 0 ? Lang.T("file ✓", "file ✓", "Datei ✓") : string.Join(" ", results.Select(r => Short(r.name) + (r.ok ? " ✓" : " ✗")));
+            string status = results.Count == 0 ? Lang.T("file ✓", "file ✓", "Datei ✓", "fichier ✓") : string.Join(" ", results.Select(r => Short(r.name) + (r.ok ? " ✓" : " ✗")));
             _recent.Insert(0, (q.StartUtc, q.Call, PrettyBand(band), status, results.All(r => r.ok)));
             if (_recent.Count > 20) _recent.RemoveAt(_recent.Count - 1);
             ShowRecent();

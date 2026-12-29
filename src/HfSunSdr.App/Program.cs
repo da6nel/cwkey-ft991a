@@ -31,6 +31,7 @@ namespace HfSunSdr.App
         public override void Initialize()
         {
             Styles.Add(Ui.CreateFluent());
+            Ui.CapsOnButtons();
             Ui.AddResources(Resources);
             Ui.AddStyles(Styles);
             RequestedThemeVariant = ThemeVariant.Dark;

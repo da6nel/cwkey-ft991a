@@ -226,16 +226,16 @@ namespace HfSunSdr.Logging
             {
                 string call = e.Call;
                 if (call.Contains('?') || !CallLooksValid(call))
-                    list.Add(new(e, true, Lang.T("Nominativo incerto o non valido", "Callsign uncertain or invalid", "Rufzeichen unsicher oder ungültig")));
+                    list.Add(new(e, true, Lang.T("Nominativo incerto o non valido", "Callsign uncertain or invalid", "Rufzeichen unsicher oder ungültig", "Indicatif incertain ou non valable")));
                 if (e.RstRcvd.Length == 0)
-                    list.Add(new(e, false, Lang.T("Manca l'RST ricevuto", "No RST received entered", "Kein RST erhalten eingetragen")));
+                    list.Add(new(e, false, Lang.T("Manca l'RST ricevuto", "No RST received entered", "Kein RST erhalten eingetragen", "RST reçu non saisi")));
                 if (e.RstSent.Length == 0)
-                    list.Add(new(e, false, Lang.T("Manca l'RST inviato", "No RST sent entered", "Kein RST gesendet eingetragen")));
+                    list.Add(new(e, false, Lang.T("Manca l'RST inviato", "No RST sent entered", "Kein RST gesendet eingetragen", "RST envoyé non saisi")));
                 long hz = e.FreqHz;
                 if (hz > 0 && e.Band.Length > 0 && Adif.Band(hz).Length > 0 && !string.Equals(Adif.Band(hz), e.Band, StringComparison.OrdinalIgnoreCase))
-                    list.Add(new(e, true, Lang.T($"La frequenza non è sulla banda {e.Band}", $"Frequency is not on the {e.Band} band", $"Frequenz passt nicht zum Band {e.Band}")));
+                    list.Add(new(e, true, Lang.T($"La frequenza non è sulla banda {e.Band}", $"Frequency is not on the {e.Band} band", $"Frequenz passt nicht zum Band {e.Band}", $"La fréquence n’est pas dans la bande {e.Band}")));
                 if (hz > 0 && HfSunSdr.Rig.License.Normalize(licenseClass).Length > 0 && !HfSunSdr.Rig.License.Check(licenseClass, hz).Allowed)
-                    list.Add(new(e, true, Lang.T($"Fuori dalla tua licenza (classe {licenseClass})", $"Outside your licence (class {licenseClass})", $"Außerhalb deiner Lizenz (Klasse {licenseClass})")));
+                    list.Add(new(e, true, Lang.T($"Fuori dalla tua licenza (classe {licenseClass})", $"Outside your licence (class {licenseClass})", $"Außerhalb deiner Lizenz (Klasse {licenseClass})", $"Hors licence (classe {licenseClass})")));
             }
             // dasselbe Rufzeichen auf demselben Band innerhalb von 10 Minuten
             var sorted = entries.Where(e => e.Utc != DateTime.MinValue).OrderBy(e => e.Utc).ToList();
@@ -244,7 +244,7 @@ namespace HfSunSdr.Logging
                     if (AdifLog.Base(sorted[i].Call) == AdifLog.Base(sorted[j].Call) && sorted[i].Band == sorted[j].Band)
                     {
                         int min = (int)Math.Round((sorted[j].Utc - sorted[i].Utc).TotalMinutes);
-                        list.Add(new(sorted[j], false, Lang.T($"Possibile doppio ({sorted[i].Utc:HH:mm} e {sorted[j].Utc:HH:mm})", $"Possible duplicate ({sorted[i].Utc:HH:mm} and {sorted[j].Utc:HH:mm})", $"Möglicher Doppeleintrag ({sorted[i].Utc:HH:mm} und {sorted[j].Utc:HH:mm}, {min} min)")));
+                        list.Add(new(sorted[j], false, Lang.T($"Possibile doppio ({sorted[i].Utc:HH:mm} e {sorted[j].Utc:HH:mm})", $"Possible duplicate ({sorted[i].Utc:HH:mm} and {sorted[j].Utc:HH:mm})", $"Möglicher Doppeleintrag ({sorted[i].Utc:HH:mm} und {sorted[j].Utc:HH:mm}, {min} min)", $"Doublon possible ({sorted[i].Utc:HH:mm} et {sorted[j].Utc:HH:mm})")));
                     }
             return list;
         }

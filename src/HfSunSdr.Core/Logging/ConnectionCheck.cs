@@ -42,15 +42,15 @@ namespace HfSunSdr.Logging
 
         private static string NetError(Exception ex) => ex switch
         {
-            TaskCanceledException => Lang.T("nessuna risposta (timeout)", "no answer (timeout)", "keine Antwort (Zeitüberschreitung)"),
-            HttpRequestException => Lang.T("server non raggiungibile – connessione internet?", "server not reachable – internet connection?", "Server nicht erreichbar – Internetverbindung?"),
+            TaskCanceledException => Lang.T("nessuna risposta (timeout)", "no answer (timeout)", "keine Antwort (Zeitüberschreitung)", "pas de réponse (délai dépassé)"),
+            HttpRequestException => Lang.T("server non raggiungibile – connessione internet?", "server not reachable – internet connection?", "Server nicht erreichbar – Internetverbindung?", "serveur injoignable – connexion Internet ?"),
             _ => Short(ex.Message),
         };
 
         /// <summary>QRZ-Logbuch: API-Schlüssel mit ACTION=STATUS prüfen (liefert Rufzeichen und Anzahl der QSOs).</summary>
         public static async Task<(CheckState state, string message)> QrzLogbookAsync(string apiKey, CancellationToken ct = default)
         {
-            if (string.IsNullOrWhiteSpace(apiKey)) return (CheckState.Failed, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt"));
+            if (string.IsNullOrWhiteSpace(apiKey)) return (CheckState.Failed, Lang.T("manca la chiave API", "API key missing", "API-Schlüssel fehlt", "clé API manquante"));
             try
             {
                 using var content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("KEY", apiKey.Trim()), new KeyValuePair<string, string>("ACTION", "STATUS") });
@@ -76,14 +76,14 @@ namespace HfSunSdr.Logging
                     var m = Regex.Match(data, @"TOTAL_QSOS=(\d+)", RegexOptions.IgnoreCase);
                     if (m.Success) count = m.Groups[1].Value;
                 }
-                string what = string.IsNullOrEmpty(call) ? Lang.T("Logbook", "Logbook", "Logbuch") : Lang.T($"Log {call}", $"Logbook {call}", $"Logbuch {call}");
+                string what = string.IsNullOrEmpty(call) ? Lang.T("Logbook", "Logbook", "Logbuch", "Carnet de trafic") : Lang.T($"Log {call}", $"Logbook {call}", $"Logbuch {call}", $"Carnet {call}");
                 return (CheckState.Ok, count.Length > 0 ? $"{what} · {count} QSOs" : what);
             }
             string reason = a.TryGetValue("REASON", out var r) && r.Length > 0 ? r : body;
             if (string.Equals(result, "AUTH", StringComparison.OrdinalIgnoreCase))
-                reason = Lang.T("chiave senza permesso (abbonamento?)", "key without permission (subscription?)", "Schlüssel ohne Berechtigung (Abo?)") + (reason.Length > 0 && reason != body ? " – " + reason : "");
+                reason = Lang.T("chiave senza permesso (abbonamento?)", "key without permission (subscription?)", "Schlüssel ohne Berechtigung (Abo?)", "clé sans autorisation (abonnement ?)") + (reason.Length > 0 && reason != body ? " – " + reason : "");
             else if (reason.Contains("invalid api key", StringComparison.OrdinalIgnoreCase))
-                reason = Lang.T("chiave API non valida", "invalid API key", "API-Schlüssel ungültig");
+                reason = Lang.T("chiave API non valida", "invalid API key", "API-Schlüssel ungültig", "clé API non valable");
             return (CheckState.Failed, Short(reason));
         }
 
@@ -91,7 +91,7 @@ namespace HfSunSdr.Logging
         public static async Task<(CheckState state, string message)> QrzXmlAsync(string user, string password, CancellationToken ct = default)
         {
             user = (user ?? "").Trim();
-            if (user.Length == 0 || string.IsNullOrEmpty(password)) return (CheckState.Failed, Lang.T("mancano utente o password", "user or password missing", "Benutzername oder Passwort fehlt"));
+            if (user.Length == 0 || string.IsNullOrEmpty(password)) return (CheckState.Failed, Lang.T("mancano utente o password", "user or password missing", "Benutzername oder Passwort fehlt", "identifiant ou mot de passe manquant"));
             try
             {
                 string agent = $"{Brand.Name}-{typeof(ConnectionCheck).Assembly.GetName().Version?.ToString(3) ?? "0"}";
@@ -103,10 +103,10 @@ namespace HfSunSdr.Logging
                     var sub = Regex.Match(body, @"<SubExp>(.*?)</SubExp>", RegexOptions.IgnoreCase);
                     string exp = sub.Success ? sub.Groups[1].Value.Trim() : "";
                     if (exp.Contains("non-subscriber", StringComparison.OrdinalIgnoreCase))
-                        return (CheckState.Unclear, Lang.T("accesso ok, ma senza abbonamento XML: pochi dati", "login ok, but no XML subscription: limited data", "Anmeldung ok, aber kein XML-Abo: nur wenige Daten"));
-                    return (CheckState.Ok, exp.Length > 0 ? Lang.T($"accesso ok · abbonamento fino a {exp}", $"login ok · subscription until {exp}", $"Anmeldung ok · Abo bis {exp}") : Lang.T("accesso ok", "login ok", "Anmeldung ok"));
+                        return (CheckState.Unclear, Lang.T("accesso ok, ma senza abbonamento XML: pochi dati", "login ok, but no XML subscription: limited data", "Anmeldung ok, aber kein XML-Abo: nur wenige Daten", "connexion réussie, mais pas d’abonnement XML : données limitées"));
+                    return (CheckState.Ok, exp.Length > 0 ? Lang.T($"accesso ok · abbonamento fino a {exp}", $"login ok · subscription until {exp}", $"Anmeldung ok · Abo bis {exp}", $"connexion réussie · abonnement jusqu’au {exp}") : Lang.T("accesso ok", "login ok", "Anmeldung ok", "connexion réussie"));
                 }
-                return (CheckState.Failed, error.Length > 0 ? Short(error) : Lang.T("accesso rifiutato", "login refused", "Anmeldung abgelehnt"));
+                return (CheckState.Failed, error.Length > 0 ? Short(error) : Lang.T("accesso rifiutato", "login refused", "Anmeldung abgelehnt", "connexion refusée"));
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) { return (CheckState.Failed, NetError(ex)); }
         }
@@ -119,7 +119,7 @@ namespace HfSunSdr.Logging
         public static async Task<(CheckState state, string message)> HrdLogAsync(string call, string code, CancellationToken ct = default)
         {
             call = (call ?? "").Trim().ToUpperInvariant(); code = (code ?? "").Trim();
-            if (call.Length == 0 || code.Length == 0) return (CheckState.Failed, Lang.T("manca nominativo o codice di upload", "callsign or upload code missing", "Rufzeichen oder Upload-Code fehlt"));
+            if (call.Length == 0 || code.Length == 0) return (CheckState.Failed, Lang.T("manca nominativo o codice di upload", "callsign or upload code missing", "Rufzeichen oder Upload-Code fehlt", "indicatif ou code d’envoi manquant"));
             try
             {
                 using var content = new FormUrlEncodedContent(new[]
@@ -143,8 +143,8 @@ namespace HfSunSdr.Logging
             var err = Regex.Match(body ?? "", @"<error>(.*?)</error>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             string e = err.Success ? Short(err.Groups[1].Value) : "";
             if (e.Length > 0 && Regex.IsMatch(e, @"code|callsign|user|login|password|unknown|not\s+found|invalid\s+call", RegexOptions.IgnoreCase))
-                return (CheckState.Failed, Lang.T("rifiutato: ", "refused: ", "abgelehnt: ") + e);
-            return (CheckState.Unclear, Lang.T("server raggiungibile; il codice di upload sarà confermato al primo QSO", "server reachable; the upload code is confirmed with the first QSO", "Server erreichbar; der Upload-Code wird beim ersten QSO bestätigt")
+                return (CheckState.Failed, Lang.T("rifiutato: ", "refused: ", "abgelehnt: ", "refusé : ") + e);
+            return (CheckState.Unclear, Lang.T("server raggiungibile; il codice di upload sarà confermato al primo QSO", "server reachable; the upload code is confirmed with the first QSO", "Server erreichbar; der Upload-Code wird beim ersten QSO bestätigt", "serveur joignable ; le code d’envoi sera confirmé au premier QSO")
                 + (e.Length > 0 ? " (" + e + ")" : ""));
         }
 

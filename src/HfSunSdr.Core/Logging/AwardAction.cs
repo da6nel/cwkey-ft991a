@@ -42,6 +42,7 @@ namespace HfSunSdr.Logging
         public List<AwardStation> Stations { get; set; } = new();
 
         [JsonIgnore] private List<(Regex rx, AwardStation st)>? _rx;
+        [JsonIgnore] private Dictionary<string, AwardStation>? _exact;
 
         public bool IsRunning(DateTime utc) => utc >= FromUtc && utc <= ToUtc;
 
@@ -57,14 +58,21 @@ namespace HfSunSdr.Logging
                 var parts = c.Split('/');
                 c = parts.OrderByDescending(p => p.Length).First();
             }
-            _rx ??= Stations.Where(s => s.Call.Trim().Length > 0)
+            static bool Wild(AwardStation s) => s.Call.Contains('?') || s.Call.Contains('*');
+            if (_exact == null)
+            {
+                _exact = new Dictionary<string, AwardStation>(StringComparer.OrdinalIgnoreCase);
+                foreach (var s in Stations) if (s.Call.Trim().Length > 0 && !Wild(s)) _exact.TryAdd(s.Call.Trim(), s);
+            }
+            if (_exact.TryGetValue(c, out var hit)) return hit;
+            _rx ??= Stations.Where(s => s.Call.Trim().Length > 0 && Wild(s))
                 .Select(s => (new Regex("^" + Regex.Escape(s.Call.Trim().ToUpperInvariant()).Replace(@"\?", ".").Replace(@"\*", ".*") + "$", RegexOptions.CultureInvariant), s))
                 .ToList();
             foreach (var (rx, st) in _rx) if (rx.IsMatch(c)) return st;
             return null;
         }
 
-        public void Changed() => _rx = null;
+        public void Changed() { _rx = null; _exact = null; }
 
         public int PointsFor(string mode) => Points.TryGetValue(mode, out int p) ? p : 0;
 

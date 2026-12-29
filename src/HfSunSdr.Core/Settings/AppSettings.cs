@@ -287,13 +287,13 @@ namespace HfSunSdr.Settings
         {
             var names = new[]
             {
-                ("Risposta", "Answer", "Antwort"), ("Rapporto", "Report", "Rapport"), ("Scambio", "Exchange", "Austausch"), ("Nome/QTH", "Name/QTH", "Name/QTH"),
-                ("Saluto", "Greeting", "Begrüßung"), ("Stazione", "Station", "Station"), ("Meteo", "Weather", "Wetter"), ("Passo", "Over", "Übergabe"),
-                ("Grazie", "Thanks", "Danke"), ("Fine", "End", "Ende"), ("Scambio 2×", "Exchange 2×", "Austausch 2×"),
+                ("Risposta", "Answer", "Antwort", "Réponse"), ("Rapporto", "Report", "Rapport", "Report"), ("Scambio", "Exchange", "Austausch", "Échange"), ("Nome/QTH", "Name/QTH", "Name/QTH", "Nom/QTH"),
+                ("Saluto", "Greeting", "Begrüßung", "Salut"), ("Stazione", "Station", "Station", "Station"), ("Meteo", "Weather", "Wetter", "Météo"), ("Passo", "Over", "Übergabe", "À vous"),
+                ("Grazie", "Thanks", "Danke", "Merci"), ("Fine", "End", "Ende", "Fin"), ("Scambio 2×", "Exchange 2×", "Austausch 2×", "Échange 2×"),
             };
             foreach (var m in Macros)
-                foreach (var (it, en, de) in names)
-                    if (m.Name == it || m.Name == en || m.Name == de) m.Name = Lang.T(it, en, de);
+                foreach (var (it, en, de, fr) in names)
+                    if (m.Name == it || m.Name == en || m.Name == de || m.Name == fr) m.Name = Lang.T(it, en, de, fr);
         }
 
         /// <summary>Makros insgesamt: drei Ebenen zu je F1–F8.</summary>
@@ -318,6 +318,16 @@ namespace HfSunSdr.Settings
         public bool AwardPreview { get; set; }
         /// <summary>Zuletzt gewählte Aktion (Dateiname in Dokumente › CWKey › Aktionen).</summary>
         public string AwardFile { get; set; } = "";
+        /// <summary>DX-Alarm: eigene Wunschliste (nur optisch).</summary>
+        public bool DxAlertOn { get; set; } = true;
+        /// <summary>Reverse Beacon Network als Quelle für den DX-Alarm.</summary>
+        public bool DxAlertRbn { get; set; } = true;
+        /// <summary>Wunschliste, eine Station je Zeile: Rufzeichen (auch mit ? und *), dahinter eine Notiz.</summary>
+        public string DxAlertList { get; set; } = "";
+        /// <summary>Rufzeichen einfärben: neu, auf anderem Band gearbeitet, auf diesem Band gearbeitet.</summary>
+        public bool WorkedColors { get; set; } = true;
+        /// <summary>Vollbild (F11), gilt auch beim nächsten Start.</summary>
+        public bool FullScreen { get; set; }
         public double AwardWinW { get; set; } = 720;
         public double AwardWinH { get; set; } = 560;
 

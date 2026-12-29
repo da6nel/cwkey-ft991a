@@ -79,6 +79,55 @@ namespace HfSunSdr.Tests
             Assert.Equal(new[] { "send", "stop:Answer" }, log);
         }
 
+        /// <summary>
+        /// Mit dem echten Decoder und cty.dat, verbunden wie im Programm: Antworten in verschiedenem Tempo, das Rufzeichen kommt
+        /// vollständig an und es geht kein zweiter CQ dazwischen.
+        /// </summary>
+        [Theory]
+        [InlineData("EA8ARI", 22, 1.0)]
+        [InlineData("EA8ARI EA8ARI", 18, 1.0)]
+        [InlineData("OE5CSP OE5CSP", 25, 0.5)]
+        [InlineData("DL0ABC", 20, 1.5)]
+        [InlineData("SP9XYZ SP9XYZ", 24, 2.0)]
+        [InlineData("IZ0JNY IZ0JNY", 28, 1.0)]
+        [InlineData("EA8ARI", 18, 2.0)]
+        [InlineData("EA8ARI EA8ARI", 15, 1.0)]
+        [InlineData("DL1ABC", 25, 2.5)]   // später als etwa 3 s: der Decoder hat am Ende von 5 s Pause noch nichts gelesen
+        [InlineData("DL0ABC DL0ABC", 12, 1.0)]
+        [InlineData("OE5CSP", 12, 1.5)]
+        public void AntwortMitEchtemDecoder(string text, int wpm, double delayS)
+        {
+            const int rate = HfSunSdr.Dsp.CwReceiver.Rate, step = 960;   // 120 ms
+            var cty = CtyDat.Load("nessun-file.dat");
+            var a = new MorseSynth { Wpm = wpm, PitchHz = 700, SnrDb = 20 }.Generate(text);
+            var x = new float[(int)(delayS * rate) + a.Length + 14 * rate];
+            a.CopyTo(x, (int)(delayS * rate));
+            var listen = new CqListen();
+            string fresh = "", preview = "";   // neuer Text und graue Vorschau
+            var rx = new HfSunSdr.Dsp.CwReceiver(700, 100, HfSunSdr.Dsp.DeepCwModel.TryLoad());
+            if (rx.Deep is { } d) { d.Text += t => fresh += t; d.PendingChanged += (t, _) => preview = t.Trim(); }
+            else rx.Decoder.Text += t => fresh += t;
+            var (cq, _) = Make();
+            cq.Start(T0);
+            cq.TxFinished(T0);
+            var due = T0;
+            for (int i = 0; i + step <= x.Length && cq.Current == CqRepeat.Phase.Waiting; i += step)
+            {
+                rx.Process(x[i..(i + step)], step, rate);
+                var now = T0.AddSeconds((i + step) / (double)rate);
+                listen.Add(fresh, now); fresh = "";
+                bool pending = preview.Length > 0, finished = listen.Finished(now, pending);
+                void Check(bool done) => cq.Heard(listen.Complete(now, pending), now, t => CqListen.Answer(t, null, done, c => cty.Check(c).Valid, "CQ CQ DE DA6NEL DA6NEL K"));
+                Check(finished);
+                if (cq.PauseLeft(now) > TimeSpan.Zero) due = now;
+                if (listen.Hold(now, pending, now - due)) continue;
+                if (cq.PauseLeft(now) == TimeSpan.Zero) Check(true);   // letzte Prüfung vor dem nächsten Ruf
+                cq.Tick(now);
+            }
+            Assert.Equal(1, cq.Calls);   // kein zweiter CQ dazwischen
+            Assert.Equal(text.Split(' ')[0], cq.AnswerCall);
+        }
+
         [Fact]
         public void AntwortIgnoriertWennAbgeschaltet()
         {
