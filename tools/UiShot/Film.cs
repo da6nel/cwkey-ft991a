@@ -140,6 +140,7 @@ public static partial class Design
         const int port = 40785;
         const string cqDl = "CQ CQ CQ DE DL1ABC DL1ABC DL1ABC PSE K";
         using var sim = new TciSimulator(port) { Frequency = scene == "echt" ? 3_543_000 : 3_540_000, Text = cqDl, Wpm = 22, PitchHz = 700, SnrDb = 20, CharDelayMs = 330 };
+        sim.Live = scene == "echt";
         sim.IqStations.Clear();
         sim.IqStations.AddRange(new (double, double, string)[]
         {
@@ -155,6 +156,7 @@ public static partial class Design
             WaterfallHeight = 150, Language = UiLang, LicenseClass = "E", ScpPath = scp, LogFile = WriteSampleLog(),
             DxAlertRbn = false, AwardRbn = false, DxAlertList = "", AwardOn = scene != "echt", MeterLook = (int)MeterLook.Zeiger, TxWpm = 24,
         };
+        if (scene == "echt") File.WriteAllText(s.LogFile, File.ReadAllText(s.LogFile).Replace(DateTime.UtcNow.ToString("yyyyMMdd"), DateTime.UtcNow.AddDays(-1).ToString("yyyyMMdd")));
         s.LocalizeMacroNames();
         var w = new MainWindow(s) { Width = 2800, Height = 1640 };
         w.Show();
@@ -207,7 +209,7 @@ public static partial class Design
                 }
                 case "echt":   // ein ganzes QSO in Echtzeit, der Ton wird mit aufgezeichnet
                 {
-                    sim.Live = true; sim.Wpm = 22;
+                    sim.Wpm = 22;
                     var log = new System.Collections.Generic.List<(long t, float[] b)>(); var keys = new System.Collections.Generic.List<(long t, double d)>();
                     sim.LiveAudio = (t, b) => { lock (log) log.Add((t, b)); };
                     sim.LiveKey = (t, d) => { lock (keys) keys.Add((t, d)); };

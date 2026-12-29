@@ -56,6 +56,7 @@ namespace HfSunSdr.Tci
         public bool Live { get; set; }
         public ConcurrentQueue<float[]> LiveQueue { get; } = new();
         public volatile bool LiveTx, LiveBusy;
+        private Func<string, Task>? _liveText;
         /// <summary>Jeder Ton-Block mit der Uhrzeit (Stopwatch-Ticks) seines Anfangs.</summary>
         public Action<long, float[]>? LiveAudio;
         /// <summary>Jedes gesendete Element: Uhrzeit des Anfangs (Stopwatch-Ticks) und Dauer in ms.</summary>
@@ -110,6 +111,7 @@ namespace HfSunSdr.Tci
                 finally { sendLock.Release(); }
             }
 
+            if (Live) _liveText = Send;
             string F(long v) => v.ToString(CultureInfo.InvariantCulture);
             await Send("protocol:ExpertSDR3,2.1;");
             await Send("device:SunSDR2DX;");
@@ -230,6 +232,13 @@ namespace HfSunSdr.Tci
             iqCts.Cancel();
         }
 
+        private static double MaxAbs(float[] x, int a, int n)
+        {
+            double m = 0;
+            for (int i = a; i < a + n && i < x.Length; i++) m = Math.Max(m, Math.Abs(x[i]));
+            return m;
+        }
+
         private async Task LiveSend(Func<string, Task> send, string text, CancellationToken ct)
         {
             LiveTx = true;
@@ -247,7 +256,7 @@ namespace HfSunSdr.Tci
                 if (c is '|' or '<' or '>') { if (ps) at += 2 * dot; ps = !ps; continue; }
                 await Until(at);
                 await send($"cw_mon:{c};");
-                if (at >= nextMeter) { await send("tx_sensors:0,-20.0,48.0,50.0,1.1;"); nextMeter = at + 200; }
+                if (at >= nextMeter) { await send(string.Create(CultureInfo.InvariantCulture, $"tx_sensors:0,-20.0,48.0,{49 + i % 3}.0,1.1;")); nextMeter = at + 200; }
                 if (c == ' ') { at += 4 * dot; continue; }
                 string sym = MorseCode.ToSymbols(c.ToString());
                 foreach (char e in sym)
@@ -294,7 +303,7 @@ namespace HfSunSdr.Tci
         private async Task AudioLoopAsync(Func<byte[], Task> send, Func<int> rate, CancellationToken ct)
         {
             var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _cts.Token).Token;
-            float[]? cur = null; int at = 0; var rnd = new Random(7);
+            float[]? cur = null; int at = 0, tick = 0; double meter = -100; var rnd = new Random(7);
             int seed = 1;
             long f0 = Frequency, fNow = Frequency;
             // il tono si sposta quando il client cambia il VFO (in CWU: VFO più alto = tono più basso), come in radio
@@ -322,6 +331,11 @@ namespace HfSunSdr.Tci
                         double qsb = 0.80 + 0.20 * Math.Sin(2 * Math.PI * (sent + i) / r / 7.3);
                         b[i] = LiveTx ? (float)(0.0008 * g) : (float)(0.125 * g + (cur == null ? 0 : cur[at++] * qsb));
                     }
+                    // S-Meter: schneller Anstieg, langsamer Abfall, dazu das Grundrauschen
+                    double now = cur != null && at >= block && MaxAbs(cur, at - block, block) > 0.1 ? -66 + 20 * Math.Log10(0.80 + 0.20 * Math.Sin(2 * Math.PI * sent / r / 7.3)) : -100;
+                    meter = now > meter ? now : meter + (now - meter) * 0.045;
+                    if (++tick % 5 == 0 && !LiveTx && _liveText != null)
+                        try { await _liveText(string.Create(CultureInfo.InvariantCulture, $"rx_sensors:0,{meter + 3 * (rnd.NextDouble() - 0.5):0.0};")); } catch { }
                     try { LiveAudio?.Invoke(System.Diagnostics.Stopwatch.GetTimestamp(), b); } catch { }
                 }
                 else for (int i = 0; i < block; i++)
