@@ -12,6 +12,7 @@ using Avalonia.Headless;
 using Avalonia.Threading;
 using HfSunSdr;
 using HfSunSdr.App;
+using QsoAssist;
 using HfSunSdr.Settings;
 using HfSunSdr.Tci;
 

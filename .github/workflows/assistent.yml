@@ -1,0 +1,31 @@
+name: Bilder des QSO-Assistenten
+
+on:
+  push:
+    branches: [wip-0913]
+
+permissions:
+  contents: write
+
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core fonts-noto-color-emoji > /dev/null
+      - run: dotnet build -c Release tools/UiShot -o /tmp/uishot
+      - run: |
+          mkdir -p shots
+          for l in de en fr; do UISHOT_LANG=$l timeout 150 dotnet /tmp/uishot/UiShot.dll assist shots/$l 2>&1 | tee -a shots/bericht.txt || true; done
+      - name: In den Zweig „wip-0913-bilder“ legen
+        if: always()
+        run: |
+          cd shots
+          git init -q -b wip-0913-bilder
+          git config user.name "bilder"; git config user.email "bilder@localhost"
+          git add -A && git commit -q -m "Bilder ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" wip-0913-bilder
