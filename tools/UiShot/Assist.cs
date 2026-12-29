@@ -58,8 +58,9 @@ public static partial class Design
                 var last = ((bar.Child as StackPanel)?.Children[^1] as Border)?.Child as Grid;
                 string line = (last?.Children[0] as TextBlock)?.Text ?? "";
                 string want = c switch { "SP9XYZ" => "20 m", "F5ABC" => "30 m", _ => "40 m" };
-                Console.WriteLine($"  0 {c}: {a.CurrentCall} · {a.OpName.Text} · {line}");
-                if (a.CurrentCall != c || !bar.IsVisible || !line.Contains(want)) throw new Exception($"Anzeige für {c} falsch");
+                string shown = ((TextBlock)typeof(QsoAssistant).GetField("_call", bf)!.GetValue(a)!).Text ?? "";
+                Console.WriteLine($"  0 {c}: {shown} · {a.OpName.Text} · {line}");
+                if (shown != c || !bar.IsVisible || !line.Contains(want)) throw new Exception($"Anzeige für {c} falsch");
             }
             call.Text = "DL1ABC"; Run(1.8);
             a.Suggest(QsoFacts.SuggestRst(-85, 20)); Run(0.4);

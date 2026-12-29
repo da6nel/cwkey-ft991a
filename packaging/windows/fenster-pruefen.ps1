@@ -5,6 +5,7 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 2
 Add-Type 'using System; using System.Runtime.InteropServices; public static class F { [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Ri, B; }
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int hh, uint f);
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
 [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r); }'
@@ -33,6 +34,8 @@ function System($c) { [void][F]::PostMessage($h, 0x112, $c, 0); Start-Sleep 2 }
 $app = Start-Process $Exe -PassThru
 for ($i = 0; $i -lt 40 -and $app.MainWindowHandle -eq 0; $i++) { Start-Sleep -Milliseconds 500; $app.Refresh() }
 Start-Sleep 5; $app.Refresh(); $h = $app.MainWindowHandle
+# Beim allerersten Start ist das Fenster zu klein für die Uhr
+[void][F]::SetWindowPos($h, [IntPtr]::Zero, 60, 40, 1500, 900, 0x14); Start-Sleep 2
 $voll = '0,0-1920,1080'; $normal = Platz
 Pruefe 'normales Fenster' $normal
 System 0xF020; Zurueck; Pruefe 'normal, Minimieren über die Titelzeile' $normal
