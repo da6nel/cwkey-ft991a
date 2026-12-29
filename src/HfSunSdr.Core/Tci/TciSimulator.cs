@@ -247,7 +247,7 @@ namespace HfSunSdr.Tci
                 if (c is '|' or '<' or '>') { if (ps) at += 2 * dot; ps = !ps; continue; }
                 await Until(at);
                 await send($"cw_mon:{c};");
-                if (at >= nextMeter) { await send("tx_sensors:0,-20.0,48.0,50.0,1.4;"); nextMeter = at + 200; }
+                if (at >= nextMeter) { await send("tx_sensors:0,-20.0,48.0,50.0,1.1;"); nextMeter = at + 200; }
                 if (c == ' ') { at += 4 * dot; continue; }
                 string sym = MorseCode.ToSymbols(c.ToString());
                 foreach (char e in sym)

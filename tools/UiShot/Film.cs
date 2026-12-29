@@ -139,7 +139,7 @@ public static partial class Design
         AppBuilder.Configure<App>().UseSkia().WithInterFont().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         const int port = 40785;
         const string cqDl = "CQ CQ CQ DE DL1ABC DL1ABC DL1ABC PSE K";
-        using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = cqDl, Wpm = 22, PitchHz = 700, SnrDb = 20, CharDelayMs = 330 };
+        using var sim = new TciSimulator(port) { Frequency = scene == "echt" ? 3_543_000 : 3_540_000, Text = cqDl, Wpm = 22, PitchHz = 700, SnrDb = 20, CharDelayMs = 330 };
         sim.IqStations.Clear();
         sim.IqStations.AddRange(new (double, double, string)[]
         {

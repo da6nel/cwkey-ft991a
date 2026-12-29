@@ -22,6 +22,8 @@ jobs:
         run: |
           mkdir -p film
           for z in $(cat tools/UiShot/szenen.txt); do timeout 500 dotnet /tmp/uishot/UiShot.dll film film $z 2>&1 | tail -25 | tee -a film/bericht.txt || true; done
+          # GitHub nimmt höchstens 100 MB je Datei
+          for f in film/*.mp4; do ffmpeg -nostdin -v error -y -i $f -c:v libx264 -preset veryfast -crf 17 -g 60 klein.mp4 && mv klein.mp4 $f; done
           ls -la film
       - name: In den Zweig „video-bilder“ legen
         if: always()
