@@ -220,6 +220,7 @@ public static partial class Design
                         sim.LiveQueue.Enqueue(new HfSunSdr.Morse.MorseSynth { SampleRate = 8000, Wpm = 21, PitchHz = 650, Jitter = 0.05, Seed = seed++, LeadInMs = 100, TailMs = 100 }.Generate(text));
                     }
                     s.TxWpm = 22; Field<NumericUpDown>(w, "_txWpm").Value = 22;
+                    Run(1); Field<TextBlock>(w, "_fltText").Text = "500";
                     Run(9);
                     var r = new Rec(w, dir, scene);
                     r.For(2.5); long origin = r.Origin; r.Mark("start"); r.For(2.5);
