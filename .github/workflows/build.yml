@@ -3,7 +3,7 @@ name: Bauen und testen
 on:
   push:
     # Gestaltungszweig: nur Bildschirmfotos (screens.yml), kein Installer
-    branches-ignore: [design]
+    branches-ignore: [design, video-aufnahme, video-bilder]
   pull_request:
 
 jobs:
