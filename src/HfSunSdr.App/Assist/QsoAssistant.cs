@@ -160,7 +160,7 @@ namespace QsoAssist
                 Tag.Foreground = Source == FieldSource.Heard ? HeardText : StoredText;
                 Tag.Text = Source switch
                 {
-                    FieldSource.Heard => Lang.T($"sentito {_count}×", $"heard {_count}×", $"gehört {_count}×", $"reçu {_count}×"),
+                    FieldSource.Heard => Lang.T($"sentito {_count}×", $"heard {_count}×", $"gehört {_count}×", $"lu {_count}×"),
                     FieldSource.Log => Lang.T("dal log", "from log", "aus Log", "du carnet"),
                     FieldSource.Qrz => "QRZ.com",
                     _ => "",
@@ -337,6 +337,8 @@ namespace QsoAssist
         {
             _contestInfo.IsVisible = _contest;
             _opQth.Panel.IsVisible = _opGrid.Panel.IsVisible = _wayPanel.IsVisible = !_contest;
+            // im Contest sind die Felder schmal: nur der farbige Rand zeigt die Herkunft
+            foreach (var e in new[] { _sent, _rcvd, _opName }) e.Tag.IsVisible = !_contest;
             int cols = _contest ? 3 : 2;
             _fields.ColumnDefinitions = new ColumnDefinitions(_contest ? "*,*,*" : "*,*");
             _fields.RowDefinitions = new RowDefinitions(_contest ? "Auto" : "Auto,Auto,Auto");
