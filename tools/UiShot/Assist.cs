@@ -47,7 +47,20 @@ public static partial class Design
             mine.Add(new LoggedQso("DL1ABC", "80m", new DateTime(2026, 9, 3, 18, 0, 0, DateTimeKind.Utc), "PETER"));
             mine.Add(new LoggedQso("DL1ABC", "80m", new DateTime(2026, 10, 9, 18, 0, 0, DateTimeKind.Utc), "PETER", "DRESDEN", "JO61UB"));
             mine.Add(new LoggedQso("DL1ABC", "40m", new DateTime(2026, 11, 14, 18, 42, 0, DateTimeKind.Utc), "PETER", "DRESDEN"));
+            mine.Add(new LoggedQso("SP9XYZ", "20m", new DateTime(2026, 6, 1, 12, 0, 0, DateTimeKind.Utc), "JAN", "KRAKOW"));
+            mine.Add(new LoggedQso("F5ABC", "30m", new DateTime(2026, 7, 2, 12, 0, 0, DateTimeKind.Utc), "LUC", "LYON"));
             logField.SetValue(w, mine);
+            // 0 mehrere schon gearbeitete Stationen nacheinander: Der rote Balken muss jedes Mal stimmen
+            foreach (string c in new[] { "SP9XYZ", "F5ABC", "SP9XYZ", "DL1ABC" })
+            {
+                call.Text = c; Run(1.8);
+                var bar = (Border)typeof(QsoAssistant).GetField("_workedBar", bf)!.GetValue(a)!;
+                var last = ((bar.Child as StackPanel)?.Children[^1] as Border)?.Child as Grid;
+                string line = (last?.Children[0] as TextBlock)?.Text ?? "";
+                string want = c switch { "SP9XYZ" => "20 m", "F5ABC" => "30 m", _ => "40 m" };
+                Console.WriteLine($"  0 {c}: {a.CurrentCall} · {a.OpName.Text} · {line}");
+                if (a.CurrentCall != c || !bar.IsVisible || !line.Contains(want)) throw new Exception($"Anzeige für {c} falsch");
+            }
             call.Text = "DL1ABC"; Run(1.8);
             a.Suggest(QsoFacts.SuggestRst(-85, 20)); Run(0.4);
             Report("1 aus dem Log"); Save(w, dir, "assist-1-log");

@@ -65,6 +65,9 @@ jobs:
           $ico = ($l.IconLocation -split ',')[0]
           if ($ico -notlike '*CWKey-Logo-2.ico' -or !(Test-Path $ico)) { throw 'Desktop-Symbol zeigt nicht auf das neue Logo' }
           if ($u.Publisher -ne 'DA6NEL') { throw 'Herausgeber falsch' }
+      - name: Minimieren und Vollbild unter Windows prüfen (Taskleiste, Windows + D)
+        shell: pwsh
+        run: packaging\windows\fenster-pruefen.ps1 -Exe "$env:LOCALAPPDATA\Programs\CWKey\CWKey.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: CWKey-win-x64
@@ -84,6 +87,8 @@ jobs:
         continue-on-error: true
         run: |
           if curl -fsSL --max-time 30 -o cty.new https://www.country-files.com/cty/cty.dat && grep -q "^Italy:" cty.new; then mv cty.new data/cty.dat; echo "cty.dat aggiornato"; fi
+      - name: QSO-Assistent im Ablauf prüfen
+        run: dotnet run -c Release --project tools/UiShot -- assist assistent-bilder
       - run: dotnet publish src/HfSunSdr.App -c Release -r linux-x64 -p:PublishSingleFile=false -o publish
       - name: AppImage
         run: |
