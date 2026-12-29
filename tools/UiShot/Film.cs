@@ -33,6 +33,8 @@ public static partial class Design
         private int _pw, _ph;
         public Rec(Window w, string dir, string name) { _w = w; _dir = dir; _name = name; _ev = new StreamWriter(Path.Combine(dir, name + ".ev")) { AutoFlush = true }; }
 
+        /// <summary>Uhrzeit des ersten Bildes (Stopwatch-Ticks).</summary>
+        public long Origin => Stopwatch.GetTimestamp() - _sw.ElapsedTicks;
         public void Mark(string what)
         {
             _ev.WriteLine($"{_out}\t{what}");
@@ -151,7 +153,7 @@ public static partial class Design
         {
             TciPort = port, MyCall = "DA6NEL", Name = "DANIEL", MyLocator = "JO60PU", IqRate = scene == "skimmer" ? 16000 : 48000, CheckUpdates = false, UiScale = 2,
             WaterfallHeight = 150, Language = UiLang, LicenseClass = "E", ScpPath = scp, LogFile = WriteSampleLog(),
-            DxAlertRbn = false, AwardRbn = false, DxAlertList = "", MeterLook = (int)MeterLook.Zeiger, TxWpm = 24,
+            DxAlertRbn = false, AwardRbn = false, DxAlertList = "", AwardOn = scene != "echt", MeterLook = (int)MeterLook.Zeiger, TxWpm = 24,
         };
         s.LocalizeMacroNames();
         var w = new MainWindow(s) { Width = 2800, Height = 1640 };
@@ -201,6 +203,50 @@ public static partial class Design
                     r.For(0.6); r.Mark("geloggt"); r.For(4);
                     var lw = new LogbookWindow(s, s.LogFile, () => { }, _ => { });
                     lw.Show(); Run(0.8); Twice(lw); Still(lw, dir, "logbuch"); lw.Close();
+                    break;
+                }
+                case "echt":   // ein ganzes QSO in Echtzeit, der Ton wird mit aufgezeichnet
+                {
+                    sim.Live = true; sim.Wpm = 22;
+                    var log = new System.Collections.Generic.List<(long t, float[] b)>(); var keys = new System.Collections.Generic.List<(long t, double d)>();
+                    sim.LiveAudio = (t, b) => { lock (log) log.Add((t, b)); };
+                    sim.LiveKey = (t, d) => { lock (keys) keys.Add((t, d)); };
+                    int seed = 11;
+                    void Peer(string text)
+                    {
+                        sim.LiveBusy = true;
+                        sim.LiveQueue.Enqueue(new HfSunSdr.Morse.MorseSynth { SampleRate = 8000, Wpm = 21, PitchHz = 650, Jitter = 0.05, Seed = seed++, LeadInMs = 100, TailMs = 100 }.Generate(text));
+                    }
+                    s.TxWpm = 22; Field<NumericUpDown>(w, "_txWpm").Value = 22;
+                    Run(9);
+                    var r = new Rec(w, dir, scene);
+                    r.For(2.5); long origin = r.Origin; r.Mark("start"); r.For(2.5);
+                    void Tx(string mark, int macro) { r.Mark(mark); Call(w, "SendMacro", macro); r.For(3, () => sim.LiveTx); r.For(60, () => !sim.LiveTx && !Sending()); r.Mark(mark + "-ende"); }
+                    void Rxd(string mark, string text) { r.Mark(mark); Peer(text); r.For(80, () => !sim.LiveBusy); r.Mark(mark + "-ende"); }
+                    Tx("f1", 0); r.For(1.6);
+                    Rxd("anruf", "DA6NEL DE DL1ABC DL1ABC K"); r.For(3.4);
+                    r.Mark("chip"); call.Text = "DL1ABC"; r.For(4.5);
+                    Tx("f6", 5); r.For(1.2);
+                    Rxd("rapport", "DA6NEL DE DL1ABC R TNX DR DANIEL = UR RST 579 579 = NAME PETER PETER = QTH DRESDEN DRESDEN = HW? DA6NEL DE DL1ABC K"); r.For(5);
+                    r.Mark("ebene"); Call(w, "SetBank", 1); r.For(3);
+                    Tx("f8", 15); r.For(1.2);
+                    Rxd("schluss", "R TNX FER QSO 73 DA6NEL DE DL1ABC |SK| E E"); r.For(4);
+                    r.Mark("log"); Call(w, "LogQso"); r.For(0.8);
+                    var dlg = w.OwnedWindows.FirstOrDefault();
+                    if (dlg != null) { Twice(dlg); Still(dlg, dir, "echt-logfenster"); r.For(1); dlg.Close(true); }
+                    r.For(0.5); r.Mark("geloggt"); r.For(8); r.Mark("ende");
+                    r.Dispose();
+                    File.WriteAllText(Path.Combine(dir, "echt.rx.txt"), Rx());
+                    var lw = new LogbookWindow(s, s.LogFile, () => { }, _ => { });
+                    lw.Show(); Run(0.8); Twice(lw); Still(lw, dir, "echt-logbuch"); lw.Close();
+                    double Sec(long t) => (t - origin) / (double)Stopwatch.Frequency;
+                    lock (log)
+                    {
+                        var ci = CultureInfo.InvariantCulture;
+                        HfSunSdr.Dsp.WavFile.WriteMono16(Path.Combine(dir, "echt-rx.wav"), log.SelectMany(x => x.b).Select(v => v * 0.6f).ToArray(), 8000);
+                        File.WriteAllLines(Path.Combine(dir, "echt-rx.zeit"), log.Select((x, i) => string.Create(ci, $"{i}\t{Sec(x.t):0.0000}")));
+                        File.WriteAllLines(Path.Combine(dir, "echt-tx.zeit"), keys.Select(k => string.Create(ci, $"{Sec(k.t):0.0000}\t{k.d:0.00}")));
+                    }
                     break;
                 }
                 case "geraet":

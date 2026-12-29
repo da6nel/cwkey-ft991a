@@ -21,7 +21,7 @@ jobs:
       - name: Szenen aufnehmen
         run: |
           mkdir -p film
-          for z in $(cat tools/UiShot/szenen.txt); do timeout 280 dotnet /tmp/uishot/UiShot.dll film film $z 2>&1 | tail -25 | tee -a film/bericht.txt || true; done
+          for z in $(cat tools/UiShot/szenen.txt); do timeout 500 dotnet /tmp/uishot/UiShot.dll film film $z 2>&1 | tail -25 | tee -a film/bericht.txt || true; done
           ls -la film
       - name: In den Zweig „video-bilder“ legen
         if: always()

@@ -52,6 +52,15 @@ namespace HfSunSdr.Tci
         public IEnumerable<string> Received => _received;
         public event Action<string>? CommandReceived;
 
+        // Ganzes QSO in Echtzeit (nur für Filmaufnahmen): Bandrauschen, eingereihte Durchgänge, Senden mit echter Morse-Taktung
+        public bool Live { get; set; }
+        public ConcurrentQueue<float[]> LiveQueue { get; } = new();
+        public volatile bool LiveTx, LiveBusy;
+        /// <summary>Jeder Ton-Block mit der Uhrzeit (Stopwatch-Ticks) seines Anfangs.</summary>
+        public Action<long, float[]>? LiveAudio;
+        /// <summary>Jedes gesendete Element: Uhrzeit des Anfangs (Stopwatch-Ticks) und Dauer in ms.</summary>
+        public Action<long, double>? LiveKey;
+
         public TciSimulator(int port = 40001)
         {
             Port = port;
@@ -194,6 +203,7 @@ namespace HfSunSdr.Tci
                                 {
                                     await Send("trx:0,true;");
                                     await Task.Delay(CwDelayMs, ct);
+                                    if (Live) { await LiveSend(Send, text, ct); return; }
                                     int sent = 0;
                                     foreach (char c in text)
                                     {
@@ -218,6 +228,42 @@ namespace HfSunSdr.Tci
             catch { }
             audioCts.Cancel();
             iqCts.Cancel();
+        }
+
+        private async Task LiveSend(Func<string, Task> send, string text, CancellationToken ct)
+        {
+            LiveTx = true;
+            long hz = System.Diagnostics.Stopwatch.Frequency, t0 = System.Diagnostics.Stopwatch.GetTimestamp() + hz * 80 / 1000;
+            double dot = 1200.0 / Wpm, at = 0, nextMeter = 0;
+            bool ps = false;
+            async Task Until(double ms)
+            {
+                double left = ms - (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / hz;
+                if (left > 1) await Task.Delay((int)left, ct);
+            }
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c is '|' or '<' or '>') { if (ps) at += 2 * dot; ps = !ps; continue; }
+                await Until(at);
+                await send($"cw_mon:{c};");
+                if (at >= nextMeter) { await send("tx_sensors:0,-20.0,48.0,50.0,1.4;"); nextMeter = at + 200; }
+                if (c == ' ') { at += 4 * dot; continue; }
+                string sym = MorseCode.ToSymbols(c.ToString());
+                foreach (char e in sym)
+                {
+                    if (e is not ('.' or '-')) continue;
+                    double d = e == '.' ? dot : 3 * dot;
+                    LiveKey?.Invoke(t0 + (long)(at * hz / 1000), d);
+                    at += d + dot;
+                }
+                if (!ps) at += 2 * dot;
+            }
+            await Until(at);
+            await send("cw_macros_empty:0;");
+            await Task.Delay(200, ct);
+            await send("trx:0,false;");
+            LiveTx = false;
         }
 
         private async Task IqLoopAsync(Func<byte[], Task> send, int rate, CancellationToken ct)
@@ -248,6 +294,7 @@ namespace HfSunSdr.Tci
         private async Task AudioLoopAsync(Func<byte[], Task> send, Func<int> rate, CancellationToken ct)
         {
             var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _cts.Token).Token;
+            float[]? cur = null; int at = 0; var rnd = new Random(7);
             int seed = 1;
             long f0 = Frequency, fNow = Frequency;
             // il tono si sposta quando il client cambia il VFO (in CWU: VFO più alto = tono più basso), come in radio
@@ -266,7 +313,18 @@ namespace HfSunSdr.Tci
                 if (Frequency != fNow) { fNow = Frequency; var keep = 0; sig = MakeSeed(r, seed - 1); pos = Math.Min(keep, sig.Length - 1); }
                 int block = r / 50;   // 20 ms
                 var b = new float[block];
-                for (int i = 0; i < block; i++)
+                if (Live)
+                {
+                    for (int i = 0; i < block; i++)
+                    {
+                        if (cur == null || at >= cur.Length) { LiveBusy = LiveQueue.TryDequeue(out cur); at = 0; if (!LiveBusy) cur = null; }
+                        double g = Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
+                        double qsb = 0.80 + 0.20 * Math.Sin(2 * Math.PI * (sent + i) / r / 7.3);
+                        b[i] = LiveTx ? (float)(0.0008 * g) : (float)(0.125 * g + (cur == null ? 0 : cur[at++] * qsb));
+                    }
+                    try { LiveAudio?.Invoke(System.Diagnostics.Stopwatch.GetTimestamp(), b); } catch { }
+                }
+                else for (int i = 0; i < block; i++)
                 {
                     b[i] = sig[pos++];
                     if (pos >= sig.Length) { sig = Make(r); pos = 0; }
