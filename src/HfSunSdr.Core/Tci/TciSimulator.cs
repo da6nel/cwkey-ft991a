@@ -263,7 +263,7 @@ namespace HfSunSdr.Tci
             {
                 int r = rate();
                 if (r != r0) { r0 = r; sig = Make(r); pos = 0; sent = 0; sw.Restart(); }
-                if (Frequency != fNow) { fNow = Frequency; var keep = pos; sig = MakeSeed(r, seed - 1); pos = Math.Min(keep, sig.Length - 1); }
+                if (Frequency != fNow) { fNow = Frequency; var keep = 0; sig = MakeSeed(r, seed - 1); pos = Math.Min(keep, sig.Length - 1); }
                 int block = r / 50;   // 20 ms
                 var b = new float[block];
                 for (int i = 0; i < block; i++)

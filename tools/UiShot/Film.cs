@@ -255,7 +255,7 @@ public static partial class Design
                         r.For(1); r.Mark("frequenz"); r.For(4);
                     }
                     Call(w, "OpenDxWindow"); Run(0.8);
-                    var dw = Field<Window>(w, "_dxWin"); Twice(dw); Still(dw, dir, "dx-fenster");
+                    var dw = Field<Window>(w, "_dxWin"); foreach (var cb in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(dw).OfType<CheckBox>()) cb.IsChecked = true; Twice(dw); Still(dw, dir, "dx-fenster");
                     Still(w, dir, "dx-dunkel");
                     break;
                 }
