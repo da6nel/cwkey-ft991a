@@ -137,7 +137,7 @@ public static partial class Design
         AppBuilder.Configure<App>().UseSkia().WithInterFont().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
         const int port = 40785;
         const string cqDl = "CQ CQ CQ DE DL1ABC DL1ABC DL1ABC PSE K";
-        using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = cqDl, Wpm = 22, PitchHz = 700, SnrDb = 16, CharDelayMs = 330 };
+        using var sim = new TciSimulator(port) { Frequency = 3_540_000, Text = cqDl, Wpm = 22, PitchHz = 700, SnrDb = 20, CharDelayMs = 330 };
         sim.IqStations.Clear();
         sim.IqStations.AddRange(new (double, double, string)[]
         {
@@ -160,6 +160,9 @@ public static partial class Design
         var engine = Field<Engine>(w, "_engine");
         var call = Field<TextBox>(w, "_call");
         var assist = Field<QsoAssistant>(w, "_assist");
+        // Statuszeile und LINK schon beim Schreiben wie mit dem FT-991A zeigen, sonst blitzt das simulierte Gerät auf
+        foreach (var name in new[] { "_status", "_fLink" })
+            Field<TextBlock>(w, name).PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) ShowAsFt991(w); };
         string Rx() => Field<System.Text.StringBuilder>(w, "_rxText").ToString();
         void Say(string text) { sim.Text = text; sim.Frequency += 1; }
         bool Sending() => engine.Tci?.Trx == true;
@@ -175,10 +178,10 @@ public static partial class Design
             {
                 case "qso":
                 {
-                    Run(1.5);
+                    Say(" "); Run(9);
                     using var r = new Rec(w, dir, scene);
-                    r.For(0.3); r.Mark("start");
-                    r.For(45, () => Rx().Contains("PSE")); r.For(1.5);
+                    r.For(0.5); r.Mark("start"); Say(cqDl);
+                    r.For(40, () => Rx().Contains("PSE")); r.For(1.5);
                     r.Mark("chip"); r.For(0.8);
                     call.Text = "DL1ABC"; Say(" ");
                     r.For(3); r.Mark("f5"); r.For(0.5);
@@ -186,7 +189,7 @@ public static partial class Design
                     r.For(2); r.Mark("tx1"); r.For(40, () => !Sending()); r.For(0.8);
                     r.Mark("antwort");
                     Say("DA6NEL DE DL1ABC R TNX FER CALL UR RST 579 579 NAME PETER QTH DRESDEN HW? DA6NEL DE DL1ABC K");
-                    r.For(75, () => (assist.OpQth.Text ?? "").Length > 5 && Rx().Contains("HW")); r.For(3);
+                    r.For(75, () => (assist.OpQth.Text ?? "").Length > 5 && Rx().Contains("DL1ABC K")); r.For(2);
                     r.Mark("f6"); Say(" "); r.For(0.6);
                     Call(w, "SendMacro", 5);
                     r.For(3); r.Mark("tx2"); r.For(45, () => !Sending()); r.For(1);
