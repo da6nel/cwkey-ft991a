@@ -1,5 +1,21 @@
 # CWKey FT-991A Edition · DA6NEL
 
+**🇬🇧 In English:** CWKey reads, sends and logs Morse code (CW) with the Yaesu FT-991A over a single USB cable. No extra interface and no virtual audio cable needed.
+
+- Neural-network CW decoder with waterfall and skimmer
+- CW keying through the radio, 24 macros and automatic CQ
+- Control of frequency, filters, power and tuner
+- Logging to ADIF, Log4OM, QRZ.com and HRDLog.net
+- DX alert with your own wish list
+
+The program speaks English, German, Italian and French. It runs on Windows 10/11, with packages for Linux and macOS. The manuals are in German and French so far.
+
+**[⬇ Download the latest version](https://github.com/da6nel/cwkey-ft991a/releases/latest)**
+
+---
+
+**🇩🇪 Deutsch**
+
 **Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.**
 
 CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text mit, erkennt Rufzeichen, füllt die QSO-Daten aus, sendet CW über das Funkgerät und loggt das QSO – auf Wunsch gleich in mehrere Online-Logbücher. Oberfläche auf Deutsch, Englisch, Italienisch und Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen (GPL-3.0).
