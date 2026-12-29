@@ -13,7 +13,7 @@ namespace HfSunSdr.App
 {
     public sealed partial class MainWindow
     {
-        private Button _fullBtn = null!, _minBtn = null!;
+        private Button _fullBtn = null!;
         private TextBlock _fullText = null!;
         private bool _full;
         private WindowState _beforeFull = WindowState.Normal;
@@ -21,7 +21,7 @@ namespace HfSunSdr.App
         /// <summary>Nur für Bildschirmfotos: Knöpfe wie im Vollbild zeigen.</summary>
         internal bool FullPreview;
 
-        /// <summary>Knopf für beides: im Fenster nur das Symbol, im Vollbild breiter mit „Vollbild beenden“; daneben Minimieren.</summary>
+        /// <summary>Knopf für beides: im Fenster nur das Symbol, im Vollbild breiter mit „Vollbild beenden“.</summary>
         private Control[] BuildFullButtons()
         {
             _fullText = new TextBlock
@@ -33,12 +33,9 @@ namespace HfSunSdr.App
             row.Children.Add(Ui.Icon("maximize", 14)); row.Children.Add(_fullText);
             _fullBtn = new Button { Content = row, Padding = HeadIconPad, FontSize = 11, Classes = { "led" } };
             _fullBtn.Click += (_, _) => ToggleFullScreen();
-            _minBtn = new Button { Content = Ui.Icon("minus", 14), Padding = HeadIconPad, FontSize = 11, Classes = { "led" }, IsVisible = false };
-            ToolTip.SetTip(_minBtn, Lang.T("Riduci a icona", "Minimise", "Minimieren (CWKey läuft weiter)", "Réduire (CWKey continue)"));
-            _minBtn.Click += (_, _) => WindowState = WindowState.Minimized;
             PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) OnWindowState((WindowState)e.OldValue!, (WindowState)e.NewValue!); };
             UpdateFullButtons();
-            return new Control[] { _fullBtn, _minBtn };
+            return new Control[] { _fullBtn };
         }
 
         private void ToggleFullScreen() => SetFullScreen(!_full);
@@ -51,6 +48,8 @@ namespace HfSunSdr.App
                 // Größe und Platz des Fensters merken: beim Beenden soll es wieder dort stehen
                 if (WindowState == WindowState.Normal) _normalBounds = (Width, Height, Position);
                 _beforeFull = WindowState == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+                // erst „normal“: sonst holt Windows das Vollbild nach dem Minimieren nur in der Größe „maximiert“ zurück
+                if (_beforeFull == WindowState.Maximized) WindowState = WindowState.Normal;
                 _full = true;
                 WindowState = WindowState.FullScreen;
             }
@@ -72,8 +71,10 @@ namespace HfSunSdr.App
         private void OnWindowState(WindowState old, WindowState now)
         {
             if (!_full || now is WindowState.FullScreen or WindowState.Minimized) return;
-            // aus der Windows-Leiste zurückgeholt: wieder Vollbild
-            if (old == WindowState.Minimized) { Dispatcher.UIThread.Post(() => { if (_full) WindowState = WindowState.FullScreen; }); return; }
+            // Aus der Windows-Leiste zurückgeholt: wieder Vollbild. Avalonia meldet „normal“ aber auch kurz während des
+            // Minimierens. Würde dann auf Vollbild geschaltet, zeichnet das Fenster nach dem Zurückholen nichts mehr neu;
+            // deshalb erst nachsehen, ob es wirklich wieder offen ist.
+            if (old == WindowState.Minimized) { Dispatcher.UIThread.Post(() => { if (_full && WindowState != WindowState.Minimized) WindowState = WindowState.FullScreen; }); return; }
             // Windows hat das Vollbild selbst beendet (z. B. Win + Pfeil)
             _full = false; _s.FullScreen = false; _dirty = true;
             UpdateFullButtons();
@@ -88,7 +89,6 @@ namespace HfSunSdr.App
             _fullText.IsVisible = f && wide;
             // kleiner Bildschirm im Vollbild: Pinnnadel und Deckkraft machen der UTC-Uhr Platz (die Windows-Uhr ist verdeckt)
             _pin.IsVisible = _opacity.IsVisible = !f || wide;
-            _minBtn.IsVisible = f;
             ToolTip.SetTip(_fullBtn, f
                 ? Lang.T("Esci da schermo intero (F11)", "Exit full screen (F11)", "Vollbild beenden (F11)", "Quitter le plein écran (F11)")
                 : Lang.T("Schermo intero (F11)", "Full screen (F11)", "Vollbild (F11)", "Plein écran (F11)"));

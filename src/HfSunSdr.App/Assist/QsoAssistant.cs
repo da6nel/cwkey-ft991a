@@ -57,7 +57,6 @@ namespace QsoAssist
         private readonly Entry _sent, _rcvd, _opName, _opQth, _opGrid;
         private readonly Grid _contestInfo;
         private readonly TextBlock _country = new() { FontSize = 10.5, Foreground = AssistLook.Muted, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8, 0, 0, 0) };
-        private readonly Grid _lastRow = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(10, 5) };
         private readonly StackPanel _wayPanel = new() { Spacing = 3 };
         private readonly TextBlock _way = new() { Text = "—", FontFamily = AssistLook.Mono, FontSize = 12, FontWeight = FontWeight.Bold, Foreground = AssistLook.Text, Height = 26, Padding = new Thickness(0, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         // Vorschlag für den eigenen Rapport: gilt nur für diese Station, danach steht wieder der gewohnte Wert da
@@ -429,15 +428,15 @@ namespace QsoAssist
                 if (lastUtc is { } utc && utc > DateTime.MinValue)
                 {
                     string day = utc.ToString(Lang.T("dd/MM/yy", "yyyy-MM-dd", "dd.MM.yy", "dd/MM/yy"), CultureInfo.InvariantCulture), on = lastBand ?? "";
-                    _lastRow.Children.Clear();
-                    _lastRow.Children.Add(new TextBlock { Text = Lang.T($"Ultimo {day} su {on}", $"Last {day} on {on}", $"Zuletzt {day} auf {on}", $"Dernier {day} sur {on}"), FontSize = 11.5, Foreground = AssistLook.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+                    var lastRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(10, 5) };   // jedes Mal neu: ein Element darf nur einen Platz haben
+                    lastRow.Children.Add(new TextBlock { Text = Lang.T($"Ultimo {day} su {on}", $"Last {day} on {on}", $"Zuletzt {day} auf {on}", $"Dernier {day} sur {on}"), FontSize = 11.5, Foreground = AssistLook.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
                     var all = new Button { Content = AssistLook.Plain(workedBands.Count == 1 ? Lang.T("nel log ›", "in the log ›", "im Log ›", "au carnet ›") : Lang.T($"tutti {workedBands.Count} ›", $"all {workedBands.Count} ›", $"alle {workedBands.Count} ›", $"les {workedBands.Count} ›")), FontSize = 11.5, Padding = new Thickness(6, 0, 0, 0), MinHeight = 0, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = AssistLook.AccentText };
                     foreach (var k in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" }) all.Resources[k] = Brushes.Transparent;
                     all.Click += (_, _) => { if (CurrentCall.Length > 0) OpenLogFor?.Invoke(CurrentCall); };
                     ToolTip.SetTip(all, Lang.T("Mostra questi QSO nel log", "Shows these QSOs in the logbook", "Zeigt diese QSOs im Logbuch", "Affiche ces QSO dans le carnet"));
                     Grid.SetColumn(all, 1);
-                    _lastRow.Children.Add(all);
-                    bar.Children.Add(new Border { Child = _lastRow, Background = AssistLook.Field, CornerRadius = new CornerRadius(0, 0, 4, 4) });
+                    lastRow.Children.Add(all);
+                    bar.Children.Add(new Border { Child = lastRow, Background = AssistLook.Field, CornerRadius = new CornerRadius(0, 0, 4, 4) });
                 }
                 _workedBar.Child = bar;
                 _workedBar.IsVisible = true;
