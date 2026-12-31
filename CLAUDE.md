@@ -59,6 +59,8 @@ Tests ohne Funkgerät sagen nichts über das Verhalten am echten FT-991A. Das of
 
 ## Neue Version
 
+README und Release-Beschreibung beschreiben nur die aktuelle Version: keine Abschnitte „Neu in …“, kein „(neu)“.
+
 1. `Directory.Build.props`: `<Version>`
 2. `.github/workflows/build.yml`: `tag_name` und `name` im Job `release`; für eine Testversion
    im Job `release-test`, dort auch der Dateiname des Setups

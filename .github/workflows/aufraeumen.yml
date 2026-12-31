@@ -1,9 +1,9 @@
 name: Alte Releases aufräumen
 
 # Wird nur von Hand gestartet: Actions › „Alte Releases aufräumen“ › „Run workflow“.
-# Löscht alle Releases außer dem aktuellen (Latest), danach alle übrigen Tags, die zu keinem Release mehr gehören,
-# und alle Hilfszweige außer main, design und screens.
-# Der Quellcode in main bleibt vollständig erhalten.
+# „nur Testversionen“: löscht alle Vorabversionen (Testversionen) samt Tag und die Hilfszweige. Vollversionen bleiben.
+# „alle alten Versionen“: löscht zusätzlich alle Vollversionen außer der aktuellen (Latest) und übrig gebliebene Tags.
+# main, design, screens und video-aufnahme (Werkzeug für die Videos) bleiben immer erhalten.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +11,11 @@ on:
         description: Zum Bestätigen JA eintragen
         required: true
         default: ""
+      umfang:
+        description: Was soll gelöscht werden?
+        type: choice
+        options: [nur Testversionen, alle alten Versionen]
+        default: nur Testversionen
 
 permissions:
   contents: write
@@ -23,22 +28,27 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          UMFANG: ${{ inputs.umfang }}
         run: |
           set -u
           latest=$(gh api "repos/$REPO/releases/latest" -q .tag_name)
-          echo "Behalten wird: $latest"
-          for t in $(gh api "repos/$REPO/releases?per_page=100" --paginate -q '.[].tag_name'); do
+          [ -n "$latest" ] || { echo "Aktuelle Version nicht gefunden, nichts gelöscht"; exit 1; }
+          echo "Aktuelle Version: $latest · Umfang: $UMFANG"
+          welche='.[]|select(.prerelease)|.tag_name'
+          [ "$UMFANG" = "alle alten Versionen" ] && welche='.[].tag_name'
+          for t in $(gh api "repos/$REPO/releases?per_page=100" --paginate -q "$welche"); do
             [ "$t" = "$latest" ] && continue
             gh release delete "$t" --yes --cleanup-tag -R "$REPO" && echo "Release gelöscht: $t" || echo "FEHLER Release: $t"
           done
           # übrig gebliebene Tags ohne Release (z. B. nach Löschen von Hand)
           for t in $(gh api "repos/$REPO/tags?per_page=100" --paginate -q '.[].name'); do
+            [ "$UMFANG" = "alle alten Versionen" ] || continue
             [ "$t" = "$latest" ] && continue
             gh api -X DELETE "repos/$REPO/git/refs/tags/$t" >/dev/null && echo "Tag gelöscht: $t" || echo "FEHLER Tag: $t"
           done
-          # Hilfszweige (Tests, Entwürfe); main, design und screens bleiben
+          # Hilfszweige (Tests, Entwürfe)
           for b in $(gh api "repos/$REPO/branches?per_page=100" --paginate -q '.[].name'); do
-            case "$b" in main|design|screens) continue ;; esac
+            case "$b" in main|design|screens|video-aufnahme) continue ;; esac
             gh api -X DELETE "repos/$REPO/git/refs/heads/$b" >/dev/null && echo "Zweig gelöscht: $b" || echo "FEHLER Zweig: $b"
           done
           echo "Fertig. Übrig:"

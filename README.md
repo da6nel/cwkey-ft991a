@@ -39,7 +39,7 @@ CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text m
 | 🖥️ **Vollbild** | Mit **F11** füllt CWKey den ganzen Bildschirm. **Esc** bleibt allein für den Sende-Stopp. |
 | 🛡️ **Lizenzwächter** | Kennt die Klassen **A, E und N**: Senden außerhalb der eigenen Freigabe wird gesperrt, die Leistung begrenzt. Gerade für Einsteiger mit Klasse E ein ruhiges Gewissen. |
 | 🎛️ **Das FT-991A im Griff** | Frequenz, Band, Filter, IF SHIFT, APF, AGC, NB, DNR, Notch, ATT, Vorverstärker, RF GAIN, Leistung und ⚡ TUNE direkt in der Geräteleiste – das Menü am Gerät braucht man kaum noch. |
-| 🧑‍💻 **QSO-Assistent (neu)** | Rapport, Name, QTH und Locator aus dem Text, aus dem eigenen Log oder von QRZ.com, dazu ein Rapportvorschlag und nach 73 die Erinnerung ans Loggen. **„Schon gearbeitet“** als roter Balken – kein Dupe mehr aus Versehen. |
+| 🧑‍💻 **QSO-Assistent** | Rapport, Name, QTH und Locator aus dem Text, aus dem eigenen Log oder von QRZ.com, jeweils mit Angabe der Herkunft. Dazu ein Rapportvorschlag und nach 73 die Erinnerung ans Loggen. **„Schon gearbeitet“** als roter Balken – kein Dupe mehr aus Versehen. |
 | ⌨️ **Senden wie ein Profi** | 24 Makros in drei Ebenen (Standard, Ragchew, Contest), CQ-Automatik, ON-AIR-Anzeige mit Leistung, SWR und ALC, Abschaltung bei zu hohem SWR. Die eigene Sendung steht im Text in einer eigenen Zeile. |
 | 📒 **Loggen ohne Umwege** | ADIF-Datei, Log4OM, **QRZ.com** und **HRDLog.net** gleichzeitig; Logbuch zum Suchen und Bearbeiten, Prüfen vor dem Export. Contest-Logbuch mit DARC-Vorgaben und Cabrillo 3.0. |
 
@@ -64,25 +64,6 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 | ![WWA-Liste](docs/vorschau/wwa-liste.png) | ![WWA-Einstellungen](docs/vorschau/wwa-einstellungen.png) |
 
 ![Selbst gehört](docs/vorschau/wwa-gehoert.png)
-
----
-
-## ✨ Neu in 0.9.14
-
-![QSO-Assistent: Station aus dem Log, im QSO, nach 73](docs/vorschau/qso-assistent.png)
-
-- **QSO-Assistent erneuert:** Er nutzt das eigene Log, liest mehr aus dem Text (auch den Locator) und zeigt zu jeder Angabe, woher sie kommt
-- **Rapportvorschlag** aus S-Meter und Rauschabstand, übernommen nur mit einem Klick
-- **Erinnerung ans Loggen** nach 73 oder SK, nur optisch
-- **Vollbild:** Das Fenster friert nach dem Minimieren nicht mehr ein. Der Knopf „–“ ist entfallen
-
-**Neu seit 0.9.12:** Französisch als vierte Sprache, Vollbild, DX-Alarm, Farben für gearbeitete Stationen, Aufnahmen öffnen, Tempo vom Funkgerät
-
-| DX-Alarm mit Wunschliste | Aufnahme öffnen |
-|---|---|
-| ![DX-Alarm](docs/vorschau/dx-alarm.png) | ![Aufnahme öffnen](docs/vorschau/aufnahme.png) |
-
-Alle Änderungen: **[Release-Notizen](https://github.com/da6nel/cwkey-ft991a/releases/latest)**
 
 ---
 
@@ -139,6 +120,18 @@ Alle Änderungen: **[Release-Notizen](https://github.com/da6nel/cwkey-ft991a/rel
 
 ## 🖼️ Mehr Bilder
 
+**QSO-Assistent:** links eine Station aus dem eigenen Log, in der Mitte mitten im QSO, rechts nach 73 mit der Erinnerung ans Loggen:
+
+![QSO-Assistent](docs/vorschau/qso-assistent.png)
+
+**Vollbild** mit DX-Alarm und farbigen Rufzeichen:
+
+![Vollbild](docs/vorschau/vollbild.png)
+
+| DX-Alarm mit Wunschliste | Aufnahme öffnen |
+|---|---|
+| ![DX-Alarm](docs/vorschau/dx-alarm.png) | ![Aufnahme öffnen](docs/vorschau/aufnahme.png) |
+
 **Geräteleiste** mit Filter, IF SHIFT, APF, AGC, NB, DNR, Notch, ATT, Vorverstärker, RF GAIN, Leistung und TUNE:
 
 ![Geräteleiste](docs/vorschau/geraeteleiste.png)
@@ -179,7 +172,7 @@ Alle Änderungen: **[Release-Notizen](https://github.com/da6nel/cwkey-ft991a/rel
 4. In CWKey **⚙ › Funkgerät** und **⚙ › Operator** ausfüllen und speichern.
 5. **⚙ › Funkgerät › „Einrichtung prüfen“** – alles grün? Dann viel Spaß beim ersten QSO!
 
-Die **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** führt Schritt für Schritt durch alles, mit Schnellstart-Seite zum Abhaken und Hilfe bei Ton-Problemen. Das **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** erklärt jede Funktion. Beide gibt es auf Deutsch und als **französische Fassung** (französischer Text, Bilder der englischen Oberfläche):
+Die **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** führt Schritt für Schritt durch alles, mit Schnellstart-Seite zum Abhaken und Hilfe bei Ton-Problemen. Das **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** erklärt jede Funktion. Beide gibt es auf Deutsch und als **französische Fassung**:
 
 🇫🇷 **[Guide d’installation (PDF)](docs/CWKey-FT991A-Guide-Installation-FR.pdf)** · **[Manuel en français (PDF)](docs/CWKey-FT991A-Manuel-FR.pdf)**
 
