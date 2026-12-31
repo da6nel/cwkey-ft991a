@@ -2,25 +2,20 @@
 
 **Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.** Oberfläche auf Deutsch, Englisch, Italienisch und Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen.
 
-### ✨ Neu in 0.9.14: der QSO-Assistent
-![QSO-Assistent: Station aus dem Log, im QSO, nach 73](https://raw.githubusercontent.com/da6nel/cwkey-ft991a/main/docs/vorschau/qso-assistent.png)
+![CWKey Hauptfenster](https://raw.githubusercontent.com/da6nel/cwkey-ft991a/main/docs/vorschau/hauptfenster.png)
 
-- **📒 Dein Log hilft mit:** Steht die Station schon im Log, zeigt der rote Balken auch, wann und auf welchem Band ihr zuletzt gefunkt habt. Name, QTH und Locator werden gleich eingetragen, auch ohne QRZ.com und ohne Internet. „alle 3 ›“ öffnet das Logbuch mit genau diesen QSOs.
-- **👂 Mehr aus dem Text:** QTH mit mehreren Wörtern („BAD ISCHL“), „QTH NR DRESDEN“, „UR SIGS 579“ und der **Locator**. Er ist jetzt ein eigenes Feld, bestimmt die Entfernung und geht mit ins Log.
-- **✅ Woher kommt das?** Über jedem Feld steht „gehört 2×“, „aus Log“ oder „QRZ.com“. Es gilt, was am häufigsten gleich gelesen wurde. Ein **gestrichelter Rand** heißt: erst einmal gehört, lieber noch prüfen. Was du selbst schreibst, bleibt stehen.
-- **📶 Rapport vorschlagen:** Aus S-Meter und Rauschabstand kommt ein Vorschlag wie „579?“. Eingetragen wird er nur mit einem Klick und nur für diese Station.
-- **🟢 Ans Loggen erinnern:** Nach 73 oder SK erscheint „73 gehört, noch nicht im Log“, und LOG QSO leuchtet. Nur optisch, kein Ton; geloggt wird erst mit deinem Klick.
+### ✨ Was CWKey kann
+- **🎧 Lesen:** DeepCW, ein neuronaler Decoder, liest auch leise und verrauschte Signale. Unter jedem Buchstaben stehen Punkt und Strich als Balken. Dazu Wasserfall, Skimmer und das Öffnen von WAV- und MP3-Aufnahmen.
+- **🧑‍💻 QSO-Assistent:** Rapport, Name, QTH und Locator aus dem Text, aus dem eigenen Log oder von QRZ.com. Er zeigt, ob und wann ihr schon gefunkt habt, schlägt einen Rapport vor und erinnert nach 73 ans Loggen.
+- **⌨️ Senden:** 24 Makros in drei Ebenen, freier Text und CQ-Automatik, mit Leistung, SWR und ALC im Blick. Zu hohes SWR stoppt das Senden.
+- **🛡️ Lizenzwächter:** Klassen A, E und N. Senden außerhalb der eigenen Freigabe wird gesperrt.
+- **🎛️ FT-991A steuern:** Frequenz, Band, Filter, SHIFT, APF, Notch, AGC, DNR, Leistung und TUNE direkt im Programm.
+- **🔔 WWA-Alarm und 🔵 DX-Alarm:** Eine Leiste meldet Sonderstationen des World Wide Award (01. bis 31.01.2027) und Stationen der eigenen Wunschliste, die in CW aktiv sind und auf diesem Band noch fehlen. Nur optisch, ohne Ton.
+- **🎨 Farbige Rufzeichen:** grün = noch nicht gearbeitet, gelb = auf einem anderen Band gearbeitet, rot = auf diesem Band schon gearbeitet.
+- **📒 Loggen:** ADIF, Log4OM, QRZ.com und HRDLog.net gleichzeitig, Logbuch zum Suchen und Bearbeiten, Contest-Logbuch mit Cabrillo-Export.
+- **🩺 Einrichtung prüfen:** CWKey prüft Treiber, Schnittstelle, Menüs und Ton per Knopfdruck und nennt gleich die Lösung.
 
-### 🔧 Behoben und verbessert
-- **Vollbild:** Nach dem Minimieren und Zurückholen konnte das Fenster stehen bleiben und nichts Neues mehr zeigen. Der Knopf „–“ ist entfallen; minimieren geht über das Symbol in der Windows-Leiste oder mit Windows + D.
-- **Makro-Ebene wechseln:** Was du im Assistenten von Hand eingetragen hast, bleibt stehen.
-- **Zeile „TX ›“:** Zwischen zwei Aussendungen steht jetzt ein Leerzeichen.
-
-Vorschlag und Erinnerung sind Hilfen: Den Rapport gibst du nach deinem Ohr, und vor dem Loggen lohnt ein Blick auf die Felder. Rückmeldungen aus echten QSOs sind willkommen.
-
-**Von einer Version vor 0.9.12?** Dazu kommen Französisch als vierte Sprache, Vollbild (F11), DX-Alarm mit Wunschliste, Farben für gearbeitete Stationen, „Aufnahme öffnen“ und das Tempo vom Funkgerät. Einzelheiten: [Versionshinweise zu 0.9.12](https://github.com/da6nel/cwkey-ft991a/releases/tag/v0.9.12-ft991a).
-
-**🔔 Nicht vergessen:** Der **World Wide Award** läuft vom 01. bis 31.01.2027. Der WWA-Alarm zeigt, welche Sonderstationen gerade in CW gemeldet sind und heute auf diesem Band noch fehlen.
+Rapportvorschlag und erkannte Angaben sind Hilfen: Den Rapport gibst du nach deinem Ohr, und vor dem Loggen lohnt ein Blick auf die Felder.
 
 *Dank an Ivan IZ0JNY, den Entwickler des Original-CWKey, und an Yasu JI0VIF.*
 
