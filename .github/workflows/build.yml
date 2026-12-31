@@ -144,9 +144,9 @@ jobs:
           done
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.12-ft991a
+          tag_name: v0.9.14-ft991a
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.12 FT-991A – Französisch, Vollbild und DX-Alarm
+          name: CWKey 0.9.14 FT-991A – Neuer QSO-Assistent
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md

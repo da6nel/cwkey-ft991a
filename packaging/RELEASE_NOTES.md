@@ -1,28 +1,28 @@
-## CWKey 0.9.12 FT-991A Edition – DA6NEL
+## CWKey 0.9.14 FT-991A Edition – DA6NEL
 
-**Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.** Oberfläche auf Deutsch, Englisch, Italienisch und jetzt auch Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen.
+**Telegrafie lesen, senden und loggen – mit einem einzigen USB-Kabel am Yaesu FT-991A.** Oberfläche auf Deutsch, Englisch, Italienisch und Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen.
 
-### ✨ Neu in 0.9.12
-- **🇫🇷 Französisch als vierte Sprache:** im ganzen Programm und im Installer. Umschalten unter **⚙ › Anzeige › „Lingua / Language / Sprache / Langue“**, danach CWKey neu starten.
-- **🖥️ Vollbild:** mit **F11** oder dem Knopf ⛶ oben rechts. **Esc** bleibt allein für den Sende-Stopp.
-- **🔵 DX-Alarm mit eigener Wunschliste:** Knopf **„DX“**, eine Station je Zeile, auch mit Platzhaltern (`VP8*`). Wird eine davon in CW gemeldet und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Klick = Frequenz und Rufzeichen übernehmen. Nur optisch, kein Ton.
-- **🎨 Farben für gearbeitete Stationen:** Rufzeichen sind **grün** (neu), **gelb mit ✓** (auf einem anderen Band gearbeitet) oder **rot mit ⚠** (auf diesem Band schon gearbeitet), auch im Wasserfall und im Skimmer.
-- **🎧 Aufnahme öffnen:** CWKey dekodiert WAV- und MP3-Dateien, auch ohne Funkgerät.
-- **⏱️ Tempo vom Funkgerät:** Das WPM-Feld übernimmt das Tempo des FT-991A und folgt, wenn du es am Gerät verstellst.
-- **📟 Anzeige:** neues S-Meter **„Flachinstrument“**, beleuchtetes Bernstein-LCD. Änderungen unter ⚙ › Anzeige sind sofort zu sehen, nur die Sprache braucht einen Neustart.
-- **⬆️ Update-Leiste:** Neue Versionen meldet CWKey künftig oben im Fenster, mit „Herunterladen“ und „Was ist neu?“.
-- **Neues Logo**, Knöpfe in Großbuchstaben, abgedunkeltes Hauptfenster hinter Logbuch und Listen.
+### ✨ Neu in 0.9.14: der QSO-Assistent
+![QSO-Assistent: Station aus dem Log, im QSO, nach 73](https://raw.githubusercontent.com/da6nel/cwkey-ft991a/main/docs/vorschau/qso-assistent.png)
 
-### 🔧 Verbessert
-- **CQ-Automatik** wartet auf das ganze Rufzeichen (EA8ARI statt „EA8A“) und verlängert die Pause, solange noch Text ankommt.
-- **Lange CW-Texte** über 49 Zeichen: CWKey wartet vor jedem weiteren Stück, bis das Gerät fertig gesendet hat. Dazwischen entsteht eine kurze Pause.
-- **SWR-Abschaltung:** Ein einzelner falscher Messwert bricht das Senden nicht mehr ab. Zwei Messungen hintereinander über der Grenze stoppen es weiterhin.
-- **AFC** pausiert bei Split, bei XIT und während des Sendens.
-- **S-Meter:** Der Zeiger ragt nicht mehr über das Zifferblatt hinaus.
+- **📒 Dein Log hilft mit:** Steht die Station schon im Log, zeigt der rote Balken auch, wann und auf welchem Band ihr zuletzt gefunkt habt. Name, QTH und Locator werden gleich eingetragen, auch ohne QRZ.com und ohne Internet. „alle 3 ›“ öffnet das Logbuch mit genau diesen QSOs.
+- **👂 Mehr aus dem Text:** QTH mit mehreren Wörtern („BAD ISCHL“), „QTH NR DRESDEN“, „UR SIGS 579“ und der **Locator**. Er ist jetzt ein eigenes Feld, bestimmt die Entfernung und geht mit ins Log.
+- **✅ Woher kommt das?** Über jedem Feld steht „gehört 2×“, „aus Log“ oder „QRZ.com“. Es gilt, was am häufigsten gleich gelesen wurde. Ein **gestrichelter Rand** heißt: erst einmal gehört, lieber noch prüfen. Was du selbst schreibst, bleibt stehen.
+- **📶 Rapport vorschlagen:** Aus S-Meter und Rauschabstand kommt ein Vorschlag wie „579?“. Eingetragen wird er nur mit einem Klick und nur für diese Station.
+- **🟢 Ans Loggen erinnern:** Nach 73 oder SK erscheint „73 gehört, noch nicht im Log“, und LOG QSO leuchtet. Nur optisch, kein Ton; geloggt wird erst mit deinem Klick.
+
+### 🔧 Behoben und verbessert
+- **Vollbild:** Nach dem Minimieren und Zurückholen konnte das Fenster stehen bleiben und nichts Neues mehr zeigen. Der Knopf „–“ ist entfallen; minimieren geht über das Symbol in der Windows-Leiste oder mit Windows + D.
+- **Makro-Ebene wechseln:** Was du im Assistenten von Hand eingetragen hast, bleibt stehen.
+- **Zeile „TX ›“:** Zwischen zwei Aussendungen steht jetzt ein Leerzeichen.
+
+Vorschlag und Erinnerung sind Hilfen: Den Rapport gibst du nach deinem Ohr, und vor dem Loggen lohnt ein Blick auf die Felder. Rückmeldungen aus echten QSOs sind willkommen.
+
+**Von einer Version vor 0.9.12?** Dazu kommen Französisch als vierte Sprache, Vollbild (F11), DX-Alarm mit Wunschliste, Farben für gearbeitete Stationen, „Aufnahme öffnen“ und das Tempo vom Funkgerät. Einzelheiten: [Versionshinweise zu 0.9.12](https://github.com/da6nel/cwkey-ft991a/releases/tag/v0.9.12-ft991a).
 
 **🔔 Nicht vergessen:** Der **World Wide Award** läuft vom 01. bis 31.01.2027. Der WWA-Alarm zeigt, welche Sonderstationen gerade in CW gemeldet sind und heute auf diesem Band noch fehlen.
 
-*Dank an Ivan IZ0JNY (Aufnahmen öffnen, Regeln der CQ-Automatik) und Yasu JI0VIF (Tempo vom Gerät, AFC-Pause, Erfahrungen mit der CQ-Automatik).*
+*Dank an Ivan IZ0JNY, den Entwickler des Original-CWKey, und an Yasu JI0VIF.*
 
 ### 📦 Dateien
 | Datei | Für |
@@ -37,7 +37,7 @@
 | 🇫🇷 **CWKey-FT991A-Guide-Installation-FR.pdf** | **Französische Fassung** der Einrichtungsanleitung · *Guide d’installation en français* |
 | 🇫🇷 **CWKey-FT991A-Manuel-FR.pdf** | **Französische Fassung** des Handbuchs · *Manuel en français* |
 
-🇫🇷 *Interface en français : choisir « Français » à l’installation ou plus tard dans ⚙. Les deux PDF en français montrent encore l’interface anglaise. Hors d’Allemagne, laisser la classe de licence sur « non choisie ».*
+🇫🇷 *Interface en français : choisir « Français » à l’installation ou plus tard dans ⚙. Hors d’Allemagne, laisser la classe de licence sur « non choisie ».*
 
 ### 🚀 In fünf Minuten startklar
 1. Yaesu-Treiber **„FT-991A USB Driver (Virtual COM Port Driver)“** installieren – **vor** dem ersten Anstecken.
