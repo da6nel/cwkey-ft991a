@@ -47,7 +47,7 @@ for name, (src, box) in {
     "morse-balken": ("main", (0, 208, 1400, 364)),
     "assistent": ("main", (1088, 366, 1400, 696)),
     "schon-gearbeitet": ("gearbeitet", (1088, 366, 1400, 696)),
-    "letzte-qsos": ("letzte-qsos-popup", (962, 396, 1294, 664)),
+    "letzte-qsos": ("letzte-qsos-popup", (930, 396, 1262, 664) if os.path.basename(os.path.normpath(SRC)) == "fr" else (962, 396, 1294, 664)),   # Link auf Französisch kürzer
     "eigene-zeilen": ("dekodiert-neuer-text", (0, 316, 1090, 650)),
     "kopf-senden": ("main-senden", (0, 0, 1400, 112)),
     "senden-unten": ("main-senden", (0, 706, 1400, 799)),

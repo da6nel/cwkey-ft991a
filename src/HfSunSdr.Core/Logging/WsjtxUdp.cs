@@ -117,7 +117,7 @@ namespace HfSunSdr.Logging
             w.Header(Type.QsoLogged);
             w.DateTimeUtc(q.EndUtc);
             w.Utf8(q.Call.ToUpperInvariant());
-            w.Utf8("");                                                    // locatore del corrispondente
+            w.Utf8(q.Grid.ToUpperInvariant());                             // locatore del corrispondente
             w.U64((ulong)Math.Max(0, q.TxFrequencyHz > 0 ? q.TxFrequencyHz : q.FrequencyHz));
             w.Utf8(q.Mode);
             w.Utf8(q.RstSent);

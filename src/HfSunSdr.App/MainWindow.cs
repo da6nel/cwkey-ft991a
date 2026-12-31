@@ -22,6 +22,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using HfSunSdr.Morse;
 using HfSunSdr.Settings;
+using QsoAssist;
 
 namespace HfSunSdr.App
 {
@@ -589,6 +590,7 @@ namespace HfSunSdr.App
                 // un nominativo nuovo (non la correzione di quello scritto) fa partire l'ora d'inizio del QSO
                 bool fresh = c.Length > 0 && (_s.Call.Length == 0 || (!c.StartsWith(_s.Call, StringComparison.Ordinal) && !_s.Call.StartsWith(c, StringComparison.Ordinal)));
                 if (fresh) _qsoStart = DateTime.UtcNow;
+                if (fresh || c.Length == 0) AssistNewStation();
                 _s.Call = c;
                 CallEdited(fresh);
                 _callSentAt = DateTime.UtcNow.AddMilliseconds(400);   // a Log4OM appena si smette di scrivere
@@ -1281,6 +1283,7 @@ namespace HfSunSdr.App
                 RstRcvd = string.IsNullOrWhiteSpace(_assist.RstRcvd.Text) ? "599" : _assist.RstRcvd.Text.Trim().ToUpperInvariant(),
                 Name = (_assist.OpName.Text ?? "").Trim(),
                 Qth = _s.ContestMode ? "" : (_assist.OpQth.Text ?? "").Trim(),
+                Grid = !_s.ContestMode && QsoFacts.IsGrid((_assist.OpGrid.Text ?? "").Trim().ToUpperInvariant()) ? _assist.OpGrid.Text!.Trim().ToUpperInvariant() : "",
             };
             if (q.StartUtc > q.EndUtc || (q.EndUtc - q.StartUtc).TotalHours > 6) q.StartUtc = q.EndUtc;
             // Contest (Ebene 3): sofort ins Contest-Log, ohne Fenster; ins normale Log nur, wenn eingeschaltet
@@ -1611,6 +1614,7 @@ namespace HfSunSdr.App
             if (_ticks % 5 == 1) WatchQsy();
             if (_ticks % 25 == 3) UpdateLabels();
             if (_ticks % 3 == 0) { UpdateTx(); CqTick(); UpdateLogStopLeds(); }
+            if (_ticks % 5 == 0) AssistTick();
             if (_ticks % 12 == 0) UpdateClock();
             if (_ticks % 5 == 4) UpdateRigBar();
             if (_sMeter.IsEffectivelyVisible) { var rt = _engine.Tci; UpdateSMeter(); }

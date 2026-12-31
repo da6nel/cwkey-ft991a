@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>CWKey FT-991A Edition – Manuel 0.9.12 (français)</title>
+<title>CWKey FT-991A Edition – Manuel 0.9.14 (français)</title>
 <style>
 @font-face { font-family: "DA6NEL Mono"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Regular.ttf"); }
 @font-face { font-family: "DA6NEL Mono Bold"; src: url("../../src/HfSunSdr.App/Assets/Fonts/DA6NELMono-Bold.ttf"); }
@@ -241,8 +241,8 @@ figure.mid img { width: 84%; margin: 0 auto; }
 <p>En haut à droite se trouvent les boutons <strong>carnet · opacité · toujours au premier plan · plein écran ⛶ · réglages ⚙</strong>, chacun avec un trait lumineux : il s’allume quand la fenêtre est translucide, reste au premier plan, est en plein écran ou que les réglages sont ouverts. Ces boutons restent visibles à toutes les tailles ; quand la place manque, seuls Déconnecter, Décoder et Skimmer rapetissent. Les informations (auteurs, licence, mises à jour) se trouvent sous ⚙ › Info.</p>
 <p>La barre de commande se place à droite de l’en-tête si elle y tient entièrement, sinon sur sa propre ligne en dessous, comme sur les images de ce manuel. Le <strong>S-mètre a priorité sur le cadre UTC</strong> : quand la place manque, le cadre disparaît d’abord, le S-mètre seulement au-dessous d’environ 1300 pixels de large. Ensuite, CWKey masque la liste des bandes et l’assistant QSO. <span class="k">Ctrl</span> + <span class="k">+</span> / <span class="k">−</span> agrandit ou réduit toute l’interface.</p>
 <h2>Plein écran</h2>
-<figure><img src="img/vollbild.png" alt="Plein écran"><figcaption>Plein écran avec « Quitter le plein écran » et « – » en haut à droite</figcaption></figure>
-<p><span class="k">F11</span> ou le bouton <strong>⛶</strong> en haut à droite masque la barre de titre et la barre des tâches de Windows. On en sort par <strong>« Quitter le plein écran »</strong> ou de nouveau par <span class="k">F11</span> ; à côté, <strong>« – »</strong> réduit la fenêtre. <span class="k">Échap</span> ne quitte pas le plein écran, cette touche arrête seulement l’émission. Au prochain démarrage, CWKey s’ouvre comme vous l’avez quitté. Sur les petits écrans, le bouton ne montre que le symbole.</p>
+<figure><img src="img/vollbild.png" alt="Plein écran"><figcaption>Plein écran avec « Quitter le plein écran » en haut à droite</figcaption></figure>
+<p><span class="k">F11</span> ou le bouton <strong>⛶</strong> en haut à droite masque la barre de titre et la barre des tâches de Windows. On en sort par <strong>« Quitter le plein écran »</strong> ou de nouveau par <span class="k">F11</span>. Pour réduire la fenêtre : l’icône dans la barre des tâches ou <span class="k">Windows</span> + <span class="k">D</span>. <span class="k">Échap</span> ne quitte pas le plein écran, cette touche arrête seulement l’émission. Au prochain démarrage, CWKey s’ouvre comme vous l’avez quitté. Sur les petits écrans, le bouton ne montre que le symbole.</p>
 <h2>Thème de nuit et touches à LED</h2>
 <p>CWKey utilise un <strong>thème de nuit</strong> : surfaces sombres et ambre comme couleur d’accent, à la manière d’une face avant éclairée. Le titre de chaque groupe est gravé sur son cadre (VFO, S-MÈTRE, BANDE, EXPLOITATION, CASCADE, DÉCODÉ, ASSISTANT QSO, MACROS). Les touches commutables portent en haut un <strong>trait lumineux (LED)</strong>, allumé quand la fonction est active. Sur <strong>Log QSO</strong>, il est vert dès qu’un indicatif à enregistrer se trouve dans le champ ; sur <strong>Stop</strong>, il clignote en rouge pendant l’émission ou le CQ automatique. La cascade va du bleu nuit au blanc en passant par l’ambre.</p>
 <h2>Indicatifs reconnus</h2>
@@ -333,26 +333,40 @@ figure.mid img { width: 84%; margin: 0 auto; }
 <p>Dès qu’un indicatif se trouve dans le champ (saisi, cliqué ou repris par le CQ automatique), l’assistant à droite du texte se remplit. Le petit <strong>✕</strong> à droite du champ d’indicatif vide le champ et l’assistant ; le curseur est alors prêt pour l’indicatif suivant.</p>
 <p>L’assistant affiche :</p>
 <ul>
-<li><strong>Indicatif et pays</strong> avec le continent ; en survolant le pays : son nom et les zones CQ et ITU.</li>
-<li><strong>« Nouveau sur 80 m »</strong> (orange) si la station n’est pas encore au carnet sur cette bande ; sinon <strong>« Déjà contacté : 2× (20 m, 80 m) »</strong>, ou « Premier QSO ».</li>
-<li><strong>Prénom, QTH et locator</strong> de QRZ.com et, à partir de votre locator, <strong>distance et azimut</strong>. Sans données QRZ, CWKey calcule jusqu’au centre du pays et affiche « ≈ ».</li>
+<li><strong>Indicatif, pays et continent</strong> ; en survolant l’abréviation : les zones CQ et ITU.</li>
+<li><strong>« Nouveau sur 80 m »</strong> (orange) si la station n’est pas encore au carnet sur cette bande, et « Premier QSO » ; sinon la barre rouge <strong>« Déjà contacté »</strong>.</li>
 <li><strong>RST envoyé</strong> : le report que vous donnez ({RST} dans les macros).</li>
-<li><strong>RST reçu, prénom et QTH</strong> du correspondant sont relevés dans le texte (« UR RST 579 », « NAME PETER », « OP HANS », « QTH DRESDEN »). Les valeurs reprises ont une <strong>bordure verte</strong>. Une valeur modifiée à la main est conservée.</li>
+<li><strong>RST reçu, prénom, QTH et locator</strong> du correspondant. Le locator est enregistré au carnet (GRIDSQUARE).</li>
+<li><strong>Distance et azimut</strong> depuis votre locator. Sans locator du correspondant, CWKey calcule jusqu’au centre du pays et affiche « ≈ ».</li>
 </ul>
-<p>Report, prénom et QTH vont dans le carnet à l’enregistrement ; le prénom est aussi disponible dans les macros sous {OPNAME}.</p>
+<h2>D’où viennent les données</h2>
+<p>L’origine est indiquée au-dessus de chaque champ :</p>
+<ul>
+<li><strong>« du carnet »</strong> (bleu) : d’un QSO précédent de votre carnet, même sans internet et sans QRZ.com.</li>
+<li><strong>« QRZ.com »</strong> : recherché en ligne (voir plus bas).</li>
+<li><strong>« lu 2× »</strong> (vert) : relevé dans le texte décodé, par exemple « UR RST 579 », « UR SIGS 579 », « NAME PETER », « OP HANS », « QTH BAD ISCHL », « QTH NR DRESDEN » ou « LOC JN67TR ». Si plusieurs valeurs sont lues, la plus fréquente l’emporte.</li>
+<li><strong>Bordure en pointillés :</strong> lu une seule fois. Mieux vaut vérifier.</li>
+</ul>
+<p>Ce qui est lu remplace les données du carnet et de QRZ.com. Ce que vous saisissez vous-même est toujours conservé.</p>
+<h2>Proposition de report</h2>
+<p>À côté de « RST envoyé » figure la valeur S mesurée. CWKey en déduit, avec le rapport signal/bruit, une proposition, par exemple <strong>« 579? »</strong>. Elle n’est reprise que par un clic, et seulement pour cette station ; ensuite, votre report habituel revient. Ce n’est qu’une aide : ce que vous entendez compte davantage.</p>
+<h2>Rappel d’enregistrement</h2>
+<figure class="narrow"><img src="img/assistent-73.png" alt="Rappel après 73"><figcaption>Après 73 : rappel en bas de l’assistant</figcaption></figure>
+<p>Après <strong>73</strong> ou <strong>SK</strong>, <strong>« 73 reçu, pas encore au carnet »</strong> apparaît en bas de l’assistant et <strong>LOG QSO</strong> s’illumine. C’est un signal visuel, sans son. Le QSO n’est enregistré qu’avec votre clic ou <span class="k">Ctrl</span> + <span class="k">Entrée</span>.</p>
+<p>Report, prénom, QTH et locator vont dans le carnet à l’enregistrement ; le prénom est aussi disponible dans les macros sous {OPNAME}. En <strong>contest</strong> (niveau 3 des macros), l’assistant affiche comme avant report et échange, sans proposition ni rappel.</p>
 <div class="box"><strong>Seul le correspondant compte :</strong> à l’émission, le décodeur lit aussi votre propre signal dans l’écoute locale. Ce qui est décodé pendant votre émission et juste après s’affiche, mais n’est pas exploité. Vos propres prénom, QTH, indicatif et locator ne sont jamais repris.</div>
 <p><strong>Votre émission sur sa propre ligne :</strong> ce qui est décodé pendant votre émission figure dans « Décodé » sur une ligne séparée, en ambre atténué, précédée de « › ». La réponse du correspondant commence toujours sur une nouvelle ligne en dessous. On voit ainsi d’un coup d’œil qui a envoyé quoi.</p>
 <p><strong>Relire :</strong> pendant un long QSO, on peut remonter dans la fenêtre. Tant qu’on lit, elle ne bouge pas. Quand du nouveau texte arrive, <strong>« ↓ nouveau texte »</strong> apparaît en bas à droite ; un clic dessus, ou défiler tout en bas, relance le suivi.</p>
 <figure><img src="img/eigene-zeilen.png" alt="Lignes propres"><figcaption>Votre émission en ambre avec « › », le correspondant en dessous ; en bas à droite « ↓ nouveau texte »</figcaption></figure>
-<figure class="small"><img style="width:21%" src="img/schon-gearbeitet.png" alt="Déjà contacté"><figcaption>« Déjà contacté » sous forme de barre rouge</figcaption></figure>
-<p><strong>Déjà contacté</strong> s’affiche en <strong>barre rouge</strong> sur toute la largeur avec ⚠ et du texte blanc, p. ex. « Déjà contacté : 3× (80 m, 40 m) » : un doublon ne passe plus inaperçu.</p>
+<figure class="small"><img style="width:33%" src="img/schon-gearbeitet.png" alt="Déjà contacté"><figcaption>« Déjà contacté » sous forme de barre rouge</figcaption></figure>
+<p><strong>Déjà contacté</strong> s’affiche en <strong>barre rouge</strong> sur toute la largeur avec ⚠ et du texte blanc, p. ex. « Déjà contacté : 3× (80 m, 40 m) » : un doublon ne passe plus inaperçu. En dessous figurent la date et la bande du dernier QSO. <strong>« les 3 › »</strong> ouvre le carnet avec exactement ces QSO.</p>
 <h2>Données de QRZ.com</h2>
 <ol>
 <li>⚙ › Carnet › QRZ.com : activer <strong>« Rechercher les indicatifs (XML) »</strong>.</li>
 <li>Saisir <strong>Identifiant QRZ</strong> (votre indicatif) et <strong>Mot de passe QRZ</strong>, le mot de passe normal de QRZ, et non la clé API, qui sert au carnet.</li>
 <li>Tester avec <strong>Tester la connexion</strong>. QRZ.com ne fournit prénom, QTH et locator qu’avec un abonnement de niveau « XML » ou supérieur.</li>
 </ol>
-<p>La ligne d’état en bas de l’assistant affiche en vert « prénom, QTH et locator chargés » ou en jaune la raison de l’échec. Le bouton <strong>« QRZ.com ↗ »</strong> et un clic droit sur l’indicatif ouvrent la page de la station dans le navigateur.</p>
+<p>Si la recherche échoue, la raison s’affiche en bas de l’assistant. Le bouton <strong>« QRZ.com ↗ »</strong> et un clic droit sur l’indicatif ouvrent la page de la station dans le navigateur.</p>
 <h2>Derniers QSO</h2>
 <figure class="narrow" style="width:25%"><img src="img/letzte-qsos.png" alt="Derniers QSO"><figcaption>Fenêtre « Derniers QSO »</figcaption></figure>
 <p>En bas de l’assistant se trouve le lien <strong>« Derniers QSO (10) · OE5CSP › »</strong>. Un clic ouvre une petite fenêtre avec les <strong>10 derniers QSO</strong> (heure, indicatif, bande), le plus récent en haut. Un point après la bande indique l’état des envois : <strong>vert</strong> = envoyé partout, <strong>orange</strong> = un envoi a échoué (détails au survol). <strong>« tous dans le carnet › »</strong> ouvre le carnet complet (chapitre 12).</p>
@@ -610,7 +624,7 @@ figure.mid img { width: 84%; margin: 0 auto; }
 <tr><td>Manipulation DTR/RTS irrégulière</td><td>Cadence logicielle : correcte sous Windows jusqu’à environ 35 WPM. Au-delà, utiliser le manipulateur du transceiver.</td></tr>
 <tr><td>Échap n’interrompt pas aussitôt</td><td>Une mémoire CW en cours ne peut pas être interrompue proprement par CAT. CWKey coupe brièvement le BK-IN et n’envoie plus le reste.</td></tr>
 <tr><td>L’envoi vers QRZ échoue</td><td>Le champ « Clé API QRZ » contient le mot de passe au lieu de la clé, ou l’abonnement ne suffit pas. « Tester la connexion » donne la raison.</td></tr>
-<tr><td>Prénom et QTH manquent dans l’assistant</td><td>« Rechercher les indicatifs (XML) » est désactivé, l’identifiant ou le mot de passe est faux, ou l’abonnement XML manque : voir la ligne d’état de l’assistant.</td></tr>
+<tr><td>Prénom et QTH manquent dans l’assistant</td><td>« Rechercher les indicatifs (XML) » est désactivé, l’identifiant ou le mot de passe est faux, ou l’abonnement XML manque : la raison s’affiche en bas de l’assistant. Si la station figure déjà dans votre carnet, prénom et QTH en proviennent aussi.</td></tr>
 <tr><td>N1MM et CWKey veulent tous deux le port COM</td><td>Choisir <strong>« Audio seul »</strong> dans CWKey (chapitre 4) : il ne fait alors que décoder et laisse le port à N1MM.</td></tr>
 <tr><td>HRDLog n’accepte pas l’envoi</td><td>Le champ « Code d’envoi » contient le mot de passe. Le code se trouve dans le profil sur HRDLog.net.</td></tr>
 <tr><td>Windows avertit à l’installation</td><td>« Informations complémentaires » › « Exécuter quand même » (chapitre 3).</td></tr>
@@ -636,7 +650,7 @@ figure.mid img { width: 84%; margin: 0 auto; }
 </ul>
 Le fichier recommence à zéro vers 1 Mo : l’envoyer de préférence <strong>juste après l’erreur</strong>.</li>
 <li><strong>Une capture d’écran</strong> du moment de l’erreur.</li>
-<li><strong>Quelques lignes :</strong> version de CWKey (dans la barre de titre, p. ex. 0.9.12), version de Windows ou macOS, transceiver, type de liaison (CAT, rigctld ou Audio seul), <strong>heure de l’erreur</strong> et ce qui se passait (émission, enregistrement, changement de bande…).</li>
+<li><strong>Quelques lignes :</strong> version de CWKey (dans la barre de titre, p. ex. 0.9.14), version de Windows ou macOS, transceiver, type de liaison (CAT, rigctld ou Audio seul), <strong>heure de l’erreur</strong> et ce qui se passait (émission, enregistrement, changement de bande…).</li>
 <li><strong>Pour un problème de carnet ou d’envoi</strong>, ajouter le fichier ADIF concerné (<code>.adi</code>).</li>
 </ol>
 <div class="box warn"><strong>Ne pas envoyer</strong> le fichier <code>settings.json</code> du dossier du programme : il contient les identifiants de QRZ.com et HRDLog. Si les réglages sont nécessaires, créer une sauvegarde sous ⚙ › Système › « Sauvegarde et transfert » avec <strong>« 💾 Sauvegarder … »</strong> en laissant la case <strong>« Identifiants (QRZ, HRDLog) » décochée</strong> (c’est le réglage d’origine).</div>
@@ -646,6 +660,6 @@ Le fichier recommence à zéro vers 1 Mo : l’envoyer de préférence <strong>
 <p>CWKey a été développé par <strong>Ivan IZ0JNY</strong> avec <strong>Costantino Cerrotta IC8TEM</strong> (certaines parties viennent d’IP-TRX-CTRL d’IC8TEM) ; le noyau de décodage « CWK Core » provient de CWK 1.4 d’Ivan, et Yasu JI0VIF participe à la famille CWK. Le décodage DeepCW est de e04 (licence MIT), le fichier de pays cty.dat d’AD1C. L’idée du CQ automatique vient de Rien, PA7RA. On doit aussi à Ivan « Ouvrir un enregistrement » et les règles d’écoute du CQ automatique, à Yasu la vitesse reprise du transceiver et la pause de l’AFC. Un grand merci pour cette base !</p>
 <p>La FT-991A Edition est une version dérivée de Daniel Gappel, DA6NEL (<a href="https://da6nel.darc.de">da6nel.darc.de</a> · <a href="https://www.qrz.com/db/DA6NEL">qrz.com/db/DA6NEL</a>). Comme l’original, elle est placée sous la <strong>GNU General Public License version 3</strong> ou ultérieure : on peut l’utiliser, la transmettre et la modifier tant que le code source reste ouvert et la licence conservée. Code source : <code>github.com/da6nel/cwkey-ft991a</code>.</p>
 <p>Le logiciel est destiné au service amateur et fourni sans aucune garantie. Les images de ce manuel viennent d’un essai avec un transceiver simulé ; indicatifs et valeurs sont des exemples.</p>
-<p class="small">CWKey FT-991A Edition · Manuel 0.9.12, version française · décembre 2026 · 73 de DA6NEL</p>
+<p class="small">CWKey FT-991A Edition · Manuel 0.9.14, version française · décembre 2026 · 73 de DA6NEL</p>
 </body>
 </html>

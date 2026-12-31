@@ -12,6 +12,7 @@ using Avalonia.Headless;
 using Avalonia.Threading;
 using HfSunSdr;
 using HfSunSdr.App;
+using QsoAssist;
 using HfSunSdr.Settings;
 using HfSunSdr.Tci;
 
@@ -394,7 +395,7 @@ public static partial class Design
             Run(1); dxTick.Invoke(w5, null); Run(0.5);
             Save(w5, dir, "neu-fenster");
             // Update-Leiste und der Knopf danach
-            typeof(MainWindow).GetField("_updateInfo", bf)!.SetValue(w5, new HfSunSdr.Update.UpdateInfo(new Version(0, 9, 13), "v0.9.13-ft991a", "https://github.com", "https://github.com", "CWKey-Setup.exe"));
+            typeof(MainWindow).GetField("_updateInfo", bf)!.SetValue(w5, new HfSunSdr.Update.UpdateInfo(new Version(0, 9, 15), "v0.9.15-ft991a", "https://github.com", "https://github.com", "CWKey-Setup.exe"));
             typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { true });
             Run(1); Save(w5, dir, "neu-update");
             typeof(MainWindow).GetMethod("ShowUpdateBar", bf)!.Invoke(w5, new object[] { false });
@@ -410,7 +411,7 @@ public static partial class Design
             typeof(MainWindow).GetMethod("ToggleSettings", bf)!.Invoke(w5, null);
             Run(1); Console.WriteLine($"  verworfen: {s.FreqLook}/{s.MeterLook} (soll 0/0), Instrument {((SMeter)typeof(MainWindow).GetField("_sMeter", bf)!.GetValue(w5)!).Look}");
             // Logbuch offen: Hauptfenster dunkel
-            typeof(MainWindow).GetMethod("OpenLogbook", bf)!.Invoke(w5, null);
+            typeof(MainWindow).GetMethod("OpenLogbook", bf, Type.EmptyTypes)!.Invoke(w5, null);
             Run(1); Save(w5, dir, "neu-logbuch-dunkel");
             ((Window)typeof(MainWindow).GetField("_logbook", bf)!.GetValue(w5)!).Close();
             Run(1); Console.WriteLine($"  dunkel nach Schließen: {((Border)typeof(MainWindow).GetField("_dim", bf)!.GetValue(w5)!).IsVisible} (soll False)");
@@ -437,10 +438,14 @@ public static partial class Design
         try
         {
             var asst = (QsoAssistant)typeof(MainWindow).GetField("_assist", bf)!.GetValue(w)!;
-            asst.SetCall("DM3A", "Germany", false, new[] { "80 m", "80 m", "40 m" }, "80 m");
+            asst.SetCall("DM3A", "DL · EU", false, new[] { "80 m", "80 m", "40 m" }, "80 m", "Fed. Rep. of Germany", new DateTime(2026, 11, 14, 18, 42, 0, DateTimeKind.Utc), "40 m");
+            asst.Fill(FieldSource.Log, "DIETER", "LEIPZIG", "JO61EI"); asst.SetWay("85 km · 311°");
             Run(0.6);
             Save(w, dir, "gearbeitet");
-            asst.SetCall("DL1ABC", "Germany", false, Array.Empty<string>(), "80 m");
+            asst.SetCall("DL1ABC", "DL · EU", false, Array.Empty<string>(), "80 m", "Fed. Rep. of Germany"); asst.SetWay("≈ 231 km · 275°");
+            // Angaben aus dem Beispieltext wie beim Empfang
+            ((System.Text.StringBuilder)typeof(MainWindow).GetField("_qsoText", bf)!.GetValue(w)!).Clear().Append("DA6NEL DE DL1ABC R TNX FER CALL UR RST 579 579 NAME PETER PETER QTH DRESDEN HW? ");
+            typeof(MainWindow).GetMethod("AutoFillFromText", bf)!.Invoke(w, null);
         }
         catch (Exception ex) { Console.WriteLine("  gearbeitet: " + ex.Message); }
         // 0.9.8: Buchstaben mit Punkt/Strich unter dem Wasserfall (der Decoder ist headless zu langsam, also vorgeben)

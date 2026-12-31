@@ -5,7 +5,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>0.9.12</Version>
+    <Version>0.9.14</Version>
     <Authors>DA6NEL, IZ0JNY</Authors>
     <Copyright>Copyright (C) 2026 IZ0JNY; parti da IP-TRX-CTRL, Copyright (C) 2026 Costantino Cerrotta IC8TEM; FT-991A Edition, Copyright (C) 2026 DA6NEL</Copyright>
   </PropertyGroup>

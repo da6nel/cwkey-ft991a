@@ -65,6 +65,9 @@ jobs:
           $ico = ($l.IconLocation -split ',')[0]
           if ($ico -notlike '*CWKey-Logo-2.ico' -or !(Test-Path $ico)) { throw 'Desktop-Symbol zeigt nicht auf das neue Logo' }
           if ($u.Publisher -ne 'DA6NEL') { throw 'Herausgeber falsch' }
+      - name: Minimieren und Vollbild unter Windows prüfen (Taskleiste, Windows + D)
+        shell: pwsh
+        run: packaging\windows\fenster-pruefen.ps1 -Exe "$env:LOCALAPPDATA\Programs\CWKey\CWKey.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: CWKey-win-x64
@@ -84,6 +87,8 @@ jobs:
         continue-on-error: true
         run: |
           if curl -fsSL --max-time 30 -o cty.new https://www.country-files.com/cty/cty.dat && grep -q "^Italy:" cty.new; then mv cty.new data/cty.dat; echo "cty.dat aggiornato"; fi
+      - name: QSO-Assistent im Ablauf prüfen
+        run: dotnet run -c Release --project tools/UiShot -- assist assistent-bilder
       - run: dotnet publish src/HfSunSdr.App -c Release -r linux-x64 -p:PublishSingleFile=false -o publish
       - name: AppImage
         run: |
@@ -139,9 +144,9 @@ jobs:
           done
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.12-ft991a
+          tag_name: v0.9.14-ft991a
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.12 FT-991A – Französisch, Vollbild und DX-Alarm
+          name: CWKey 0.9.14 FT-991A – Neuer QSO-Assistent
           prerelease: false
           make_latest: true
           body_path: packaging/RELEASE_NOTES.md
@@ -162,7 +167,7 @@ jobs:
   # Testversion zum Ausprobieren (Vorabversion, nie „Latest“): nur aus dem Testzweig, nur Windows-Installer
   release-test:
     runs-on: ubuntu-latest
-    needs: [windows]
+    needs: [windows, linux]
     if: github.event_name == 'push' && github.ref == 'refs/heads/franzoesisch'
     permissions:
       contents: write
@@ -172,18 +177,18 @@ jobs:
         with:
           name: CWKey-win-x64
           path: dist
-      - name: Setup in CWKey-0.9.12-Test-Setup.exe umbenennen
+      - name: Setup in CWKey-0.9.14-Test-Setup.exe umbenennen
         run: |
           test -s dist/CWKey-Setup.exe
-          mv dist/CWKey-Setup.exe dist/CWKey-0.9.12-Test-Setup.exe
+          mv dist/CWKey-Setup.exe dist/CWKey-0.9.14-Test-Setup.exe
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.12-test
+          tag_name: v0.9.14-test
           target_commitish: ${{ github.sha }}
-          name: CWKey 0.9.12 FT-991A – Testversion
+          name: CWKey 0.9.14 FT-991A – Testversion
           prerelease: true
           make_latest: false
           body_path: packaging/RELEASE_NOTES_TEST.md
           files: |
-            dist/CWKey-0.9.12-Test-Setup.exe
-            packaging/test-0912/*.png
+            dist/CWKey-0.9.14-Test-Setup.exe
+            packaging/test-0914/*.png

@@ -26,13 +26,17 @@ namespace HfSunSdr.App
         private string CurrentLogFile => string.IsNullOrWhiteSpace(_s.LogFile) ? DefaultLogFile() : _s.LogFile;
 
         /// <summary>Logbuch-Fenster öffnen (oder nach vorn holen).</summary>
-        private void OpenLogbook()
+        private void OpenLogbook() => OpenLogbook(null);
+
+        /// <summary>Logbuch öffnen und, wenn angegeben, nur die QSOs mit diesem Rufzeichen zeigen.</summary>
+        private void OpenLogbook(string? call)
         {
-            if (_logbook != null) { _logbook.Activate(); return; }
+            if (_logbook != null) { if (call != null) _logbook.Search(call); _logbook.Activate(); return; }
             _logbook = new LogbookWindow(_s, CurrentLogFile, () => _ = OpenContestLog(), s => Log(s));
             _logbook.Closed += (_, _) => { _logbook = null; UpdateDim(); UpdateLogDot(); ReloadWorked(); };
             EscStopsTx(_logbook);
             _logbook.Show(this);
+            if (call != null) _logbook.Search(call);
             UpdateDim();
         }
 
@@ -117,6 +121,8 @@ namespace HfSunSdr.App
         private UploadState _up;
         private readonly StackPanel _rows = new();
         private readonly TextBox _search;
+        /// <summary>Suchfeld füllen: nur passende QSOs zeigen.</summary>
+        public void Search(string text) => _search.Text = text;
         private readonly ComboBox _bandFilter, _period;
         private readonly TextBlock _head = new() { FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
         private readonly TextBlock _status = new() { FontSize = 11, Foreground = Ui.B(Ui.Muted), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };

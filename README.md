@@ -20,7 +20,7 @@ The program speaks English, German, Italian and French. It runs on Windows 10/11
 
 CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text mit, erkennt Rufzeichen, füllt die QSO-Daten aus, sendet CW über das Funkgerät und loggt das QSO – auf Wunsch gleich in mehrere Online-Logbücher. Oberfläche auf Deutsch, Englisch, Italienisch und Französisch, deutsche Zeugnisklassen, kostenlos und quelloffen (GPL-3.0).
 
-**[⬇ Download Version 0.9.12](https://github.com/da6nel/cwkey-ft991a/releases/latest)** &nbsp;·&nbsp; 🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** &nbsp;·&nbsp; 📘 **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** &nbsp;·&nbsp; 🔢 **[Erklärbilder (PDF)](docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf)** &nbsp;·&nbsp; 🌐 **[Infoseite](https://da6nel.darc.de/cwkey)**
+**[⬇ Download Version 0.9.14](https://github.com/da6nel/cwkey-ft991a/releases/latest)** &nbsp;·&nbsp; 🛠️ **[Einrichtungsanleitung (PDF)](docs/CWKey-FT991A-Einrichtung.pdf)** &nbsp;·&nbsp; 📘 **[Handbuch (PDF)](docs/CWKey-FT991A-Handbuch.pdf)** &nbsp;·&nbsp; 🔢 **[Erklärbilder (PDF)](docs/erklaerbilder/CWKey-FT991A-Erklaerbilder.pdf)** &nbsp;·&nbsp; 🌐 **[Infoseite](https://da6nel.darc.de/cwkey)**
 
 ![Hauptfenster](docs/vorschau/hauptfenster.png)
 
@@ -33,13 +33,13 @@ CWKey hört über die eingebaute Soundkarte des FT-991A mit, schreibt den Text m
 | 🎧 **DeepCW – liest, wo andere aufgeben** | Neuronale Dekodierung mit QRN-Bereinigung und Rufzeichen-Nachlesen. Unter jedem Buchstaben stehen Punkt und Strich als Balken – man sieht, *warum* ein Zeichen so gelesen wurde. |
 | 🔔 **WWA-Alarm** | Für den **World Wide Award im Januar 2027**: CWKey meldet, welche der 96 Sonderstationen (DA0WWA, GB2WWA, II1WWA …) gerade **in CW** aktiv sind und **heute auf diesem Band noch fehlen**. Ein Klick – Frequenz und Rufzeichen sind eingestellt. |
 | 🩺 **Einrichtung prüfen** | Unter **⚙ › Funkgerät** prüft CWKey per Knopfdruck Treiber, Schnittstelle, Verbindung, die Menüs am FT-991A und den Ton – mit Ampel und der Lösung dazu. Dazu eine Probe-Sendung mit 5 W und Messung von Leistung, SWR und ALC. |
-| 🔵 **DX-Alarm (neu)** | Eigene Wunschliste, auch mit Platzhaltern wie `VP8*`. Wird eine Station daraus in CW gemeldet und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Ein Klick – Frequenz und Rufzeichen sind eingestellt. |
-| 🎨 **Neu oder schon gearbeitet? (neu)** | Rufzeichen in Farbe: **grün** = neu, **gelb** = auf einem anderen Band gearbeitet, **rot** = auf diesem Band schon gearbeitet. Auch im Wasserfall und im Skimmer. |
-| 🎧 **Aufnahmen dekodieren (neu)** | WAV- oder MP3-Datei öffnen und mitlesen, auch ganz ohne Funkgerät. |
-| 🖥️ **Vollbild (neu)** | Mit **F11** füllt CWKey den ganzen Bildschirm. **Esc** bleibt allein für den Sende-Stopp. |
+| 🔵 **DX-Alarm** | Eigene Wunschliste, auch mit Platzhaltern wie `VP8*`. Wird eine Station daraus in CW gemeldet und fehlt sie auf diesem Band noch im Log, erscheint eine blaue Leiste. Ein Klick – Frequenz und Rufzeichen sind eingestellt. |
+| 🎨 **Neu oder schon gearbeitet?** | Rufzeichen in Farbe: **grün** = neu, **gelb** = auf einem anderen Band gearbeitet, **rot** = auf diesem Band schon gearbeitet. Auch im Wasserfall und im Skimmer. |
+| 🎧 **Aufnahmen dekodieren** | WAV- oder MP3-Datei öffnen und mitlesen, auch ganz ohne Funkgerät. |
+| 🖥️ **Vollbild** | Mit **F11** füllt CWKey den ganzen Bildschirm. **Esc** bleibt allein für den Sende-Stopp. |
 | 🛡️ **Lizenzwächter** | Kennt die Klassen **A, E und N**: Senden außerhalb der eigenen Freigabe wird gesperrt, die Leistung begrenzt. Gerade für Einsteiger mit Klasse E ein ruhiges Gewissen. |
 | 🎛️ **Das FT-991A im Griff** | Frequenz, Band, Filter, IF SHIFT, APF, AGC, NB, DNR, Notch, ATT, Vorverstärker, RF GAIN, Leistung und ⚡ TUNE direkt in der Geräteleiste – das Menü am Gerät braucht man kaum noch. |
-| 🧑‍💻 **QSO-Assistent** | Land, Entfernung, Daten von QRZ.com, Rapport, Name und QTH aus dem Text. **„Schon gearbeitet“** als roter Balken – kein Dupe mehr aus Versehen. |
+| 🧑‍💻 **QSO-Assistent (neu)** | Rapport, Name, QTH und Locator aus dem Text, aus dem eigenen Log oder von QRZ.com, dazu ein Rapportvorschlag und nach 73 die Erinnerung ans Loggen. **„Schon gearbeitet“** als roter Balken – kein Dupe mehr aus Versehen. |
 | ⌨️ **Senden wie ein Profi** | 24 Makros in drei Ebenen (Standard, Ragchew, Contest), CQ-Automatik, ON-AIR-Anzeige mit Leistung, SWR und ALC, Abschaltung bei zu hohem SWR. Die eigene Sendung steht im Text in einer eigenen Zeile. |
 | 📒 **Loggen ohne Umwege** | ADIF-Datei, Log4OM, **QRZ.com** und **HRDLog.net** gleichzeitig; Logbuch zum Suchen und Bearbeiten, Prüfen vor dem Export. Contest-Logbuch mit DARC-Vorgaben und Cabrillo 3.0. |
 
@@ -67,15 +67,16 @@ Der **World Wide Award** läuft vom **01.01.2027 00:00 UTC bis 31.01.2027 23:59 
 
 ---
 
-## ✨ Neu in 0.9.12
+## ✨ Neu in 0.9.14
 
-![Vollbild mit DX-Alarm und farbigen Rufzeichen](docs/vorschau/vollbild.png)
+![QSO-Assistent: Station aus dem Log, im QSO, nach 73](docs/vorschau/qso-assistent.png)
 
-- **Französisch** als vierte Sprache, im Programm und im Installer
-- **Tempo vom Funkgerät:** Das WPM-Feld folgt der Einstellung am FT-991A
-- **CQ-Automatik** wartet auf das ganze Rufzeichen und verlängert die Pause, solange noch Text ankommt
-- **SWR-Abschaltung** ohne Fehlauslösung durch einen einzelnen falschen Messwert
-- **⚙ › Anzeige** wirkt sofort, nur die Sprache braucht einen Neustart
+- **QSO-Assistent erneuert:** Er nutzt das eigene Log, liest mehr aus dem Text (auch den Locator) und zeigt zu jeder Angabe, woher sie kommt
+- **Rapportvorschlag** aus S-Meter und Rauschabstand, übernommen nur mit einem Klick
+- **Erinnerung ans Loggen** nach 73 oder SK, nur optisch
+- **Vollbild:** Das Fenster friert nach dem Minimieren nicht mehr ein. Der Knopf „–“ ist entfallen
+
+**Neu seit 0.9.12:** Französisch als vierte Sprache, Vollbild, DX-Alarm, Farben für gearbeitete Stationen, Aufnahmen öffnen, Tempo vom Funkgerät
 
 | DX-Alarm mit Wunschliste | Aufnahme öffnen |
 |---|---|

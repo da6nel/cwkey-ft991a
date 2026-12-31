@@ -11,6 +11,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using HfSunSdr.Logging;
 using HfSunSdr.Settings;
+using QsoAssist;
 
 namespace HfSunSdr.App
 {

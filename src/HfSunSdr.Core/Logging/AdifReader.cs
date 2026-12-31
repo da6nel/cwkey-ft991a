@@ -11,7 +11,7 @@ using System.Text;
 namespace HfSunSdr.Logging
 {
     /// <summary>Ein QSO aus der ADIF-Datei, nur das, was der QSO-Assistent braucht.</summary>
-    public sealed record LoggedQso(string Call, string Band, DateTime Utc, string Name);
+    public sealed record LoggedQso(string Call, string Band, DateTime Utc, string Name, string Qth = "", string Grid = "");
 
     /// <summary>
     /// Liest eine ADIF-Datei (Felder «&lt;NAME:Länge&gt;Wert», Länge in Byte, Records bis &lt;EOR&gt;). Dient für
@@ -53,6 +53,19 @@ namespace HfSunSdr.Logging
         {
             lock (_lock)
                 return _byCall.TryGetValue(Base(call), out var l) ? l.OrderByDescending(q => q.Utc).ToList() : new List<LoggedQso>();
+        }
+
+        /// <summary>
+        /// Was aus früheren QSOs über die Station bekannt ist, jeweils die neueste Angabe. Der Name gilt auch für /P und /M;
+        /// QTH und Locator nur bei genau diesem Rufzeichen, denn unterwegs sind sie andere.
+        /// </summary>
+        public (string Name, string Qth, string Grid) Known(string call)
+        {
+            string c = (call ?? "").Trim();
+            var all = Worked(c);
+            var same = all.Where(q => string.Equals(q.Call, c, StringComparison.OrdinalIgnoreCase)).ToList();
+            static string First(IEnumerable<string> v) => v.FirstOrDefault(x => x.Length > 0) ?? "";
+            return (First(all.Select(q => q.Name)), First(same.Select(q => q.Qth)), First(same.Select(q => q.Grid)));
         }
 
         /// <summary>Die letzten <paramref name="n"/> QSOs, neueste zuerst.</summary>
@@ -119,7 +132,7 @@ namespace HfSunSdr.Logging
                 string t = f.TryGetValue("TIME_ON", out var tt) ? tt.PadRight(6, '0')[..6] : "000000";
                 DateTime.TryParseExact(d + t, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out utc);
             }
-            return new LoggedQso(call, band, utc, f.TryGetValue("NAME", out var n) ? n : "");
+            return new LoggedQso(call, band, utc, f.GetValueOrDefault("NAME", ""), f.GetValueOrDefault("QTH", ""), f.GetValueOrDefault("GRIDSQUARE", "").ToUpperInvariant());
         }
     }
 }
